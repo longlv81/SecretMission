@@ -238,6 +238,8 @@ public abstract class Singleton<T> : MonoBehaviour where T : MonoBehaviour
 public sealed class AudioManager : Singleton<AudioManager> { /* ... */ }
 ```
 
+> Bản thật: `Scripts/Core/Singleton/Singleton.cs` — thêm `HasInstance`, tự tách khỏi parent trước `DontDestroyOnLoad`, và reset `Instance` trong `OnDestroy` (tránh tham chiếu object đã hủy khi thoát Play Mode / test).
+
 **Giới hạn:** Chỉ Manager hệ thống mới là Singleton. **Không** biến `Player`, `LevelManager`, `Enemy` thành Singleton. Các Manager được khởi tạo từ scene `Bootstrap` (xem Mục 5).
 
 ### 3.3. State Pattern — FSM cho Player & Enemy
@@ -267,6 +269,8 @@ public sealed class StateMachine
     public void FixedTick(float dt) => CurrentState?.FixedTick(dt);
 }
 ```
+
+> Bản thật: `Scripts/Core/StateMachine/` — thêm `PreviousState`, event `StateChanged(previous, current)`, và ném `ArgumentNullException` khi đổi sang `null`.
 
 **Player states:**
 
@@ -637,7 +641,7 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 | 0.4 | Chuyển URP sang **2D Renderer**, cấu hình Pixel Perfect Camera, PPU = 16 | `chore/urp-2d-renderer` | ✅ |
 | 0.5 | Thiết lập Physics Layers, Sorting Layers, Layer Collision Matrix | `chore/layers` | ✅ |
 | 0.6 | Tạo Assembly Definitions, `.editorconfig` | `chore/asmdef` | ✅ |
-| 0.7 | Core: `Singleton<T>`, `StateMachine`, Event Channel SO, scene `Bootstrap` | `feature/core-framework` | ⬜ |
+| 0.7 | Core: `Singleton<T>`, `StateMachine`, Event Channel SO, scene `Bootstrap` | `feature/core-framework` | ✅ |
 
 > 🛠 **Công cụ 0.2 + 0.4:** menu **SecretMission ▸ Setup ▸ Run Phase 0 (0.2 + 0.4)** (`Assets/_Project/Scripts/Editor/Setup/Phase0ProjectSetup.cs`). Texture trong `Assets/_Project/Art/` tự áp chuẩn pixel art khi import lần đầu (`Scripts/Editor/Import/PixelArtTextureImporter.cs`).
 >
@@ -646,6 +650,8 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 > 🛠 **Công cụ 0.5:** menu **SecretMission ▸ Setup ▸ Setup Layers (0.5)** (`Assets/_Project/Scripts/Editor/Setup/Phase0LayerSetup.cs`). Tên & index layer nằm trong `Assets/_Project/Scripts/Core/GameLayers.cs` — code gameplay dùng `GameLayers.*` thay vì chuỗi/số cứng.
 >
 > 🧪 **Test 0.5 + 0.6:** `Tests/EditMode/GameLayersTests.cs` (tên/index layer, thứ tự sorting) và `Tests/PlayMode/CollisionMatrixTests.cs` (Layer Collision Matrix). Chạy qua **Window ▸ General ▸ Test Runner**. Quy ước code được ép bằng `.editorconfig` ở thư mục gốc.
+>
+> 🛠 **Công cụ 0.7:** menu **SecretMission ▸ Setup ▸ Setup Bootstrap (0.7)** (`Assets/_Project/Scripts/Editor/Setup/Phase0CoreSetup.cs`) — tạo `Scenes/Bootstrap.unity` (BootstrapLoader → load `MainMenu`) và `Scenes/MainMenu.unity` (placeholder), đặt Build Settings = [0] Bootstrap, [1] MainMenu. Manager Singleton sau này đặt dưới `--- SYSTEMS ---` của Bootstrap. Log dùng `GameLog` (`Scripts/Core/Logging/`) thay cho `Debug.Log`. **Muốn chạy game đầy đủ thì bấm Play từ scene Bootstrap.**
 
 **✔ Definition of Done:** Mở project không lỗi, `Bootstrap` → load scene trống thành công.
 
