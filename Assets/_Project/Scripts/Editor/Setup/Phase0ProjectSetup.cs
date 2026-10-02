@@ -208,7 +208,6 @@ namespace SecretMission.Editor.Setup
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(SandboxScenePath) != null)
             {
                 EditorSceneManager.OpenScene(SandboxScenePath, OpenSceneMode.Single);
-                SetBuildScenes();
                 Debug.Log($"[SecretMission] Scene đã tồn tại, chỉ mở lại: {SandboxScenePath}");
                 return;
             }
@@ -230,7 +229,6 @@ namespace SecretMission.Editor.Setup
             CreateChild("PlayerSpawn", entities);
 
             EditorSceneManager.SaveScene(scene, SandboxScenePath);
-            SetBuildScenes();
             Debug.Log($"[SecretMission] ✔ Tạo scene: {SandboxScenePath}");
         }
 
@@ -289,16 +287,16 @@ namespace SecretMission.Editor.Setup
 
         // ───────────────────────────── Scene helpers ─────────────────────────────
 
-        private static Transform CreateSeparator(string name) => new GameObject(name).transform;
+        internal static Transform CreateSeparator(string name) => new GameObject(name).transform;
 
-        private static Transform CreateChild(string name, Transform parent)
+        internal static Transform CreateChild(string name, Transform parent)
         {
             var child = new GameObject(name);
             child.transform.SetParent(parent, false);
             return child.transform;
         }
 
-        private static void CreateMainCamera(Transform parent)
+        internal static void CreateMainCamera(Transform parent)
         {
             Transform cameraTransform = CreateChild("Main Camera", parent);
             cameraTransform.localPosition = new Vector3(0f, 0f, -10f);
@@ -320,7 +318,7 @@ namespace SecretMission.Editor.Setup
             pixelPerfect.refResolutionY = ReferenceResolutionY;
         }
 
-        private static void CreateGlobalLight(Transform parent)
+        internal static void CreateGlobalLight(Transform parent)
         {
             Transform lightTransform = CreateChild("GlobalLight2D", parent);
             var light = lightTransform.gameObject.AddComponent<Light2D>();
@@ -352,11 +350,6 @@ namespace SecretMission.Editor.Setup
             tilemapObject.AddComponent<Tilemap>();
             tilemapObject.AddComponent<TilemapRenderer>();
             return tilemapObject;
-        }
-
-        private static void SetBuildScenes()
-        {
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(SandboxScenePath, true) };
         }
 
         // ───────────────────────────── Asset helpers ─────────────────────────────
@@ -423,7 +416,7 @@ namespace SecretMission.Editor.Setup
             AssetDatabase.IsValidFolder(path)
             || !string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(path, AssetPathToGUIDOptions.OnlyExistingAssets));
 
-        private static void EnsureFolder(string path)
+        internal static void EnsureFolder(string path)
         {
             if (string.IsNullOrEmpty(path) || AssetDatabase.IsValidFolder(path))
             {
