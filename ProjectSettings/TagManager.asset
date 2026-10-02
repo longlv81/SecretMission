@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!78 &1
 TagManager:
-  serializedVersion: 2
+  serializedVersion: 3
   tags: []
   layers:
   - Default
@@ -11,14 +11,14 @@ TagManager:
   - 
   - Water
   - UI
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
+  - Player
+  - Enemy
+  - PlayerHitbox
+  - EnemyHitbox
+  - Ground
+  - OneWayPlatform
+  - Trap
+  - Interactable
   - 
   - 
   - 
@@ -38,8 +38,32 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Background
+    uniqueID: 3137079997
+    locked: 0
+  - name: Midground
+    uniqueID: 1820811070
+    locked: 0
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: Props
+    uniqueID: 1504818033
+    locked: 0
+  - name: Enemies
+    uniqueID: 3275254763
+    locked: 0
+  - name: Player
+    uniqueID: 477166624
+    locked: 0
+  - name: VFX
+    uniqueID: 219262143
+    locked: 0
+  - name: Foreground
+    uniqueID: 3647682272
+    locked: 0
+  - name: UI
+    uniqueID: 2079568635
     locked: 0
   m_RenderingLayers:
   - Default
@@ -50,27 +74,4 @@ TagManager:
   - Light Layer 5
   - Light Layer 6
   - Light Layer 7
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
+  m_MigratedRenderPipelines: []

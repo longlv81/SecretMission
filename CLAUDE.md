@@ -353,6 +353,18 @@ public sealed class KillAllEnemiesCondition : IWinCondition { /* ... */ }
 - `DamageInfo` struct: `Amount`, `KnockbackDirection`, `KnockbackForce`, `Source`.
 - Mỗi lần vung kiếm chỉ gây sát thương **1 lần / mục tiêu** (dùng `HashSet` reset khi bắt đầu đòn).
 - **Physics Layers:** `Player`, `Enemy`, `PlayerHitbox`, `EnemyHitbox`, `Ground`, `OneWayPlatform`, `Trap`, `Interactable`. Cấu hình Layer Collision Matrix để `PlayerHitbox` chỉ chạm `Enemy`, v.v.
+- **Layer Collision Matrix 2D (chốt ở Phase 0.5)** — chỉ các cặp sau va chạm, mọi cặp khác có layer dự án đều tắt:
+
+| Layer | Va chạm với |
+|---|---|
+| `Player` (6) | `Default`, `Ground`, `OneWayPlatform`, `Trap`, `Interactable`, `EnemyHitbox` |
+| `Enemy` (7) | `Default`, `Ground`, `OneWayPlatform`, `PlayerHitbox` |
+| `PlayerHitbox` (8) | `Enemy` |
+| `EnemyHitbox` (9) | `Player` |
+| `Ground` (10) / `OneWayPlatform` (11) | `Default`, `Player`, `Enemy` |
+| `Trap` (12) / `Interactable` (13) | `Player` |
+
+  `Player ↔ Enemy` và `Enemy ↔ Enemy` **không** va chạm thân (tránh đẩy/kẹt nhau); sát thương chạm do `EnemyHitbox` xử lý. `Physics2D.queriesStartInColliders = false` để Raycast ground check không trúng chính collider của Player.
 
 ### 3.7. Assembly Definitions
 
@@ -612,11 +624,13 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 | 0.2 | Xóa template mẫu (TutorialInfo, SampleScene), dựng cấu trúc `Assets/_Project/` | `chore/folder-structure` | ✅ |
 | 0.3 | Cài package 2D: `2d.sprite`, `2d.animation`, `2d.tilemap.extras`, `2d.aseprite` (nếu dùng), `cinemachine` | `chore/2d-packages` | ⬜ |
 | 0.4 | Chuyển URP sang **2D Renderer**, cấu hình Pixel Perfect Camera, PPU = 16 | `chore/urp-2d-renderer` | ✅ |
-| 0.5 | Thiết lập Physics Layers, Sorting Layers, Layer Collision Matrix | `chore/layers` | ⬜ |
+| 0.5 | Thiết lập Physics Layers, Sorting Layers, Layer Collision Matrix | `chore/layers` | ✅ |
 | 0.6 | Tạo Assembly Definitions, `.editorconfig` | `chore/asmdef` | ⬜ |
 | 0.7 | Core: `Singleton<T>`, `StateMachine`, Event Channel SO, scene `Bootstrap` | `feature/core-framework` | ⬜ |
 
 > 🛠 **Công cụ 0.2 + 0.4:** menu **SecretMission ▸ Setup ▸ Run Phase 0 (0.2 + 0.4)** (`Assets/_Project/Scripts/Editor/Setup/Phase0ProjectSetup.cs`). Texture trong `Assets/_Project/Art/` tự áp chuẩn pixel art khi import lần đầu (`Scripts/Editor/Import/PixelArtTextureImporter.cs`).
+>
+> 🛠 **Công cụ 0.5:** menu **SecretMission ▸ Setup ▸ Setup Layers (0.5)** (`Assets/_Project/Scripts/Editor/Setup/Phase0LayerSetup.cs`). Tên & index layer nằm trong `Assets/_Project/Scripts/Core/GameLayers.cs` — code gameplay dùng `GameLayers.*` thay vì chuỗi/số cứng.
 
 **✔ Definition of Done:** Mở project không lỗi, `Bootstrap` → load scene trống thành công.
 
