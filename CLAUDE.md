@@ -358,18 +358,36 @@ public sealed class KillAllEnemiesCondition : IWinCondition { /* ... */ }
 - `DamageInfo` struct: `Amount`, `KnockbackDirection`, `KnockbackForce`, `Source`.
 - Mỗi lần vung kiếm chỉ gây sát thương **1 lần / mục tiêu** (dùng `HashSet` reset khi bắt đầu đòn).
 - **Physics Layers:** `Player`, `Enemy`, `PlayerHitbox`, `EnemyHitbox`, `Ground`, `OneWayPlatform`, `Trap`, `Interactable`. Cấu hình Layer Collision Matrix để `PlayerHitbox` chỉ chạm `Enemy`, v.v.
+- **Layer Collision Matrix 2D (chốt ở Phase 0.5)** — chỉ các cặp sau va chạm, mọi cặp khác có layer dự án đều tắt:
+
+| Layer | Va chạm với |
+|---|---|
+| `Player` (6) | `Default`, `Ground`, `OneWayPlatform`, `Trap`, `Interactable`, `EnemyHitbox` |
+| `Enemy` (7) | `Default`, `Ground`, `OneWayPlatform`, `PlayerHitbox` |
+| `PlayerHitbox` (8) | `Enemy` |
+| `EnemyHitbox` (9) | `Player` |
+| `Ground` (10) / `OneWayPlatform` (11) | `Default`, `Player`, `Enemy` |
+| `Trap` (12) / `Interactable` (13) | `Player` |
+
+  `Player ↔ Enemy` và `Enemy ↔ Enemy` **không** va chạm thân (tránh đẩy/kẹt nhau); sát thương chạm do `EnemyHitbox` xử lý. `Physics2D.queriesStartInColliders = false` để Raycast ground check không trúng chính collider của Player.
 
 ### 3.7. Assembly Definitions
 
 ```
-SecretMission.Core       (Singleton, Events, Utils, Pool)
-SecretMission.Gameplay   → Core
-SecretMission.UI         → Core
-SecretMission.Editor     → Core, Gameplay (Editor only)
-SecretMission.Tests      → Core, Gameplay
+SecretMission.Core              (Singleton, Events, Utils, Pool)        Scripts/Core/
+SecretMission.Gameplay          → Core, InputSystem, Cinemachine         Scripts/Gameplay/ + Scripts/Data/ (asmref)
+SecretMission.UI                → Core, UGUI, TextMeshPro, InputSystem   Scripts/UI/
+SecretMission.Editor            → Core, Gameplay, URP (Editor only)      Scripts/Editor/
+SecretMission.Tests.EditMode    → Core, Gameplay, UI (Editor only)       Tests/EditMode/
+SecretMission.Tests.PlayMode    → Core, Gameplay, UI                     Tests/PlayMode/
 ```
 
 Giảm thời gian compile và ngăn phụ thuộc vòng (UI không được tham chiếu ngược Gameplay chi tiết — chỉ qua Event Channel).
+
+- `Scripts/Data/` (class ScriptableObject) **không có asmdef riêng** — gộp vào `SecretMission.Gameplay` qua `SecretMission.Gameplay.Data.asmref`.
+- Test tách 2 assembly vì EditMode phải giới hạn platform Editor còn PlayMode thì không. Cả hai có `defineConstraints: UNITY_INCLUDE_TESTS` nên không lọt vào build.
+- Mỗi assembly runtime có `AssemblyInfo.cs` với `InternalsVisibleTo` cho 2 assembly test.
+- Khi script mới cần package khác (vd. `Unity.2D.Animation`), thêm reference vào asmdef tương ứng **trong cùng PR**.
 
 ---
 
@@ -617,13 +635,17 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 | 0.2 | Xóa template mẫu (TutorialInfo, SampleScene), dựng cấu trúc `Assets/_Project/` | `chore/folder-structure` | ✅ |
 | 0.3 | Cài package 2D: `2d.sprite`, `2d.animation`, `2d.tilemap.extras`, `2d.aseprite` (nếu dùng), `cinemachine` | `chore/2d-packages` | ✅ |
 | 0.4 | Chuyển URP sang **2D Renderer**, cấu hình Pixel Perfect Camera, PPU = 16 | `chore/urp-2d-renderer` | ✅ |
-| 0.5 | Thiết lập Physics Layers, Sorting Layers, Layer Collision Matrix | `chore/layers` | ⬜ |
-| 0.6 | Tạo Assembly Definitions, `.editorconfig` | `chore/asmdef` | ⬜ |
+| 0.5 | Thiết lập Physics Layers, Sorting Layers, Layer Collision Matrix | `chore/layers` | ✅ |
+| 0.6 | Tạo Assembly Definitions, `.editorconfig` | `chore/asmdef` | ✅ |
 | 0.7 | Core: `Singleton<T>`, `StateMachine`, Event Channel SO, scene `Bootstrap` | `feature/core-framework` | ⬜ |
 
 > 🛠 **Công cụ 0.2 + 0.4:** menu **SecretMission ▸ Setup ▸ Run Phase 0 (0.2 + 0.4)** (`Assets/_Project/Scripts/Editor/Setup/Phase0ProjectSetup.cs`). Texture trong `Assets/_Project/Art/` tự áp chuẩn pixel art khi import lần đầu (`Scripts/Editor/Import/PixelArtTextureImporter.cs`).
 >
 > 🛠 **Công cụ 0.3:** menu **SecretMission ▸ Setup ▸ Install 2D Packages (0.3)** (`Assets/_Project/Scripts/Editor/Setup/Phase0PackageInstaller.cs`) — cài `2d.sprite`, `2d.animation`, `2d.tilemap`, `2d.tilemap.extras`, `2d.aseprite`, `cinemachine` qua Package Manager API (không sửa tay `manifest.json`).
+>
+> 🛠 **Công cụ 0.5:** menu **SecretMission ▸ Setup ▸ Setup Layers (0.5)** (`Assets/_Project/Scripts/Editor/Setup/Phase0LayerSetup.cs`). Tên & index layer nằm trong `Assets/_Project/Scripts/Core/GameLayers.cs` — code gameplay dùng `GameLayers.*` thay vì chuỗi/số cứng.
+>
+> 🧪 **Test 0.5 + 0.6:** `Tests/EditMode/GameLayersTests.cs` (tên/index layer, thứ tự sorting) và `Tests/PlayMode/CollisionMatrixTests.cs` (Layer Collision Matrix). Chạy qua **Window ▸ General ▸ Test Runner**. Quy ước code được ép bằng `.editorconfig` ở thư mục gốc.
 
 **✔ Definition of Done:** Mở project không lỗi, `Bootstrap` → load scene trống thành công.
 
