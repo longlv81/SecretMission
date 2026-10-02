@@ -378,11 +378,11 @@ public sealed class KillAllEnemiesCondition : IWinCondition { /* ... */ }
 ### 3.7. Assembly Definitions
 
 ```
-SecretMission.Core              (Singleton, Events, Utils, Pool)        Scripts/Core/
+SecretMission.Core              → InputSystem (Singleton, Events, Input, Pool) Scripts/Core/
 SecretMission.Gameplay          → Core, InputSystem, Cinemachine         Scripts/Gameplay/ + Scripts/Data/ (asmref)
 SecretMission.UI                → Core, UGUI, TextMeshPro, InputSystem   Scripts/UI/
 SecretMission.Editor            → Core, Gameplay, URP (Editor only)      Scripts/Editor/
-SecretMission.Tests.EditMode    → Core, Gameplay, UI (Editor only)       Tests/EditMode/
+SecretMission.Tests.EditMode    → Core, Gameplay, UI, InputSystem(+TestFramework) (Editor only) Tests/EditMode/
 SecretMission.Tests.PlayMode    → Core, Gameplay, UI                     Tests/PlayMode/
 ```
 
@@ -659,13 +659,25 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 
 | # | Nhiệm vụ | Branch gợi ý | Trạng thái |
 |---|---|---|---|
-| 1.1 | Input Reader (Input System → `InputReaderSO`) | `feature/input-reader` | ⬜ |
+| 1.1 | Input Reader (Input System → `InputReaderSO`) | `feature/input-reader` | ✅ |
 | 1.2 | Di chuyển trái/phải + ground check | `feature/player-controller` | ⬜ |
 | 1.3 | Jump, Double Jump, Coyote Time, Jump Buffer, variable height | `feature/player-jump` | ⬜ |
 | 1.4 | Dash/Roll với i-frames, cooldown | `feature/player-dash` | ⬜ |
 | 1.5 | Player FSM hoàn chỉnh + Animator (sprite placeholder) | `feature/player-fsm` | ⬜ |
 | 1.6 | Camera follow (Cinemachine) + Confiner | `feature/camera-follow` | ⬜ |
 | 1.7 | Greybox test level | `level/greybox-movement` | ⬜ |
+
+> 🎮 **Input (1.1):** `Assets/_Project/Input/InputReader_Main.asset` (`Scripts/Core/Input/InputReaderSO.cs`) là điểm đọc input **duy nhất** — Player/UI tham chiếu asset này và đăng ký event (`JumpPressed`, `DashPressed`...), không đọc `InputAction` trực tiếp. Gọi `EnableGameplayInput()` / `EnableUIInput()` để chuyển map (chỉ một map bật tại một thời điểm).
+>
+> | Action | Bàn phím | Gamepad |
+> |---|---|---|
+> | Move | WASD / Mũi tên | Left Stick / D-pad |
+> | Jump | Space | South (A) |
+> | Attack | J / Chuột trái | West (X) |
+> | Dash | Left Shift / K | East (B) / RB |
+> | Interact (giữ) | E | North (Y) |
+> | Pause | Esc | Start |
+> | UI Cancel | Esc | East (B) |
 
 **✔ DoD:** Di chuyển "đã tay" trên level greybox; mọi thông số chỉnh qua `PlayerStatsSO`.
 
