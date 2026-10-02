@@ -689,12 +689,14 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 
 | # | Nhiệm vụ | Trạng thái |
 |---|---|---|
-| 5.1 | Sprite + animation Ninja tóc trắng hoàn chỉnh (Idle, Run, Jump, Fall, Dash, Attack1–3, Hurt, Death) | ⬜ |
+| 5.1 | Sprite + animation Ninja tóc trắng hoàn chỉnh (Idle, Run, Jump, Fall, Dash, Attack1–3, Hurt, Death) | 🟨 |
 | 5.2 | Tileset Edo: Lâu đài gỗ, Rừng tre, Làng, Đền thần đạo + Rule Tiles | ⬜ |
 | 5.3 | Parallax background, Light2D cho chōchin/tōrō | ⬜ |
 | 5.4 | Sprite & animation kẻ địch | ⬜ |
 | 5.5 | Sản xuất Stage 01 → Stage 05 (xen kẽ Journey/Purge) | ⬜ |
 | 5.6 | Boss đầu tiên (Yōkai / Samurai tướng) | ⬜ |
+
+> 🎨 **5.1 — sprite sheet bản đầu (chưa có Animation Clip/Animator):** `Assets/_Project/Art/Characters/Player/Player_Ninja_<Action>.png` — mỗi animation là 1 dải ngang, frame **48×48**, nhân vật cao ~28 px, quay mặt sang **phải** (lật bằng `SpriteRenderer.flipX`), pivot ở chân `(0.5, 1/48)`. File `.meta` đã cắt sẵn frame (`Player_Ninja_Run_0…7`), PPU 16, Point, không nén. Sinh lại bằng `python3 Tools/ArtGen/player_ninja.py` (cần `pillow`; GUID cố định nên không làm mất tham chiếu). Có thêm `DoubleJump`. Artist có thể vẽ đè lên các sheet này, giữ nguyên kích thước frame.
 
 ### Phase 6 — UI / UX *(~1–2 tuần)*
 
