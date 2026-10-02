@@ -1,0 +1,744 @@
+# CLAUDE.md — SecretMission
+
+> **Kim chỉ nam kỹ thuật (Technical Specification) cho dự án SecretMission.**
+> Mọi thành viên (và AI hỗ trợ) phải đọc file này trước khi viết code, tạo asset hay mở Pull Request.
+> Khi có quyết định kiến trúc mới, cập nhật file này **trong cùng PR** với thay đổi đó.
+
+---
+
+## 📌 Mục lục
+
+0. [Thông tin kỹ thuật nhanh](#0-thông-tin-kỹ-thuật-nhanh)
+1. [Project Overview](#1-project-overview)
+2. [Git & Workflow Guidelines](#2-git--workflow-guidelines)
+3. [Architecture & Design Patterns](#3-architecture--design-patterns)
+4. [Naming Conventions & Code Style (C#)](#4-naming-conventions--code-style-c)
+5. [GameObject & Asset Structure](#5-gameobject--asset-structure)
+6. [Development Roadmap](#6-development-roadmap)
+7. [Quy tắc dành cho Claude (AI Assistant)](#7-quy-tắc-dành-cho-claude-ai-assistant)
+
+---
+
+## 0. Thông tin kỹ thuật nhanh
+
+| Hạng mục | Giá trị |
+|---|---|
+| Engine | **Unity 6** — `6000.6.0f1` |
+| Render Pipeline | **URP** `17.6.0` (cần chuyển sang **2D Renderer** — xem Phase 0) |
+| Input | **Input System** `1.20.0` (file `Assets/InputSystem_Actions.inputactions`) — **không dùng** `UnityEngine.Input` cũ |
+| Ngôn ngữ | C# (Assembly-CSharp → sẽ tách Assembly Definitions) |
+| Physics | **Physics 2D** (`Rigidbody2D`, `Collider2D`) — không dùng Physics 3D |
+| Đồ họa | 2D Pixel Art, **PPU = 16** (đề xuất, chốt ở Phase 0), Filter Mode = `Point`, Compression = `None` |
+| Camera | Pixel Perfect Camera (URP) + Cinemachine (2D follow) |
+| Version Control | **GitHub**, mô hình **Git Flow** |
+| IDE | Visual Studio / JetBrains Rider |
+| Test | Unity Test Framework `1.8.0` (EditMode + PlayMode) |
+
+> ⚠️ Thư mục gốc đang có `.plastic/` và `ignore.conf` (Unity Version Control). Dự án dùng **GitHub** làm nguồn chính — không commit song song lên Plastic để tránh lệch lịch sử.
+
+---
+
+## 1. Project Overview
+
+### 1.1. Tóm tắt
+
+**SecretMission** là game **2D Platformer kết hợp Hack & Slash** lấy bối cảnh **Nhật Bản thời kỳ Edo (1603–1868)**, đồ họa **Pixel Art cổ điển, huyền bí**. Người chơi vào vai một nhẫn giả đơn độc, vượt qua các **Màn chơi (Stages)** đầy cạm bẫy và kẻ thù để hoàn thành nhiệm vụ bí mật.
+
+### 1.2. Nhân vật chính — "Ninja tóc trắng"
+
+- **Ngoại hình:** Mái tóc trắng vuốt ngược ra sau đầy cá tính, trang phục nhẫn giả (shinobi shōzoku) màu tối, khăn che mặt.
+- **Phong cách chuyển động:** Nhanh, gọn, "thoắt ẩn thoắt hiện" — mọi animation phải có cảm giác **snappy** (ít frame anticipation, nhiều frame follow-through, có afterimage/vệt mờ khi Dash).
+- **Bộ kỹ năng:**
+
+| Hành động | Mô tả | Ghi chú thiết kế |
+|---|---|---|
+| Move | Trái/phải | Có acceleration/deceleration, không trượt "băng" |
+| Jump | Nhảy | Variable jump height (nhả nút sớm → nhảy thấp) |
+| Double Jump | Nhảy lần 2 trên không | Reset khi chạm đất/bám tường (nếu có) |
+| Dash / Roll | Lướt né | Có **i-frames** (bất tử ngắn), cooldown, tiêu Stamina |
+| Katana Combo | Chém cận chiến **3 đòn liên hoàn** | Input buffer + combo window; đòn 3 có knockback mạnh |
+
+**Game feel bắt buộc:** Coyote Time (~0.1s), Jump Buffer (~0.1s), Hit-Stop (khựng hình 0.05–0.1s khi chém trúng), Camera Shake nhẹ.
+
+### 1.3. Hai loại màn chơi (Win Conditions)
+
+| Loại | Tên | Điều kiện thắng | Ví dụ điểm kết thúc |
+|---|---|---|---|
+| **Loại 1** | **Màn hành trình** (`Journey`) | Đi từ điểm xuất phát **A** đến cổng thoát **B** | Cổng **Torii**, **Mật đạo** lâu đài |
+| **Loại 2** | **Màn thanh trừng** (`Purge`) | Tiêu diệt **toàn bộ** kẻ địch trong màn → cổng mở khóa | Cửa trượt **shōji** / cổng gỗ bị niêm phong mở ra |
+
+> Mỗi màn khai báo loại win condition qua `LevelData` (ScriptableObject), **không hard-code** trong scene.
+
+### 1.4. Quy tắc thẩm mỹ Edo (BẮT BUỘC)
+
+Mọi GameObject/Asset phải thuộc chủ đề Edo. Bảng tham chiếu khi đặt tên & thiết kế:
+
+| Khái niệm game chung | Phiên bản Edo trong SecretMission |
+|---|---|
+| Tường / nền | Lâu đài gỗ, tường đá thành (ishigaki), mái ngói kawara |
+| Đuốc / nguồn sáng | Đèn lồng giấy **chōchin**, đèn đá **tōrō** |
+| Hồi máu | Bình rượu **sake**, cơm nắm **onigiri** |
+| Hồi stamina | Trà xanh, bánh **dango** |
+| Tiền / điểm | Đồng xu **mon**, thỏi vàng **koban** |
+| Bẫy gai | Chông sắt **makibishi** |
+| Bẫy sập | Cửa sập bằng tre, sàn gỗ "nightingale floor" |
+| Checkpoint | Đền thờ nhỏ (**hokora**), bàn thờ **jizō** |
+| Cổng kết thúc | Cổng **Torii**, mật đạo |
+| Kẻ địch | Ashigaru (lính bộ), Samurai, Ronin, Ninja đối thủ, Yōkai (boss/huyền bí) |
+| UI | Họa tiết giấy washi, cuộn giấy makimono, mực sumi-e |
+
+❌ **Cấm:** vật thể hiện đại/phương Tây (súng hiện đại, bình máu đỏ kiểu RPG, rương kho báu châu Âu, đuốc kiểu trung cổ...).
+
+---
+
+## 2. Git & Workflow Guidelines
+
+### 2.1. Mô hình nhánh (Git Flow)
+
+```
+main ────●─────────────────●──────────── (release, luôn build được)
+          \               / \
+release/   \       ●─────●   \
+            \     /           \
+develop ─────●───●───●───●─────●──────── (tích hợp phát triển)
+              \     /   \   /
+feature/       ●───●     ●─●
+```
+
+| Nhánh | Mục đích | Tách từ | Merge vào |
+|---|---|---|---|
+| `main` | Bản phát hành ổn định, gắn tag version | — | — |
+| `develop` | Nhánh tích hợp chính | `main` | `release/*` |
+| `feature/<tên>` | Mỗi tính năng | `develop` | `develop` |
+| `bugfix/<tên>` | Sửa lỗi trên develop | `develop` | `develop` |
+| `release/<vX.Y.Z>` | Chuẩn bị phát hành, chỉ fix nhỏ | `develop` | `main` + `develop` |
+| `hotfix/<tên>` | Sửa gấp lỗi trên bản release | `main` | `main` + `develop` |
+
+**Quy tắc đặt tên nhánh:** `kebab-case`, tiếng Anh, ngắn gọn, mô tả đúng việc.
+
+```
+feature/player-controller
+feature/katana-combo-system
+feature/enemy-ashigaru-ai
+feature/level-purge-win-condition
+bugfix/double-jump-not-reset
+bugfix/dash-ignores-iframes
+hotfix/crash-on-load-stage-02
+release/v0.3.0
+```
+
+### 2.2. Commit Message
+
+**Định dạng:**
+
+```
+[type] scope: mô tả ngắn ở thể mệnh lệnh (≤ 72 ký tự)
+
+(Tùy chọn) Thân commit: giải thích TẠI SAO, không chỉ CÁI GÌ.
+
+(Tùy chọn) Refs: #<issue-number>
+```
+
+| Type | Khi nào dùng |
+|---|---|
+| `[feat]` | Tính năng mới |
+| `[fix]` | Sửa lỗi |
+| `[refactor]` | Cấu trúc lại code, không đổi hành vi |
+| `[docs]` | Tài liệu (bao gồm CLAUDE.md) |
+| `[art]` | Thêm/sửa sprite, animation, tileset |
+| `[audio]` | Thêm/sửa âm thanh, nhạc |
+| `[level]` | Thiết kế/chỉnh sửa màn chơi (scene, tilemap) |
+| `[perf]` | Tối ưu hiệu năng |
+| `[test]` | Thêm/sửa test |
+| `[chore]` | Cấu hình, package, `.gitignore`, build settings |
+
+**Ví dụ:**
+
+```
+[feat] player: add 3-hit katana combo with input buffer
+[fix] player: reset double jump when landing on one-way platform
+[refactor] enemy: move ashigaru logic into state classes
+[level] stage02: add makibishi traps near castle gate
+[docs] claude: update roadmap phase 2 status
+```
+
+### 2.3. Quy trình làm việc
+
+1. `git checkout develop && git pull`
+2. `git checkout -b feature/<tên>`
+3. Commit nhỏ, thường xuyên; mỗi commit **phải compile được**.
+4. Push và mở **Pull Request vào `develop`**.
+5. PR checklist:
+   - [ ] Không có lỗi/warning mới trong Console
+   - [ ] Không commit `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `*.csproj`, `*.sln*`
+   - [ ] Mọi asset mới đều có file `.meta` đi kèm
+   - [ ] Asset tuân thủ chủ đề Edo (Mục 1.4)
+   - [ ] Đã test trong Play Mode
+6. Squash & Merge, xóa nhánh feature.
+
+### 2.4. Lưu ý Git riêng cho Unity
+
+- **Asset Serialization = Force Text**, **Version Control Mode = Visible Meta Files** (Project Settings → Editor).
+- Dùng **Git LFS** cho file nhị phân lớn: `*.png`, `*.psd`, `*.aseprite`, `*.wav`, `*.ogg`, `*.mp3`, `*.ttf`.
+- **Tránh 2 người cùng sửa 1 scene.** Chia nhỏ nội dung thành Prefab; nếu bắt buộc, báo trước trên kênh team.
+- Cấu hình **UnityYAMLMerge** (Smart Merge) cho `.unity`, `.prefab`, `.asset`.
+
+---
+
+## 3. Architecture & Design Patterns
+
+### 3.1. Sơ đồ kiến trúc tổng thể
+
+```
+┌─────────────────────────── Core / Services (Persistent) ───────────────────────────┐
+│ GameManager  SceneLoader  AudioManager  SaveManager  InputReader(SO)  PoolManager  │
+└─────────────────────────────────────────────────────────────────────────────────────┘
+          │ (Events / Event Channels)                 ▲
+          ▼                                           │
+┌──── Gameplay ────┐   ┌──── Level ─────┐   ┌──── UI ──────┐
+│ Player (FSM)     │   │ LevelManager   │   │ HUD (HP/STA) │
+│ Enemy  (FSM)     │◄─►│ WinCondition   │──►│ Pause/Menu   │
+│ Combat (Hit/Hurt)│   │ Spawner/Gate   │   │ Stage Result │
+└──────────────────┘   └────────────────┘   └──────────────┘
+          ▲                    ▲
+          └──── Data (ScriptableObjects): PlayerStats, EnemyData, LevelData, ItemData
+```
+
+**Nguyên tắc vàng:**
+- **Gameplay không tham chiếu trực tiếp UI.** UI lắng nghe sự kiện.
+- **Dữ liệu cân bằng (máu, sát thương, tốc độ) nằm trong ScriptableObject**, không hard-code.
+- **Composition over Inheritance:** ưu tiên ghép Component nhỏ (`Health`, `Hurtbox`, `Hitbox`, `Mover2D`) thay vì cây kế thừa sâu.
+
+### 3.2. Singleton — Manager toàn cục
+
+Dùng cho: `GameManager`, `AudioManager`, `SceneLoader`, `SaveManager`, `PoolManager`.
+
+```csharp
+public abstract class Singleton<T> : MonoBehaviour where T : MonoBehaviour
+{
+    public static T Instance { get; private set; }
+
+    protected virtual void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this as T;
+        DontDestroyOnLoad(gameObject);
+    }
+}
+
+public sealed class AudioManager : Singleton<AudioManager> { /* ... */ }
+```
+
+**Giới hạn:** Chỉ Manager hệ thống mới là Singleton. **Không** biến `Player`, `LevelManager`, `Enemy` thành Singleton. Các Manager được khởi tạo từ scene `Bootstrap` (xem Mục 5).
+
+### 3.3. State Pattern — FSM cho Player & Enemy
+
+```csharp
+public interface IState
+{
+    void Enter();
+    void Tick(float deltaTime);       // Update
+    void FixedTick(float deltaTime);  // FixedUpdate (physics)
+    void Exit();
+}
+
+public sealed class StateMachine
+{
+    public IState CurrentState { get; private set; }
+
+    public void ChangeState(IState newState)
+    {
+        if (newState == CurrentState) return;
+        CurrentState?.Exit();
+        CurrentState = newState;
+        CurrentState.Enter();
+    }
+
+    public void Tick(float dt) => CurrentState?.Tick(dt);
+    public void FixedTick(float dt) => CurrentState?.FixedTick(dt);
+}
+```
+
+**Player states:**
+
+```
+Idle ⇄ Run ─► Jump ─► Fall ─► (Land) ─► Idle
+  │     │      │  └─► DoubleJump ─► Fall
+  │     └──────┴──► Dash (i-frames) ─► Idle/Fall
+  └─► Attack1 ─► Attack2 ─► Attack3 ─► Idle   (combo window + input buffer)
+Any ─► Hurt (knockback) ─► Idle/Fall
+Any ─► Dead
+```
+
+**Enemy states (ví dụ Ashigaru):** `Patrol → Chase → Telegraph (báo hiệu đòn) → Attack → Cooldown → Chase`, `Hurt`, `Dead`.
+
+> Animator **chỉ phát animation**; logic chuyển trạng thái nằm trong code FSM. Không dùng transition logic phức tạp trong Animator Controller.
+
+### 3.4. Observer Pattern — UI ↔ Health ↔ Stamina
+
+Hai lớp sự kiện:
+
+**(a) C# event cục bộ** — giữa các component trên cùng đối tượng:
+
+```csharp
+public sealed class Health : MonoBehaviour, IDamageable
+{
+    [SerializeField] private int _maxHealth = 5;
+    private int _currentHealth;
+
+    public event Action<int, int> HealthChanged; // (current, max)
+    public event Action Died;
+
+    public void TakeDamage(DamageInfo info)
+    {
+        if (_currentHealth <= 0) return;
+        _currentHealth = Mathf.Max(0, _currentHealth - info.Amount);
+        HealthChanged?.Invoke(_currentHealth, _maxHealth);
+        if (_currentHealth == 0) Died?.Invoke();
+    }
+}
+```
+
+**(b) ScriptableObject Event Channel** — giao tiếp xuyên hệ thống (Player → HUD, Enemy → LevelManager):
+
+```csharp
+[CreateAssetMenu(menuName = "SecretMission/Events/Int Int Event Channel")]
+public sealed class IntIntEventChannelSO : ScriptableObject
+{
+    public event Action<int, int> Raised;
+    public void Raise(int a, int b) => Raised?.Invoke(a, b);
+}
+```
+
+Ví dụ kênh: `OnPlayerHealthChanged`, `OnPlayerStaminaChanged`, `OnEnemyKilled`, `OnLevelCompleted`, `OnPlayerDied`.
+
+**Quy tắc:** Luôn **đăng ký trong `OnEnable`** và **hủy trong `OnDisable`** để tránh memory leak / null reference.
+
+### 3.5. Các pattern bổ trợ
+
+| Pattern | Áp dụng cho | Lý do |
+|---|---|---|
+| **Strategy** | `IWinCondition` → `ReachExitCondition`, `KillAllEnemiesCondition` | Thêm loại màn mới mà không sửa `LevelManager` |
+| **Object Pool** | Hiệu ứng chém, shuriken, hạt máu/bụi, số sát thương | Tránh `Instantiate/Destroy` gây GC spike |
+| **Command / Input Buffer** | Combo Katana, Jump Buffer | Ghi nhận input trước vài frame cho game feel mượt |
+| **ScriptableObject Data** | `PlayerStatsSO`, `EnemyDataSO`, `LevelDataSO`, `ItemDataSO` | Designer chỉnh số liệu mà không động vào code |
+| **Factory** | `EnemySpawner` tạo kẻ địch theo `EnemyDataSO` | Tách việc tạo đối tượng khỏi logic màn |
+| **Service Locator** (tùy chọn) | Thay Singleton khi cần mock trong test | Dễ viết Unit Test |
+
+**Win Condition (Strategy) mẫu:**
+
+```csharp
+public interface IWinCondition
+{
+    event Action Completed;
+    void Initialize(LevelContext context);
+    void Dispose();
+}
+
+// Loại 1: Journey — Player chạm trigger ExitGate (Torii)
+public sealed class ReachExitCondition : IWinCondition { /* ... */ }
+
+// Loại 2: Purge — đếm OnEnemyKilled, mở khóa ExitGate khi = 0
+public sealed class KillAllEnemiesCondition : IWinCondition { /* ... */ }
+```
+
+### 3.6. Hệ thống chiến đấu (Hitbox / Hurtbox)
+
+- `Hitbox` (Collider2D, `isTrigger`) — bật/tắt theo **Animation Event** trong frame chém.
+- `Hurtbox` — nhận va chạm, chuyển tới `IDamageable`.
+- `DamageInfo` struct: `Amount`, `KnockbackDirection`, `KnockbackForce`, `Source`.
+- Mỗi lần vung kiếm chỉ gây sát thương **1 lần / mục tiêu** (dùng `HashSet` reset khi bắt đầu đòn).
+- **Physics Layers:** `Player`, `Enemy`, `PlayerHitbox`, `EnemyHitbox`, `Ground`, `OneWayPlatform`, `Trap`, `Interactable`. Cấu hình Layer Collision Matrix để `PlayerHitbox` chỉ chạm `Enemy`, v.v.
+
+### 3.7. Assembly Definitions
+
+```
+SecretMission.Core       (Singleton, Events, Utils, Pool)
+SecretMission.Gameplay   → Core
+SecretMission.UI         → Core
+SecretMission.Editor     → Core, Gameplay (Editor only)
+SecretMission.Tests      → Core, Gameplay
+```
+
+Giảm thời gian compile và ngăn phụ thuộc vòng (UI không được tham chiếu ngược Gameplay chi tiết — chỉ qua Event Channel).
+
+---
+
+## 4. Naming Conventions & Code Style (C#)
+
+### 4.1. Bảng quy tắc đặt tên
+
+| Thành phần | Quy tắc | Ví dụ |
+|---|---|---|
+| Namespace | `PascalCase`, gốc `SecretMission` | `SecretMission.Gameplay.Player` |
+| Class / Struct | `PascalCase` (danh từ) | `PlayerController`, `DamageInfo` |
+| Interface | `I` + `PascalCase` | `IDamageable`, `IState`, `IWinCondition` |
+| Enum | `PascalCase` (số ít), giá trị `PascalCase` | `LevelType.Journey`, `LevelType.Purge` |
+| Method | `PascalCase` (động từ) | `TakeDamage()`, `PerformDash()` |
+| Property | `PascalCase` | `IsGrounded`, `CurrentHealth` |
+| Event / Action | `PascalCase`, thì quá khứ hoặc `On...` cho kênh SO | `HealthChanged`, `Died`, `OnEnemyKilled` |
+| Field private / protected | **`_camelCase`** | `_moveSpeed`, `_rigidbody` |
+| Field `[SerializeField] private` | **`_camelCase`** | `[SerializeField] private float _jumpForce;` |
+| Field public (hạn chế dùng) | `PascalCase` | `MaxCombo` |
+| Hằng số `const` | `PascalCase` | `const int MaxComboCount = 3;` |
+| `static readonly` | `PascalCase` | `static readonly int SpeedHash = Animator.StringToHash("Speed");` |
+| Biến cục bộ / tham số | `camelCase` | `moveInput`, `deltaTime` |
+| Boolean | Tiền tố `is/has/can/should` | `_isDashing`, `CanDoubleJump` |
+| ScriptableObject class | Hậu tố `SO` | `PlayerStatsSO`, `LevelDataSO` |
+
+> **Quyết định của dự án:** dùng tiền tố **`_`** (gạch dưới) cho mọi field private — **không dùng `m_`**. Giữ thống nhất toàn bộ codebase.
+
+### 4.2. Đặt tên file & asset
+
+| Loại | Quy tắc | Ví dụ |
+|---|---|---|
+| Script | Trùng tên class, 1 class public / file | `PlayerController.cs` |
+| Prefab | `PascalCase` | `Player.prefab`, `Enemy_Ashigaru.prefab` |
+| Sprite / Sheet | `Category_Name_Action` | `Player_Ninja_Run.png`, `Prop_Chochin.png` |
+| Animation Clip | `Entity_Action` | `Player_Attack1.anim`, `Ashigaru_Walk.anim` |
+| Animator Controller | `Entity_AC` | `Player_AC.controller` |
+| ScriptableObject asset | `Type_Name` | `EnemyData_Ashigaru.asset`, `Level_Stage01.asset` |
+| Scene | `Stage_XX_TênNgắn` | `Stage_01_CastleGate.unity` |
+| Audio | `SFX_` / `BGM_` / `AMB_` | `SFX_Katana_Swing01.wav`, `BGM_Stage01_Shamisen.ogg` |
+| Tilemap Palette | `Palette_Theme` | `Palette_EdoCastle` |
+
+### 4.3. Thứ tự thành phần trong class
+
+```csharp
+namespace SecretMission.Gameplay.Player
+{
+    [RequireComponent(typeof(Rigidbody2D))]
+    public sealed class PlayerController : MonoBehaviour
+    {
+        // 1. Constants & static readonly
+        private static readonly int SpeedHash = Animator.StringToHash("Speed");
+
+        // 2. Serialized fields (nhóm bằng [Header])
+        [Header("Data")]
+        [SerializeField] private PlayerStatsSO _stats;
+
+        [Header("References")]
+        [SerializeField] private InputReaderSO _input;
+
+        // 3. Private fields
+        private Rigidbody2D _rigidbody;
+        private StateMachine _stateMachine;
+
+        // 4. Properties
+        public bool IsGrounded { get; private set; }
+
+        // 5. Events
+        public event Action Landed;
+
+        // 6. Unity lifecycle (Awake → OnEnable → Start → Update → FixedUpdate → OnDisable → OnDestroy)
+        private void Awake() => _rigidbody = GetComponent<Rigidbody2D>();
+
+        // 7. Public methods
+        // 8. Private methods
+    }
+}
+```
+
+### 4.4. Quy tắc code style
+
+- **Indent 4 spaces**, dấu ngoặc `{` xuống dòng (Allman style). Thêm `.editorconfig` ở Phase 0.
+- Luôn ghi rõ access modifier (`private`, `public`...).
+- Dùng `[SerializeField] private` thay vì `public` field để hiển thị trong Inspector.
+- Đánh dấu `sealed` cho class không cần kế thừa.
+- **Cache** mọi `GetComponent`, `Camera.main`, `Animator.StringToHash` trong `Awake`.
+- Không gọi `GetComponent`, `Find`, `FindObjectOfType`, LINQ, cấp phát `new` trong `Update`.
+- Vật lý trong `FixedUpdate`; đọc input & animation trong `Update`.
+- Dùng `CompareTag()` thay vì `tag ==`.
+- Không dùng magic number — đưa vào `ScriptableObject` hoặc `const`.
+- Comment giải thích **tại sao**; dùng `/// <summary>` cho API public.
+- Code (tên biến, class) viết **tiếng Anh**; comment có thể tiếng Việt.
+- Debug log bọc trong `#if UNITY_EDITOR` hoặc dùng wrapper `GameLog` có thể tắt khi build.
+
+---
+
+## 5. GameObject & Asset Structure
+
+### 5.1. Cấu trúc thư mục `Assets/`
+
+```
+Assets/
+├── _Project/                       # Toàn bộ nội dung của SecretMission (dấu _ để nổi lên đầu)
+│   ├── Art/
+│   │   ├── Characters/
+│   │   │   ├── Player/             # Ninja tóc trắng: sprite sheet, animation
+│   │   │   └── Enemies/            # Ashigaru, Samurai, Ronin, Yokai...
+│   │   ├── Environment/
+│   │   │   ├── Tilesets/           # EdoCastle, BambooForest, Village, Shrine
+│   │   │   ├── Props/              # Chochin, Toro, Torii, thùng sake...
+│   │   │   └── Backgrounds/        # Parallax: núi Fuji, mây, trăng, rừng tre
+│   │   ├── VFX/                    # Vệt chém, bụi, máu, lá rơi, hoa anh đào
+│   │   └── UI/                     # Khung giấy washi, icon, font pixel
+│   ├── Animations/
+│   │   ├── Player/
+│   │   └── Enemies/
+│   ├── Audio/
+│   │   ├── BGM/                    # Shamisen, shakuhachi, taiko
+│   │   ├── SFX/
+│   │   ├── Ambience/
+│   │   └── Mixers/
+│   ├── Data/                       # ScriptableObject assets
+│   │   ├── Player/
+│   │   ├── Enemies/
+│   │   ├── Items/
+│   │   ├── Levels/
+│   │   └── Events/                 # Event Channel assets
+│   ├── Input/                      # InputSystem_Actions (di chuyển vào đây)
+│   ├── Materials/
+│   ├── Prefabs/
+│   │   ├── Player/
+│   │   ├── Enemies/
+│   │   ├── Environment/            # Gates, Platforms, Breakables
+│   │   ├── Traps/                  # Makibishi, BambooTrapdoor, SwingingLog
+│   │   ├── Items/                  # Sake, Onigiri, Koban
+│   │   ├── VFX/
+│   │   ├── UI/
+│   │   └── Systems/                # Managers, LevelRoot template
+│   ├── Scenes/
+│   │   ├── Bootstrap.unity         # Scene khởi tạo Managers (build index 0)
+│   │   ├── MainMenu.unity
+│   │   ├── Stages/                 # Stage_01_..., Stage_02_...
+│   │   └── _Sandbox/               # Scene thử nghiệm cá nhân (không đưa vào build)
+│   ├── Scripts/
+│   │   ├── Core/                   # Singleton, Events, StateMachine, Pool, Utils
+│   │   ├── Gameplay/
+│   │   │   ├── Player/
+│   │   │   │   └── States/
+│   │   │   ├── Enemies/
+│   │   │   │   └── States/
+│   │   │   ├── Combat/             # Health, Hitbox, Hurtbox, DamageInfo
+│   │   │   ├── Items/
+│   │   │   ├── Traps/
+│   │   │   └── Level/              # LevelManager, WinConditions, ExitGate, Checkpoint
+│   │   ├── UI/
+│   │   ├── Data/                   # Định nghĩa class ScriptableObject
+│   │   └── Editor/
+│   ├── Settings/                   # URP 2D Renderer, Volume Profiles
+│   └── Tests/
+│       ├── EditMode/
+│       └── PlayMode/
+├── Plugins/                        # Thư viện bên thứ 3
+└── ThirdParty/                     # Asset Store packs (giữ nguyên, không sửa trực tiếp)
+```
+
+> Thư mục mẫu `Assets/TutorialInfo/`, `Assets/Readme.asset`, `Assets/Scenes/SampleScene.unity` sẽ được **xóa** ở Phase 0.
+
+### 5.2. Hierarchy chuẩn của một Stage (Edo)
+
+Dùng GameObject rỗng làm **separator** (`--- TÊN ---`, Transform reset về 0, không có component).
+
+```
+Stage_01_CastleGate
+├── --- SYSTEMS ---
+│   ├── LevelManager            (LevelDataSO: Type = Journey/Purge)
+│   ├── CameraRig
+│   │   ├── Main Camera         (Pixel Perfect Camera, CinemachineBrain)
+│   │   └── CM_FollowPlayer     (Cinemachine + Confiner2D)
+│   ├── EventSystem
+│   └── GlobalLight2D
+├── --- ENVIRONMENT ---
+│   ├── Grid
+│   │   ├── Tilemap_Background      (Sorting: Background)
+│   │   ├── Tilemap_Ground          (Collider: TilemapCollider2D + Composite)
+│   │   ├── Tilemap_OneWayPlatform  (Platform Effector 2D)
+│   │   └── Tilemap_Foreground      (Sorting: Foreground)
+│   ├── Parallax
+│   │   ├── BG_Sky_Moon
+│   │   ├── BG_Mountains
+│   │   └── BG_CastleSilhouette
+│   ├── Props
+│   │   ├── Chochin_01 (Light2D)
+│   │   └── Toro_01
+│   └── Bounds                  (CameraConfiner, KillZone)
+├── --- ENTITIES ---
+│   ├── PlayerSpawn             (điểm A)
+│   ├── Player                  (Prefab, spawn tại PlayerSpawn)
+│   ├── Enemies
+│   │   ├── Enemy_Ashigaru_01
+│   │   └── Enemy_Samurai_01
+│   ├── Traps
+│   │   ├── Trap_Makibishi_01
+│   │   └── Trap_BambooTrapdoor_01
+│   ├── Items
+│   │   ├── Item_Onigiri_01
+│   │   └── Item_Sake_01
+│   ├── Checkpoints
+│   │   └── Checkpoint_Hokora_01
+│   └── ExitGate_Torii          (điểm B; khóa ở màn Purge)
+├── --- UI ---
+│   ├── HUD_Canvas              (HP, Stamina, Combo)
+│   ├── PauseMenu_Canvas
+│   └── StageResult_Canvas
+└── --- AUDIO ---
+    ├── BGM_Source
+    └── Ambience_Source         (gió, côn trùng, tiếng chuông đền)
+```
+
+### 5.3. Sorting Layers (từ sau ra trước)
+
+`Background` → `Midground` → `Props` → `Enemies` → `Player` → `VFX` → `Foreground` → `UI`
+
+### 5.4. Tiêu chuẩn Pixel Art
+
+| Thiết lập | Giá trị |
+|---|---|
+| Pixels Per Unit | **16** (thống nhất cho mọi sprite) |
+| Filter Mode | `Point (no filter)` |
+| Compression | `None` |
+| Sprite Mode | `Multiple` cho sprite sheet |
+| Pivot | `Bottom Center` cho nhân vật, đối tượng đứng |
+| Reference Resolution | `480 × 270` (đề xuất, scale ×4 lên 1920×1080) |
+| Sprite Atlas | Gộp theo nhóm: `Atlas_Player`, `Atlas_Enemies`, `Atlas_EdoCastle`, `Atlas_UI` |
+
+---
+
+## 6. Development Roadmap
+
+Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
+
+### Phase 0 — Project Setup & Foundation *(~1 tuần)*
+
+| # | Nhiệm vụ | Branch gợi ý | Trạng thái |
+|---|---|---|---|
+| 0.1 | Thiết lập Git Flow (`main`, `develop`), `.gitignore`, `.gitattributes`, Git LFS | `chore/git-setup` | ⬜ |
+| 0.2 | Xóa template mẫu (TutorialInfo, SampleScene), dựng cấu trúc `Assets/_Project/` | `chore/folder-structure` | ✅ |
+| 0.3 | Cài package 2D: `2d.sprite`, `2d.animation`, `2d.tilemap.extras`, `2d.aseprite` (nếu dùng), `cinemachine` | `chore/2d-packages` | ⬜ |
+| 0.4 | Chuyển URP sang **2D Renderer**, cấu hình Pixel Perfect Camera, PPU = 16 | `chore/urp-2d-renderer` | ✅ |
+| 0.5 | Thiết lập Physics Layers, Sorting Layers, Layer Collision Matrix | `chore/layers` | ⬜ |
+| 0.6 | Tạo Assembly Definitions, `.editorconfig` | `chore/asmdef` | ⬜ |
+| 0.7 | Core: `Singleton<T>`, `StateMachine`, Event Channel SO, scene `Bootstrap` | `feature/core-framework` | ⬜ |
+
+> 🛠 **Công cụ 0.2 + 0.4:** menu **SecretMission ▸ Setup ▸ Run Phase 0 (0.2 + 0.4)** (`Assets/_Project/Scripts/Editor/Setup/Phase0ProjectSetup.cs`). Texture trong `Assets/_Project/Art/` tự áp chuẩn pixel art khi import lần đầu (`Scripts/Editor/Import/PixelArtTextureImporter.cs`).
+
+**✔ Definition of Done:** Mở project không lỗi, `Bootstrap` → load scene trống thành công.
+
+### Phase 1 — Core Mechanics: Player *(~2 tuần)*
+
+| # | Nhiệm vụ | Branch gợi ý | Trạng thái |
+|---|---|---|---|
+| 1.1 | Input Reader (Input System → `InputReaderSO`) | `feature/input-reader` | ⬜ |
+| 1.2 | Di chuyển trái/phải + ground check | `feature/player-controller` | ⬜ |
+| 1.3 | Jump, Double Jump, Coyote Time, Jump Buffer, variable height | `feature/player-jump` | ⬜ |
+| 1.4 | Dash/Roll với i-frames, cooldown | `feature/player-dash` | ⬜ |
+| 1.5 | Player FSM hoàn chỉnh + Animator (sprite placeholder) | `feature/player-fsm` | ⬜ |
+| 1.6 | Camera follow (Cinemachine) + Confiner | `feature/camera-follow` | ⬜ |
+| 1.7 | Greybox test level | `level/greybox-movement` | ⬜ |
+
+**✔ DoD:** Di chuyển "đã tay" trên level greybox; mọi thông số chỉnh qua `PlayerStatsSO`.
+
+### Phase 2 — Combat System *(~2 tuần)*
+
+| # | Nhiệm vụ | Branch gợi ý | Trạng thái |
+|---|---|---|---|
+| 2.1 | `Health`, `IDamageable`, `Hitbox`/`Hurtbox`, `DamageInfo` | `feature/combat-core` | ⬜ |
+| 2.2 | Katana Combo 3 đòn + input buffer + combo window | `feature/katana-combo-system` | ⬜ |
+| 2.3 | Hit-Stop, Knockback, Camera Shake, flash trắng khi trúng đòn | `feature/combat-feel` | ⬜ |
+| 2.4 | Stamina (tiêu hao khi Dash) | `feature/player-stamina` | ⬜ |
+| 2.5 | Player Hurt / Death / Respawn tại Checkpoint | `feature/player-death-respawn` | ⬜ |
+
+**✔ DoD:** Có thể chém hình nộm (training dummy — bù nhìn rơm Edo) với cảm giác lực rõ ràng.
+
+### Phase 3 — Enemies & AI *(~2–3 tuần)*
+
+| # | Nhiệm vụ | Branch gợi ý | Trạng thái |
+|---|---|---|---|
+| 3.1 | Enemy base + FSM + `EnemyDataSO` | `feature/enemy-base` | ⬜ |
+| 3.2 | **Ashigaru** (lính giáo — tuần tra, đâm thẳng) | `feature/enemy-ashigaru-ai` | ⬜ |
+| 3.3 | **Samurai** (đỡ đòn, chém mạnh có báo hiệu) | `feature/enemy-samurai-ai` | ⬜ |
+| 3.4 | **Ninja đối thủ** (ném shuriken tầm xa) + Object Pool | `feature/enemy-ninja-ranged` | ⬜ |
+| 3.5 | Spawner + Factory | `feature/enemy-spawner` | ⬜ |
+
+**✔ DoD:** 3 loại địch có hành vi khác biệt, đọc được ý đồ (telegraph rõ ràng).
+
+### Phase 4 — Level Systems & Win Conditions *(~2 tuần)*
+
+| # | Nhiệm vụ | Branch gợi ý | Trạng thái |
+|---|---|---|---|
+| 4.1 | `LevelManager` + `LevelDataSO` + `IWinCondition` | `feature/level-manager` | ⬜ |
+| 4.2 | **Loại 1 — Journey:** `ReachExitCondition` + Cổng Torii | `feature/level-journey-win-condition` | ⬜ |
+| 4.3 | **Loại 2 — Purge:** `KillAllEnemiesCondition` + cổng khóa/mở | `feature/level-purge-win-condition` | ⬜ |
+| 4.4 | Bẫy: Makibishi, cửa sập tre, khúc gỗ lắc | `feature/traps` | ⬜ |
+| 4.5 | Vật phẩm: Onigiri, Sake, Koban | `feature/items-pickups` | ⬜ |
+| 4.6 | Checkpoint (Hokora), Scene Loader + màn hình chuyển cảnh | `feature/checkpoint-scene-loader` | ⬜ |
+
+**✔ DoD:** Chơi trọn vẹn 1 màn Journey + 1 màn Purge từ đầu đến khi qua màn.
+
+### Phase 5 — Art Integration & Level Production *(~3–4 tuần)*
+
+| # | Nhiệm vụ | Trạng thái |
+|---|---|---|
+| 5.1 | Sprite + animation Ninja tóc trắng hoàn chỉnh (Idle, Run, Jump, Fall, Dash, Attack1–3, Hurt, Death) | ⬜ |
+| 5.2 | Tileset Edo: Lâu đài gỗ, Rừng tre, Làng, Đền thần đạo + Rule Tiles | ⬜ |
+| 5.3 | Parallax background, Light2D cho chōchin/tōrō | ⬜ |
+| 5.4 | Sprite & animation kẻ địch | ⬜ |
+| 5.5 | Sản xuất Stage 01 → Stage 05 (xen kẽ Journey/Purge) | ⬜ |
+| 5.6 | Boss đầu tiên (Yōkai / Samurai tướng) | ⬜ |
+
+### Phase 6 — UI / UX *(~1–2 tuần)*
+
+| # | Nhiệm vụ | Trạng thái |
+|---|---|---|
+| 6.1 | HUD: thanh HP (biểu tượng), Stamina, đếm địch còn lại (màn Purge) | ⬜ |
+| 6.2 | Main Menu, Pause Menu, Settings (âm lượng, phím) | ⬜ |
+| 6.3 | Màn hình Stage Select, Stage Clear / Game Over | ⬜ |
+| 6.4 | Save/Load tiến trình (JSON) | ⬜ |
+| 6.5 | Hỗ trợ Gamepad + rebind phím | ⬜ |
+
+### Phase 7 — Audio *(~1 tuần)*
+
+| # | Nhiệm vụ | Trạng thái |
+|---|---|---|
+| 7.1 | `AudioManager` + Audio Mixer (Master/BGM/SFX/Ambience) | ⬜ |
+| 7.2 | SFX: chém katana, bước chân trên gỗ, dash, trúng đòn, nhặt đồ | ⬜ |
+| 7.3 | BGM phong cách Nhật truyền thống (shamisen, shakuhachi, taiko) | ⬜ |
+| 7.4 | Ambience theo màn (gió rừng tre, tiếng ve, chuông đền) | ⬜ |
+
+### Phase 8 — Polish, Optimization & Release *(~2 tuần)*
+
+| # | Nhiệm vụ | Trạng thái |
+|---|---|---|
+| 8.1 | Juice: particle hoa anh đào, lá rơi, afterimage khi dash, screen transition mực sumi-e | ⬜ |
+| 8.2 | Cân bằng độ khó, playtest, sửa lỗi | ⬜ |
+| 8.3 | Tối ưu: Sprite Atlas, Object Pool, Profiler (GC alloc = 0 trong gameplay loop) | ⬜ |
+| 8.4 | Build PC (Windows), kiểm thử trên máy cấu hình thấp | ⬜ |
+| 8.5 | `release/v1.0.0` → merge `main`, gắn tag | ⬜ |
+
+### Mốc phiên bản (Milestones)
+
+| Version | Nội dung | Kết thúc Phase |
+|---|---|---|
+| `v0.1.0` | Prototype di chuyển | Phase 1 |
+| `v0.2.0` | Prototype chiến đấu | Phase 2–3 |
+| `v0.3.0` | **Vertical Slice** — 2 màn chơi đầy đủ cơ chế | Phase 4 |
+| `v0.5.0` | Alpha — đủ nội dung, art hoàn chỉnh | Phase 5–6 |
+| `v0.9.0` | Beta — có âm thanh, đã polish | Phase 7 |
+| `v1.0.0` | Release | Phase 8 |
+
+---
+
+## 7. Quy tắc dành cho Claude (AI Assistant)
+
+Khi hỗ trợ dự án này, Claude phải:
+
+1. **Tuân thủ toàn bộ quy ước** trong file này (đặt tên `_camelCase`, namespace `SecretMission.*`, thư mục `Assets/_Project/`).
+2. **Dùng Input System mới**, Physics 2D, URP 2D — không sinh code dùng `Input.GetKey`, `Rigidbody` (3D) hay Built-in pipeline.
+3. **Giữ chủ đề Edo** khi đặt tên GameObject, prefab, item, kẻ địch, text UI (Mục 1.4).
+4. **Không hard-code** chỉ số gameplay — đưa vào ScriptableObject.
+5. **Gameplay không tham chiếu trực tiếp UI** — dùng event/Event Channel.
+6. Khi tạo script mới: đặt đúng thư mục + đúng Assembly Definition, ghi chú vị trí file.
+7. Đề xuất tên nhánh và commit message theo chuẩn Mục 2 khi hoàn thành một tác vụ.
+8. **Cập nhật trạng thái Roadmap** (⬜ → 🟨 → ✅) trong file này khi một nhiệm vụ hoàn thành.
+9. Không sửa file trong `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `ThirdParty/`.
+10. Trả lời, giải thích bằng **tiếng Việt**; code & tên định danh bằng **tiếng Anh**.
+
+---
+
+*Phiên bản tài liệu: 1.0 — Ngày tạo: 02/10/2026 — Unity 6000.6.0f1*
