@@ -46,7 +46,7 @@
 
 ### 1.2. Nhân vật chính — "Ninja tóc trắng"
 
-- **Ngoại hình:** Mái tóc trắng vuốt ngược ra sau đầy cá tính, trang phục nhẫn giả (shinobi shōzoku) màu tối, khăn che mặt.
+- **Ngoại hình:** Mái tóc trắng vuốt ngược ra sau đầy cá tính, trang phục nhẫn giả (shinobi shōzoku) màu chàm đêm, khăn đỏ thẫm che mặt với 2 đuôi khăn bay theo chuyển động. **Katana đeo bên hông** (saya sơn mài đen, tsuba vàng), cùng đồ nghề nhẫn giả: shuriken trên obi, kunai giắt đùi, cuộn mật lệnh makimono sau lưng, giáp tay tekko. Chi tiết: `Docs/Characters/Player_Ninja.md`.
 - **Phong cách chuyển động:** Nhanh, gọn, "thoắt ẩn thoắt hiện" — mọi animation phải có cảm giác **snappy** (ít frame anticipation, nhiều frame follow-through, có afterimage/vệt mờ khi Dash).
 - **Bộ kỹ năng:**
 
@@ -56,7 +56,7 @@
 | Jump | Nhảy | Variable jump height (nhả nút sớm → nhảy thấp) |
 | Double Jump | Nhảy lần 2 trên không | Reset khi chạm đất/bám tường (nếu có) |
 | Dash / Roll | Lướt né | Có **i-frames** (bất tử ngắn), cooldown, tiêu Stamina |
-| Katana Combo | Chém cận chiến **3 đòn liên hoàn** | Input buffer + combo window; đòn 3 có knockback mạnh |
+| Katana Combo "Gekka" | Chém cận chiến **5 đòn liên hoàn**: Kesa-giri ↘ · Kiri-age ↗ · Yoko-ichimonji ↔ (2 hit) · Kabuto-wari ↓ · **Senkō Rengiri** (lướt xuyên địch, nhiều vệt chém) | Input buffer + combo window; số liệu trong `KatanaComboSO`; đòn 5 có i-frames + lướt tới để giành lợi thế vị trí |
 
 **Game feel bắt buộc:** Coyote Time (~0.1s), Jump Buffer (~0.1s), Hit-Stop (khựng hình 0.05–0.1s khi chém trúng), Camera Shake nhẹ.
 
@@ -269,7 +269,8 @@ public sealed class StateMachine
 Idle ⇄ Run ─► Jump ─► Fall ─► (Land) ─► Idle
   │     │      │  └─► DoubleJump ─► Fall
   │     └──────┴──► Dash (i-frames) ─► Idle/Fall
-  └─► Attack1 ─► Attack2 ─► Attack3 ─► Idle   (combo window + input buffer)
+  └─► Attack1 ─► Attack2 ─► Attack3 ─► Attack4 ─► Attack5 ─► Idle   (combo window + input buffer)
+                 └── hết combo window ở đòn 1–4 ─► Sheathe ─► Idle
 Any ─► Hurt (knockback) ─► Idle/Fall
 Any ─► Dead
 ```
@@ -630,6 +631,8 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 
 > 🛠 **Công cụ 0.2 + 0.4:** menu **SecretMission ▸ Setup ▸ Run Phase 0 (0.2 + 0.4)** (`Assets/_Project/Scripts/Editor/Setup/Phase0ProjectSetup.cs`). Texture trong `Assets/_Project/Art/` tự áp chuẩn pixel art khi import lần đầu (`Scripts/Editor/Import/PixelArtTextureImporter.cs`).
 >
+> 🛠 **Art nhân vật chính:** sprite sinh bằng `Tools/ArtGen/ninja_sprites.py` (Python + Pillow, procedural) → menu **SecretMission ▸ Art ▸ Build Player Animations** (`Assets/_Project/Scripts/Editor/Art/PlayerAnimationBuilder.cs`) tạo clip + `Player_AC`. Timing & Animation Event nằm trong `Player_Ninja_Animations.json`.
+>
 > 🛠 **Công cụ 0.5:** menu **SecretMission ▸ Setup ▸ Setup Layers (0.5)** (`Assets/_Project/Scripts/Editor/Setup/Phase0LayerSetup.cs`). Tên & index layer nằm trong `Assets/_Project/Scripts/Core/GameLayers.cs` — code gameplay dùng `GameLayers.*` thay vì chuỗi/số cứng.
 
 **✔ Definition of Done:** Mở project không lỗi, `Bootstrap` → load scene trống thành công.
@@ -653,7 +656,7 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 | # | Nhiệm vụ | Branch gợi ý | Trạng thái |
 |---|---|---|---|
 | 2.1 | `Health`, `IDamageable`, `Hitbox`/`Hurtbox`, `DamageInfo` | `feature/combat-core` | ⬜ |
-| 2.2 | Katana Combo 3 đòn + input buffer + combo window | `feature/katana-combo-system` | ⬜ |
+| 2.2 | Katana Combo 5 đòn + input buffer + combo window (animation + `KatanaComboSO` + `PlayerAnimationEvents` đã có) | `feature/katana-combo-system` | 🟨 |
 | 2.3 | Hit-Stop, Knockback, Camera Shake, flash trắng khi trúng đòn | `feature/combat-feel` | ⬜ |
 | 2.4 | Stamina (tiêu hao khi Dash) | `feature/player-stamina` | ⬜ |
 | 2.5 | Player Hurt / Death / Respawn tại Checkpoint | `feature/player-death-respawn` | ⬜ |
@@ -689,7 +692,7 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 
 | # | Nhiệm vụ | Trạng thái |
 |---|---|---|
-| 5.1 | Sprite + animation Ninja tóc trắng hoàn chỉnh (Idle, Run, Jump, Fall, Dash, Attack1–3, Hurt, Death) | ⬜ |
+| 5.1 | Sprite + animation Ninja tóc trắng hoàn chỉnh (Idle, Run, Jump, Fall, Dash, Attack1–5, Sheathe, Hurt, Death) — đã có: Idle, Sheathe, Attack1–5 | 🟨 |
 | 5.2 | Tileset Edo: Lâu đài gỗ, Rừng tre, Làng, Đền thần đạo + Rule Tiles | ⬜ |
 | 5.3 | Parallax background, Light2D cho chōchin/tōrō | ⬜ |
 | 5.4 | Sprite & animation kẻ địch | ⬜ |

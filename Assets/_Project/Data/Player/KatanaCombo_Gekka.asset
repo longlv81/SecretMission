@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad92c59678a9429ca8ab8f8abdd5a4bd, type: 3}
+  m_Name: KatanaCombo_Gekka
+  m_EditorClassIdentifier: 
+  _inputBufferTime: 0.15
+  _sheatheState: Sheathe
+  _steps:
+  - _displayName: Kesa-giri
+    _animationState: Attack1
+    _damagePerHit: 1
+    _hitCount: 1
+    _knockbackDirection: {x: 1, y: 0.2}
+    _knockbackForce: 1.5
+    _hitStop: 0.05
+    _lungeDistance: 0
+    _isInvulnerableDuringLunge: 0
+    _canPassThroughEnemies: 0
+    _comboWindow: 0.35
+  - _displayName: Kiri-age
+    _animationState: Attack2
+    _damagePerHit: 1
+    _hitCount: 1
+    _knockbackDirection: {x: 0.6, y: 1}
+    _knockbackForce: 2.5
+    _hitStop: 0.05
+    _lungeDistance: 0.5
+    _isInvulnerableDuringLunge: 0
+    _canPassThroughEnemies: 0
+    _comboWindow: 0.35
+  - _displayName: Yoko-ichimonji
+    _animationState: Attack3
+    _damagePerHit: 1
+    _hitCount: 2
+    _knockbackDirection: {x: 1, y: 0}
+    _knockbackForce: 1.5
+    _hitStop: 0.04
+    _lungeDistance: 0
+    _isInvulnerableDuringLunge: 0
+    _canPassThroughEnemies: 0
+    _comboWindow: 0.35
+  - _displayName: Kabuto-wari
+    _animationState: Attack4
+    _damagePerHit: 2
+    _hitCount: 1
+    _knockbackDirection: {x: 1, y: -0.3}
+    _knockbackForce: 4
+    _hitStop: 0.08
+    _lungeDistance: 0.75
+    _isInvulnerableDuringLunge: 0
+    _canPassThroughEnemies: 0
+    _comboWindow: 0.4
+  - _displayName: Senko Rengiri
+    _animationState: Attack5
+    _damagePerHit: 1
+    _hitCount: 5
+    _knockbackDirection: {x: -1, y: 0.4}
+    _knockbackForce: 5
+    _hitStop: 0.1
+    _lungeDistance: 3.5
+    _isInvulnerableDuringLunge: 1
+    _canPassThroughEnemies: 1
+    _comboWindow: 0
