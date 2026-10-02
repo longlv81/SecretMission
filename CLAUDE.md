@@ -182,6 +182,11 @@ release/v0.3.0
 - Dùng **Git LFS** cho file nhị phân lớn: `*.png`, `*.psd`, `*.aseprite`, `*.wav`, `*.ogg`, `*.mp3`, `*.ttf`.
 - **Tránh 2 người cùng sửa 1 scene.** Chia nhỏ nội dung thành Prefab; nếu bắt buộc, báo trước trên kênh team.
 - Cấu hình **UnityYAMLMerge** (Smart Merge) cho `.unity`, `.prefab`, `.asset`.
+- **Sau khi clone, mỗi máy chạy 1 lần** để bật LFS + đăng ký merge driver `unityyamlmerge` (cấu hình cục bộ, không commit được):
+  ```
+  powershell -ExecutionPolicy Bypass -File Tools/setup-git.ps1
+  ```
+  Nếu Unity cài ở đường dẫn khác, thêm `-EditorPath "<...>\Hub\Editor\6000.6.0f1\Editor"`.
 
 ---
 
@@ -608,7 +613,7 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 
 | # | Nhiệm vụ | Branch gợi ý | Trạng thái |
 |---|---|---|---|
-| 0.1 | Thiết lập Git Flow (`main`, `develop`), `.gitignore`, `.gitattributes`, Git LFS | `chore/git-setup` | ⬜ |
+| 0.1 | Thiết lập Git Flow (`main`, `develop`), `.gitignore`, `.gitattributes`, Git LFS | `chore/git-setup` | ✅ |
 | 0.2 | Xóa template mẫu (TutorialInfo, SampleScene), dựng cấu trúc `Assets/_Project/` | `chore/folder-structure` | ✅ |
 | 0.3 | Cài package 2D: `2d.sprite`, `2d.animation`, `2d.tilemap.extras`, `2d.aseprite` (nếu dùng), `cinemachine` | `chore/2d-packages` | ⬜ |
 | 0.4 | Chuyển URP sang **2D Renderer**, cấu hình Pixel Perfect Camera, PPU = 16 | `chore/urp-2d-renderer` | ✅ |
