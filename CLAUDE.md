@@ -610,13 +610,15 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 |---|---|---|---|
 | 0.1 | Thiết lập Git Flow (`main`, `develop`), `.gitignore`, `.gitattributes`, Git LFS | `chore/git-setup` | ⬜ |
 | 0.2 | Xóa template mẫu (TutorialInfo, SampleScene), dựng cấu trúc `Assets/_Project/` | `chore/folder-structure` | ✅ |
-| 0.3 | Cài package 2D: `2d.sprite`, `2d.animation`, `2d.tilemap.extras`, `2d.aseprite` (nếu dùng), `cinemachine` | `chore/2d-packages` | ⬜ |
+| 0.3 | Cài package 2D: `2d.sprite`, `2d.animation`, `2d.tilemap.extras`, `2d.aseprite` (nếu dùng), `cinemachine` | `chore/2d-packages` | ✅ |
 | 0.4 | Chuyển URP sang **2D Renderer**, cấu hình Pixel Perfect Camera, PPU = 16 | `chore/urp-2d-renderer` | ✅ |
 | 0.5 | Thiết lập Physics Layers, Sorting Layers, Layer Collision Matrix | `chore/layers` | ⬜ |
 | 0.6 | Tạo Assembly Definitions, `.editorconfig` | `chore/asmdef` | ⬜ |
 | 0.7 | Core: `Singleton<T>`, `StateMachine`, Event Channel SO, scene `Bootstrap` | `feature/core-framework` | ⬜ |
 
 > 🛠 **Công cụ 0.2 + 0.4:** menu **SecretMission ▸ Setup ▸ Run Phase 0 (0.2 + 0.4)** (`Assets/_Project/Scripts/Editor/Setup/Phase0ProjectSetup.cs`). Texture trong `Assets/_Project/Art/` tự áp chuẩn pixel art khi import lần đầu (`Scripts/Editor/Import/PixelArtTextureImporter.cs`).
+>
+> 🛠 **Công cụ 0.3:** menu **SecretMission ▸ Setup ▸ Install 2D Packages (0.3)** (`Assets/_Project/Scripts/Editor/Setup/Phase0PackageInstaller.cs`) — cài `2d.sprite`, `2d.animation`, `2d.tilemap`, `2d.tilemap.extras`, `2d.aseprite`, `cinemachine` qua Package Manager API (không sửa tay `manifest.json`).
 
 **✔ Definition of Done:** Mở project không lỗi, `Bootstrap` → load scene trống thành công.
 
