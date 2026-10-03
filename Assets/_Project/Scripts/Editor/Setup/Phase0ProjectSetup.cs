@@ -26,15 +26,15 @@ namespace SecretMission.Editor.Setup
         private const string InputFolder = ProjectRoot + "/Input";
         private const string RendererDataPath = SettingsFolder + "/Renderer2D_PixelArt.asset";
         private const string PipelineAssetPath = SettingsFolder + "/URP_2D_PixelArt.asset";
-        private const string SandboxScenePath = ProjectRoot + "/Scenes/_Sandbox/Sandbox_Main.unity";
+        internal const string SandboxScenePath = ProjectRoot + "/Scenes/_Sandbox/Sandbox_Main.unity";
 
         private const string LegacySettingsFolder = "Assets/Settings";
         private const string LegacyRendererPath = LegacySettingsFolder + "/PC_Renderer.asset";
 
         // Tiêu chuẩn pixel art – CLAUDE.md mục 5.4
-        private const int AssetsPixelsPerUnit = 16;
-        private const int ReferenceResolutionX = 480;
-        private const int ReferenceResolutionY = 270;
+        internal const int AssetsPixelsPerUnit = 16;
+        internal const int ReferenceResolutionX = 480;
+        internal const int ReferenceResolutionY = 270;
 
         private const string GitKeepFileName = ".gitkeep";
 

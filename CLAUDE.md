@@ -664,7 +664,7 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 | 1.3 | Jump, Double Jump, Coyote Time, Jump Buffer, variable height | `feature/player-jump` | ⬜ |
 | 1.4 | Dash/Roll với i-frames, cooldown | `feature/player-dash` | ⬜ |
 | 1.5 | Player FSM hoàn chỉnh + Animator (sprite placeholder) | `feature/player-fsm` | ⬜ |
-| 1.6 | Camera follow (Cinemachine) + Confiner | `feature/camera-follow` | ⬜ |
+| 1.6 | Camera follow (Cinemachine) + Confiner | `feature/camera-follow` | 🟨 |
 | 1.7 | Greybox test level | `level/greybox-movement` | ⬜ |
 
 > 🎮 **Input (1.1):** `Assets/_Project/Input/InputReader_Main.asset` (`Scripts/Core/Input/InputReaderSO.cs`) là điểm đọc input **duy nhất** — Player/UI tham chiếu asset này và đăng ký event (`JumpPressed`, `DashPressed`...), không đọc `InputAction` trực tiếp. Gọi `EnableGameplayInput()` / `EnableUIInput()` để chuyển map (chỉ một map bật tại một thời điểm).
@@ -729,7 +729,11 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 | 5.5 | Sản xuất Stage 01 → Stage 05 (xen kẽ Journey/Purge) | ⬜ |
 | 5.6 | Boss đầu tiên (Yōkai / Samurai tướng) | ⬜ |
 
-> 🎨 **5.1 — sprite sheet bản đầu (chưa có Animation Clip/Animator):** `Assets/_Project/Art/Characters/Player/Player_Ninja_<Action>.png` — mỗi animation là 1 dải ngang, frame **48×48**, nhân vật cao ~28 px, quay mặt sang **phải** (lật bằng `SpriteRenderer.flipX`), pivot ở chân `(0.5, 1/48)`. File `.meta` đã cắt sẵn frame (`Player_Ninja_Run_0…7`), PPU 16, Point, không nén. Sinh lại bằng `python3 Tools/ArtGen/player_ninja.py` (cần `pillow`; GUID cố định nên không làm mất tham chiếu). Có thêm `DoubleJump`. Artist có thể vẽ đè lên các sheet này, giữ nguyên kích thước frame.
+> 🎨 **5.1 — sprite sheet bản đầu:** `Assets/_Project/Art/Characters/Player/Player_Ninja_<Action>.png` — mỗi animation là 1 dải ngang, frame **48×48**, nhân vật cao ~28 px, quay mặt sang **phải** (lật bằng `SpriteRenderer.flipX`), pivot ở chân `(0.5, 1/48)`. File `.meta` đã cắt sẵn frame (`Player_Ninja_Run_0…7`), PPU 16, Point, không nén. Sinh lại bằng `python3 Tools/ArtGen/player_ninja.py` (cần `pillow`; GUID cố định nên không làm mất tham chiếu). Có thêm `DoubleJump`. Artist có thể vẽ đè lên các sheet này, giữ nguyên kích thước frame.
+>
+> 🎞 **Animation (5.1):** menu **SecretMission ▸ Setup ▸ Build Player Animations (5.1)** (`Scripts/Editor/Setup/PlayerArtSetup.cs`) sinh `Animations/Player/Player_<Action>.anim` (FPS/loop khớp `player_ninja.py`), `Player_AC.controller` (mỗi `PlayerAnimation` = 1 state, **không transition**) và `Prefabs/Player/Player.prefab` (Rigidbody2D + CapsuleCollider2D trên root; con `Visual` có SpriteRenderer + Animator + `PlayerAnimator`). Chạy lại sau khi vẽ lại sheet → clip cập nhật tại chỗ, giữ GUID. Code gọi `PlayerAnimator.Play(PlayerAnimation.Run)` / `Face(x)`; trong Play Mode đổi field *Preview Animation* để xem thử từng clip.
+>
+> 🎥 **Camera (1.6):** menu **SecretMission ▸ Setup ▸ Add Player + Camera To Scene (1.6)** (`Scripts/Editor/Setup/PlayerCameraSetup.cs`) — đặt Player tại `PlayerSpawn`, thêm `CinemachineBrain` vào Main Camera và `CameraRig/CM_FollowPlayer` (PositionComposer + Confiner2D + PixelPerfect) giới hạn bởi `Bounds/CameraConfiner`. Nếu `Tilemap_Ground` chưa có tile thì thêm `Greybox_Floor` tạm.
 
 ### Phase 6 — UI / UX *(~1–2 tuần)*
 
