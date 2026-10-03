@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4410161185301678265}
   - component: {fileID: 4039631145329295771}
   - component: {fileID: 3282456090000322532}
+  - component: {fileID: 5515558409981187353}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -71,7 +72,7 @@ CapsuleCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 3c1f48b9ffe9db441b80b9005f724cf7, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -98,6 +99,21 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: 0.875}
   m_Size: {x: 0.75, y: 1.75}
   m_Direction: 0
+--- !u!114 &5515558409981187353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6607061624935703382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d074d27149d0d248b22bdc571e3dd81, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Player.PlayerController
+  _stats: {fileID: 11400000, guid: 85c6bcecf1ecfe44496b01c1eb1c0e64, type: 2}
+  _input: {fileID: 11400000, guid: 46d532973eadc5b4fa97cde337856cc4, type: 2}
+  _animator: {fileID: 4502167292505204387}
 --- !u!1 &8519405101941141320
 GameObject:
   m_ObjectHideFlags: 0
