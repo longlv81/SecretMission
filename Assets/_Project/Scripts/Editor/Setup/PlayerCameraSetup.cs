@@ -4,6 +4,7 @@ using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 
@@ -71,6 +72,7 @@ namespace SecretMission.Editor.Setup
 
             Transform player = PlacePlayer(scene, prefab, entities);
             EnsureGreyboxFloor(scene, environment);
+            EnsureGlobalLightCoversAllSortingLayers(scene);
             PolygonCollider2D confiner = EnsureCameraBounds(environment);
             SetupCinemachine(scene, mainCamera, player, confiner);
 
@@ -127,15 +129,48 @@ namespace SecretMission.Editor.Setup
 
             var renderer = floor.gameObject.AddComponent<SpriteRenderer>();
             renderer.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>(GreyboxFloorSprite);
-            renderer.drawMode = SpriteDrawMode.Sliced;
-            renderer.size = GreyboxFloorSize;
             renderer.color = GreyboxFloorColor;
             renderer.sortingLayerName = GameLayers.Sorting.Midground;
 
-            var collider = floor.gameObject.AddComponent<BoxCollider2D>();
-            collider.size = GreyboxFloorSize;
+            // Scale thay vì DrawMode.Sliced: sprite built-in không phải Full Rect nên Sliced báo warning.
+            Vector2 spriteSize = renderer.sprite.bounds.size;
+            floor.localScale = new Vector3(GreyboxFloorSize.x / spriteSize.x, GreyboxFloorSize.y / spriteSize.y, 1f);
+
+            // BoxCollider2D tự khớp bounds của sprite khi được thêm sau SpriteRenderer.
+            floor.gameObject.AddComponent<BoxCollider2D>();
 
             Debug.Log("[SecretMission] Tilemap_Ground chưa có tile → thêm Greybox_Floor tạm. Xóa khi đã vẽ tilemap.");
+        }
+
+        /// <summary>
+        /// Global Light2D tạo trước khi có Sorting Layer (Phase 0.4 &lt; 0.5) chỉ chiếu layer Default →
+        /// sprite Lit ở layer Player/Midground... hiện đen. Gán lại cho mọi Sorting Layer.
+        /// </summary>
+        private static void EnsureGlobalLightCoversAllSortingLayers(Scene scene)
+        {
+            int[] allLayerIds = SortingLayer.layers.Select(layer => layer.id).ToArray();
+            foreach (Light2D light in scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Light2D>(true)))
+            {
+                if (light.lightType != Light2D.LightType.Global)
+                {
+                    continue;
+                }
+
+                var serializedLight = new SerializedObject(light);
+                SerializedProperty targets = serializedLight.FindProperty("m_ApplyToSortingLayers");
+                if (targets.arraySize == allLayerIds.Length)
+                {
+                    continue;
+                }
+
+                targets.arraySize = allLayerIds.Length;
+                for (int i = 0; i < allLayerIds.Length; i++)
+                {
+                    targets.GetArrayElementAtIndex(i).intValue = allLayerIds[i];
+                }
+                serializedLight.ApplyModifiedProperties();
+                Debug.Log($"[SecretMission] ✔ {light.name} giờ chiếu sáng {allLayerIds.Length} Sorting Layer.");
+            }
         }
 
         // ───────────────────────────── Camera ─────────────────────────────
