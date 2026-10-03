@@ -182,6 +182,11 @@ release/v0.3.0
 - Dùng **Git LFS** cho file nhị phân lớn: `*.png`, `*.psd`, `*.aseprite`, `*.wav`, `*.ogg`, `*.mp3`, `*.ttf`.
 - **Tránh 2 người cùng sửa 1 scene.** Chia nhỏ nội dung thành Prefab; nếu bắt buộc, báo trước trên kênh team.
 - Cấu hình **UnityYAMLMerge** (Smart Merge) cho `.unity`, `.prefab`, `.asset`.
+- **Sau khi clone, mỗi máy chạy 1 lần** để bật LFS + đăng ký merge driver `unityyamlmerge` (cấu hình cục bộ, không commit được):
+  ```
+  powershell -ExecutionPolicy Bypass -File Tools/setup-git.ps1
+  ```
+  Nếu Unity cài ở đường dẫn khác, thêm `-EditorPath "<...>\Hub\Editor\6000.6.0f1\Editor"`.
 
 ---
 
@@ -233,6 +238,8 @@ public abstract class Singleton<T> : MonoBehaviour where T : MonoBehaviour
 public sealed class AudioManager : Singleton<AudioManager> { /* ... */ }
 ```
 
+> Bản thật: `Scripts/Core/Singleton/Singleton.cs` — thêm `HasInstance`, tự tách khỏi parent trước `DontDestroyOnLoad`, và reset `Instance` trong `OnDestroy` (tránh tham chiếu object đã hủy khi thoát Play Mode / test).
+
 **Giới hạn:** Chỉ Manager hệ thống mới là Singleton. **Không** biến `Player`, `LevelManager`, `Enemy` thành Singleton. Các Manager được khởi tạo từ scene `Bootstrap` (xem Mục 5).
 
 ### 3.3. State Pattern — FSM cho Player & Enemy
@@ -262,6 +269,8 @@ public sealed class StateMachine
     public void FixedTick(float dt) => CurrentState?.FixedTick(dt);
 }
 ```
+
+> Bản thật: `Scripts/Core/StateMachine/` — thêm `PreviousState`, event `StateChanged(previous, current)`, và ném `ArgumentNullException` khi đổi sang `null`.
 
 **Player states:**
 
@@ -369,14 +378,20 @@ public sealed class KillAllEnemiesCondition : IWinCondition { /* ... */ }
 ### 3.7. Assembly Definitions
 
 ```
-SecretMission.Core       (Singleton, Events, Utils, Pool)
-SecretMission.Gameplay   → Core
-SecretMission.UI         → Core
-SecretMission.Editor     → Core, Gameplay (Editor only)
-SecretMission.Tests      → Core, Gameplay
+SecretMission.Core              → InputSystem (Singleton, Events, Input, Pool) Scripts/Core/
+SecretMission.Gameplay          → Core, InputSystem, Cinemachine         Scripts/Gameplay/ + Scripts/Data/ (asmref)
+SecretMission.UI                → Core, UGUI, TextMeshPro, InputSystem   Scripts/UI/
+SecretMission.Editor            → Core, Gameplay, URP (Editor only)      Scripts/Editor/
+SecretMission.Tests.EditMode    → Core, Gameplay, UI, InputSystem(+TestFramework) (Editor only) Tests/EditMode/
+SecretMission.Tests.PlayMode    → Core, Gameplay, UI                     Tests/PlayMode/
 ```
 
 Giảm thời gian compile và ngăn phụ thuộc vòng (UI không được tham chiếu ngược Gameplay chi tiết — chỉ qua Event Channel).
+
+- `Scripts/Data/` (class ScriptableObject) **không có asmdef riêng** — gộp vào `SecretMission.Gameplay` qua `SecretMission.Gameplay.Data.asmref`.
+- Test tách 2 assembly vì EditMode phải giới hạn platform Editor còn PlayMode thì không. Cả hai có `defineConstraints: UNITY_INCLUDE_TESTS` nên không lọt vào build.
+- Mỗi assembly runtime có `AssemblyInfo.cs` với `InternalsVisibleTo` cho 2 assembly test.
+- Khi script mới cần package khác (vd. `Unity.2D.Animation`), thêm reference vào asmdef tương ứng **trong cùng PR**.
 
 ---
 
@@ -620,17 +635,23 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 
 | # | Nhiệm vụ | Branch gợi ý | Trạng thái |
 |---|---|---|---|
-| 0.1 | Thiết lập Git Flow (`main`, `develop`), `.gitignore`, `.gitattributes`, Git LFS | `chore/git-setup` | ⬜ |
+| 0.1 | Thiết lập Git Flow (`main`, `develop`), `.gitignore`, `.gitattributes`, Git LFS | `chore/git-setup` | ✅ |
 | 0.2 | Xóa template mẫu (TutorialInfo, SampleScene), dựng cấu trúc `Assets/_Project/` | `chore/folder-structure` | ✅ |
-| 0.3 | Cài package 2D: `2d.sprite`, `2d.animation`, `2d.tilemap.extras`, `2d.aseprite` (nếu dùng), `cinemachine` | `chore/2d-packages` | ⬜ |
+| 0.3 | Cài package 2D: `2d.sprite`, `2d.animation`, `2d.tilemap.extras`, `2d.aseprite` (nếu dùng), `cinemachine` | `chore/2d-packages` | ✅ |
 | 0.4 | Chuyển URP sang **2D Renderer**, cấu hình Pixel Perfect Camera, PPU = 16 | `chore/urp-2d-renderer` | ✅ |
 | 0.5 | Thiết lập Physics Layers, Sorting Layers, Layer Collision Matrix | `chore/layers` | ✅ |
-| 0.6 | Tạo Assembly Definitions, `.editorconfig` | `chore/asmdef` | ⬜ |
-| 0.7 | Core: `Singleton<T>`, `StateMachine`, Event Channel SO, scene `Bootstrap` | `feature/core-framework` | ⬜ |
+| 0.6 | Tạo Assembly Definitions, `.editorconfig` | `chore/asmdef` | ✅ |
+| 0.7 | Core: `Singleton<T>`, `StateMachine`, Event Channel SO, scene `Bootstrap` | `feature/core-framework` | ✅ |
 
 > 🛠 **Công cụ 0.2 + 0.4:** menu **SecretMission ▸ Setup ▸ Run Phase 0 (0.2 + 0.4)** (`Assets/_Project/Scripts/Editor/Setup/Phase0ProjectSetup.cs`). Texture trong `Assets/_Project/Art/` tự áp chuẩn pixel art khi import lần đầu (`Scripts/Editor/Import/PixelArtTextureImporter.cs`).
 >
+> 🛠 **Công cụ 0.3:** menu **SecretMission ▸ Setup ▸ Install 2D Packages (0.3)** (`Assets/_Project/Scripts/Editor/Setup/Phase0PackageInstaller.cs`) — cài `2d.sprite`, `2d.animation`, `2d.tilemap`, `2d.tilemap.extras`, `2d.aseprite`, `cinemachine` qua Package Manager API (không sửa tay `manifest.json`).
+>
 > 🛠 **Công cụ 0.5:** menu **SecretMission ▸ Setup ▸ Setup Layers (0.5)** (`Assets/_Project/Scripts/Editor/Setup/Phase0LayerSetup.cs`). Tên & index layer nằm trong `Assets/_Project/Scripts/Core/GameLayers.cs` — code gameplay dùng `GameLayers.*` thay vì chuỗi/số cứng.
+>
+> 🧪 **Test 0.5 + 0.6:** `Tests/EditMode/GameLayersTests.cs` (tên/index layer, thứ tự sorting) và `Tests/PlayMode/CollisionMatrixTests.cs` (Layer Collision Matrix). Chạy qua **Window ▸ General ▸ Test Runner**. Quy ước code được ép bằng `.editorconfig` ở thư mục gốc.
+>
+> 🛠 **Công cụ 0.7:** menu **SecretMission ▸ Setup ▸ Setup Bootstrap (0.7)** (`Assets/_Project/Scripts/Editor/Setup/Phase0CoreSetup.cs`) — tạo `Scenes/Bootstrap.unity` (BootstrapLoader → load `MainMenu`) và `Scenes/MainMenu.unity` (placeholder), đặt Build Settings = [0] Bootstrap, [1] MainMenu. Manager Singleton sau này đặt dưới `--- SYSTEMS ---` của Bootstrap. Log dùng `GameLog` (`Scripts/Core/Logging/`) thay cho `Debug.Log`. **Muốn chạy game đầy đủ thì bấm Play từ scene Bootstrap.**
 
 **✔ Definition of Done:** Mở project không lỗi, `Bootstrap` → load scene trống thành công.
 
@@ -638,13 +659,25 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 
 | # | Nhiệm vụ | Branch gợi ý | Trạng thái |
 |---|---|---|---|
-| 1.1 | Input Reader (Input System → `InputReaderSO`) | `feature/input-reader` | ⬜ |
+| 1.1 | Input Reader (Input System → `InputReaderSO`) | `feature/input-reader` | ✅ |
 | 1.2 | Di chuyển trái/phải + ground check | `feature/player-controller` | ⬜ |
 | 1.3 | Jump, Double Jump, Coyote Time, Jump Buffer, variable height | `feature/player-jump` | ⬜ |
 | 1.4 | Dash/Roll với i-frames, cooldown | `feature/player-dash` | ⬜ |
 | 1.5 | Player FSM hoàn chỉnh + Animator (sprite placeholder) | `feature/player-fsm` | ⬜ |
-| 1.6 | Camera follow (Cinemachine) + Confiner | `feature/camera-follow` | ⬜ |
+| 1.6 | Camera follow (Cinemachine) + Confiner | `feature/camera-follow` | 🟨 |
 | 1.7 | Greybox test level | `level/greybox-movement` | ⬜ |
+
+> 🎮 **Input (1.1):** `Assets/_Project/Input/InputReader_Main.asset` (`Scripts/Core/Input/InputReaderSO.cs`) là điểm đọc input **duy nhất** — Player/UI tham chiếu asset này và đăng ký event (`JumpPressed`, `DashPressed`...), không đọc `InputAction` trực tiếp. Gọi `EnableGameplayInput()` / `EnableUIInput()` để chuyển map (chỉ một map bật tại một thời điểm).
+>
+> | Action | Bàn phím | Gamepad |
+> |---|---|---|
+> | Move | WASD / Mũi tên | Left Stick / D-pad |
+> | Jump | Space | South (A) |
+> | Attack | J / Chuột trái | West (X) |
+> | Dash | Left Shift / K | East (B) / RB |
+> | Interact (giữ) | E | North (Y) |
+> | Pause | Esc | Start |
+> | UI Cancel | Esc | East (B) |
 
 **✔ DoD:** Di chuyển "đã tay" trên level greybox; mọi thông số chỉnh qua `PlayerStatsSO`.
 
@@ -696,7 +729,11 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 | 5.5 | Sản xuất Stage 01 → Stage 05 (xen kẽ Journey/Purge) | ⬜ |
 | 5.6 | Boss đầu tiên (Yōkai / Samurai tướng) | ⬜ |
 
-> 🎨 **5.1 — sprite sheet bản đầu (chưa có Animation Clip/Animator):** `Assets/_Project/Art/Characters/Player/Player_Ninja_<Action>.png` — mỗi animation là 1 dải ngang, frame **48×48**, nhân vật cao ~28 px, quay mặt sang **phải** (lật bằng `SpriteRenderer.flipX`), pivot ở chân `(0.5, 1/48)`. File `.meta` đã cắt sẵn frame (`Player_Ninja_Run_0…7`), PPU 16, Point, không nén. Sinh lại bằng `python3 Tools/ArtGen/player_ninja.py` (cần `pillow`; GUID cố định nên không làm mất tham chiếu). Có thêm `DoubleJump`. Artist có thể vẽ đè lên các sheet này, giữ nguyên kích thước frame.
+> 🎨 **5.1 — sprite sheet bản đầu:** `Assets/_Project/Art/Characters/Player/Player_Ninja_<Action>.png` — mỗi animation là 1 dải ngang, frame **48×48**, nhân vật cao ~28 px, quay mặt sang **phải** (lật bằng `SpriteRenderer.flipX`), pivot ở chân `(0.5, 1/48)`. File `.meta` đã cắt sẵn frame (`Player_Ninja_Run_0…7`), PPU 16, Point, không nén. Sinh lại bằng `python3 Tools/ArtGen/player_ninja.py` (cần `pillow`; GUID cố định nên không làm mất tham chiếu). Có thêm `DoubleJump`. Artist có thể vẽ đè lên các sheet này, giữ nguyên kích thước frame.
+>
+> 🎞 **Animation (5.1):** menu **SecretMission ▸ Setup ▸ Build Player Animations (5.1)** (`Scripts/Editor/Setup/PlayerArtSetup.cs`) sinh `Animations/Player/Player_<Action>.anim` (FPS/loop khớp `player_ninja.py`), `Player_AC.controller` (mỗi `PlayerAnimation` = 1 state, **không transition**) và `Prefabs/Player/Player.prefab` (Rigidbody2D + CapsuleCollider2D trên root; con `Visual` có SpriteRenderer + Animator + `PlayerAnimator`). Chạy lại sau khi vẽ lại sheet → clip cập nhật tại chỗ, giữ GUID. Code gọi `PlayerAnimator.Play(PlayerAnimation.Run)` / `Face(x)`; trong Play Mode đổi field *Preview Animation* để xem thử từng clip.
+>
+> 🎥 **Camera (1.6):** menu **SecretMission ▸ Setup ▸ Add Player + Camera To Scene (1.6)** (`Scripts/Editor/Setup/PlayerCameraSetup.cs`) — đặt Player tại `PlayerSpawn`, thêm `CinemachineBrain` vào Main Camera và `CameraRig/CM_FollowPlayer` (PositionComposer + Confiner2D + PixelPerfect) giới hạn bởi `Bounds/CameraConfiner`. Nếu `Tilemap_Ground` chưa có tile thì thêm `Greybox_Floor` tạm.
 
 ### Phase 6 — UI / UX *(~1–2 tuần)*
 

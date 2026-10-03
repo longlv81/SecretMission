@@ -1,0 +1,50 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using SecretMission.Gameplay.Player;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+
+namespace SecretMission.Tests.EditMode
+{
+    /// <summary>
+    /// Đảm bảo mỗi <see cref="PlayerAnimation"/> có sprite sheet và state tương ứng trong Player_AC.
+    /// Fail → chạy lại menu SecretMission ▸ Setup ▸ Build Player Animations (5.1).
+    /// </summary>
+    public sealed class PlayerArtTests
+    {
+        private const string SpriteFolder = "Assets/_Project/Art/Characters/Player";
+        private const string ControllerPath = "Assets/_Project/Animations/Player/Player_AC.controller";
+
+        private static PlayerAnimation[] AllAnimations => (PlayerAnimation[])Enum.GetValues(typeof(PlayerAnimation));
+
+        [TestCaseSource(nameof(AllAnimations))]
+        public void SpriteSheet_ExistsWithFrames(PlayerAnimation animation)
+        {
+            string path = $"{SpriteFolder}/Player_Ninja_{animation}.png";
+            int frameCount = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().Count();
+
+            Assert.Greater(frameCount, 0, $"Thiếu sheet hoặc sheet chưa cắt frame: {path}");
+        }
+
+        [Test]
+        public void Controller_HasStateWithClipForEveryAnimation()
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            Assert.IsNotNull(controller, $"Chưa có {ControllerPath}");
+
+            AnimatorStateMachine stateMachine = controller.layers[0].stateMachine;
+            foreach (PlayerAnimation animation in AllAnimations)
+            {
+                string stateName = PlayerAnimator.GetStateName(animation);
+                AnimatorState state = stateMachine.states.Select(s => s.state).FirstOrDefault(s => s.name == stateName);
+
+                Assert.IsNotNull(state, $"Thiếu state {stateName}");
+                Assert.IsNotNull(state.motion, $"State {stateName} chưa gán clip");
+            }
+
+            Assert.AreEqual(PlayerAnimator.GetStateName(PlayerAnimation.Idle), stateMachine.defaultState.name);
+        }
+    }
+}

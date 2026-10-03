@@ -112,3 +112,8 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# ── SecretMission ──
+# Unity Version Control (Plastic) — dự án dùng GitHub làm nguồn chính
+.plastic/
+ignore.conf
