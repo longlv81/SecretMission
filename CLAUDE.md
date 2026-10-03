@@ -114,6 +114,8 @@ feature/       ●───●     ●─●
 | `release/<vX.Y.Z>` | Chuẩn bị phát hành, chỉ fix nhỏ | `develop` | `main` + `develop` |
 | `hotfix/<tên>` | Sửa gấp lỗi trên bản release | `main` | `main` + `develop` |
 
+> 🔀 **Nhánh phát triển mặc định là `develop`.** Mọi Pull Request (feature, bugfix, docs, chore...) đều mở với **base = `develop`** — kể cả khi GitHub/công cụ tạo PR tự điền sẵn `main`. `main` **chỉ** nhận merge từ `release/*` hoặc `hotfix/*`. `develop` là nhánh lâu dài, **không bao giờ xóa** (bật branch protection; tắt "Automatically delete head branches" hoặc bảo vệ `develop`). Bắt đầu việc mới luôn từ `develop` mới nhất: `git checkout develop && git pull`.
+
 **Quy tắc đặt tên nhánh:** `kebab-case`, tiếng Anh, ngắn gọn, mô tả đúng việc.
 
 ```
