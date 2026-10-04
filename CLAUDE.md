@@ -114,6 +114,8 @@ feature/       ●───●     ●─●
 | `release/<vX.Y.Z>` | Chuẩn bị phát hành, chỉ fix nhỏ | `develop` | `main` + `develop` |
 | `hotfix/<tên>` | Sửa gấp lỗi trên bản release | `main` | `main` + `develop` |
 
+> 🔀 **Nhánh phát triển mặc định là `develop`.** Mọi Pull Request (feature, bugfix, docs, chore...) đều mở với **base = `develop`** — kể cả khi GitHub/công cụ tạo PR tự điền sẵn `main`. `main` **chỉ** nhận merge từ `release/*` hoặc `hotfix/*`. `develop` là nhánh lâu dài, **không bao giờ xóa** (bật branch protection; tắt "Automatically delete head branches" hoặc bảo vệ `develop`). Bắt đầu việc mới luôn từ `develop` mới nhất: `git checkout develop && git pull`.
+
 **Quy tắc đặt tên nhánh:** `kebab-case`, tiếng Anh, ngắn gọn, mô tả đúng việc.
 
 ```
@@ -660,7 +662,7 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 | # | Nhiệm vụ | Branch gợi ý | Trạng thái |
 |---|---|---|---|
 | 1.1 | Input Reader (Input System → `InputReaderSO`) | `feature/input-reader` | ✅ |
-| 1.2 | Di chuyển trái/phải + ground check | `feature/player-controller` | ⬜ |
+| 1.2 | Di chuyển trái/phải + ground check | `feature/player-controller` | ✅ |
 | 1.3 | Jump, Double Jump, Coyote Time, Jump Buffer, variable height | `feature/player-jump` | ⬜ |
 | 1.4 | Dash/Roll với i-frames, cooldown | `feature/player-dash` | ⬜ |
 | 1.5 | Player FSM hoàn chỉnh + Animator (sprite placeholder) | `feature/player-fsm` | ⬜ |
@@ -678,6 +680,8 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 > | Interact (giữ) | E | North (Y) |
 > | Pause | Esc | Start |
 > | UI Cancel | Esc | East (B) |
+>
+> 🏃 **Di chuyển (1.2):** `Scripts/Gameplay/Player/PlayerController.cs` (trên root `Player.prefab`) — đọc `InputReaderSO.Move` trong Update, đặt `Rigidbody2D.linearVelocity.x` trong FixedUpdate qua `HorizontalMotion` (gia tốc / giảm tốc / quay đầu riêng cho mặt đất & trên không). Ground check = `BoxCast` xuống dưới collider trên `GameLayers.GroundMask`, bắn event `Landed`. Mọi số liệu ở `Data/Player/PlayerStats_Ninja.asset` (`PlayerStatsSO`); collider dùng `Materials/PhysicsMaterial2D_NoFriction` để không dính tường. Gắn/nối lại bằng menu **SecretMission ▸ Setup ▸ Setup Player Controller (1.2)**. Animation Idle/Run/Jump/Fall tạm chọn trong controller — sẽ chuyển sang FSM ở 1.5.
 
 **✔ DoD:** Di chuyển "đã tay" trên level greybox; mọi thông số chỉnh qua `PlayerStatsSO`.
 
