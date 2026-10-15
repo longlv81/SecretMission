@@ -19,6 +19,15 @@ MonoBehaviour:
   _airAcceleration: 60
   _airDeceleration: 35
   _airTurnAcceleration: 100
+  _jumpHeight: 3.5
+  _jumpTimeToApex: 0.4
+  _doubleJumpHeight: 2.5
+  _airJumpCount: 1
+  _fallGravityMultiplier: 1.6
+  _jumpCutGravityMultiplier: 2.5
+  _maxFallSpeed: 18
+  _coyoteTime: 0.1
+  _jumpBufferTime: 0.1
   _groundCheckDistance: 0.05
   _groundCheckWidthRatio: 0.9
   _minGroundNormalY: 0.7
