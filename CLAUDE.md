@@ -663,7 +663,7 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 |---|---|---|---|
 | 1.1 | Input Reader (Input System → `InputReaderSO`) | `feature/input-reader` | ✅ |
 | 1.2 | Di chuyển trái/phải + ground check | `feature/player-controller` | ✅ |
-| 1.3 | Jump, Double Jump, Coyote Time, Jump Buffer, variable height | `feature/player-jump` | ⬜ |
+| 1.3 | Jump, Double Jump, Coyote Time, Jump Buffer, variable height | `feature/player-jump` | ✅ |
 | 1.4 | Dash/Roll với i-frames, cooldown | `feature/player-dash` | ⬜ |
 | 1.5 | Player FSM hoàn chỉnh + Animator (sprite placeholder) | `feature/player-fsm` | ⬜ |
 | 1.6 | Camera follow (Cinemachine) + Confiner | `feature/camera-follow` | 🟨 |
@@ -682,6 +682,8 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 > | UI Cancel | Esc | East (B) |
 >
 > 🏃 **Di chuyển (1.2):** `Scripts/Gameplay/Player/PlayerController.cs` (trên root `Player.prefab`) — đọc `InputReaderSO.Move` trong Update, đặt `Rigidbody2D.linearVelocity.x` trong FixedUpdate qua `HorizontalMotion` (gia tốc / giảm tốc / quay đầu riêng cho mặt đất & trên không). Ground check = `BoxCast` xuống dưới collider trên `GameLayers.GroundMask`, bắn event `Landed`. Mọi số liệu ở `Data/Player/PlayerStats_Ninja.asset` (`PlayerStatsSO`); collider dùng `Materials/PhysicsMaterial2D_NoFriction` để không dính tường. Gắn/nối lại bằng menu **SecretMission ▸ Setup ▸ Setup Player Controller (1.2)**. Animation Idle/Run/Jump/Fall tạm chọn trong controller — sẽ chuyển sang FSM ở 1.5.
+>
+> 🦘 **Nhảy (1.3):** cũng trong `PlayerController` — `JumpPressed` chỉ ghi buffer, FixedUpdate quyết định nhảy qua `JumpTracker` (Coyote Time, Jump Buffer, số lượt nhảy trên không) rồi đặt `linearVelocity.y`. Designer chỉnh **độ cao + thời gian lên đỉnh** trong `PlayerStatsSO`; `JumpPhysics` quy ra trọng lực (g = 2h/t²) và áp qua `Rigidbody2D.gravityScale` mỗi bước (nên `gravityScale` trên prefab bị ghi đè lúc chạy). Nhả nút sớm khi đang lên → nhân trọng lực `JumpCutGravityMultiplier`; khi rơi → `FallGravityMultiplier`, chặn ở `MaxFallSpeed`. Event `Jumped(JumpKind)` cho SFX/VFX.
 
 **✔ DoD:** Di chuyển "đã tay" trên level greybox; mọi thông số chỉnh qua `PlayerStatsSO`.
 

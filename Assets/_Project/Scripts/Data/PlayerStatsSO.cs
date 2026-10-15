@@ -3,7 +3,7 @@ using UnityEngine;
 namespace SecretMission.Data
 {
     /// <summary>
-    /// Chỉ số di chuyển của Ninja tóc trắng (CLAUDE.md mục 3.1 — không hard-code trong code gameplay).
+    /// Chỉ số di chuyển & nhảy của Ninja tóc trắng (CLAUDE.md mục 3.1 — không hard-code trong code gameplay).
     /// Designer chỉnh trực tiếp trên asset <c>Data/Player/PlayerStats_Ninja.asset</c>, kể cả trong Play Mode.
     /// </summary>
     [CreateAssetMenu(menuName = "SecretMission/Data/Player Stats", fileName = "PlayerStats_Ninja")]
@@ -32,6 +32,34 @@ namespace SecretMission.Data
         [Tooltip("Gia tốc quay đầu trên không (unit/s²).")]
         [SerializeField, Min(0f)] private float _airTurnAcceleration = 100f;
 
+        [Header("Jump")]
+        [Tooltip("Độ cao nhảy tối đa khi giữ nút (unit). 3.5 ≈ 56 px ≈ 2 lần chiều cao nhân vật.")]
+        [SerializeField, Min(0.1f)] private float _jumpHeight = 3.5f;
+
+        [Tooltip("Thời gian từ lúc bật nhảy tới đỉnh (s). Nhỏ = nhảy nhanh, gọn; lớn = bồng bềnh.")]
+        [SerializeField, Min(0.05f)] private float _jumpTimeToApex = 0.4f;
+
+        [Tooltip("Độ cao của Double Jump (unit), tính từ vị trí bấm.")]
+        [SerializeField, Min(0f)] private float _doubleJumpHeight = 2.5f;
+
+        [Tooltip("Số lần nhảy trên không. 1 = Double Jump.")]
+        [SerializeField, Min(0)] private int _airJumpCount = 1;
+
+        [Tooltip("Hệ số trọng lực khi rơi. > 1 để rơi dứt khoát, không \"lơ lửng\".")]
+        [SerializeField, Min(1f)] private float _fallGravityMultiplier = 1.6f;
+
+        [Tooltip("Hệ số trọng lực khi nhả nút sớm lúc đang bay lên (variable jump height). Cao = nhảy thấp hơn.")]
+        [SerializeField, Min(1f)] private float _jumpCutGravityMultiplier = 2.5f;
+
+        [Tooltip("Tốc độ rơi tối đa (unit/s).")]
+        [SerializeField, Min(0.1f)] private float _maxFallSpeed = 18f;
+
+        [Tooltip("Coyote Time (s): vẫn nhảy được trong khoảng này sau khi bước khỏi mép.")]
+        [SerializeField, Min(0f)] private float _coyoteTime = 0.1f;
+
+        [Tooltip("Jump Buffer (s): bấm nhảy sớm trước khi tiếp đất trong khoảng này vẫn được tính.")]
+        [SerializeField, Min(0f)] private float _jumpBufferTime = 0.1f;
+
         [Header("Ground Check")]
         [Tooltip("Khoảng BoxCast xuống dưới chân collider (unit). Nhỏ để không \"dính\" đất khi vừa rời mép.")]
         [SerializeField, Min(0.001f)] private float _groundCheckDistance = 0.05f;
@@ -49,6 +77,15 @@ namespace SecretMission.Data
         public float AirAcceleration => _airAcceleration;
         public float AirDeceleration => _airDeceleration;
         public float AirTurnAcceleration => _airTurnAcceleration;
+        public float JumpHeight => _jumpHeight;
+        public float JumpTimeToApex => _jumpTimeToApex;
+        public float DoubleJumpHeight => _doubleJumpHeight;
+        public int AirJumpCount => _airJumpCount;
+        public float FallGravityMultiplier => _fallGravityMultiplier;
+        public float JumpCutGravityMultiplier => _jumpCutGravityMultiplier;
+        public float MaxFallSpeed => _maxFallSpeed;
+        public float CoyoteTime => _coyoteTime;
+        public float JumpBufferTime => _jumpBufferTime;
         public float GroundCheckDistance => _groundCheckDistance;
         public float GroundCheckWidthRatio => _groundCheckWidthRatio;
         public float MinGroundNormalY => _minGroundNormalY;

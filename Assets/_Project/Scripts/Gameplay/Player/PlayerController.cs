@@ -6,7 +6,8 @@ using UnityEngine;
 namespace SecretMission.Gameplay.Player
 {
     /// <summary>
-    /// Phase 1.2: di chuyển trái/phải có gia tốc/giảm tốc + ground check (CLAUDE.md mục 1.2).
+    /// Phase 1.2–1.3: di chuyển trái/phải có gia tốc/giảm tốc, ground check, Jump / Double Jump
+    /// với Coyote Time, Jump Buffer và variable jump height (CLAUDE.md mục 1.2).
     /// Đọc input qua <see cref="InputReaderSO"/> trong Update, áp vật lý trong FixedUpdate.
     /// Chọn animation Idle/Run/Jump/Fall tạm thời ở đây — sẽ chuyển vào Player FSM ở Phase 1.5.
     /// </summary>
@@ -37,6 +38,14 @@ namespace SecretMission.Gameplay.Player
         private Rigidbody2D _rigidbody;
         private Collider2D _collider;
         private int _moveDirection;
+        private readonly JumpTracker _jumpTracker = new();
+
+        /// <summary>Đang bay lên do chính cú nhảy (chỉ khi đó nhả nút mới cắt độ cao — không áp cho knockback).</summary>
+        private bool _isJumpRising;
+        private JumpKind _lastJumpKind;
+
+        /// <summary>Vừa nhảy ở FixedUpdate — Update sẽ phát lại clip từ đầu (Double Jump liên tiếp).</summary>
+        private bool _hasPendingJumpAnimation;
 
         // 4. Properties
         public bool IsGrounded { get; private set; }
@@ -45,6 +54,9 @@ namespace SecretMission.Gameplay.Player
 
         // 5. Events
         public event Action Landed;
+
+        /// <summary>Bắn khi bật nhảy (dùng cho SFX/VFX bụi, afterimage...).</summary>
+        public event Action<JumpKind> Jumped;
 
         // 6. Unity lifecycle
         private void Awake()
@@ -61,6 +73,7 @@ namespace SecretMission.Gameplay.Player
         {
             // Tạm thời Player tự bật map gameplay; khi có GameManager (Phase 4/6) việc này chuyển sang đó.
             _input.EnableGameplayInput();
+            _input.JumpPressed += OnJumpPressed;
         }
 
         private void Update()
@@ -71,13 +84,19 @@ namespace SecretMission.Gameplay.Player
 
         private void FixedUpdate()
         {
+            float deltaTime = Time.fixedDeltaTime;
             UpdateGrounded();
-            ApplyHorizontalMovement(Time.fixedDeltaTime);
+            UpdateJump(deltaTime);
+            ApplyGravity();
+            ApplyHorizontalMovement(deltaTime);
         }
 
         private void OnDisable()
         {
+            _input.JumpPressed -= OnJumpPressed;
             _moveDirection = 0;
+            _jumpTracker.Reset();
+            _isJumpRising = false;
         }
 
         // 7. Public methods
@@ -92,6 +111,8 @@ namespace SecretMission.Gameplay.Player
         }
 
         // 8. Private methods
+        private void OnJumpPressed() => _jumpTracker.BufferJump();
+
         private void UpdateGrounded()
         {
             // Hộp mỏng đặt cao hơn chân một khoảng = distance rồi quét xuống 2×distance (tới dưới chân 1×distance).
@@ -114,6 +135,57 @@ namespace SecretMission.Gameplay.Player
             IsGrounded = isGrounded;
         }
 
+        private void UpdateJump(float deltaTime)
+        {
+            _jumpTracker.Configure(_stats.CoyoteTime, _stats.JumpBufferTime, _stats.AirJumpCount);
+            _jumpTracker.Tick(deltaTime, IsGrounded);
+
+            Vector2 velocity = _rigidbody.linearVelocity;
+            if (velocity.y <= 0f || IsGrounded)
+            {
+                _isJumpRising = false;
+            }
+
+            JumpKind jump = _jumpTracker.TryConsume(deltaTime);
+            if (jump == JumpKind.None)
+            {
+                return;
+            }
+
+            float height = jump == JumpKind.Ground ? _stats.JumpHeight : _stats.DoubleJumpHeight;
+            // Đặt thẳng vận tốc (không cộng dồn) để Double Jump lúc đang rơi vẫn cao đúng như thiết kế.
+            velocity.y = JumpPhysics.LaunchVelocityFor(height, GetBaseGravity());
+            _rigidbody.linearVelocity = velocity;
+
+            IsGrounded = false;
+            _isJumpRising = true;
+            _lastJumpKind = jump;
+            _hasPendingJumpAnimation = true;
+            Jumped?.Invoke(jump);
+        }
+
+        /// <summary>
+        /// Trọng lực do <see cref="PlayerStatsSO"/> quyết định (độ cao + thời gian lên đỉnh), quy về
+        /// <c>gravityScale</c> để vẫn dùng solver của Rigidbody2D. Tính lại mỗi bước để chỉnh số trong Play Mode.
+        /// </summary>
+        private void ApplyGravity()
+        {
+            Vector2 velocity = _rigidbody.linearVelocity;
+            float multiplier = JumpPhysics.GravityMultiplier(velocity.y, _isJumpRising, _input.IsJumpHeld,
+                _stats.FallGravityMultiplier, _stats.JumpCutGravityMultiplier);
+
+            float worldGravity = Mathf.Abs(Physics2D.gravity.y);
+            _rigidbody.gravityScale = worldGravity > 0f ? GetBaseGravity() * multiplier / worldGravity : 0f;
+
+            if (velocity.y < -_stats.MaxFallSpeed)
+            {
+                velocity.y = -_stats.MaxFallSpeed;
+                _rigidbody.linearVelocity = velocity;
+            }
+        }
+
+        private float GetBaseGravity() => JumpPhysics.GravityFor(_stats.JumpHeight, _stats.JumpTimeToApex);
+
         private void ApplyHorizontalMovement(float deltaTime)
         {
             HorizontalMotion motion = IsGrounded
@@ -135,14 +207,28 @@ namespace SecretMission.Gameplay.Player
             _animator.Face(_moveDirection);
 
             Vector2 velocity = _rigidbody.linearVelocity;
-            if (IsGrounded)
+            if (_hasPendingJumpAnimation)
+            {
+                _hasPendingJumpAnimation = false;
+                _animator.Play(GetJumpAnimation(), restart: true);
+            }
+            else if (IsGrounded)
             {
                 _animator.Play(Mathf.Abs(velocity.x) > MinRunSpeed ? PlayerAnimation.Run : PlayerAnimation.Idle);
             }
+            else if (velocity.y > 0f)
+            {
+                _animator.Play(_isJumpRising ? GetJumpAnimation() : PlayerAnimation.Jump);
+            }
             else
             {
-                _animator.Play(velocity.y > 0f ? PlayerAnimation.Jump : PlayerAnimation.Fall);
+                _animator.Play(PlayerAnimation.Fall);
             }
+        }
+
+        private PlayerAnimation GetJumpAnimation()
+        {
+            return _lastJumpKind == JumpKind.Air ? PlayerAnimation.DoubleJump : PlayerAnimation.Jump;
         }
     }
 }
