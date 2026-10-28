@@ -15,6 +15,7 @@ namespace SecretMission.Tests.EditMode
     public sealed class PlayerArtTests
     {
         private const string SpriteFolder = "Assets/_Project/Art/Characters/Player";
+        private const string ManifestPath = SpriteFolder + "/Player_Ninja_Animations.json";
         private const string ControllerPath = "Assets/_Project/Animations/Player/Player_AC.controller";
 
         private static PlayerAnimation[] AllAnimations => (PlayerAnimation[])Enum.GetValues(typeof(PlayerAnimation));
@@ -26,6 +27,21 @@ namespace SecretMission.Tests.EditMode
             int frameCount = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().Count();
 
             Assert.Greater(frameCount, 0, $"Thiếu sheet hoặc sheet chưa cắt frame: {path}");
+        }
+
+        [TestCaseSource(nameof(AllAnimations))]
+        public void Manifest_HasTimingForEverySheetFrame(PlayerAnimation animation)
+        {
+            var json = AssetDatabase.LoadAssetAtPath<TextAsset>(ManifestPath);
+            Assert.IsNotNull(json, $"Thiếu {ManifestPath} — chạy python3 Tools/ArtGen/ninja_sprites.py");
+
+            ManifestDto manifest = JsonUtility.FromJson<ManifestDto>(json.text);
+            ManifestAnimationDto spec = manifest.animations.FirstOrDefault(a => a.name == animation.ToString());
+            Assert.IsNotNull(spec, $"Manifest không có {animation}");
+
+            string path = $"{SpriteFolder}/Player_Ninja_{animation}.png";
+            int frameCount = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().Count();
+            Assert.AreEqual(frameCount, spec.durationsMs.Length, $"Số frame của {path} lệch với manifest");
         }
 
         [Test]
@@ -46,5 +62,20 @@ namespace SecretMission.Tests.EditMode
 
             Assert.AreEqual(PlayerAnimator.GetStateName(PlayerAnimation.Idle), stateMachine.defaultState.name);
         }
+
+#pragma warning disable 0649
+        [Serializable]
+        private sealed class ManifestDto
+        {
+            public ManifestAnimationDto[] animations;
+        }
+
+        [Serializable]
+        private sealed class ManifestAnimationDto
+        {
+            public string name;
+            public int[] durationsMs;
+        }
+#pragma warning restore 0649
     }
 }

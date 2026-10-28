@@ -10,7 +10,9 @@ namespace SecretMission.Editor.Setup
 {
     /// <summary>
     /// Công cụ Phase 5.1 (CLAUDE.md – Roadmap): từ sprite sheet <c>Art/Characters/Player/Player_Ninja_*.png</c>
-    /// sinh Animation Clip, <c>Player_AC.controller</c> (không transition — FSM điều khiển) và <c>Player.prefab</c>.
+    /// và manifest <c>Player_Ninja_Animations.json</c> (thời lượng từng frame, loop, Animation Event — sinh bởi
+    /// <c>Tools/ArtGen/ninja_sprites.py</c>) sinh Animation Clip, <c>Player_AC.controller</c>
+    /// (không transition — FSM điều khiển) và <c>Player.prefab</c>.
     /// Chạy qua menu: SecretMission ▸ Setup ▸ Build Player Animations (5.1).
     /// Idempotent: chạy lại sau khi artist vẽ lại sheet sẽ cập nhật clip tại chỗ (giữ GUID, không mất tham chiếu).
     /// </summary>
@@ -21,6 +23,7 @@ namespace SecretMission.Editor.Setup
         private const string ProjectRoot = "Assets/_Project";
         private const string SpriteFolder = ProjectRoot + "/Art/Characters/Player";
         private const string SpritePrefix = "Player_Ninja_";
+        private const string ManifestPath = SpriteFolder + "/Player_Ninja_Animations.json";
         private const string AnimationFolder = ProjectRoot + "/Animations/Player";
         private const string ControllerPath = AnimationFolder + "/Player_AC.controller";
         private const string PrefabFolder = ProjectRoot + "/Prefabs/Player";
@@ -29,24 +32,11 @@ namespace SecretMission.Editor.Setup
         private const string VisualChildName = "Visual";
         private const string PlayerTag = "Player";
 
-        // Kích thước thân theo sheet 48×48, nhân vật cao ~28 px, PPU 16 (CLAUDE.md mục 5.4).
-        private static readonly Vector2 BodySize = new Vector2(12f, 28f) / Phase0ProjectSetup.AssetsPixelsPerUnit;
+        /// <summary>Frame rate lưu trong clip — chỉ ảnh hưởng lưới chỉnh sửa; key đặt theo mili-giây trong manifest.</summary>
+        private const float ClipFrameRate = 60f;
 
-        /// <summary>FPS & loop của từng clip — khớp ANIMATIONS trong Tools/ArtGen/player_ninja.py.</summary>
-        private static readonly (PlayerAnimation Animation, int Fps, bool Loop)[] ClipSpecs =
-        {
-            (PlayerAnimation.Idle, 6, true),
-            (PlayerAnimation.Run, 12, true),
-            (PlayerAnimation.Jump, 10, false),
-            (PlayerAnimation.DoubleJump, 16, false),
-            (PlayerAnimation.Fall, 8, true),
-            (PlayerAnimation.Dash, 16, false),
-            (PlayerAnimation.Attack1, 14, false),
-            (PlayerAnimation.Attack2, 14, false),
-            (PlayerAnimation.Attack3, 12, false),
-            (PlayerAnimation.Hurt, 10, false),
-            (PlayerAnimation.Death, 8, false),
-        };
+        // Thân nhân vật (không tính chỏm tóc) cao ~30 px trong frame 96×64, PPU 16 (CLAUDE.md mục 5.4).
+        private static readonly Vector2 BodySize = new Vector2(12f, 30f) / Phase0ProjectSetup.AssetsPixelsPerUnit;
 
         [MenuItem(MenuPath, priority = 10)]
         private static void RunAll()
@@ -54,7 +44,13 @@ namespace SecretMission.Editor.Setup
             Phase0ProjectSetup.EnsureFolder(AnimationFolder);
             Phase0ProjectSetup.EnsureFolder(PrefabFolder);
 
-            AnimatorController controller = BuildController();
+            ArtManifest manifest = LoadManifest();
+            if (manifest == null)
+            {
+                return;
+            }
+
+            AnimatorController controller = BuildController(manifest);
             if (controller == null)
             {
                 return;
@@ -70,7 +66,18 @@ namespace SecretMission.Editor.Setup
 
         // ───────────────────────────── Animation ─────────────────────────────
 
-        private static AnimatorController BuildController()
+        private static ArtManifest LoadManifest()
+        {
+            var json = AssetDatabase.LoadAssetAtPath<TextAsset>(ManifestPath);
+            if (json == null)
+            {
+                Debug.LogError($"[SecretMission] Thiếu {ManifestPath} — chạy python3 Tools/ArtGen/ninja_sprites.py.");
+                return null;
+            }
+            return JsonUtility.FromJson<ArtManifest>(json.text);
+        }
+
+        private static AnimatorController BuildController(ArtManifest manifest)
         {
             AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
             if (controller == null)
@@ -79,13 +86,21 @@ namespace SecretMission.Editor.Setup
             }
             AnimatorStateMachine stateMachine = controller.layers[0].stateMachine;
 
-            for (int i = 0; i < ClipSpecs.Length; i++)
+            var animations = (PlayerAnimation[])Enum.GetValues(typeof(PlayerAnimation));
+            for (int i = 0; i < animations.Length; i++)
             {
-                (PlayerAnimation animation, int fps, bool loop) = ClipSpecs[i];
-                AnimationClip clip = BuildClip(animation, fps, loop);
+                PlayerAnimation animation = animations[i];
+                ArtAnimation spec = manifest.animations?.FirstOrDefault(a => a.name == animation.ToString());
+                if (spec == null)
+                {
+                    Debug.LogError($"[SecretMission] {ManifestPath} không có animation {animation} — dừng lại.");
+                    return null;
+                }
+
+                AnimationClip clip = BuildClip(animation, spec);
                 if (clip == null)
                 {
-                    Debug.LogError($"[SecretMission] Thiếu sprite sheet cho {animation} — dừng lại.");
+                    Debug.LogError($"[SecretMission] Sprite sheet của {animation} thiếu hoặc lệch số frame với manifest — dừng lại.");
                     return null;
                 }
 
@@ -110,11 +125,11 @@ namespace SecretMission.Editor.Setup
             return controller;
         }
 
-        private static AnimationClip BuildClip(PlayerAnimation animation, int fps, bool loop)
+        private static AnimationClip BuildClip(PlayerAnimation animation, ArtAnimation spec)
         {
             string sheetPath = $"{SpriteFolder}/{SpritePrefix}{animation}.png";
             Sprite[] frames = LoadFrames(sheetPath);
-            if (frames.Length == 0)
+            if (frames.Length == 0 || spec.durationsMs == null || spec.durationsMs.Length != frames.Length)
             {
                 return null;
             }
@@ -127,22 +142,43 @@ namespace SecretMission.Editor.Setup
                 clip = new AnimationClip();
             }
 
-            clip.frameRate = fps;
+            clip.frameRate = ClipFrameRate;
 
-            // Thêm 1 key lặp lại frame cuối ở thời điểm n/fps để frame cuối được hiển thị đủ 1 nhịp
-            // (nếu không, độ dài clip = (n-1)/fps và frame cuối bị "nuốt" khi loop).
+            // Mỗi frame có thời lượng riêng (smear 33 ms, follow-through dài) → key đặt theo thời điểm cộng dồn.
+            // Thêm 1 key lặp lại frame cuối ở cuối clip để frame cuối được hiển thị đủ thời lượng
+            // (nếu không, frame cuối bị "nuốt" khi loop).
+            var frameStarts = new float[frames.Length + 1];
+            for (int i = 0; i < frames.Length; i++)
+            {
+                frameStarts[i + 1] = frameStarts[i] + spec.durationsMs[i] / 1000f;
+            }
+
             var keys = new ObjectReferenceKeyframe[frames.Length + 1];
             for (int i = 0; i < frames.Length; i++)
             {
-                keys[i] = new ObjectReferenceKeyframe { time = (float)i / fps, value = frames[i] };
+                keys[i] = new ObjectReferenceKeyframe { time = frameStarts[i], value = frames[i] };
             }
-            keys[frames.Length] = new ObjectReferenceKeyframe { time = (float)frames.Length / fps, value = frames[^1] };
+            keys[frames.Length] = new ObjectReferenceKeyframe { time = frameStarts[^1], value = frames[^1] };
 
             var binding = EditorCurveBinding.PPtrCurve(string.Empty, typeof(SpriteRenderer), "m_Sprite");
             AnimationUtility.SetObjectReferenceCurve(clip, binding, keys);
 
+            // Animation Event → PlayerAnimationEvents (cùng GameObject với Animator).
+            ArtEvent[] events = spec.events ?? Array.Empty<ArtEvent>();
+            var clipEvents = new AnimationEvent[events.Length];
+            for (int i = 0; i < events.Length; i++)
+            {
+                clipEvents[i] = new AnimationEvent
+                {
+                    time = frameStarts[Mathf.Clamp(events[i].frame, 0, frames.Length - 1)],
+                    functionName = events[i].fn,
+                    intParameter = events[i].intArg,
+                };
+            }
+            AnimationUtility.SetAnimationEvents(clip, clipEvents);
+
             AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(clip);
-            settings.loopTime = loop;
+            settings.loopTime = spec.loop;
             AnimationUtility.SetAnimationClipSettings(clip, settings);
 
             if (isNew)
@@ -154,7 +190,7 @@ namespace SecretMission.Editor.Setup
                 EditorUtility.SetDirty(clip);
             }
 
-            Debug.Log($"[SecretMission] ✔ {clipPath}: {frames.Length} frame @ {fps} fps{(loop ? ", loop" : string.Empty)}");
+            Debug.Log($"[SecretMission] ✔ {clipPath}: {frames.Length} frame, {frameStarts[^1]:0.###} s{(spec.loop ? ", loop" : string.Empty)}, {events.Length} event");
             return clip;
         }
 
@@ -177,12 +213,17 @@ namespace SecretMission.Editor.Setup
         {
             if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null)
             {
-                // Prefab đã có (có thể đã được chỉnh tay) — chỉ gán lại controller, không dựng lại từ đầu.
+                // Prefab đã có (có thể đã được chỉnh tay) — chỉ gán lại controller (và bộ nhận Animation Event
+                // nếu thiếu), không dựng lại từ đầu.
                 GameObject contents = PrefabUtility.LoadPrefabContents(PrefabPath);
                 Animator existingAnimator = contents.GetComponentInChildren<Animator>();
                 if (existingAnimator != null)
                 {
                     existingAnimator.runtimeAnimatorController = controller;
+                    if (!existingAnimator.TryGetComponent(out PlayerAnimationEvents _))
+                    {
+                        existingAnimator.gameObject.AddComponent<PlayerAnimationEvents>();
+                    }
                 }
                 PrefabUtility.SaveAsPrefabAsset(contents, PrefabPath);
                 PrefabUtility.UnloadPrefabContents(contents);
@@ -214,10 +255,38 @@ namespace SecretMission.Editor.Setup
             var animator = visual.AddComponent<Animator>();
             animator.runtimeAnimatorController = controller;
             visual.AddComponent<PlayerAnimator>();
+            visual.AddComponent<PlayerAnimationEvents>();
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             UnityEngine.Object.DestroyImmediate(root);
             Debug.Log($"[SecretMission] ✔ Tạo prefab: {PrefabPath}");
         }
+
+        // ───────────────────────────── Manifest ─────────────────────────────
+        // DTO cho JsonUtility: tên field phải trùng key JSON do ninja_sprites.py ghi ra.
+#pragma warning disable 0649
+        [Serializable]
+        private sealed class ArtManifest
+        {
+            public ArtAnimation[] animations;
+        }
+
+        [Serializable]
+        private sealed class ArtAnimation
+        {
+            public string name;
+            public bool loop;
+            public int[] durationsMs;
+            public ArtEvent[] events;
+        }
+
+        [Serializable]
+        private sealed class ArtEvent
+        {
+            public int frame;
+            public string fn;
+            public int intArg;
+        }
+#pragma warning restore 0649
     }
 }

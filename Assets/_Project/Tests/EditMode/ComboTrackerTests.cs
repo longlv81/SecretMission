@@ -5,7 +5,7 @@ namespace SecretMission.Tests.EditMode
 {
     public sealed class ComboTrackerTests
     {
-        private const int MaxSteps = 3;
+        private const int MaxSteps = 5;
         private const float ComboWindow = 0.25f;
         private const float Step = 0.02f;
 
@@ -84,6 +84,42 @@ namespace SecretMission.Tests.EditMode
             Assert.AreEqual(0, _tracker.Tick(Step, isStepFinished: true));
             Assert.AreEqual(0, _tracker.CurrentStep);
             Assert.AreEqual(0, _tracker.Tick(Step, isStepFinished: true));
+        }
+
+        [Test]
+        public void Tick_PressDuringAttack_ChainsEarlyWhenChainOpens()
+        {
+            StartStep();
+            _tracker.QueueAttack();
+
+            Assert.AreEqual(0, _tracker.Tick(Step, isStepFinished: false, isChainOpen: false));
+            Assert.AreEqual(2, _tracker.Tick(Step, isStepFinished: false, isChainOpen: true));
+            Assert.IsTrue(_tracker.IsAttacking);
+        }
+
+        [Test]
+        public void Tick_ChainOpenWithoutPress_KeepsAttackingUntilClipEnds()
+        {
+            StartStep();
+
+            Assert.AreEqual(0, _tracker.Tick(Step, isStepFinished: false, isChainOpen: true));
+            Assert.IsTrue(_tracker.IsAttacking);
+            Assert.AreEqual(1, _tracker.CurrentStep);
+        }
+
+        [Test]
+        public void Tick_ChainOpenOnFinalStep_DoesNotLoopCombo()
+        {
+            for (int i = 1; i <= MaxSteps; i++)
+            {
+                _tracker.QueueAttack();
+                Assert.AreEqual(i, _tracker.Tick(Step, isStepFinished: true));
+            }
+
+            _tracker.QueueAttack();
+            Assert.AreEqual(0, _tracker.Tick(Step, isStepFinished: false, isChainOpen: true));
+            Assert.IsTrue(_tracker.IsAttacking);
+            Assert.AreEqual(MaxSteps, _tracker.CurrentStep);
         }
 
         [Test]

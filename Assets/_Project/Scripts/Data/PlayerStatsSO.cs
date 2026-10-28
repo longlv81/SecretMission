@@ -3,12 +3,15 @@ using UnityEngine;
 namespace SecretMission.Data
 {
     /// <summary>
-    /// Chỉ số di chuyển, nhảy & Dash của Ninja tóc trắng (CLAUDE.md mục 3.1 — không hard-code trong code gameplay).
+    /// Chỉ số di chuyển, nhảy, Dash & combo Katana của Ninja tóc trắng (CLAUDE.md mục 3.1 — không hard-code trong code gameplay).
     /// Designer chỉnh trực tiếp trên asset <c>Data/Player/PlayerStats_Ninja.asset</c>, kể cả trong Play Mode.
     /// </summary>
     [CreateAssetMenu(menuName = "SecretMission/Data/Player Stats", fileName = "PlayerStats_Ninja")]
     public sealed class PlayerStatsSO : ScriptableObject
     {
+        /// <summary>Trả về khi hỏi đòn ngoài mảng (vd. designer bớt phần tử) — không lướt, không i-frames.</summary>
+        private static readonly KatanaAttackStep DefaultComboStep = new KatanaAttackStep();
+
         [Header("Run")]
         [Tooltip("Tốc độ chạy tối đa (unit/s). 1 unit = 16 px.")]
         [SerializeField, Min(0f)] private float _maxRunSpeed = 8f;
@@ -83,8 +86,15 @@ namespace SecretMission.Data
         [SerializeField, Range(0f, 1f)] private float _dashExitSpeedRatio = 1f;
 
         [Header("Katana Combo")]
-        [Tooltip("Sau khi clip chém kết thúc, còn khoảng này (s) để bấm Attack nối đòn kế tiếp; quá hạn thì về đòn 1.")]
-        [SerializeField, Min(0f)] private float _comboWindow = 0.25f;
+        [Tooltip("Các đòn trong chuỗi combo \"Gekka\", theo thứ tự Attack1 → Attack5. Bớt phần tử = combo ngắn hơn.")]
+        [SerializeField] private KatanaAttackStep[] _comboSteps =
+        {
+            new KatanaAttackStep("Kesa-giri", 0.25f, 0f, false),
+            new KatanaAttackStep("Kiri-age", 0.25f, 6f, false),
+            new KatanaAttackStep("Yoko-ichimonji", 0.25f, 0f, false),
+            new KatanaAttackStep("Kabuto-wari", 0.3f, 5f, false),
+            new KatanaAttackStep("Senko Rengiri", 0f, 35f, true),
+        };
 
         [Tooltip("Vận tốc lướt tới khi bắt đầu mỗi đòn trên mặt đất (unit/s). 0 = chém tại chỗ.")]
         [SerializeField, Min(0f)] private float _attackStepSpeed = 3f;
@@ -125,11 +135,15 @@ namespace SecretMission.Data
         public float DashBufferTime => _dashBufferTime;
         public int AirDashCount => _airDashCount;
         public float DashExitSpeedRatio => _dashExitSpeedRatio;
-        public float ComboWindow => _comboWindow;
+        public int ComboStepCount => _comboSteps?.Length ?? 0;
         public float AttackStepSpeed => _attackStepSpeed;
         public float AttackDeceleration => _attackDeceleration;
         public float GroundCheckDistance => _groundCheckDistance;
         public float GroundCheckWidthRatio => _groundCheckWidthRatio;
         public float MinGroundNormalY => _minGroundNormalY;
+
+        /// <summary>Số liệu đòn thứ <paramref name="step"/> (1-based). Ngoài phạm vi thì trả đòn mặc định.</summary>
+        public KatanaAttackStep GetComboStep(int step) =>
+            _comboSteps != null && step >= 1 && step <= _comboSteps.Length ? _comboSteps[step - 1] : DefaultComboStep;
     }
 }
