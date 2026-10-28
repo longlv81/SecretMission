@@ -58,7 +58,17 @@ namespace SecretMission.Core
         /// <summary>Esc / B trong map UI — đóng menu, thoát Pause.</summary>
         public event Action CancelPressed;
 
-        private void OnDisable() => Teardown();
+#if UNITY_EDITOR
+        private void OnEnable() => UnityEditor.EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
+#endif
+
+        private void OnDisable()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
+#endif
+            Teardown();
+        }
 
         /// <summary>Bật điều khiển nhân vật, tắt điều khiển menu.</summary>
         public void EnableGameplayInput()
@@ -148,6 +158,23 @@ namespace SecretMission.Core
             ResetGameplayState();
             _isInitialized = false;
         }
+
+#if UNITY_EDITOR
+        // Dự án tắt Domain Reload khi vào Play Mode (Project Settings ▸ Editor ▸ Enter Play Mode Options),
+        // nên field của ScriptableObject sống qua nhiều lần Play, còn Input System thì hủy InputActionState
+        // của asset khi thoát Play Mode. Nếu giữ nguyên map/action đã cache, lần Play sau bấm phím sẽ ném
+        // NullReferenceException trong InputActionState.BindingState. Gỡ sạch ở hai đầu Play Mode để
+        // Initialize() lần sau lấy lại map/action mới.
+        private void OnPlayModeStateChanged(UnityEditor.PlayModeStateChange change)
+        {
+            if (change == UnityEditor.PlayModeStateChange.ExitingPlayMode
+                || change == UnityEditor.PlayModeStateChange.ExitingEditMode)
+            {
+                DisableAllInput();
+                Teardown();
+            }
+        }
+#endif
 
         private void ResetGameplayState()
         {
