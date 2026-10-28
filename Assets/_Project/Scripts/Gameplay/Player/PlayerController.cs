@@ -60,6 +60,9 @@ namespace SecretMission.Gameplay.Player
         /// <summary>Đang trong đoạn LungeStart → LungeEnd của clip chém (Attack2/4/5).</summary>
         private bool _isLunging;
 
+        /// <summary>Cú lướt vừa kết thúc — FixedUpdate sẽ dừng hẳn vận tốc ngang (không trượt tiếp sau đòn).</summary>
+        private bool _hasPendingLungeStop;
+
         /// <summary>Kiếm còn trên tay sau đòn 1–4 — đứng yên thì phát Sheathe trước khi về Idle.</summary>
         private bool _isSwordDrawn;
 
@@ -157,6 +160,7 @@ namespace SecretMission.Gameplay.Player
             UpdateGrounded();
             UpdateDash(deltaTime);
             UpdateJump(deltaTime);
+            StopAfterLunge();
             ApplyAttackStep();
             if (IsDashing)
             {
@@ -213,7 +217,17 @@ namespace SecretMission.Gameplay.Player
 
         private void OnLungeStarted() => _isLunging = IsAttacking;
 
-        private void OnLungeEnded() => _isLunging = false;
+        private void OnLungeEnded() => EndLunge();
+
+        /// <summary>Kết thúc đoạn lướt và hẹn dừng vận tốc ngang ở FixedUpdate kế tiếp.</summary>
+        private void EndLunge()
+        {
+            if (_isLunging)
+            {
+                _hasPendingLungeStop = true;
+            }
+            _isLunging = false;
+        }
 
         /// <summary>Hủy chuỗi chém (nhảy / Dash cắt ngang, tắt component).</summary>
         private void CancelCombo()
@@ -222,6 +236,7 @@ namespace SecretMission.Gameplay.Player
             _hasPendingAttackStep = false;
             _isComboChainOpen = false;
             _isLunging = false;
+            _hasPendingLungeStop = false;
         }
 
         private void UpdateCombo(float deltaTime)
@@ -239,7 +254,7 @@ namespace SecretMission.Gameplay.Player
             int step = _comboTracker.Tick(deltaTime, isStepFinished, _isComboChainOpen);
             if (!IsAttacking)
             {
-                _isLunging = false;
+                EndLunge();
             }
             if (step == 0)
             {
@@ -247,7 +262,7 @@ namespace SecretMission.Gameplay.Player
             }
 
             _isComboChainOpen = false;
-            _isLunging = false;
+            EndLunge();
             // Senkō Rengiri kết thúc với kiếm đã tra vào vỏ; các đòn khác dừng ở thế chūdan.
             PlayerAnimation attack = PlayerAnimation.Attack1 + (step - 1);
             _isSwordDrawn = attack != PlayerAnimation.Attack5;
@@ -280,6 +295,23 @@ namespace SecretMission.Gameplay.Player
 
             Vector2 velocity = _rigidbody.linearVelocity;
             velocity.x = _facingDirection * _stats.AttackStepSpeed;
+            _rigidbody.linearVelocity = velocity;
+        }
+
+        /// <summary>
+        /// Hết cú lướt thì dừng ngay: nếu để giảm tốc tự nhiên từ 35 unit/s (đòn 5), nhân vật trượt thêm một
+        /// đoạn dài sau khi đòn đã xong. Quãng lướt chỉ là đoạn LungeStart → LungeEnd.
+        /// </summary>
+        private void StopAfterLunge()
+        {
+            if (!_hasPendingLungeStop)
+            {
+                return;
+            }
+
+            _hasPendingLungeStop = false;
+            Vector2 velocity = _rigidbody.linearVelocity;
+            velocity.x = 0f;
             _rigidbody.linearVelocity = velocity;
         }
 
