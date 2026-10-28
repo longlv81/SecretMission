@@ -47,7 +47,7 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.5, y: 0.02083333}
+  spritePivot: {x: 0.5, y: 0.00000000}
   spritePixelsToUnits: 16
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
@@ -102,10 +102,10 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -122,12 +122,12 @@ TextureImporter:
       name: Player_Ninja_Idle_1
       rect:
         serializedVersion: 2
-        x: 48
+        x: 96
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -144,12 +144,12 @@ TextureImporter:
       name: Player_Ninja_Idle_2
       rect:
         serializedVersion: 2
-        x: 96
+        x: 192
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -166,12 +166,12 @@ TextureImporter:
       name: Player_Ninja_Idle_3
       rect:
         serializedVersion: 2
-        x: 144
+        x: 288
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -180,6 +180,50 @@ TextureImporter:
       bones: []
       spriteID: 978e35c16a0a2159f9630e6cc6fd4a48
       internalID: 6422425997231361687
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Ninja_Idle_4
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 96
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.00000000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5139709126ceb10918eedaff471fb9b0
+      internalID: 698566082263267665
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Ninja_Idle_5
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 0
+        width: 96
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.00000000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92f9af5d089734326a52f6719ad9fe49
+      internalID: 3617682462872697234
       vertices: []
       indices:
       edges: []
@@ -202,6 +246,8 @@ TextureImporter:
       Player_Ninja_Idle_1: 9031194004710917036
       Player_Ninja_Idle_2: -527595889659016859
       Player_Ninja_Idle_3: 6422425997231361687
+      Player_Ninja_Idle_4: 698566082263267665
+      Player_Ninja_Idle_5: 3617682462872697234
   mipmapLimitGroupName:
   pSDRemoveMatte: 0
   userData:

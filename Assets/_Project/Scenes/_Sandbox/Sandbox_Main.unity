@@ -1441,6 +1441,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 578086057}
     m_Modifications:
+    - target: {fileID: 4039631145329295771, guid: a927a191b3068774e8de399e2db2e839, type: 3}
+      propertyPath: m_Mass
+      value: 1.1917865
+      objectReference: {fileID: 0}
+    - target: {fileID: 4039631145329295771, guid: a927a191b3068774e8de399e2db2e839, type: 3}
+      propertyPath: m_UseAutoMass
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4410161185301678265, guid: a927a191b3068774e8de399e2db2e839, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -1481,9 +1489,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4502167292505204387, guid: a927a191b3068774e8de399e2db2e839, type: 3}
+      propertyPath: _previewAnimation
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6607061624935703382, guid: a927a191b3068774e8de399e2db2e839, type: 3}
       propertyPath: m_Name
       value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 8665284372009485846, guid: a927a191b3068774e8de399e2db2e839, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 8138519936157044988, guid: 26119506a9b67fc69aa63984076d4ae2, type: 3}
+    - target: {fileID: 8665284372009485846, guid: a927a191b3068774e8de399e2db2e839, type: 3}
+      propertyPath: m_WasSpriteAssigned
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
