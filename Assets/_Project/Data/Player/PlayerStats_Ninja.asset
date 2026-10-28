@@ -28,6 +28,13 @@ MonoBehaviour:
   _maxFallSpeed: 18
   _coyoteTime: 0.1
   _jumpBufferTime: 0.1
+  _dashSpeed: 20
+  _dashDuration: 0.15
+  _dashInvulnerabilityTime: 0.2
+  _dashCooldown: 0.35
+  _dashBufferTime: 0.1
+  _airDashCount: 1
+  _dashExitSpeedRatio: 1
   _groundCheckDistance: 0.05
   _groundCheckWidthRatio: 0.9
   _minGroundNormalY: 0.7

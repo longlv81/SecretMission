@@ -664,7 +664,7 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 | 1.1 | Input Reader (Input System → `InputReaderSO`) | `feature/input-reader` | ✅ |
 | 1.2 | Di chuyển trái/phải + ground check | `feature/player-controller` | ✅ |
 | 1.3 | Jump, Double Jump, Coyote Time, Jump Buffer, variable height | `feature/player-jump` | ✅ |
-| 1.4 | Dash/Roll với i-frames, cooldown | `feature/player-dash` | ⬜ |
+| 1.4 | Dash/Roll với i-frames, cooldown | `feature/player-dash` | ✅ |
 | 1.5 | Player FSM hoàn chỉnh + Animator (sprite placeholder) | `feature/player-fsm` | ⬜ |
 | 1.6 | Camera follow (Cinemachine) + Confiner | `feature/camera-follow` | 🟨 |
 | 1.7 | Greybox test level | `level/greybox-movement` | ⬜ |
@@ -684,6 +684,8 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 > 🏃 **Di chuyển (1.2):** `Scripts/Gameplay/Player/PlayerController.cs` (trên root `Player.prefab`) — đọc `InputReaderSO.Move` trong Update, đặt `Rigidbody2D.linearVelocity.x` trong FixedUpdate qua `HorizontalMotion` (gia tốc / giảm tốc / quay đầu riêng cho mặt đất & trên không). Ground check = `BoxCast` xuống dưới collider trên `GameLayers.GroundMask`, bắn event `Landed`. Mọi số liệu ở `Data/Player/PlayerStats_Ninja.asset` (`PlayerStatsSO`); collider dùng `Materials/PhysicsMaterial2D_NoFriction` để không dính tường. Gắn/nối lại bằng menu **SecretMission ▸ Setup ▸ Setup Player Controller (1.2)**. Animation Idle/Run/Jump/Fall tạm chọn trong controller — sẽ chuyển sang FSM ở 1.5.
 >
 > 🦘 **Nhảy (1.3):** cũng trong `PlayerController` — `JumpPressed` chỉ ghi buffer, FixedUpdate quyết định nhảy qua `JumpTracker` (Coyote Time, Jump Buffer, số lượt nhảy trên không) rồi đặt `linearVelocity.y`. Designer chỉnh **độ cao + thời gian lên đỉnh** trong `PlayerStatsSO`; `JumpPhysics` quy ra trọng lực (g = 2h/t²) và áp qua `Rigidbody2D.gravityScale` mỗi bước (nên `gravityScale` trên prefab bị ghi đè lúc chạy). Nhả nút sớm khi đang lên → nhân trọng lực `JumpCutGravityMultiplier`; khi rơi → `FallGravityMultiplier`, chặn ở `MaxFallSpeed`. Event `Jumped(JumpKind)` cho SFX/VFX.
+>
+> 💨 **Dash (1.4):** cũng trong `PlayerController` — `DashPressed` chỉ ghi buffer, FixedUpdate hỏi `DashTracker` (thời gian lướt, i-frames, cooldown, Dash Buffer, số lượt Dash trên không — hồi khi chạm đất). Trong pha lướt: vận tốc ngang cố định `DashSpeed`, `gravityScale = 0`, `vy = 0`; không bấm hướng thì lướt theo hướng đang quay mặt. Hết pha lướt → kẹp vận tốc ngang về `MaxRunSpeed × DashExitSpeedRatio`, cooldown bắt đầu đếm. **Nhảy hủy Dash** (dash-jump), i-frames vẫn chạy hết `DashInvulnerabilityTime` (đếm từ lúc bắt đầu lướt, độc lập với thời gian lướt). `PlayerController.IsInvulnerable` là cờ i-frames — Hurtbox ở 2.1 phải kiểm tra cờ này; event `DashStarted` / `DashEnded` cho SFX, afterimage và trừ Stamina ở 2.4.
 
 **✔ DoD:** Di chuyển "đã tay" trên level greybox; mọi thông số chỉnh qua `PlayerStatsSO`.
 
