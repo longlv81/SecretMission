@@ -694,10 +694,12 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 | # | Nhiệm vụ | Branch gợi ý | Trạng thái |
 |---|---|---|---|
 | 2.1 | `Health`, `IDamageable`, `Hitbox`/`Hurtbox`, `DamageInfo` | `feature/combat-core` | ⬜ |
-| 2.2 | Katana Combo 3 đòn + input buffer + combo window | `feature/katana-combo-system` | ⬜ |
+| 2.2 | Katana Combo 3 đòn + input buffer + combo window | `feature/katana-combo-system` | 🟨 |
 | 2.3 | Hit-Stop, Knockback, Camera Shake, flash trắng khi trúng đòn | `feature/combat-feel` | ⬜ |
 | 2.4 | Stamina (tiêu hao khi Dash) | `feature/player-stamina` | ⬜ |
 | 2.5 | Player Hurt / Death / Respawn tại Checkpoint | `feature/player-death-respawn` | ⬜ |
+
+> ⚔️ **Combo (2.2, bản đầu):** `Scripts/Gameplay/Player/ComboTracker.cs` (thuần C#, test ở `Tests/EditMode/ComboTrackerTests.cs`) + `PlayerController`. Bấm Attack khi đang chém → nối đòn kế ngay khi clip xong; hết clip còn `ComboWindow` (s) để nối, quá hạn về đòn 1; xong Attack3 thì bỏ input bấm dồn. Trên mặt đất mỗi đòn lướt tới `AttackStepSpeed` và khóa input ngang; trên không vẫn điều khiển được. Nhảy cắt ngang combo. Số liệu trong `PlayerStats_Ninja.asset` (mục *Katana Combo*). Chưa có Hitbox/sát thương (chờ 2.1).
 
 **✔ DoD:** Có thể chém hình nộm (training dummy — bù nhìn rơm Edo) với cảm giác lực rõ ràng.
 

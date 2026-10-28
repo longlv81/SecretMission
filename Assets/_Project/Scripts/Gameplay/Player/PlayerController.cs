@@ -8,6 +8,7 @@ namespace SecretMission.Gameplay.Player
     /// <summary>
     /// Phase 1.2–1.4: di chuyển trái/phải có gia tốc/giảm tốc, ground check, Jump / Double Jump
     /// với Coyote Time, Jump Buffer và variable jump height, Dash có i-frames + cooldown (CLAUDE.md mục 1.2).
+    /// Phase 2.2 (bản đầu): Katana Combo Attack1 → Attack3 qua <see cref="ComboTracker"/> — chưa có Hitbox.
     /// Đọc input qua <see cref="InputReaderSO"/> trong Update, áp vật lý trong FixedUpdate.
     /// Chọn animation Idle/Run/Jump/Fall tạm thời ở đây — sẽ chuyển vào Player FSM ở Phase 1.5.
     /// </summary>
@@ -23,6 +24,9 @@ namespace SecretMission.Gameplay.Player
 
         /// <summary>Vận tốc đi lên tối đa vẫn tính là đứng trên đất (sai số khi tiếp đất / lên dốc).</summary>
         private const float MaxGroundedRiseSpeed = 0.1f;
+
+        /// <summary>Số đòn trong chuỗi = số clip Attack1..AttackN liên tiếp trong <see cref="PlayerAnimation"/>.</summary>
+        private const int ComboStepCount = PlayerAnimation.Attack3 - PlayerAnimation.Attack1 + 1;
 
         // 2. Serialized fields
         [Header("Data")]
@@ -40,6 +44,10 @@ namespace SecretMission.Gameplay.Player
         private int _moveDirection;
         private readonly JumpTracker _jumpTracker = new();
         private readonly DashTracker _dashTracker = new();
+        private readonly ComboTracker _comboTracker = new();
+
+        /// <summary>Đòn vừa bắt đầu ở Update — FixedUpdate sẽ áp cú lướt tới (vật lý chỉ trong FixedUpdate).</summary>
+        private bool _hasPendingAttackStep;
 
         /// <summary>Hướng quay mặt cuối cùng (-1/+1) — Dash khi không bấm hướng sẽ lướt theo hướng này.</summary>
         private int _facingDirection = 1;
@@ -63,6 +71,11 @@ namespace SecretMission.Gameplay.Player
         /// <summary>Đang có i-frames của Dash. Hurtbox (Phase 2.1) kiểm tra cờ này trước khi nhận sát thương.</summary>
         public bool IsInvulnerable => _dashTracker.IsInvulnerable;
 
+        public bool IsAttacking => _comboTracker.IsAttacking;
+
+        /// <summary>Đòn hiện tại trong chuỗi combo (1-based), 0 nếu không chém.</summary>
+        public int ComboStep => _comboTracker.CurrentStep;
+
         // 5. Events
         public event Action Landed;
 
@@ -74,6 +87,9 @@ namespace SecretMission.Gameplay.Player
 
         /// <summary>Bắn khi pha lướt kết thúc — hết thời gian hoặc bị hủy bởi cú nhảy.</summary>
         public event Action DashEnded;
+
+        /// <summary>Bắn khi bắt đầu một đòn Katana (1-based) — dùng cho SFX vung kiếm, VFX vệt chém.</summary>
+        public event Action<int> AttackStarted;
 
         // 6. Unity lifecycle
         private void Awake()
@@ -92,15 +108,18 @@ namespace SecretMission.Gameplay.Player
             _input.EnableGameplayInput();
             _input.JumpPressed += OnJumpPressed;
             _input.DashPressed += OnDashPressed;
+            _input.AttackPressed += OnAttackPressed;
         }
 
         private void Update()
         {
             _moveDirection = QuantizeDirection(_input.Move.x);
-            if (_moveDirection != 0 && !IsDashing)
+            // Trong lúc chém giữ nguyên hướng để đòn không "lật" giữa chừng — chỉ đổi ở đầu mỗi đòn.
+            if (_moveDirection != 0 && !IsDashing && !IsAttacking)
             {
                 _facingDirection = _moveDirection;
             }
+            UpdateCombo(Time.deltaTime);
             UpdateAnimation();
         }
 
@@ -110,6 +129,7 @@ namespace SecretMission.Gameplay.Player
             UpdateGrounded();
             UpdateDash(deltaTime);
             UpdateJump(deltaTime);
+            ApplyAttackStep();
             if (IsDashing)
             {
                 ApplyDashVelocity();
@@ -123,9 +143,12 @@ namespace SecretMission.Gameplay.Player
         {
             _input.JumpPressed -= OnJumpPressed;
             _input.DashPressed -= OnDashPressed;
+            _input.AttackPressed -= OnAttackPressed;
             _moveDirection = 0;
             _jumpTracker.Reset();
             _dashTracker.Reset();
+            _comboTracker.Reset();
+            _hasPendingAttackStep = false;
             _isJumpRising = false;
         }
 
@@ -144,6 +167,56 @@ namespace SecretMission.Gameplay.Player
         private void OnJumpPressed() => _jumpTracker.BufferJump();
 
         private void OnDashPressed() => _dashTracker.BufferDash();
+
+        private void OnAttackPressed() => _comboTracker.QueueAttack();
+
+        private void UpdateCombo(float deltaTime)
+        {
+            _comboTracker.Configure(ComboStepCount, _stats.ComboWindow);
+
+            // Đang lướt thì không chém; bấm Attack lúc đó vẫn xếp hàng, ra đòn ngay khi Dash xong.
+            if (IsDashing)
+            {
+                return;
+            }
+
+            bool isStepFinished = _animator == null || _animator.IsCurrentFinished;
+            int step = _comboTracker.Tick(deltaTime, isStepFinished);
+            if (step == 0)
+            {
+                return;
+            }
+
+            if (_moveDirection != 0)
+            {
+                _facingDirection = _moveDirection;
+            }
+            if (_animator != null)
+            {
+                _animator.Face(_facingDirection);
+                _animator.Play(PlayerAnimation.Attack1 + (step - 1), restart: true);
+            }
+            _hasPendingAttackStep = true;
+            AttackStarted?.Invoke(step);
+        }
+
+        private void ApplyAttackStep()
+        {
+            if (!_hasPendingAttackStep)
+            {
+                return;
+            }
+
+            _hasPendingAttackStep = false;
+            if (!IsGrounded || !_comboTracker.IsAttacking)
+            {
+                return;
+            }
+
+            Vector2 velocity = _rigidbody.linearVelocity;
+            velocity.x = _facingDirection * _stats.AttackStepSpeed;
+            _rigidbody.linearVelocity = velocity;
+        }
 
         private void UpdateGrounded()
         {
@@ -199,6 +272,9 @@ namespace SecretMission.Gameplay.Player
 
             IsGrounded = false;
             _isJumpRising = true;
+            // Nhảy cắt ngang đòn chém (animation cancel) để giữ cảm giác "thoắt ẩn thoắt hiện".
+            _comboTracker.Reset();
+            _hasPendingAttackStep = false;
             _lastJumpKind = jump;
             _hasPendingJumpAnimation = true;
             Jumped?.Invoke(jump);
@@ -241,6 +317,9 @@ namespace SecretMission.Gameplay.Player
                 _facingDirection = _dashDirection;
                 _isJumpRising = false;
                 _hasPendingDashAnimation = true;
+                // Dash cắt ngang đòn chém (né khẩn cấp giữa combo).
+                _comboTracker.Reset();
+                _hasPendingAttackStep = false;
                 DashStarted?.Invoke();
             }
         }
@@ -266,12 +345,16 @@ namespace SecretMission.Gameplay.Player
 
         private void ApplyHorizontalMovement(float deltaTime)
         {
-            HorizontalMotion motion = IsGrounded
-                ? new HorizontalMotion(_stats.MaxRunSpeed, _stats.GroundAcceleration, _stats.GroundDeceleration, _stats.GroundTurnAcceleration)
-                : new HorizontalMotion(_stats.MaxRunSpeed, _stats.AirAcceleration, _stats.AirDeceleration, _stats.AirTurnAcceleration);
+            // Chém trên mặt đất: khóa input ngang, chỉ trượt nốt cú lướt tới. Trên không vẫn điều khiển được.
+            bool isGroundAttack = IsGrounded && _comboTracker.IsAttacking;
+            HorizontalMotion motion = isGroundAttack
+                ? new HorizontalMotion(_stats.MaxRunSpeed, 0f, _stats.AttackDeceleration, 0f)
+                : IsGrounded
+                    ? new HorizontalMotion(_stats.MaxRunSpeed, _stats.GroundAcceleration, _stats.GroundDeceleration, _stats.GroundTurnAcceleration)
+                    : new HorizontalMotion(_stats.MaxRunSpeed, _stats.AirAcceleration, _stats.AirDeceleration, _stats.AirTurnAcceleration);
 
             Vector2 velocity = _rigidbody.linearVelocity;
-            velocity.x = motion.Step(velocity.x, _moveDirection, deltaTime);
+            velocity.x = motion.Step(velocity.x, isGroundAttack ? 0 : _moveDirection, deltaTime);
             _rigidbody.linearVelocity = velocity;
         }
 
@@ -292,6 +375,12 @@ namespace SecretMission.Gameplay.Player
             }
 
             _hasPendingDashAnimation = false;
+            if (_comboTracker.IsAttacking)
+            {
+                // Clip chém do UpdateCombo phát; giữ nguyên tới khi xong đòn.
+                return;
+            }
+
             _animator.Face(_moveDirection);
             if (_hasPendingJumpAnimation)
             {

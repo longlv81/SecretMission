@@ -35,6 +35,9 @@ MonoBehaviour:
   _dashBufferTime: 0.1
   _airDashCount: 1
   _dashExitSpeedRatio: 1
+  _comboWindow: 0.25
+  _attackStepSpeed: 3
+  _attackDeceleration: 25
   _groundCheckDistance: 0.05
   _groundCheckWidthRatio: 0.9
   _minGroundNormalY: 0.7
