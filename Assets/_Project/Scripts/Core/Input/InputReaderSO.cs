@@ -25,6 +25,13 @@ namespace SecretMission.Core
 
         [SerializeField] private InputActionAsset _actions;
 
+        /// <summary>
+        /// Bản sao runtime của <see cref="_actions"/>. Asset gốc cũng là project-wide actions
+        /// (<c>InputSystem.actions</c>) mà Input System tự bật/hủy state khi vào/thoát Play Mode; dùng chung
+        /// một InputActionState với nó khiến map của reader dính state đã bị hủy
+        /// ("Control index out of range", NullReferenceException trong BindingState). Bản sao có state riêng.
+        /// </summary>
+        private InputActionAsset _runtimeActions;
         private InputActionMap _playerMap;
         private InputActionMap _uiMap;
         private InputAction _move;
@@ -114,8 +121,10 @@ namespace SecretMission.Core
                 throw new InvalidOperationException($"{name}: chưa gán InputActionAsset.");
             }
 
-            _playerMap = _actions.FindActionMap(PlayerMapName, throwIfNotFound: true);
-            _uiMap = _actions.FindActionMap(UIMapName, throwIfNotFound: true);
+            _runtimeActions = Instantiate(_actions);
+            _runtimeActions.name = $"{_actions.name} ({name})";
+            _playerMap = _runtimeActions.FindActionMap(PlayerMapName, throwIfNotFound: true);
+            _uiMap = _runtimeActions.FindActionMap(UIMapName, throwIfNotFound: true);
 
             _move = _playerMap.FindAction(MoveActionName, throwIfNotFound: true);
             _jump = _playerMap.FindAction(JumpActionName, throwIfNotFound: true);
@@ -154,6 +163,18 @@ namespace SecretMission.Core
             _interact.performed -= OnInteractPerformed;
             _pause.performed -= OnPausePerformed;
             _cancel.performed -= OnCancelPerformed;
+
+            _playerMap.Disable();
+            _uiMap.Disable();
+            if (Application.isPlaying)
+            {
+                Destroy(_runtimeActions);
+            }
+            else
+            {
+                DestroyImmediate(_runtimeActions);
+            }
+            _runtimeActions = null;
 
             ResetGameplayState();
             _isInitialized = false;
