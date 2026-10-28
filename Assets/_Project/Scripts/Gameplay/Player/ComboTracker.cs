@@ -5,7 +5,8 @@ namespace SecretMission.Gameplay.Player
     /// <summary>
     /// Quyết định "đòn Katana nào phát tiếp" — input buffer và combo window (CLAUDE.md mục 1.2, 3.5).
     /// Thuần C# (không phụ thuộc MonoBehaviour) để test được trong EditMode.
-    /// Bấm Attack trong lúc đang chém = xếp hàng đòn kế tiếp, nối ngay khi clip hiện tại kết thúc.
+    /// Bấm Attack trong lúc đang chém = xếp hàng đòn kế tiếp, nối ngay khi clip hiện tại kết thúc — hoặc sớm hơn,
+    /// ngay khi clip mở "chain window" (Animation Event <c>ComboWindowOpen</c>) để cắt phần follow-through.
     /// Hết clip mà chưa bấm thì còn <c>comboWindow</c> giây để nối; quá hạn hoặc xong đòn cuối thì về đòn 1.
     /// Thứ tự gọi mỗi frame: <see cref="Configure"/> → <see cref="Tick"/>.
     /// </summary>
@@ -37,12 +38,14 @@ namespace SecretMission.Gameplay.Player
         /// Tiến chuỗi combo một frame.
         /// </summary>
         /// <param name="isStepFinished">Clip của đòn hiện tại đã chạy hết.</param>
+        /// <param name="isChainOpen">Clip đã qua điểm cho phép nối đòn sớm (bỏ phần follow-through nếu đã bấm).</param>
         /// <returns>Số đòn vừa bắt đầu (1..maxSteps) để phát animation; 0 nếu không có đòn mới.</returns>
-        public int Tick(float deltaTime, bool isStepFinished)
+        public int Tick(float deltaTime, bool isStepFinished, bool isChainOpen = false)
         {
             if (IsAttacking)
             {
-                if (!isStepFinished)
+                bool canCancelIntoNext = isChainOpen && _hasQueuedAttack && CurrentStep < _maxSteps;
+                if (!isStepFinished && !canCancelIntoNext)
                 {
                     return 0;
                 }

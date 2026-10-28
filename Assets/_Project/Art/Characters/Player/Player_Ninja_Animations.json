@@ -1,0 +1,325 @@
+{
+  "frameWidth": 96,
+  "frameHeight": 64,
+  "pixelsPerUnit": 16,
+  "animations": [
+    {
+      "name": "Idle",
+      "sheet": "Player_Ninja_Idle.png",
+      "loop": true,
+      "durationsMs": [
+        160,
+        160,
+        160,
+        160,
+        160,
+        160
+      ],
+      "events": []
+    },
+    {
+      "name": "Run",
+      "sheet": "Player_Ninja_Run.png",
+      "loop": true,
+      "durationsMs": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "events": []
+    },
+    {
+      "name": "Jump",
+      "sheet": "Player_Ninja_Jump.png",
+      "loop": false,
+      "durationsMs": [
+        60,
+        90,
+        120
+      ],
+      "events": []
+    },
+    {
+      "name": "DoubleJump",
+      "sheet": "Player_Ninja_DoubleJump.png",
+      "loop": false,
+      "durationsMs": [
+        50,
+        45,
+        45,
+        45,
+        90
+      ],
+      "events": []
+    },
+    {
+      "name": "Fall",
+      "sheet": "Player_Ninja_Fall.png",
+      "loop": true,
+      "durationsMs": [
+        120,
+        120
+      ],
+      "events": []
+    },
+    {
+      "name": "Dash",
+      "sheet": "Player_Ninja_Dash.png",
+      "loop": false,
+      "durationsMs": [
+        30,
+        40,
+        40,
+        40,
+        70
+      ],
+      "events": []
+    },
+    {
+      "name": "Sheathe",
+      "sheet": "Player_Ninja_Sheathe.png",
+      "loop": false,
+      "durationsMs": [
+        60,
+        60,
+        90,
+        80
+      ],
+      "events": [
+        {
+          "frame": 3,
+          "fn": "AttackEnd"
+        }
+      ]
+    },
+    {
+      "name": "Attack1",
+      "sheet": "Player_Ninja_Attack1.png",
+      "loop": false,
+      "durationsMs": [
+        50,
+        50,
+        33,
+        50,
+        70,
+        80,
+        90
+      ],
+      "events": [
+        {
+          "frame": 2,
+          "fn": "HitboxOpen",
+          "intArg": 1
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose"
+        },
+        {
+          "frame": 4,
+          "fn": "ComboWindowOpen"
+        },
+        {
+          "frame": 6,
+          "fn": "AttackEnd"
+        }
+      ]
+    },
+    {
+      "name": "Attack2",
+      "sheet": "Player_Ninja_Attack2.png",
+      "loop": false,
+      "durationsMs": [
+        60,
+        33,
+        50,
+        70,
+        80,
+        90
+      ],
+      "events": [
+        {
+          "frame": 1,
+          "fn": "LungeStart"
+        },
+        {
+          "frame": 1,
+          "fn": "HitboxOpen",
+          "intArg": 2
+        },
+        {
+          "frame": 3,
+          "fn": "HitboxClose"
+        },
+        {
+          "frame": 3,
+          "fn": "LungeEnd"
+        },
+        {
+          "frame": 3,
+          "fn": "ComboWindowOpen"
+        },
+        {
+          "frame": 5,
+          "fn": "AttackEnd"
+        }
+      ]
+    },
+    {
+      "name": "Attack3",
+      "sheet": "Player_Ninja_Attack3.png",
+      "loop": false,
+      "durationsMs": [
+        70,
+        40,
+        50,
+        50,
+        80,
+        90
+      ],
+      "events": [
+        {
+          "frame": 1,
+          "fn": "HitboxOpen",
+          "intArg": 3
+        },
+        {
+          "frame": 2,
+          "fn": "HitboxClose"
+        },
+        {
+          "frame": 3,
+          "fn": "HitboxOpen",
+          "intArg": 3
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose"
+        },
+        {
+          "frame": 4,
+          "fn": "ComboWindowOpen"
+        },
+        {
+          "frame": 5,
+          "fn": "AttackEnd"
+        }
+      ]
+    },
+    {
+      "name": "Attack4",
+      "sheet": "Player_Ninja_Attack4.png",
+      "loop": false,
+      "durationsMs": [
+        70,
+        60,
+        60,
+        33,
+        90,
+        70,
+        80,
+        90
+      ],
+      "events": [
+        {
+          "frame": 1,
+          "fn": "LungeStart"
+        },
+        {
+          "frame": 3,
+          "fn": "HitboxOpen",
+          "intArg": 4
+        },
+        {
+          "frame": 4,
+          "fn": "LungeEnd"
+        },
+        {
+          "frame": 5,
+          "fn": "HitboxClose"
+        },
+        {
+          "frame": 6,
+          "fn": "ComboWindowOpen"
+        },
+        {
+          "frame": 7,
+          "fn": "AttackEnd"
+        }
+      ]
+    },
+    {
+      "name": "Attack5",
+      "sheet": "Player_Ninja_Attack5.png",
+      "loop": false,
+      "durationsMs": [
+        80,
+        90,
+        50,
+        50,
+        70,
+        80,
+        100,
+        100,
+        110
+      ],
+      "events": [
+        {
+          "frame": 2,
+          "fn": "LungeStart"
+        },
+        {
+          "frame": 2,
+          "fn": "HitboxOpen",
+          "intArg": 5
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose"
+        },
+        {
+          "frame": 4,
+          "fn": "LungeEnd"
+        },
+        {
+          "frame": 6,
+          "fn": "FinisherBurst"
+        },
+        {
+          "frame": 8,
+          "fn": "AttackEnd"
+        }
+      ]
+    },
+    {
+      "name": "Hurt",
+      "sheet": "Player_Ninja_Hurt.png",
+      "loop": false,
+      "durationsMs": [
+        60,
+        100,
+        120
+      ],
+      "events": []
+    },
+    {
+      "name": "Death",
+      "sheet": "Player_Ninja_Death.png",
+      "loop": false,
+      "durationsMs": [
+        80,
+        120,
+        120,
+        140,
+        200,
+        400
+      ],
+      "events": []
+    }
+  ]
+}

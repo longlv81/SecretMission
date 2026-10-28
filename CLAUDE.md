@@ -46,7 +46,7 @@
 
 ### 1.2. Nhân vật chính — "Ninja tóc trắng"
 
-- **Ngoại hình:** Mái tóc trắng vuốt ngược ra sau đầy cá tính, trang phục nhẫn giả (shinobi shōzoku) màu tối, khăn che mặt.
+- **Ngoại hình:** Mái tóc trắng vuốt ngược ra sau đầy cá tính, trang phục nhẫn giả (shinobi shōzoku) màu chàm đêm, khăn đỏ thẫm che mặt với 2 đuôi khăn bay theo chuyển động. **Katana đeo bên hông** (saya sơn mài đen, tsuba vàng), cùng đồ nghề nhẫn giả: shuriken trên obi, kunai giắt đùi, cuộn mật lệnh makimono sau lưng, giáp tay tekko. Chi tiết: `Docs/Characters/Player_Ninja.md`.
 - **Phong cách chuyển động:** Nhanh, gọn, "thoắt ẩn thoắt hiện" — mọi animation phải có cảm giác **snappy** (ít frame anticipation, nhiều frame follow-through, có afterimage/vệt mờ khi Dash).
 - **Bộ kỹ năng:**
 
@@ -56,7 +56,7 @@
 | Jump | Nhảy | Variable jump height (nhả nút sớm → nhảy thấp) |
 | Double Jump | Nhảy lần 2 trên không | Reset khi chạm đất/bám tường (nếu có) |
 | Dash / Roll | Lướt né | Có **i-frames** (bất tử ngắn), cooldown, tiêu Stamina |
-| Katana Combo | Chém cận chiến **3 đòn liên hoàn** | Input buffer + combo window; đòn 3 có knockback mạnh |
+| Katana Combo "Gekka" | Chém cận chiến **5 đòn liên hoàn**: Kesa-giri ↘ · Kiri-age ↗ · Yoko-ichimonji ↔ (2 hit) · Kabuto-wari ↓ · **Senkō Rengiri** (lướt xuyên địch, nhiều vệt chém) | Input buffer + combo window; số liệu từng đòn trong `PlayerStatsSO` ▸ Combo Steps; đòn 5 có i-frames + lướt tới để giành lợi thế vị trí |
 
 **Game feel bắt buộc:** Coyote Time (~0.1s), Jump Buffer (~0.1s), Hit-Stop (khựng hình 0.05–0.1s khi chém trúng), Camera Shake nhẹ.
 
@@ -280,7 +280,8 @@ public sealed class StateMachine
 Idle ⇄ Run ─► Jump ─► Fall ─► (Land) ─► Idle
   │     │      │  └─► DoubleJump ─► Fall
   │     └──────┴──► Dash (i-frames) ─► Idle/Fall
-  └─► Attack1 ─► Attack2 ─► Attack3 ─► Idle   (combo window + input buffer)
+  └─► Attack1 ─► Attack2 ─► Attack3 ─► Attack4 ─► Attack5 ─► Idle   (combo window + input buffer)
+                 └── hết combo window ở đòn 1–4 ─► Sheathe ─► Idle
 Any ─► Hurt (knockback) ─► Idle/Fall
 Any ─► Dead
 ```
@@ -694,12 +695,12 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 | # | Nhiệm vụ | Branch gợi ý | Trạng thái |
 |---|---|---|---|
 | 2.1 | `Health`, `IDamageable`, `Hitbox`/`Hurtbox`, `DamageInfo` | `feature/combat-core` | ⬜ |
-| 2.2 | Katana Combo 3 đòn + input buffer + combo window | `feature/katana-combo-system` | 🟨 |
+| 2.2 | Katana Combo 5 đòn + input buffer + combo window (animation + Animation Event + lướt/i-frames đòn 5 đã có; còn Hitbox ở 2.1) | `feature/katana-combo-system` | 🟨 |
 | 2.3 | Hit-Stop, Knockback, Camera Shake, flash trắng khi trúng đòn | `feature/combat-feel` | ⬜ |
 | 2.4 | Stamina (tiêu hao khi Dash) | `feature/player-stamina` | ⬜ |
 | 2.5 | Player Hurt / Death / Respawn tại Checkpoint | `feature/player-death-respawn` | ⬜ |
 
-> ⚔️ **Combo (2.2, bản đầu):** `Scripts/Gameplay/Player/ComboTracker.cs` (thuần C#, test ở `Tests/EditMode/ComboTrackerTests.cs`) + `PlayerController`. Bấm Attack khi đang chém → nối đòn kế ngay khi clip xong; hết clip còn `ComboWindow` (s) để nối, quá hạn về đòn 1; xong Attack3 thì bỏ input bấm dồn. Trên mặt đất mỗi đòn lướt tới `AttackStepSpeed` và khóa input ngang; trên không vẫn điều khiển được. Nhảy cắt ngang combo. Số liệu trong `PlayerStats_Ninja.asset` (mục *Katana Combo*). Chưa có Hitbox/sát thương (chờ 2.1).
+> ⚔️ **Combo (2.2):** `Scripts/Gameplay/Player/ComboTracker.cs` (thuần C#, test ở `Tests/EditMode/ComboTrackerTests.cs`) + `PlayerController`. Chuỗi **5 đòn** `Attack1 → Attack5`; số liệu từng đòn ở `PlayerStats_Ninja.asset` ▸ *Combo Steps* (`KatanaAttackStep`: `ComboWindow`, `LungeSpeed`, `IsInvulnerableDuringLunge`; bớt phần tử = combo ngắn hơn). Bấm Attack khi đang chém → nối đòn kế ngay khi clip phát event `ComboWindowOpen` (hoặc khi clip xong); hết clip còn `ComboWindow` (s) của đòn đó để nối (đứng yên thì giữ thế chūdan), quá hạn ⇒ `Sheathe` ⇒ `Idle`; xong Attack5 thì bỏ input bấm dồn. Event `LungeStart → LungeEnd` lướt tới với `LungeSpeed`; đòn 5 có i-frames trong đoạn đó (`IsInvulnerable`). Trên mặt đất mỗi đòn còn bước tới `AttackStepSpeed` và khóa input ngang. Nhảy / Dash cắt ngang combo. Chưa có Hitbox/sát thương (chờ 2.1).
 
 **✔ DoD:** Có thể chém hình nộm (training dummy — bù nhìn rơm Edo) với cảm giác lực rõ ràng.
 
@@ -732,16 +733,16 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 
 | # | Nhiệm vụ | Trạng thái |
 |---|---|---|
-| 5.1 | Sprite + animation Ninja tóc trắng hoàn chỉnh (Idle, Run, Jump, Fall, Dash, Attack1–3, Hurt, Death) | 🟨 |
+| 5.1 | Sprite + animation Ninja tóc trắng hoàn chỉnh (Idle, Run, Jump, DoubleJump, Fall, Dash, Sheathe, Attack1–5, Hurt, Death) — đủ bản procedural, chờ artist polish | 🟨 |
 | 5.2 | Tileset Edo: Lâu đài gỗ, Rừng tre, Làng, Đền thần đạo + Rule Tiles | ⬜ |
 | 5.3 | Parallax background, Light2D cho chōchin/tōrō | ⬜ |
 | 5.4 | Sprite & animation kẻ địch | ⬜ |
 | 5.5 | Sản xuất Stage 01 → Stage 05 (xen kẽ Journey/Purge) | ⬜ |
 | 5.6 | Boss đầu tiên (Yōkai / Samurai tướng) | ⬜ |
 
-> 🎨 **5.1 — sprite sheet bản đầu:** `Assets/_Project/Art/Characters/Player/Player_Ninja_<Action>.png` — mỗi animation là 1 dải ngang, frame **48×48**, nhân vật cao ~28 px, quay mặt sang **phải** (lật bằng `SpriteRenderer.flipX`), pivot ở chân `(0.5, 1/48)`. File `.meta` đã cắt sẵn frame (`Player_Ninja_Run_0…7`), PPU 16, Point, không nén. Sinh lại bằng `python3 Tools/ArtGen/player_ninja.py` (cần `pillow`; GUID cố định nên không làm mất tham chiếu). Có thêm `DoubleJump`. Artist có thể vẽ đè lên các sheet này, giữ nguyên kích thước frame.
+> 🎨 **5.1 — sprite sheet:** `Assets/_Project/Art/Characters/Player/Player_Ninja_<Action>.png` — mỗi animation là 1 dải ngang, frame **96×64** (chỗ cho vệt chém), nhân vật cao ~32 px, quay mặt sang **phải** (lật bằng `SpriteRenderer.flipX`), pivot ở chân `(0.5, 0)`. File `.meta` đã cắt sẵn frame (`Player_Ninja_Run_0…7`), PPU 16, Point, không nén. Sinh lại bằng `python3 Tools/ArtGen/ninja_sprites.py` (cần `pillow`; GUID & ID frame cố định nên không làm mất tham chiếu) — script cũng ghi `Player_Ninja_Animations.json` (thời lượng **từng frame** + Animation Event) và preview trong `Docs/Characters/`. Thiết kế nhân vật & combo: `Docs/Characters/Player_Ninja.md`. Artist có thể vẽ đè lên các sheet này, giữ nguyên kích thước frame.
 >
-> 🎞 **Animation (5.1):** menu **SecretMission ▸ Setup ▸ Build Player Animations (5.1)** (`Scripts/Editor/Setup/PlayerArtSetup.cs`) sinh `Animations/Player/Player_<Action>.anim` (FPS/loop khớp `player_ninja.py`), `Player_AC.controller` (mỗi `PlayerAnimation` = 1 state, **không transition**) và `Prefabs/Player/Player.prefab` (Rigidbody2D + CapsuleCollider2D trên root; con `Visual` có SpriteRenderer + Animator + `PlayerAnimator`). Chạy lại sau khi vẽ lại sheet → clip cập nhật tại chỗ, giữ GUID. Code gọi `PlayerAnimator.Play(PlayerAnimation.Run)` / `Face(x)`; trong Play Mode đổi field *Preview Animation* để xem thử từng clip.
+> 🎞 **Animation (5.1):** menu **SecretMission ▸ Setup ▸ Build Player Animations (5.1)** (`Scripts/Editor/Setup/PlayerArtSetup.cs`) đọc manifest JSON và sinh `Animations/Player/Player_<Action>.anim` (thời lượng frame, loop, Animation Event), `Player_AC.controller` (mỗi `PlayerAnimation` = 1 state, **không transition**) và `Prefabs/Player/Player.prefab` (Rigidbody2D + CapsuleCollider2D trên root; con `Visual` có SpriteRenderer + Animator + `PlayerAnimator` + `PlayerAnimationEvents`). **Chạy lại menu này sau mỗi lần sinh lại sprite** → clip cập nhật tại chỗ, giữ GUID. Code gọi `PlayerAnimator.Play(PlayerAnimation.Run)` / `Face(x)`; trong Play Mode đổi field *Preview Animation* để xem thử từng clip. Animation Event (`HitboxOpen`, `ComboWindowOpen`, `LungeStart`...) đi qua `PlayerAnimationEvents` thành C# event — tên hàm phải khớp manifest.
 >
 > 🎥 **Camera (1.6):** menu **SecretMission ▸ Setup ▸ Add Player + Camera To Scene (1.6)** (`Scripts/Editor/Setup/PlayerCameraSetup.cs`) — đặt Player tại `PlayerSpawn`, thêm `CinemachineBrain` vào Main Camera và `CameraRig/CM_FollowPlayer` (PositionComposer + Confiner2D + PixelPerfect) giới hạn bởi `Bounds/CameraConfiner`. Nếu `Tilemap_Ground` chưa có tile thì thêm `Greybox_Floor` tạm.
 
