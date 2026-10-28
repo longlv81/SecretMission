@@ -47,7 +47,7 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.5, y: 0.02083333}
+  spritePivot: {x: 0.5, y: 0.00000000}
   spritePixelsToUnits: 16
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
@@ -102,10 +102,10 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -122,12 +122,12 @@ TextureImporter:
       name: Player_Ninja_Attack2_1
       rect:
         serializedVersion: 2
-        x: 48
+        x: 96
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -144,12 +144,12 @@ TextureImporter:
       name: Player_Ninja_Attack2_2
       rect:
         serializedVersion: 2
-        x: 96
+        x: 192
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -166,12 +166,12 @@ TextureImporter:
       name: Player_Ninja_Attack2_3
       rect:
         serializedVersion: 2
-        x: 144
+        x: 288
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -188,12 +188,12 @@ TextureImporter:
       name: Player_Ninja_Attack2_4
       rect:
         serializedVersion: 2
-        x: 192
+        x: 384
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -202,6 +202,28 @@ TextureImporter:
       bones: []
       spriteID: cc5465cf22bcb6cf65dc975e4e0098a7
       internalID: -3479386804402694964
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Ninja_Attack2_5
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 0
+        width: 96
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.00000000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e95621dafb0c8cd98f0b8e11e4ee723d
+      internalID: -2770825394903755031
       vertices: []
       indices:
       edges: []
@@ -225,6 +247,7 @@ TextureImporter:
       Player_Ninja_Attack2_2: -4221661308385566554
       Player_Ninja_Attack2_3: -7802662678682190193
       Player_Ninja_Attack2_4: -3479386804402694964
+      Player_Ninja_Attack2_5: -2770825394903755031
   mipmapLimitGroupName:
   pSDRemoveMatte: 0
   userData:
