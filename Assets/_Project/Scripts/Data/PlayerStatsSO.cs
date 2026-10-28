@@ -3,7 +3,7 @@ using UnityEngine;
 namespace SecretMission.Data
 {
     /// <summary>
-    /// Chỉ số di chuyển & nhảy của Ninja tóc trắng (CLAUDE.md mục 3.1 — không hard-code trong code gameplay).
+    /// Chỉ số di chuyển, nhảy & Dash của Ninja tóc trắng (CLAUDE.md mục 3.1 — không hard-code trong code gameplay).
     /// Designer chỉnh trực tiếp trên asset <c>Data/Player/PlayerStats_Ninja.asset</c>, kể cả trong Play Mode.
     /// </summary>
     [CreateAssetMenu(menuName = "SecretMission/Data/Player Stats", fileName = "PlayerStats_Ninja")]
@@ -60,6 +60,28 @@ namespace SecretMission.Data
         [Tooltip("Jump Buffer (s): bấm nhảy sớm trước khi tiếp đất trong khoảng này vẫn được tính.")]
         [SerializeField, Min(0f)] private float _jumpBufferTime = 0.1f;
 
+        [Header("Dash")]
+        [Tooltip("Tốc độ lướt (unit/s). Giữ cố định suốt pha lướt, không chịu trọng lực.")]
+        [SerializeField, Min(0f)] private float _dashSpeed = 20f;
+
+        [Tooltip("Thời gian một cú lướt (s). Quãng lướt = tốc độ × thời gian (20 × 0.15 = 3 unit ≈ 48 px).")]
+        [SerializeField, Min(0.01f)] private float _dashDuration = 0.15f;
+
+        [Tooltip("Thời gian bất tử tính từ lúc bắt đầu lướt (s). Có thể dài hơn pha lướt một chút để né đòn dễ hơn.")]
+        [SerializeField, Min(0f)] private float _dashInvulnerabilityTime = 0.2f;
+
+        [Tooltip("Cooldown (s), đếm từ lúc pha lướt kết thúc.")]
+        [SerializeField, Min(0f)] private float _dashCooldown = 0.35f;
+
+        [Tooltip("Dash Buffer (s): bấm Dash hơi sớm (đang cooldown / đang lướt) trong khoảng này vẫn được tính.")]
+        [SerializeField, Min(0f)] private float _dashBufferTime = 0.1f;
+
+        [Tooltip("Số lần Dash trên không trước khi chạm đất lại.")]
+        [SerializeField, Min(0)] private int _airDashCount = 1;
+
+        [Tooltip("Sau khi lướt xong, vận tốc ngang bị kẹp về MaxRunSpeed × hệ số này rồi giảm tốc tự nhiên.")]
+        [SerializeField, Range(0f, 1f)] private float _dashExitSpeedRatio = 1f;
+
         [Header("Ground Check")]
         [Tooltip("Khoảng BoxCast xuống dưới chân collider (unit). Nhỏ để không \"dính\" đất khi vừa rời mép.")]
         [SerializeField, Min(0.001f)] private float _groundCheckDistance = 0.05f;
@@ -86,6 +108,13 @@ namespace SecretMission.Data
         public float MaxFallSpeed => _maxFallSpeed;
         public float CoyoteTime => _coyoteTime;
         public float JumpBufferTime => _jumpBufferTime;
+        public float DashSpeed => _dashSpeed;
+        public float DashDuration => _dashDuration;
+        public float DashInvulnerabilityTime => _dashInvulnerabilityTime;
+        public float DashCooldown => _dashCooldown;
+        public float DashBufferTime => _dashBufferTime;
+        public int AirDashCount => _airDashCount;
+        public float DashExitSpeedRatio => _dashExitSpeedRatio;
         public float GroundCheckDistance => _groundCheckDistance;
         public float GroundCheckWidthRatio => _groundCheckWidthRatio;
         public float MinGroundNormalY => _minGroundNormalY;
