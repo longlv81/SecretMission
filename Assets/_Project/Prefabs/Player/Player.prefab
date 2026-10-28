@@ -114,6 +114,7 @@ MonoBehaviour:
   _stats: {fileID: 11400000, guid: 85c6bcecf1ecfe44496b01c1eb1c0e64, type: 2}
   _input: {fileID: 11400000, guid: 46d532973eadc5b4fa97cde337856cc4, type: 2}
   _animator: {fileID: 4502167292505204387}
+  _animationEvents: {fileID: 0}
 --- !u!1 &8519405101941141320
 GameObject:
   m_ObjectHideFlags: 0
