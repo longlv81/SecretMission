@@ -60,6 +60,16 @@ namespace SecretMission.Data
         [Tooltip("Jump Buffer (s): bấm nhảy sớm trước khi tiếp đất trong khoảng này vẫn được tính.")]
         [SerializeField, Min(0f)] private float _jumpBufferTime = 0.1f;
 
+        [Header("Katana Combo")]
+        [Tooltip("Sau khi clip chém kết thúc, còn khoảng này (s) để bấm Attack nối đòn kế tiếp; quá hạn thì về đòn 1.")]
+        [SerializeField, Min(0f)] private float _comboWindow = 0.25f;
+
+        [Tooltip("Vận tốc lướt tới khi bắt đầu mỗi đòn trên mặt đất (unit/s). 0 = chém tại chỗ.")]
+        [SerializeField, Min(0f)] private float _attackStepSpeed = 3f;
+
+        [Tooltip("Giảm tốc ngang khi đang chém trên mặt đất (unit/s²). Thấp = trượt xa hơn sau cú lướt.")]
+        [SerializeField, Min(0f)] private float _attackDeceleration = 25f;
+
         [Header("Ground Check")]
         [Tooltip("Khoảng BoxCast xuống dưới chân collider (unit). Nhỏ để không \"dính\" đất khi vừa rời mép.")]
         [SerializeField, Min(0.001f)] private float _groundCheckDistance = 0.05f;
@@ -86,6 +96,9 @@ namespace SecretMission.Data
         public float MaxFallSpeed => _maxFallSpeed;
         public float CoyoteTime => _coyoteTime;
         public float JumpBufferTime => _jumpBufferTime;
+        public float ComboWindow => _comboWindow;
+        public float AttackStepSpeed => _attackStepSpeed;
+        public float AttackDeceleration => _attackDeceleration;
         public float GroundCheckDistance => _groundCheckDistance;
         public float GroundCheckWidthRatio => _groundCheckWidthRatio;
         public float MinGroundNormalY => _minGroundNormalY;
