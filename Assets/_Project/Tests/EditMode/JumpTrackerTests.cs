@@ -127,5 +127,29 @@ namespace SecretMission.Tests.EditMode
 
             Assert.AreEqual(JumpKind.Ground, _tracker.TryConsume(Step));
         }
+
+        [Test]
+        public void CancelGroundJump_DropsBufferedPressAndCoyote()
+        {
+            _tracker.Tick(Step, isGrounded: true);
+            _tracker.BufferJump();
+
+            _tracker.CancelGroundJump();
+
+            Assert.IsFalse(_tracker.HasBufferedJump, "Lần bấm đã dùng để thả xuống ván, không được nhảy nữa.");
+            Assert.IsFalse(_tracker.CanGroundJump);
+            Assert.AreEqual(JumpKind.None, _tracker.TryConsume(Step));
+        }
+
+        [Test]
+        public void CancelGroundJump_KeepsAirJump()
+        {
+            _tracker.Tick(Step, isGrounded: true);
+            _tracker.CancelGroundJump();
+            _tracker.Tick(Step, isGrounded: false);
+            _tracker.BufferJump();
+
+            Assert.AreEqual(JumpKind.Air, _tracker.TryConsume(Step), "Rơi xuống khỏi ván vẫn Double Jump được.");
+        }
     }
 }

@@ -8,6 +8,8 @@ namespace SecretMission.Gameplay.Player
     /// <summary>
     /// Phase 1.2–1.4: di chuyển trái/phải có gia tốc/giảm tốc, ground check, Jump / Double Jump
     /// với Coyote Time, Jump Buffer và variable jump height, Dash có i-frames + cooldown (CLAUDE.md mục 1.2).
+    /// Bám mép: đang rơi + giữ hướng vào tường thì chộp mép đá (chỉ địa hình rắn, layer Ground) và treo; Lên = leo lên,
+    /// Nhảy = bật lên, Xuống = buông. Xuống + Nhảy trên ván một chiều (layer OneWayPlatform) = thả xuyên qua ván.
     /// Phase 2.2: Katana Combo "Gekka" Attack1 → Attack5 qua <see cref="ComboTracker"/> — số liệu từng đòn trong
     /// <see cref="PlayerStatsSO"/>.ComboSteps, timing (lướt tới, nối đòn sớm) từ Animation Event qua
     /// <see cref="PlayerAnimationEvents"/>. Chưa có Hitbox (Phase 2.1).
@@ -26,6 +28,18 @@ namespace SecretMission.Gameplay.Player
 
         /// <summary>Vận tốc đi lên tối đa vẫn tính là đứng trên đất (sai số khi tiếp đất / lên dốc).</summary>
         private const float MaxGroundedRiseSpeed = 0.1f;
+
+        /// <summary>Số kết quả BoxCast ground check tối đa (sàn + ván chồng nhau hiếm khi quá vài collider).</summary>
+        private const int GroundHitCapacity = 4;
+
+        /// <summary>Pháp tuyến ngang tối thiểu (|x|) để coi là mặt tường dựng đứng khi dò mép.</summary>
+        private const float MinWallNormalX = 0.9f;
+
+        /// <summary>Điểm dò mặt mép nằm lấn vào trong tường bấy nhiêu (unit) — 2 px, tránh trúng đúng góc.</summary>
+        private const float LedgeProbeInset = 2f / LedgeGeometry.PixelsPerUnit;
+
+        /// <summary>Thu nhỏ hộp kiểm tra chỗ trống (treo / đứng sau khi leo) để không tính mặt tiếp xúc là vướng.</summary>
+        private const float ClearanceShrink = 0.9f;
 
         /// <summary>Số đòn tối đa = số clip Attack1..AttackN liên tiếp trong <see cref="PlayerAnimation"/>.</summary>
         private const int MaxComboSteps = PlayerAnimation.Attack5 - PlayerAnimation.Attack1 + 1;
@@ -47,6 +61,24 @@ namespace SecretMission.Gameplay.Player
         private Rigidbody2D _rigidbody;
         private Collider2D _collider;
         private int _moveDirection;
+        private int _verticalDirection;
+        private ContactFilter2D _groundFilter;
+        private readonly RaycastHit2D[] _groundHits = new RaycastHit2D[GroundHitCapacity];
+
+        /// <summary>Collider đang đứng lên (null nếu trên không) và nó có phải ván một chiều không.</summary>
+        private Collider2D _groundCollider;
+        private bool _isOnOneWayPlatform;
+
+        /// <summary>Ván đang thả xuyên qua (bỏ va chạm & bỏ qua khi ground check) — null nếu không thả.</summary>
+        private Collider2D _dropThroughPlatform;
+        private float _dropThroughTimer;
+
+        private LedgeState _ledgeState;
+        private int _ledgeDirection;
+        private Vector2 _ledgeClimbPosition;
+        private float _ledgeRegrabTimer;
+        private bool _hasPendingLedgeAnimation;
+        private bool _isLedgeClimbFinished;
         private readonly JumpTracker _jumpTracker = new();
         private readonly DashTracker _dashTracker = new();
         private readonly ComboTracker _comboTracker = new();
@@ -85,6 +117,12 @@ namespace SecretMission.Gameplay.Player
 
         public bool IsDashing => _dashTracker.IsDashing;
 
+        /// <summary>Đang treo hoặc đang leo lên mép đá.</summary>
+        public bool IsOnLedge => _ledgeState != LedgeState.None;
+
+        /// <summary>Đang thả xuyên qua ván một chiều.</summary>
+        public bool IsDroppingThrough => _dropThroughPlatform != null;
+
         /// <summary>
         /// Đang có i-frames (Dash, hoặc đoạn lướt của đòn có i-frames như Senkō Rengiri).
         /// Hurtbox (Phase 2.1) kiểm tra cờ này trước khi nhận sát thương.
@@ -109,6 +147,15 @@ namespace SecretMission.Gameplay.Player
         /// <summary>Bắn khi pha lướt kết thúc — hết thời gian hoặc bị hủy bởi cú nhảy.</summary>
         public event Action DashEnded;
 
+        /// <summary>Bắn khi chộp được mép đá (SFX tay bám, bụi đá).</summary>
+        public event Action LedgeGrabbed;
+
+        /// <summary>Bắn khi leo lên xong, đã đứng trên mép.</summary>
+        public event Action LedgeClimbed;
+
+        /// <summary>Bắn khi Xuống + Nhảy thả xuyên qua ván một chiều (SFX ván gỗ kẽo kẹt).</summary>
+        public event Action DroppedThrough;
+
         /// <summary>Bắn khi bắt đầu một đòn Katana (1-based) — dùng cho SFX vung kiếm, VFX vệt chém.</summary>
         public event Action<int> AttackStarted;
 
@@ -117,6 +164,8 @@ namespace SecretMission.Gameplay.Player
         {
             _rigidbody = GetComponent<Rigidbody2D>();
             _collider = GetComponent<Collider2D>();
+            _groundFilter = new ContactFilter2D { useTriggers = false };
+            _groundFilter.SetLayerMask(GameLayers.GroundMask);
             if (_animator == null)
             {
                 _animator = GetComponentInChildren<PlayerAnimator>();
@@ -145,8 +194,10 @@ namespace SecretMission.Gameplay.Player
         private void Update()
         {
             _moveDirection = QuantizeDirection(_input.Move.x);
+            _verticalDirection = QuantizeDirection(_input.Move.y);
             // Trong lúc chém giữ nguyên hướng để đòn không "lật" giữa chừng — chỉ đổi ở đầu mỗi đòn.
-            if (_moveDirection != 0 && !IsDashing && !IsAttacking)
+            // Đang bám mép thì luôn nhìn vào tường.
+            if (_moveDirection != 0 && !IsDashing && !IsAttacking && !IsOnLedge)
             {
                 _facingDirection = _moveDirection;
             }
@@ -158,6 +209,18 @@ namespace SecretMission.Gameplay.Player
         {
             float deltaTime = Time.fixedDeltaTime;
             UpdateGrounded();
+            UpdateDropThrough(deltaTime);
+            _ledgeRegrabTimer = Mathf.Max(0f, _ledgeRegrabTimer - deltaTime);
+            if (!IsOnLedge)
+            {
+                TryGrabLedge(deltaTime);
+            }
+            if (IsOnLedge)
+            {
+                UpdateLedge(deltaTime);
+                return;
+            }
+            TryDropThrough();
             UpdateDash(deltaTime);
             UpdateJump(deltaTime);
             StopAfterLunge();
@@ -188,6 +251,9 @@ namespace SecretMission.Gameplay.Player
                 _animationEvents.LungeEnded -= OnLungeEnded;
             }
             _moveDirection = 0;
+            _verticalDirection = 0;
+            EndDropThrough();
+            _ledgeState = LedgeState.None;
             _jumpTracker.Reset();
             _dashTracker.Reset();
             CancelCombo();
@@ -209,9 +275,22 @@ namespace SecretMission.Gameplay.Player
         // 8. Private methods
         private void OnJumpPressed() => _jumpTracker.BufferJump();
 
-        private void OnDashPressed() => _dashTracker.BufferDash();
+        private void OnDashPressed()
+        {
+            // Đang bám mép thì bỏ qua — nếu buffer lại, cú Dash sẽ bất ngờ bật ra ngay khi buông tay.
+            if (!IsOnLedge)
+            {
+                _dashTracker.BufferDash();
+            }
+        }
 
-        private void OnAttackPressed() => _comboTracker.QueueAttack();
+        private void OnAttackPressed()
+        {
+            if (!IsOnLedge)
+            {
+                _comboTracker.QueueAttack();
+            }
+        }
 
         private void OnComboWindowOpened() => _isComboChainOpen = IsAttacking;
 
@@ -245,7 +324,7 @@ namespace SecretMission.Gameplay.Player
             _comboTracker.Configure(stepCount, _stats.GetComboStep(ComboStep).ComboWindow);
 
             // Đang lướt thì không chém; bấm Attack lúc đó vẫn xếp hàng, ra đòn ngay khi Dash xong.
-            if (IsDashing)
+            if (IsDashing || IsOnLedge)
             {
                 return;
             }
@@ -331,18 +410,237 @@ namespace SecretMission.Gameplay.Player
             float distance = _stats.GroundCheckDistance;
             var size = new Vector2(bounds.size.x * _stats.GroundCheckWidthRatio, distance);
             var origin = new Vector2(bounds.center.x, bounds.min.y + distance * 1.5f);
-            RaycastHit2D hit = Physics2D.BoxCast(origin, size, 0f, Vector2.down, distance * 2f, GameLayers.GroundMask);
+            int hitCount = Physics2D.BoxCast(origin, size, 0f, Vector2.down, _groundFilter, _groundHits, distance * 2f);
+
+            // Lấy mặt gần nhất, bỏ qua ván đang thả xuyên qua. Đứng chồng lên cả sàn rắn lẫn ván thì tính là sàn rắn
+            // (Xuống + Nhảy khi đó là nhảy thường, không rơi xuyên).
+            RaycastHit2D hit = default;
+            bool hasSolidGround = false;
+            for (int i = 0; i < hitCount; i++)
+            {
+                RaycastHit2D candidate = _groundHits[i];
+                if (candidate.collider == _dropThroughPlatform || candidate.normal.y < _stats.MinGroundNormalY)
+                {
+                    continue;
+                }
+                hasSolidGround |= candidate.collider.gameObject.layer != GameLayers.OneWayPlatform;
+                if (hit.collider == null || candidate.distance < hit.distance)
+                {
+                    hit = candidate;
+                }
+            }
 
             // Đang bay lên (xuyên one-way platform) thì chưa tính là chạm đất.
-            bool isGrounded = hit.collider != null
-                && hit.normal.y >= _stats.MinGroundNormalY
-                && _rigidbody.linearVelocity.y <= MaxGroundedRiseSpeed;
+            bool isGrounded = hit.collider != null && _rigidbody.linearVelocity.y <= MaxGroundedRiseSpeed;
 
             if (isGrounded && !IsGrounded)
             {
                 Landed?.Invoke();
             }
             IsGrounded = isGrounded;
+            _groundCollider = isGrounded ? hit.collider : null;
+            _isOnOneWayPlatform = isGrounded && !hasSolidGround;
+        }
+
+        /// <summary>
+        /// Xuống + Nhảy khi đứng trên ván một chiều: bỏ va chạm với ván thay vì nhảy. Lần bấm Jump bị tiêu luôn
+        /// (không nhảy Coyote ngay sau đó); lượt Double Jump vẫn còn.
+        /// </summary>
+        private void TryDropThrough()
+        {
+            if (!_isOnOneWayPlatform || _verticalDirection >= 0 || !_jumpTracker.HasBufferedJump)
+            {
+                return;
+            }
+
+            _dropThroughPlatform = _groundCollider;
+            _dropThroughTimer = _stats.DropThroughTime;
+            Physics2D.IgnoreCollision(_collider, _dropThroughPlatform, true);
+            _jumpTracker.CancelGroundJump();
+
+            IsGrounded = false;
+            _groundCollider = null;
+            _isOnOneWayPlatform = false;
+            _isJumpRising = false;
+            CancelCombo();
+
+            Vector2 velocity = _rigidbody.linearVelocity;
+            velocity.y = Mathf.Min(velocity.y, -_stats.DropThroughSpeed);
+            _rigidbody.linearVelocity = velocity;
+            DroppedThrough?.Invoke();
+        }
+
+        /// <summary>
+        /// Bật lại va chạm với ván khi đã hết thời gian tối thiểu VÀ thân không còn chồng lên ván — nếu bật sớm,
+        /// PlatformEffector2D sẽ đẩy nhân vật ngược lên mặt ván.
+        /// </summary>
+        private void UpdateDropThrough(float deltaTime)
+        {
+            if (_dropThroughPlatform == null)
+            {
+                // Ván bị hủy giữa chừng (Unity null) — chỉ cần xóa tham chiếu.
+                _dropThroughPlatform = null;
+                return;
+            }
+
+            _dropThroughTimer -= deltaTime;
+            if (_dropThroughTimer > 0f || _collider.Distance(_dropThroughPlatform).isOverlapped)
+            {
+                return;
+            }
+            EndDropThrough();
+        }
+
+        private void EndDropThrough()
+        {
+            if (_dropThroughPlatform != null)
+            {
+                Physics2D.IgnoreCollision(_collider, _dropThroughPlatform, false);
+            }
+            _dropThroughPlatform = null;
+            _dropThroughTimer = 0f;
+        }
+
+        /// <summary>
+        /// Chộp mép đá: đang rơi, giữ hướng vào tường, trước mặt là tường rắn mà mặt trên của nó ngang tầm tay,
+        /// và chỗ treo còn trống. Chỉ địa hình rắn (<see cref="GameLayers.SolidGroundMask"/>) — ván một chiều không bám được.
+        /// </summary>
+        private void TryGrabLedge(float deltaTime)
+        {
+            Vector2 velocity = _rigidbody.linearVelocity;
+            bool canGrab = !IsGrounded && !IsDashing && velocity.y <= 0f && _moveDirection != 0
+                && _verticalDirection >= 0 && _ledgeRegrabTimer <= 0f;
+            if (!canGrab)
+            {
+                return;
+            }
+
+            int direction = _moveDirection;
+            Bounds bounds = _collider.bounds;
+            float handY = bounds.min.y + LedgeGeometry.HandHeight;
+            // Cộng quãng rơi của một bước để rơi nhanh cũng không vượt qua cửa sổ giữa hai bước vật lý.
+            float window = _stats.LedgeGrabWindow + Mathf.Abs(velocity.y) * deltaTime;
+
+            // 1. Tường dựng đứng ngay trước mặt, thấp hơn đáy cửa sổ (chắc chắn nằm dưới mặt mép).
+            var wallOrigin = new Vector2(bounds.center.x, handY - window - _stats.GroundCheckDistance);
+            RaycastHit2D wall = Physics2D.Raycast(wallOrigin, new Vector2(direction, 0f),
+                bounds.extents.x + _stats.LedgeGrabReach, GameLayers.SolidGroundMask);
+            if (wall.collider == null || Mathf.Abs(wall.normal.x) < MinWallNormalX)
+            {
+                return;
+            }
+
+            // 2. Mặt trên của mép trong cửa sổ quanh tầm tay. Điểm dò phải ở ngoài khối đá — nếu nằm trong thì đó là
+            //    tường cao liền khối, không có mép để bám.
+            float wallX = wall.point.x;
+            var topOrigin = new Vector2(wallX + direction * LedgeProbeInset, handY + window);
+            if (Physics2D.OverlapPoint(topOrigin, GameLayers.SolidGroundMask) != null)
+            {
+                return;
+            }
+            RaycastHit2D top = Physics2D.Raycast(topOrigin, Vector2.down, window * 2f, GameLayers.SolidGroundMask);
+            if (top.collider == null || top.normal.y < _stats.MinGroundNormalY
+                || !LedgeGeometry.IsWithinGrabWindow(top.point.y, handY, window))
+            {
+                return;
+            }
+
+            // 3. Chỗ treo không vướng gì (vd. trần thấp, bậc đá nhô ra).
+            float ledgeTopY = top.point.y;
+            Vector2 hangFeet = LedgeGeometry.HangPosition(wallX, ledgeTopY, direction, bounds.extents.x);
+            if (!IsBodySpaceFree(hangFeet, bounds.size))
+            {
+                return;
+            }
+
+            _ledgeState = LedgeState.Hanging;
+            _ledgeDirection = direction;
+            _facingDirection = direction;
+            _ledgeClimbPosition = LedgeGeometry.ClimbPosition(wallX, ledgeTopY, direction);
+            _rigidbody.position = FeetToBodyPosition(hangFeet, bounds);
+            _rigidbody.linearVelocity = Vector2.zero;
+            _rigidbody.gravityScale = 0f;
+            _isJumpRising = false;
+            _hasPendingLedgeAnimation = true;
+            CancelCombo();
+            LedgeGrabbed?.Invoke();
+        }
+
+        /// <summary>
+        /// Treo / leo: giữ yên tại chỗ (không trọng lực). Treo được tính như đứng trên đất — hồi Double Jump, Dash
+        /// trên không; Nhảy = bật lên như nhảy từ mặt đất. Xuống (kể cả Xuống + Nhảy) = buông; Lên = leo lên nếu đủ chỗ.
+        /// </summary>
+        private void UpdateLedge(float deltaTime)
+        {
+            _rigidbody.linearVelocity = Vector2.zero;
+            _rigidbody.gravityScale = 0f;
+            _dashTracker.Tick(deltaTime, isGrounded: true);
+            _jumpTracker.Configure(_stats.CoyoteTime, _stats.JumpBufferTime, _stats.AirJumpCount);
+            _jumpTracker.Tick(deltaTime, isGrounded: true);
+
+            if (_ledgeState == LedgeState.Climbing)
+            {
+                if (_isLedgeClimbFinished)
+                {
+                    FinishLedgeClimb();
+                }
+                return;
+            }
+
+            if (_verticalDirection < 0)
+            {
+                ReleaseLedge();
+                return;
+            }
+
+            JumpKind jump = _jumpTracker.TryConsume(deltaTime);
+            if (jump != JumpKind.None)
+            {
+                ReleaseLedge();
+                Launch(jump);
+                return;
+            }
+
+            if (_verticalDirection > 0 && IsBodySpaceFree(_ledgeClimbPosition, _collider.bounds.size))
+            {
+                _ledgeState = LedgeState.Climbing;
+                _isLedgeClimbFinished = false;
+                _hasPendingLedgeAnimation = true;
+            }
+        }
+
+        /// <summary>Buông tay: rơi tự do, chờ cooldown mới chộp lại được; không còn nhảy Coyote từ mép.</summary>
+        private void ReleaseLedge()
+        {
+            _ledgeState = LedgeState.None;
+            _ledgeRegrabTimer = _stats.LedgeRegrabCooldown;
+            _jumpTracker.CancelGroundJump();
+        }
+
+        /// <summary>Clip leo đã xong: dời collider lên chỗ đứng khớp frame cuối, trả điều khiển.</summary>
+        private void FinishLedgeClimb()
+        {
+            _ledgeState = LedgeState.None;
+            _isLedgeClimbFinished = false;
+            _rigidbody.position = FeetToBodyPosition(_ledgeClimbPosition, _collider.bounds);
+            _rigidbody.linearVelocity = Vector2.zero;
+            // Đã đứng trên mép — báo ngay để Update không chen một frame Fall trước bước ground check kế tiếp.
+            IsGrounded = true;
+            LedgeClimbed?.Invoke();
+        }
+
+        /// <summary>Hộp cỡ thân (thu nhỏ một chút) đặt chân tại <paramref name="feet"/> có trống địa hình rắn không.</summary>
+        private static bool IsBodySpaceFree(Vector2 feet, Vector2 bodySize)
+        {
+            var center = new Vector2(feet.x, feet.y + bodySize.y * 0.5f);
+            return Physics2D.OverlapBox(center, bodySize * ClearanceShrink, 0f, GameLayers.SolidGroundMask) == null;
+        }
+
+        /// <summary>Đổi điểm giữa đáy collider sang vị trí Rigidbody2D (collider có thể lệch offset so với gốc).</summary>
+        private Vector2 FeetToBodyPosition(Vector2 feet, Bounds bounds)
+        {
+            var currentFeet = new Vector2(bounds.center.x, bounds.min.y);
+            return feet + (_rigidbody.position - currentFeet);
         }
 
         private void UpdateJump(float deltaTime)
@@ -357,10 +655,16 @@ namespace SecretMission.Gameplay.Player
             }
 
             JumpKind jump = _jumpTracker.TryConsume(deltaTime);
-            if (jump == JumpKind.None)
+            if (jump != JumpKind.None)
             {
-                return;
+                Launch(jump);
             }
+        }
+
+        /// <summary>Bật nhảy (từ đất, trên không hoặc từ mép đá).</summary>
+        private void Launch(JumpKind jump)
+        {
+            Vector2 velocity = _rigidbody.linearVelocity;
 
             // Nhảy hủy Dash ngay (dash-jump) — giữ được đà ngang đã kẹp ở EndDash.
             if (IsDashing)
@@ -465,10 +769,18 @@ namespace SecretMission.Gameplay.Player
         {
             if (_animator == null)
             {
+                // Không có clip để chờ thì leo lên ngay.
+                _isLedgeClimbFinished = _ledgeState == LedgeState.Climbing;
                 return;
             }
 
             Vector2 velocity = _rigidbody.linearVelocity;
+            if (IsOnLedge)
+            {
+                UpdateLedgeAnimation();
+                return;
+            }
+
             if (IsDashing)
             {
                 _isSwordDrawn = false;
@@ -534,9 +846,44 @@ namespace SecretMission.Gameplay.Player
             _animator.Play(PlayerAnimation.Idle);
         }
 
+        /// <summary>LedgeGrab chạy một lượt rồi sang LedgeHang; LedgeClimb chạy hết thì báo FixedUpdate dời lên mép.</summary>
+        private void UpdateLedgeAnimation()
+        {
+            _isSwordDrawn = false;
+            _animator.Face(_ledgeDirection);
+            bool restart = _hasPendingLedgeAnimation;
+            _hasPendingLedgeAnimation = false;
+
+            if (_ledgeState == LedgeState.Climbing)
+            {
+                _animator.Play(PlayerAnimation.LedgeClimb, restart);
+                if (!restart && _animator.IsCurrentFinished)
+                {
+                    _isLedgeClimbFinished = true;
+                }
+                return;
+            }
+
+            if (restart)
+            {
+                _animator.Play(PlayerAnimation.LedgeGrab, restart: true);
+            }
+            else if (_animator.Current != PlayerAnimation.LedgeGrab || _animator.IsCurrentFinished)
+            {
+                _animator.Play(PlayerAnimation.LedgeHang);
+            }
+        }
+
         private PlayerAnimation GetJumpAnimation()
         {
             return _lastJumpKind == JumpKind.Air ? PlayerAnimation.DoubleJump : PlayerAnimation.Jump;
+        }
+
+        private enum LedgeState
+        {
+            None,
+            Hanging,
+            Climbing,
         }
     }
 }
