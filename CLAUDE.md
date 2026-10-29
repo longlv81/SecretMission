@@ -734,8 +734,8 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 | # | Nhiệm vụ | Trạng thái |
 |---|---|---|
 | 5.1 | Sprite + animation Ninja tóc trắng hoàn chỉnh (Idle, Run, Jump, DoubleJump, Fall, Dash, Sheathe, Attack1–5, Hurt, Death) — đủ bản procedural, chờ artist polish | 🟨 |
-| 5.2 | Tileset Edo: Lâu đài gỗ, Rừng tre, Làng, Đền thần đạo + Rule Tiles | ⬜ |
-| 5.3 | Parallax background, Light2D cho chōchin/tōrō | ⬜ |
+| 5.2 | Tileset Edo: Lâu đài gỗ, Rừng tre, Làng, Đền thần đạo + Rule Tiles | 🟨 |
+| 5.3 | Parallax background, Light2D cho chōchin/tōrō | 🟨 |
 | 5.4 | Sprite & animation kẻ địch | ⬜ |
 | 5.5 | Sản xuất Stage 01 → Stage 05 (xen kẽ Journey/Purge) | ⬜ |
 | 5.6 | Boss đầu tiên (Yōkai / Samurai tướng) | ⬜ |
@@ -745,6 +745,10 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 > 🎞 **Animation (5.1):** menu **SecretMission ▸ Setup ▸ Build Player Animations (5.1)** (`Scripts/Editor/Setup/PlayerArtSetup.cs`) đọc manifest JSON và sinh `Animations/Player/Player_<Action>.anim` (thời lượng frame, loop, Animation Event), `Player_AC.controller` (mỗi `PlayerAnimation` = 1 state, **không transition**) và `Prefabs/Player/Player.prefab` (Rigidbody2D + CapsuleCollider2D trên root; con `Visual` có SpriteRenderer + Animator + `PlayerAnimator` + `PlayerAnimationEvents`). **Chạy lại menu này sau mỗi lần sinh lại sprite** → clip cập nhật tại chỗ, giữ GUID. Code gọi `PlayerAnimator.Play(PlayerAnimation.Run)` / `Face(x)`; trong Play Mode đổi field *Preview Animation* để xem thử từng clip. Animation Event (`HitboxOpen`, `ComboWindowOpen`, `LungeStart`...) đi qua `PlayerAnimationEvents` thành C# event — tên hàm phải khớp manifest.
 >
 > 🎥 **Camera (1.6):** menu **SecretMission ▸ Setup ▸ Add Player + Camera To Scene (1.6)** (`Scripts/Editor/Setup/PlayerCameraSetup.cs`) — đặt Player tại `PlayerSpawn`, thêm `CinemachineBrain` vào Main Camera và `CameraRig/CM_FollowPlayer` (PositionComposer + Confiner2D + PixelPerfect) giới hạn bởi `Bounds/CameraConfiner`. Nếu `Tilemap_Ground` chưa có tile thì thêm `Greybox_Floor` tạm.
+>
+> 🏯 **Địa hình (5.2):** `python3 Tools/ArtGen/edo_environment.py` sinh `Art/Environment/Tilesets/Tileset_<Name>.png` — `Earth` (đất cỏ rừng tre), `Ishigaki` (tường đá thành), `Kawara` (mái ngói), `WoodPlatform` (ván một chiều) — tile 16×16 cắt sẵn, viền đệm 1 px, kèm manifest `Art/Environment/Environment_Edo.json`. Menu **SecretMission ▸ Setup ▸ Build Edo Tiles + Palette (5.2)** (`Scripts/Editor/Setup/EnvironmentArtSetup.cs`) sinh `Tilesets/Tiles/RuleTile_<Name>.asset` (blob 47 — nối khớp mọi hình, collider Grid) và Tile Palette `Tilesets/Palette_Edo.prefab`. Địa hình vẽ lên `Tilemap_Ground`, ván gỗ lên `Tilemap_OneWayPlatform`. Còn thiếu: Làng, Đền thần đạo, tường gỗ lâu đài.
+>
+> 🌕 **Parallax (5.3):** cùng script sinh `Art/Environment/Backgrounds/BG_*.png` (rộng 480, nối liền ngang): `Sky_Moon`, `Clouds`, `Mountains` (Phú Sĩ), `CastleSilhouette`, `Bamboo`. Menu **SecretMission ▸ Setup ▸ Add Edo Background + Terrain To Scene (5.3)** dựng `--- ENVIRONMENT ---/Parallax/BG_*` với `ParallaxLayer` (`Scripts/Gameplay/Level/ParallaxLayer.cs` — hệ số 1 = dính camera, 0 = đứng yên; lặp ngang vô hạn) và, nếu `Tilemap_Ground` trống, vẽ địa hình mẫu thay `Greybox_Floor`. Chi tiết + preview: `Docs/Environment/Edo_Environment.md`. Còn thiếu: Light2D cho chōchin/tōrō.
 
 ### Phase 6 — UI / UX *(~1–2 tuần)*
 

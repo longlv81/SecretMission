@@ -1,0 +1,2034 @@
+{
+  "tileSize": 16,
+  "pixelsPerUnit": 16,
+  "tilesets": [
+    {
+      "name": "Earth",
+      "sheet": "Tileset_Earth.png",
+      "kind": "Terrain",
+      "tiles": [
+        {
+          "sprite": "Tileset_Earth_00",
+          "neighbors": [
+            0,
+            2,
+            0,
+            2,
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_01",
+          "neighbors": [
+            0,
+            1,
+            0,
+            2,
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_02",
+          "neighbors": [
+            0,
+            2,
+            0,
+            2,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_03",
+          "neighbors": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_04",
+          "neighbors": [
+            0,
+            1,
+            1,
+            2,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_05",
+          "neighbors": [
+            0,
+            2,
+            0,
+            2,
+            2,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_06",
+          "neighbors": [
+            0,
+            1,
+            0,
+            2,
+            2,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_07",
+          "neighbors": [
+            0,
+            2,
+            0,
+            2,
+            1,
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_08",
+          "neighbors": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_09",
+          "neighbors": [
+            0,
+            1,
+            1,
+            2,
+            1,
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_10",
+          "neighbors": [
+            0,
+            2,
+            0,
+            2,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_11",
+          "neighbors": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_12",
+          "neighbors": [
+            0,
+            1,
+            1,
+            2,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_13",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_14",
+          "neighbors": [
+            2,
+            1,
+            0,
+            1,
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_15",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_16",
+          "neighbors": [
+            2,
+            1,
+            2,
+            1,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_17",
+          "neighbors": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_18",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            2,
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_19",
+          "neighbors": [
+            2,
+            1,
+            0,
+            1,
+            2,
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_20",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_21",
+          "neighbors": [
+            2,
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_22",
+          "neighbors": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_23",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_24",
+          "neighbors": [
+            2,
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_25",
+          "neighbors": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_26",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_27",
+          "neighbors": [
+            2,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_28",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_29",
+          "neighbors": [
+            2,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_30",
+          "neighbors": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_31",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_32",
+          "neighbors": [
+            2,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_33",
+          "neighbors": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_34",
+          "neighbors": [
+            1,
+            1,
+            0,
+            1,
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_35",
+          "neighbors": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_36",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_37",
+          "neighbors": [
+            1,
+            1,
+            0,
+            1,
+            2,
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_38",
+          "neighbors": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_39",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_40",
+          "neighbors": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_41",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_42",
+          "neighbors": [
+            1,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_43",
+          "neighbors": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_44",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_45",
+          "neighbors": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_46",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_47",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Earth_48",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ishigaki",
+      "sheet": "Tileset_Ishigaki.png",
+      "kind": "Terrain",
+      "tiles": [
+        {
+          "sprite": "Tileset_Ishigaki_00",
+          "neighbors": [
+            0,
+            2,
+            0,
+            2,
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_01",
+          "neighbors": [
+            0,
+            1,
+            0,
+            2,
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_02",
+          "neighbors": [
+            0,
+            2,
+            0,
+            2,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_03",
+          "neighbors": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_04",
+          "neighbors": [
+            0,
+            1,
+            1,
+            2,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_05",
+          "neighbors": [
+            0,
+            2,
+            0,
+            2,
+            2,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_06",
+          "neighbors": [
+            0,
+            1,
+            0,
+            2,
+            2,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_07",
+          "neighbors": [
+            0,
+            2,
+            0,
+            2,
+            1,
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_08",
+          "neighbors": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_09",
+          "neighbors": [
+            0,
+            1,
+            1,
+            2,
+            1,
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_10",
+          "neighbors": [
+            0,
+            2,
+            0,
+            2,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_11",
+          "neighbors": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_12",
+          "neighbors": [
+            0,
+            1,
+            1,
+            2,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_13",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_14",
+          "neighbors": [
+            2,
+            1,
+            0,
+            1,
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_15",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_16",
+          "neighbors": [
+            2,
+            1,
+            2,
+            1,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_17",
+          "neighbors": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_18",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            2,
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_19",
+          "neighbors": [
+            2,
+            1,
+            0,
+            1,
+            2,
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_20",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_21",
+          "neighbors": [
+            2,
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_22",
+          "neighbors": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_23",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_24",
+          "neighbors": [
+            2,
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_25",
+          "neighbors": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_26",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_27",
+          "neighbors": [
+            2,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_28",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_29",
+          "neighbors": [
+            2,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_30",
+          "neighbors": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_31",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_32",
+          "neighbors": [
+            2,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_33",
+          "neighbors": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_34",
+          "neighbors": [
+            1,
+            1,
+            0,
+            1,
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_35",
+          "neighbors": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_36",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_37",
+          "neighbors": [
+            1,
+            1,
+            0,
+            1,
+            2,
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_38",
+          "neighbors": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_39",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_40",
+          "neighbors": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_41",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_42",
+          "neighbors": [
+            1,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_43",
+          "neighbors": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_44",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_45",
+          "neighbors": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_46",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_47",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Ishigaki_48",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kawara",
+      "sheet": "Tileset_Kawara.png",
+      "kind": "Terrain",
+      "tiles": [
+        {
+          "sprite": "Tileset_Kawara_00",
+          "neighbors": [
+            0,
+            2,
+            0,
+            2,
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_01",
+          "neighbors": [
+            0,
+            1,
+            0,
+            2,
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_02",
+          "neighbors": [
+            0,
+            2,
+            0,
+            2,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_03",
+          "neighbors": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_04",
+          "neighbors": [
+            0,
+            1,
+            1,
+            2,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_05",
+          "neighbors": [
+            0,
+            2,
+            0,
+            2,
+            2,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_06",
+          "neighbors": [
+            0,
+            1,
+            0,
+            2,
+            2,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_07",
+          "neighbors": [
+            0,
+            2,
+            0,
+            2,
+            1,
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_08",
+          "neighbors": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_09",
+          "neighbors": [
+            0,
+            1,
+            1,
+            2,
+            1,
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_10",
+          "neighbors": [
+            0,
+            2,
+            0,
+            2,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_11",
+          "neighbors": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_12",
+          "neighbors": [
+            0,
+            1,
+            1,
+            2,
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_13",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_14",
+          "neighbors": [
+            2,
+            1,
+            0,
+            1,
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_15",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_16",
+          "neighbors": [
+            2,
+            1,
+            2,
+            1,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_17",
+          "neighbors": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_18",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            2,
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_19",
+          "neighbors": [
+            2,
+            1,
+            0,
+            1,
+            2,
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_20",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_21",
+          "neighbors": [
+            2,
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_22",
+          "neighbors": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_23",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_24",
+          "neighbors": [
+            2,
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_25",
+          "neighbors": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_26",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_27",
+          "neighbors": [
+            2,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_28",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_29",
+          "neighbors": [
+            2,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_30",
+          "neighbors": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_31",
+          "neighbors": [
+            0,
+            2,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_32",
+          "neighbors": [
+            2,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_33",
+          "neighbors": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_34",
+          "neighbors": [
+            1,
+            1,
+            0,
+            1,
+            2,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_35",
+          "neighbors": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_36",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_37",
+          "neighbors": [
+            1,
+            1,
+            0,
+            1,
+            2,
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_38",
+          "neighbors": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_39",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_40",
+          "neighbors": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_41",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_42",
+          "neighbors": [
+            1,
+            1,
+            0,
+            1,
+            2,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_43",
+          "neighbors": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_44",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_45",
+          "neighbors": [
+            1,
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_46",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_47",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "sprite": "Tileset_Kawara_48",
+          "neighbors": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "WoodPlatform",
+      "sheet": "Tileset_WoodPlatform.png",
+      "kind": "OneWayPlatform",
+      "tiles": [
+        {
+          "sprite": "Tileset_WoodPlatform_00",
+          "neighbors": [
+            0,
+            0,
+            0,
+            2,
+            2,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_WoodPlatform_01",
+          "neighbors": [
+            0,
+            0,
+            0,
+            2,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_WoodPlatform_02",
+          "neighbors": [
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "sprite": "Tileset_WoodPlatform_03",
+          "neighbors": [
+            0,
+            0,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "backgrounds": [
+    {
+      "sprite": "BG_Sky_Moon.png",
+      "horizontalFactor": 1.0,
+      "verticalFactor": 1.0,
+      "sortingOrder": -100,
+      "driftSpeed": 0.0
+    },
+    {
+      "sprite": "BG_Clouds.png",
+      "horizontalFactor": 0.95,
+      "verticalFactor": 0.97,
+      "sortingOrder": -90,
+      "driftSpeed": 0.12
+    },
+    {
+      "sprite": "BG_Mountains.png",
+      "horizontalFactor": 0.9,
+      "verticalFactor": 0.94,
+      "sortingOrder": -80,
+      "driftSpeed": 0.0
+    },
+    {
+      "sprite": "BG_CastleSilhouette.png",
+      "horizontalFactor": 0.75,
+      "verticalFactor": 0.86,
+      "sortingOrder": -70,
+      "driftSpeed": 0.0
+    },
+    {
+      "sprite": "BG_Bamboo.png",
+      "horizontalFactor": 0.5,
+      "verticalFactor": 0.72,
+      "sortingOrder": -60,
+      "driftSpeed": 0.0
+    }
+  ]
+}
