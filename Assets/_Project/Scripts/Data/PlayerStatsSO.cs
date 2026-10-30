@@ -3,7 +3,7 @@ using UnityEngine;
 namespace SecretMission.Data
 {
     /// <summary>
-    /// Chỉ số di chuyển, nhảy, Dash & combo Katana của Ninja tóc trắng (CLAUDE.md mục 3.1 — không hard-code trong code gameplay).
+    /// Chỉ số di chuyển, nhảy, Dash, bám mép, thả xuống ván & combo Katana của Ninja tóc trắng (CLAUDE.md mục 3.1 — không hard-code trong code gameplay).
     /// Designer chỉnh trực tiếp trên asset <c>Data/Player/PlayerStats_Ninja.asset</c>, kể cả trong Play Mode.
     /// </summary>
     [CreateAssetMenu(menuName = "SecretMission/Data/Player Stats", fileName = "PlayerStats_Ninja")]
@@ -102,6 +102,24 @@ namespace SecretMission.Data
         [Tooltip("Giảm tốc ngang khi đang chém trên mặt đất (unit/s²). Thấp = trượt xa hơn sau cú lướt.")]
         [SerializeField, Min(0f)] private float _attackDeceleration = 25f;
 
+        [Header("Ledge Grab")]
+        [Tooltip("Khoảng tối đa (unit) từ mép collider tới tường mà vẫn chộp được mép đá khi đang rơi.")]
+        [SerializeField, Min(0f)] private float _ledgeGrabReach = 0.2f;
+
+        [Tooltip("Sai lệch độ cao (unit) giữa tầm tay và mặt trên của mép mà vẫn chộp được. Cộng thêm quãng rơi " +
+                 "của một bước vật lý nên rơi nhanh cũng không \"trượt\" qua mép.")]
+        [SerializeField, Min(0.01f)] private float _ledgeGrabWindow = 0.25f;
+
+        [Tooltip("Sau khi buông mép (bấm Xuống), chờ khoảng này (s) mới chộp mép lại được — tránh dính lại ngay.")]
+        [SerializeField, Min(0f)] private float _ledgeRegrabCooldown = 0.3f;
+
+        [Header("Drop Through")]
+        [Tooltip("Xuống + Nhảy trên ván một chiều: bỏ va chạm với ván ít nhất khoảng này (s), rồi tới khi thân đã ra khỏi ván.")]
+        [SerializeField, Min(0.02f)] private float _dropThroughTime = 0.15f;
+
+        [Tooltip("Vận tốc rơi ban đầu khi thả xuống khỏi ván (unit/s) — rời ván ngay, không khựng.")]
+        [SerializeField, Min(0f)] private float _dropThroughSpeed = 3f;
+
         [Header("Ground Check")]
         [Tooltip("Khoảng BoxCast xuống dưới chân collider (unit). Nhỏ để không \"dính\" đất khi vừa rời mép.")]
         [SerializeField, Min(0.001f)] private float _groundCheckDistance = 0.05f;
@@ -138,6 +156,11 @@ namespace SecretMission.Data
         public int ComboStepCount => _comboSteps?.Length ?? 0;
         public float AttackStepSpeed => _attackStepSpeed;
         public float AttackDeceleration => _attackDeceleration;
+        public float LedgeGrabReach => _ledgeGrabReach;
+        public float LedgeGrabWindow => _ledgeGrabWindow;
+        public float LedgeRegrabCooldown => _ledgeRegrabCooldown;
+        public float DropThroughTime => _dropThroughTime;
+        public float DropThroughSpeed => _dropThroughSpeed;
         public float GroundCheckDistance => _groundCheckDistance;
         public float GroundCheckWidthRatio => _groundCheckWidthRatio;
         public float MinGroundNormalY => _minGroundNormalY;

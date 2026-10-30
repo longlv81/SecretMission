@@ -85,6 +85,16 @@ namespace SecretMission.Gameplay.Player
             return JumpKind.None;
         }
 
+        /// <summary>
+        /// Bỏ lần bấm Jump đang buffer và đóng Coyote Time: lần bấm đó đã dùng vào việc khác (Xuống + Nhảy để thả
+        /// xuống ván, buông mép). Lượt nhảy trên không giữ nguyên — vẫn Double Jump được khi đang rơi.
+        /// </summary>
+        public void CancelGroundJump()
+        {
+            _bufferTimer = 0f;
+            _coyoteTimer = 0f;
+        }
+
         /// <summary>Xóa mọi trạng thái (vd. khi respawn hoặc tắt component).</summary>
         public void Reset()
         {

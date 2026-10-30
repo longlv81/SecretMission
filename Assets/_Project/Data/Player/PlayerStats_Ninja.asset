@@ -58,6 +58,11 @@ MonoBehaviour:
     _isInvulnerableDuringLunge: 1
   _attackStepSpeed: 3
   _attackDeceleration: 25
+  _ledgeGrabReach: 0.2
+  _ledgeGrabWindow: 0.25
+  _ledgeRegrabCooldown: 0.3
+  _dropThroughTime: 0.15
+  _dropThroughSpeed: 3
   _groundCheckDistance: 0.05
   _groundCheckWidthRatio: 0.9
   _minGroundNormalY: 0.7

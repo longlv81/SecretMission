@@ -1017,6 +1017,68 @@ def anim_death():
     ]
 
 
+# ── Bám mép (Ledge Grab / Hang / Climb) ──────────────────────────────────────
+# Toạ độ local của 3 clip này: pivot (0, 0) = chân collider khi đang treo. Mép đá nằm ở
+# (LEDGE_FACE_X, LEDGE_TOP_Y): tường chiếm x >= LEDGE_FACE_X, mặt trên là hàng y = LEDGE_TOP_Y - 1,
+# tay bám ngay trên mặt đó. PlayerController đặt nhân vật theo đúng 2 số này (LedgeHandHeightPixels,
+# collider rộng 12 px → mặt tường cách tâm 6 px) — đổi ở đây thì đổi cả hằng số bên C#.
+LEDGE_FACE_X = 6
+LEDGE_TOP_Y = 32
+# Frame cuối của LedgeClimb: chân đứng trên mép, cách mặt tường CLIMB_END_X - LEDGE_FACE_X px.
+# Hết clip, script dời collider tới đúng chỗ này rồi phát Idle (LedgeClimbForwardPixels bên C#).
+CLIMB_END_X = 14
+
+
+def _hang(i=0, **kw):
+    """Treo mình: hai tay bám mép, thân thẳng đứng sát tường, chân buông thõng."""
+    sway = (0, 1, 0, -1)[i % 4]
+    base = dict(hip=(1, 15), lean=-8, nf=(2 + sway, 2), ff=(-1 + sway, 4),
+                nh=(LEDGE_FACE_X, LEDGE_TOP_Y), fh=(LEDGE_FACE_X - 2, LEDGE_TOP_Y),
+                n_bend=-1, f_bend=-1, scarf_angle=262 - sway * 4, scarf_wave=0.5,
+                scarf_phase=i * (math.pi / 2), scarf_len=11, hair_sway=0, saya_angle=232)
+    base.update(kw)
+    return P(**base)
+
+
+def anim_ledge_grab():
+    """Chộp lấy mép đá khi đang rơi: tay duỗi căng, chân vung vào tường theo đà rồi lắc ngược lại."""
+    catch = _hang(hip=(1, 14), lean=2, nf=(3, 1), ff=(1, 2), scarf_angle=120, scarf_wave=1.4,
+                  hair_sway=1, saya_angle=215)
+    swing = _hang(hip=(0, 15), lean=-3, nf=(-1, 3), ff=(-3, 4), scarf_angle=200, scarf_wave=1.0,
+                  saya_angle=225)
+
+    def grip_dust(layer, pose):
+        dust(layer, (LEDGE_FACE_X + 2, LEDGE_TOP_Y), 2, 0.4)
+
+    return [frame(catch, grip_dust), frame(swing), frame(_hang(0))]
+
+
+def anim_ledge_hang():
+    """Treo chờ: chân & khăn đung đưa nhẹ (loop)."""
+    return [frame(_hang(i)) for i in range(4)]
+
+
+def anim_ledge_climb():
+    """Đu người lên mép: kéo tay → tì khuỷu, gác gối → bò qua mép → ngồi thụp trên mặt đá."""
+    top = LEDGE_TOP_Y
+    pull = P(hip=(2, 19), lean=8, nf=(3, 8), ff=(0, 4), nh=(LEDGE_FACE_X + 1, top), fh=(LEDGE_FACE_X - 1, top),
+             n_bend=1, f_bend=1, scarf_angle=240, scarf_wave=0.8, saya_angle=225)
+    mantle = P(hip=(4, 25), lean=30, nf=(3, 18), ff=(0, 11), nh=(11, top), fh=(9, top),
+               n_bend=1, f_bend=1, scarf_angle=215, scarf_wave=1.0, saya_angle=215, hair_sway=-1)
+    knee = P(hip=(8, 31), lean=36, nf=(10, top), ff=(3, 22), nh=(14, top), fh=(12, top),
+             n_bend=1, f_bend=1, scarf_angle=200, scarf_wave=1.2, saya_angle=205, hair_sway=-1)
+    over = P(hip=(11, 37), lean=26, nf=(13, top), ff=(8, top), nh=(16, top + 3), fh=(13, top + 2),
+             n_bend=1, f_bend=1, scarf_angle=195, scarf_wave=1.2, scarf_phase=1.0, saya_angle=200)
+    crouch = P(hip=(CLIMB_END_X, top + 8), lean=12, nf=(CLIMB_END_X + 3, top), ff=(CLIMB_END_X - 3, top),
+               nh=(CLIMB_END_X + 5, top + 10), fh=(CLIMB_END_X + 1, top + 8),
+               scarf_angle=200, scarf_wave=1.0, scarf_phase=2.0, saya_angle=200)
+
+    def scuff(layer, pose):
+        dust(layer, (CLIMB_END_X - 6, top), 2, 0.5)
+
+    return [frame(pull), frame(mantle), frame(knee), frame(over, scuff), frame(crouch)]
+
+
 # Timing (ms / frame) + Animation Events theo index frame.
 # Event: HitboxOpen(int comboStep) · HitboxClose · ComboWindowOpen · LungeStart · LungeEnd · FinisherBurst · AttackEnd
 ANIMATIONS = [
@@ -1091,6 +1153,18 @@ ANIMATIONS = [
         "name": "Death", "build": anim_death, "loop": False,
         "durations": [80, 120, 120, 140, 200, 400], "events": [],
     },
+    {
+        "name": "LedgeGrab", "build": anim_ledge_grab, "loop": False, "ledge": True,
+        "durations": [50, 70, 90], "events": [],
+    },
+    {
+        "name": "LedgeHang", "build": anim_ledge_hang, "loop": True, "ledge": True,
+        "durations": [180, 180, 180, 180], "events": [],
+    },
+    {
+        "name": "LedgeClimb", "build": anim_ledge_climb, "loop": False, "ledge": True,
+        "durations": [70, 70, 70, 70, 90], "events": [],
+    },
 ]
 
 
@@ -1101,10 +1175,19 @@ BG = (26, 24, 40)
 GROUND = (64, 56, 52)
 
 
-def preview_frame(img, scale):
+LEDGE_STONE = (92, 84, 96)
+LEDGE_STONE_TOP = (128, 118, 120)
+
+
+def preview_frame(img, scale, ledge=False):
     bg = Image.new("RGBA", (W, H), (*BG, 255))
     for x in range(W):
         bg.putpixel((x, H - 1), (*GROUND, 255))
+    if ledge:
+        # Khối đá giả (chỉ cho ảnh xem trước) để thấy tay bám đúng mép.
+        for x in range(CX + LEDGE_FACE_X, W):
+            for y in range(H - LEDGE_TOP_Y, H):
+                bg.putpixel((x, y), (*(LEDGE_STONE_TOP if y == H - LEDGE_TOP_Y else LEDGE_STONE), 255))
     bg.alpha_composite(img)
     return bg.resize((W * scale, H * scale), Image.NEAREST)
 
@@ -1287,12 +1370,13 @@ def main():
         })
 
         scale = 4
-        gif_frames = [preview_frame(f, scale).convert("RGB") for f in frames]
+        ledge = anim.get("ledge", False)
+        gif_frames = [preview_frame(f, scale, ledge).convert("RGB") for f in frames]
         gif_frames[0].save(
             os.path.join(DOC_IMG_DIR, f"{sheet_name}.gif"), save_all=True,
             append_images=gif_frames[1:], duration=[d * 2 for d in anim["durations"]], loop=0,
             disposal=2)
-        contact_rows.append([preview_frame(f, 3) for f in frames])
+        contact_rows.append([preview_frame(f, 3, ledge) for f in frames])
         print(f"{sheet_name}.png  {len(frames)} frames")
 
     with open(os.path.join(ART_DIR, "Player_Ninja_Animations.json"), "w", encoding="utf-8", newline="\n") as fp:

@@ -669,6 +669,8 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 | 1.5 | Player FSM hoàn chỉnh + Animator (sprite placeholder) | `feature/player-fsm` | ⬜ |
 | 1.6 | Camera follow (Cinemachine) + Confiner | `feature/camera-follow` | 🟨 |
 | 1.7 | Greybox test level | `level/greybox-movement` | ⬜ |
+| 1.8 | Bám mép đá (Ledge Grab / Hang / Climb) + animation | `feature/player-ledge-grab` | 🟨 |
+| 1.9 | Xuống + Nhảy thả xuyên ván một chiều | `feature/player-drop-through` | 🟨 |
 
 > 🎮 **Input (1.1):** `Assets/_Project/Input/InputReader_Main.asset` (`Scripts/Core/Input/InputReaderSO.cs`) là điểm đọc input **duy nhất** — Player/UI tham chiếu asset này và đăng ký event (`JumpPressed`, `DashPressed`...), không đọc `InputAction` trực tiếp. Gọi `EnableGameplayInput()` / `EnableUIInput()` để chuyển map (chỉ một map bật tại một thời điểm).
 >
@@ -687,6 +689,10 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 > 🦘 **Nhảy (1.3):** cũng trong `PlayerController` — `JumpPressed` chỉ ghi buffer, FixedUpdate quyết định nhảy qua `JumpTracker` (Coyote Time, Jump Buffer, số lượt nhảy trên không) rồi đặt `linearVelocity.y`. Designer chỉnh **độ cao + thời gian lên đỉnh** trong `PlayerStatsSO`; `JumpPhysics` quy ra trọng lực (g = 2h/t²) và áp qua `Rigidbody2D.gravityScale` mỗi bước (nên `gravityScale` trên prefab bị ghi đè lúc chạy). Nhả nút sớm khi đang lên → nhân trọng lực `JumpCutGravityMultiplier`; khi rơi → `FallGravityMultiplier`, chặn ở `MaxFallSpeed`. Event `Jumped(JumpKind)` cho SFX/VFX.
 >
 > 💨 **Dash (1.4):** cũng trong `PlayerController` — `DashPressed` chỉ ghi buffer, FixedUpdate hỏi `DashTracker` (thời gian lướt, i-frames, cooldown, Dash Buffer, số lượt Dash trên không — hồi khi chạm đất). Trong pha lướt: vận tốc ngang cố định `DashSpeed`, `gravityScale = 0`, `vy = 0`; không bấm hướng thì lướt theo hướng đang quay mặt. Hết pha lướt → kẹp vận tốc ngang về `MaxRunSpeed × DashExitSpeedRatio`, cooldown bắt đầu đếm. **Nhảy hủy Dash** (dash-jump), i-frames vẫn chạy hết `DashInvulnerabilityTime` (đếm từ lúc bắt đầu lướt, độc lập với thời gian lướt). `PlayerController.IsInvulnerable` là cờ i-frames — Hurtbox ở 2.1 phải kiểm tra cờ này; event `DashStarted` / `DashEnded` cho SFX, afterimage và trừ Stamina ở 2.4.
+>
+> 🧗 **Bám mép (1.8):** cũng trong `PlayerController` — đang rơi + giữ hướng vào tường, nếu trước mặt là tường **địa hình rắn** (`GameLayers.SolidGroundMask`, ván một chiều không bám được) có mặt trên ngang tầm tay (± `LedgeGrabWindow`) và chỗ treo còn trống thì chộp mép: tắt trọng lực, đặt collider sát tường (`LedgeGeometry.HangPosition`), phát `LedgeGrab` → `LedgeHang`. Khi treo: **Lên** = leo (`LedgeClimb`, hết clip mới dời collider lên mặt mép — `LedgeGeometry.ClimbPosition`; chỉ leo khi trên mép đủ chỗ đứng), **Nhảy** = bật lên như nhảy từ đất, **Xuống** = buông (chờ `LedgeRegrabCooldown` mới bám lại). Treo được tính như đứng đất: hồi Double Jump & Dash trên không; Dash/Attack bị bỏ qua. Số pixel tay bám (32 px trên chân) và chỗ đứng sau khi leo (8 px qua mặt tường) **khớp art** trong `ninja_sprites.py` (`LEDGE_TOP_Y`, `CLIMB_END_X`) — vẽ lại thì đổi cả `LedgeGeometry`. Event `LedgeGrabbed` / `LedgeClimbed`.
+>
+> 🪵 **Thả xuyên ván (1.9):** đứng trên ván một chiều (layer `OneWayPlatform`, `PlatformEffector2D`) mà bấm **Xuống + Nhảy** thì không nhảy — `Physics2D.IgnoreCollision` với ván, đẩy rơi `DropThroughSpeed`, ground check bỏ qua ván đó. Bật lại va chạm khi đã qua `DropThroughTime` **và** thân không còn chồng lên ván. Lần bấm Jump bị tiêu (không nhảy Coyote), Double Jump vẫn còn. Đứng chồng cả sàn rắn lẫn ván thì là nhảy thường. Event `DroppedThrough`.
 
 **✔ DoD:** Di chuyển "đã tay" trên level greybox; mọi thông số chỉnh qua `PlayerStatsSO`.
 
