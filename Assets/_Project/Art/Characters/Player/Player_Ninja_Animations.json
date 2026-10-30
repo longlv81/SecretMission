@@ -326,9 +326,10 @@
       "sheet": "Player_Ninja_LedgeGrab.png",
       "loop": false,
       "durationsMs": [
-        50,
-        70,
-        90
+        80,
+        120,
+        150,
+        180
       ],
       "events": []
     },
@@ -337,10 +338,12 @@
       "sheet": "Player_Ninja_LedgeHang.png",
       "loop": true,
       "durationsMs": [
-        180,
-        180,
-        180,
-        180
+        220,
+        220,
+        220,
+        260,
+        260,
+        220
       ],
       "events": []
     },
@@ -349,11 +352,13 @@
       "sheet": "Player_Ninja_LedgeClimb.png",
       "loop": false,
       "durationsMs": [
-        70,
-        70,
-        70,
-        70,
-        90
+        110,
+        100,
+        100,
+        100,
+        110,
+        120,
+        140
       ],
       "events": []
     }
