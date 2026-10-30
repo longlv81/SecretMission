@@ -24,5 +24,14 @@ namespace SecretMission.Gameplay.Player
         Sheathe,
         Hurt,
         Death,
+
+        /// <summary>Chộp mép đá khi đang rơi (chạy một lần rồi chuyển sang <see cref="LedgeHang"/>).</summary>
+        LedgeGrab,
+
+        /// <summary>Treo trên mép (loop).</summary>
+        LedgeHang,
+
+        /// <summary>Đu người lên mép; frame cuối ngồi trên mặt đá — hết clip thì script dời collider lên đó.</summary>
+        LedgeClimb,
     }
 }

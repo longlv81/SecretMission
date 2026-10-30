@@ -117,3 +117,6 @@ InitTestScene*.unity*
 # Unity Version Control (Plastic) — dự án dùng GitHub làm nguồn chính
 .plastic/
 ignore.conf
+
+# Python
+__pycache__/

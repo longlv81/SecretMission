@@ -320,6 +320,42 @@
         400
       ],
       "events": []
+    },
+    {
+      "name": "LedgeGrab",
+      "sheet": "Player_Ninja_LedgeGrab.png",
+      "loop": false,
+      "durationsMs": [
+        50,
+        70,
+        90
+      ],
+      "events": []
+    },
+    {
+      "name": "LedgeHang",
+      "sheet": "Player_Ninja_LedgeHang.png",
+      "loop": true,
+      "durationsMs": [
+        180,
+        180,
+        180,
+        180
+      ],
+      "events": []
+    },
+    {
+      "name": "LedgeClimb",
+      "sheet": "Player_Ninja_LedgeClimb.png",
+      "loop": false,
+      "durationsMs": [
+        70,
+        70,
+        70,
+        70,
+        90
+      ],
+      "events": []
     }
   ]
 }
