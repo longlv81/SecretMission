@@ -9,7 +9,7 @@ namespace SecretMission.Gameplay.Player
     /// Phase 1.2–1.4: di chuyển trái/phải có gia tốc/giảm tốc, ground check, Jump / Double Jump
     /// với Coyote Time, Jump Buffer và variable jump height, Dash có i-frames + cooldown (CLAUDE.md mục 1.2).
     /// Bám mép: đang rơi + giữ hướng vào tường thì chộp mép đá (chỉ địa hình rắn, layer Ground) và treo; Lên = leo lên,
-    /// Nhảy = bật lên, Xuống = buông. Xuống + Nhảy trên ván một chiều (layer OneWayPlatform) = thả xuyên qua ván.
+    /// Nhảy = bật lên, Xuống / hướng ra xa tường = buông. Xuống + Nhảy trên ván một chiều (layer OneWayPlatform) = thả xuyên qua ván.
     /// Phase 2.2: Katana Combo "Gekka" Attack1 → Attack5 qua <see cref="ComboTracker"/> — số liệu từng đòn trong
     /// <see cref="PlayerStatsSO"/>.ComboSteps, timing (lướt tới, nối đòn sớm) từ Animation Event qua
     /// <see cref="PlayerAnimationEvents"/>. Chưa có Hitbox (Phase 2.1).
@@ -568,7 +568,8 @@ namespace SecretMission.Gameplay.Player
 
         /// <summary>
         /// Treo / leo: giữ yên tại chỗ (không trọng lực). Treo được tính như đứng trên đất — hồi Double Jump, Dash
-        /// trên không; Nhảy = bật lên như nhảy từ mặt đất. Xuống (kể cả Xuống + Nhảy) = buông; Lên = leo lên nếu đủ chỗ.
+        /// trên không; Nhảy = bật lên như nhảy từ mặt đất. Xuống (kể cả Xuống + Nhảy) hoặc hướng ra xa tường = buông;
+        /// Lên = leo lên nếu đủ chỗ.
         /// </summary>
         private void UpdateLedge(float deltaTime)
         {
@@ -587,7 +588,8 @@ namespace SecretMission.Gameplay.Player
                 return;
             }
 
-            if (_verticalDirection < 0)
+            // Xuống hoặc bấm hướng ra xa tường = buông tay.
+            if (_verticalDirection < 0 || _moveDirection == -_ledgeDirection)
             {
                 ReleaseLedge();
                 return;

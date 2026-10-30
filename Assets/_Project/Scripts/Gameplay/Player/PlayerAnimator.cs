@@ -1,4 +1,5 @@
 using System;
+using SecretMission.Core;
 using UnityEngine;
 
 namespace SecretMission.Gameplay.Player
@@ -28,6 +29,12 @@ namespace SecretMission.Gameplay.Player
         private Animator _animator;
         private SpriteRenderer _spriteRenderer;
 
+        /// <summary>
+        /// State có trong Animator Controller hay không, index theo enum. Thiếu state (chưa chạy lại menu Build Player
+        /// Animations sau khi thêm animation) thì clip đó coi như đã xong ngay — logic chờ clip không bị kẹt mãi.
+        /// </summary>
+        private bool[] _hasState;
+
         // 4. Properties
         public PlayerAnimation Current { get; private set; } = PlayerAnimation.Idle;
 
@@ -36,11 +43,16 @@ namespace SecretMission.Gameplay.Player
 
         /// <summary>
         /// Clip hiện tại đã chạy hết ít nhất một lượt (dùng cho clip không loop như Attack, Hurt).
+        /// State không có trong Animator Controller thì luôn coi là đã xong.
         /// </summary>
         public bool IsCurrentFinished
         {
             get
             {
+                if (!_hasState[(int)Current])
+                {
+                    return true;
+                }
                 AnimatorStateInfo info = _animator.GetCurrentAnimatorStateInfo(BaseLayer);
                 return info.shortNameHash == StateHashes[(int)Current] && info.normalizedTime >= 1f;
             }
@@ -51,6 +63,16 @@ namespace SecretMission.Gameplay.Player
         {
             _animator = GetComponent<Animator>();
             _spriteRenderer = GetComponent<SpriteRenderer>();
+            _hasState = new bool[StateHashes.Length];
+            for (int i = 0; i < StateHashes.Length; i++)
+            {
+                _hasState[i] = _animator.HasState(BaseLayer, StateHashes[i]);
+                if (!_hasState[i])
+                {
+                    GameLog.Warning($"[PlayerAnimator] Player_AC thiếu state {GetStateName((PlayerAnimation)i)} — " +
+                        "chạy SecretMission ▸ Setup ▸ Build Player Animations (5.1).", this);
+                }
+            }
         }
 
 #if UNITY_EDITOR
@@ -77,7 +99,11 @@ namespace SecretMission.Gameplay.Player
             }
 
             Current = animation;
-            _animator.Play(StateHashes[(int)animation], BaseLayer, 0f);
+            // Animator.Play với state không tồn tại chỉ log lỗi mỗi lần gọi — bỏ qua, đã cảnh báo một lần ở Awake.
+            if (_hasState[(int)animation])
+            {
+                _animator.Play(StateHashes[(int)animation], BaseLayer, 0f);
+            }
         }
 
         /// <summary>Quay mặt theo dấu của <paramref name="direction"/>; 0 thì giữ nguyên hướng cũ.</summary>

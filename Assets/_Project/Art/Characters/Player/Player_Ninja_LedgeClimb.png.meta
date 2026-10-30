@@ -206,6 +206,50 @@ TextureImporter:
       indices:
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Player_Ninja_LedgeClimb_5
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 0
+        width: 96
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.00000000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09ec24a29cc9dca861d553913108a0a1
+      internalID: -6278922105888904183
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Ninja_LedgeClimb_6
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 0
+        width: 96
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.00000000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f12170565e24d49d93aff15045d38c21
+      internalID: -7073989127096491535
+      vertices: []
+      indices:
+      edges: []
+      weights: []
     outline: []
     customData:
     physicsShape: []
@@ -225,6 +269,8 @@ TextureImporter:
       Player_Ninja_LedgeClimb_2: 2283509291579016087
       Player_Ninja_LedgeClimb_3: -1531820022909918056
       Player_Ninja_LedgeClimb_4: -4054772296587366300
+      Player_Ninja_LedgeClimb_5: -6278922105888904183
+      Player_Ninja_LedgeClimb_6: -7073989127096491535
   mipmapLimitGroupName:
   pSDRemoveMatte: 0
   userData:
