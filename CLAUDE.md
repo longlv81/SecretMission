@@ -620,7 +620,7 @@ Stage_01_CastleGate
 
 | Thiết lập | Giá trị |
 |---|---|
-| Pixels Per Unit | **16** (thống nhất cho mọi sprite) |
+| Pixels Per Unit | **16** cho Player/tileset hiện tại; **48** cho Ashigaru chi tiết (ngoại lệ giữ tỷ lệ world) |
 | Filter Mode | `Point (no filter)` |
 | Compression | `None` |
 | Sprite Mode | `Multiple` cho sprite sheet |
@@ -742,13 +742,15 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 | 5.1 | Sprite + animation Ninja tóc trắng hoàn chỉnh (Idle, Run, Jump, DoubleJump, Fall, Dash, Sheathe, Attack1–5, Hurt, Death) — đủ bản procedural, chờ artist polish | 🟨 |
 | 5.2 | Tileset Edo: Lâu đài gỗ, Rừng tre, Làng, Đền thần đạo + Rule Tiles | 🟨 |
 | 5.3 | Parallax background, Light2D cho chōchin/tōrō | 🟨 |
-| 5.4 | Sprite & animation kẻ địch | ⬜ |
+| 5.4 | Sprite & animation kẻ địch — Ashigaru chi tiết: 10 clip / 50 frame, 320×192 PPU 48 + manifest/events/prefab; chờ kiểm tra Unity | 🟨 |
 | 5.5 | Sản xuất Stage 01 → Stage 05 (xen kẽ Journey/Purge) | ⬜ |
 | 5.6 | Boss đầu tiên (Yōkai / Samurai tướng) | ⬜ |
 
 > 🎨 **5.1 — sprite sheet:** `Assets/_Project/Art/Characters/Player/Player_Ninja_<Action>.png` — mỗi animation là 1 dải ngang, frame **96×64** (chỗ cho vệt chém), nhân vật cao ~32 px, quay mặt sang **phải** (lật bằng `SpriteRenderer.flipX`), pivot ở chân `(0.5, 0)`. File `.meta` đã cắt sẵn frame (`Player_Ninja_Run_0…7`), PPU 16, Point, không nén. Sinh lại bằng `python3 Tools/ArtGen/ninja_sprites.py` (cần `pillow`; GUID & ID frame cố định nên không làm mất tham chiếu) — script cũng ghi `Player_Ninja_Animations.json` (thời lượng **từng frame** + Animation Event) và preview trong `Docs/Characters/`. Thiết kế nhân vật & combo: `Docs/Characters/Player_Ninja.md`. Artist có thể vẽ đè lên các sheet này, giữ nguyên kích thước frame.
 >
 > 🎞 **Animation (5.1):** menu **SecretMission ▸ Setup ▸ Build Player Animations (5.1)** (`Scripts/Editor/Setup/PlayerArtSetup.cs`) đọc manifest JSON và sinh `Animations/Player/Player_<Action>.anim` (thời lượng frame, loop, Animation Event), `Player_AC.controller` (mỗi `PlayerAnimation` = 1 state, **không transition**) và `Prefabs/Player/Player.prefab` (Rigidbody2D + CapsuleCollider2D trên root; con `Visual` có SpriteRenderer + Animator + `PlayerAnimator` + `PlayerAnimationEvents`). **Chạy lại menu này sau mỗi lần sinh lại sprite** → clip cập nhật tại chỗ, giữ GUID. Code gọi `PlayerAnimator.Play(PlayerAnimation.Run)` / `Face(x)`; trong Play Mode đổi field *Preview Animation* để xem thử từng clip. Animation Event (`HitboxOpen`, `ComboWindowOpen`, `LungeStart`...) đi qua `PlayerAnimationEvents` thành C# event — tên hàm phải khớp manifest.
+>
+> 🛡 **Ashigaru (5.4):** `python3 Tools/ArtGen/ashigaru_sprites.py` xuất 10 sheet / 50 frame **320×192, PPU 48, pivot (0.5, 0)** từ atlas nguồn trong `Tools/ArtGen/Source/Ashigaru` (Idle khóa chân, thở 1 px/2.4 s; Walk/Chase căn thân; chuỗi đâm 1.8 s, hitbox 80–240 ms), JSON timing/moveset, GIF/HTML preview, clip, `Ashigaru_AC` và prefab (chỉ tạo prefab khi chưa có). Menu **SecretMission ▸ Setup ▸ Build Ashigaru Animations (5.4)** cập nhật clip từ manifest. `AshigaruAnimator` khóa hướng khi đâm và đóng cửa sổ hitbox khi ngắt clip; `AshigaruAnimationEvents` là cầu nối cho combat tương lai, chưa áp sát thương. Chi tiết: `Docs/Characters/Enemy_Ashigaru.md`. AI/Health/Hitbox vẫn thuộc Phase 2–3.
 >
 > 🎥 **Camera (1.6):** menu **SecretMission ▸ Setup ▸ Add Player + Camera To Scene (1.6)** (`Scripts/Editor/Setup/PlayerCameraSetup.cs`) — đặt Player tại `PlayerSpawn`, thêm `CinemachineBrain` vào Main Camera và `CameraRig/CM_FollowPlayer` (PositionComposer + Confiner2D + PixelPerfect) giới hạn bởi `Bounds/CameraConfiner`. Nếu `Tilemap_Ground` chưa có tile thì thêm `Greybox_Floor` tạm.
 >
