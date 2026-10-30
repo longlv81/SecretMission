@@ -1,0 +1,875 @@
+{
+  "description": "Image-authored detailed Ashigaru. Idle uses one registered master with a locked lower-body cutout and 1px breathing; locomotion anchors use hips, grounded actions rear contact. Shared ready poses and held thrust/death poses avoid redraw jitter.",
+  "alphaThreshold": 180,
+  "frameWidth": 320,
+  "frameHeight": 192,
+  "pixelsPerUnit": 48,
+  "sources": {
+    "Idle_Turn.png": [
+      {
+        "rect": [
+          58,
+          17,
+          495,
+          332
+        ],
+        "anchor": [
+          175.0,
+          332
+        ],
+        "scale": 0.35
+      },
+      {
+        "rect": [
+          576,
+          16,
+          1009,
+          332
+        ],
+        "anchor": [
+          699.0,
+          332
+        ],
+        "scale": 0.35
+      },
+      {
+        "rect": [
+          1094,
+          16,
+          1511,
+          333
+        ],
+        "anchor": [
+          1215.0,
+          333
+        ],
+        "scale": 0.35
+      },
+      {
+        "rect": [
+          58,
+          350,
+          495,
+          660
+        ],
+        "anchor": [
+          175.0,
+          660
+        ],
+        "scale": 0.35
+      },
+      {
+        "rect": [
+          574,
+          350,
+          997,
+          660
+        ],
+        "anchor": [
+          696.0,
+          660
+        ],
+        "scale": 0.35
+      },
+      {
+        "rect": [
+          1096,
+          350,
+          1514,
+          661
+        ],
+        "anchor": [
+          1218.0,
+          661
+        ],
+        "scale": 0.35
+      },
+      {
+        "rect": [
+          79,
+          674,
+          489,
+          1006
+        ],
+        "anchor": [
+          199.0,
+          1006
+        ],
+        "scale": 0.35,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          600,
+          667,
+          1007,
+          1006
+        ],
+        "anchor": [
+          720.0,
+          1006
+        ],
+        "scale": 0.35,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          1131,
+          657,
+          1502,
+          1006
+        ],
+        "anchor": [
+          1257.0,
+          1006
+        ],
+        "scale": 0.35,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      }
+    ],
+    "Locomotion.png": [
+      {
+        "rect": [
+          53,
+          34,
+          362,
+          254
+        ],
+        "anchor": [
+          135,
+          254
+        ],
+        "scale": 0.5,
+        "registration": "hip seam; feet can stride without dragging the root sideways"
+      },
+      {
+        "rect": [
+          435,
+          34,
+          747,
+          255
+        ],
+        "anchor": [
+          517,
+          255
+        ],
+        "scale": 0.5,
+        "registration": "hip seam; feet can stride without dragging the root sideways"
+      },
+      {
+        "rect": [
+          820,
+          29,
+          1130,
+          255
+        ],
+        "anchor": [
+          900,
+          255
+        ],
+        "scale": 0.5,
+        "registration": "hip seam; feet can stride without dragging the root sideways"
+      },
+      {
+        "rect": [
+          1202,
+          23,
+          1513,
+          255
+        ],
+        "anchor": [
+          1283,
+          255
+        ],
+        "scale": 0.5,
+        "registration": "hip seam; feet can stride without dragging the root sideways"
+      },
+      {
+        "rect": [
+          56,
+          281,
+          367,
+          506
+        ],
+        "anchor": [
+          137,
+          506
+        ],
+        "scale": 0.5,
+        "registration": "hip seam; feet can stride without dragging the root sideways"
+      },
+      {
+        "rect": [
+          436,
+          281,
+          747,
+          507
+        ],
+        "anchor": [
+          520,
+          507
+        ],
+        "scale": 0.5,
+        "registration": "hip seam; feet can stride without dragging the root sideways"
+      },
+      {
+        "rect": [
+          820,
+          281,
+          1130,
+          506
+        ],
+        "anchor": [
+          901,
+          506
+        ],
+        "scale": 0.5,
+        "registration": "hip seam; feet can stride without dragging the root sideways"
+      },
+      {
+        "rect": [
+          1205,
+          277,
+          1516,
+          507
+        ],
+        "anchor": [
+          1287,
+          507
+        ],
+        "scale": 0.5,
+        "registration": "hip seam; feet can stride without dragging the root sideways"
+      },
+      {
+        "rect": [
+          63,
+          544,
+          398,
+          754
+        ],
+        "anchor": [
+          178,
+          772.0
+        ],
+        "scale": 0.5,
+        "registration": "upper-body landmark; 1px run bob, airborne feet remain above the ground"
+      },
+      {
+        "rect": [
+          464,
+          534,
+          773,
+          759
+        ],
+        "anchor": [
+          565,
+          764.0
+        ],
+        "scale": 0.5,
+        "registration": "upper-body landmark; 1px run bob, airborne feet remain above the ground"
+      },
+      {
+        "rect": [
+          847,
+          536,
+          1149,
+          760
+        ],
+        "anchor": [
+          938,
+          764.0
+        ],
+        "scale": 0.5,
+        "registration": "upper-body landmark; 1px run bob, airborne feet remain above the ground"
+      },
+      {
+        "rect": [
+          1208,
+          534,
+          1525,
+          749
+        ],
+        "anchor": [
+          1327,
+          764.0
+        ],
+        "scale": 0.5,
+        "registration": "upper-body landmark; 1px run bob, airborne feet remain above the ground"
+      },
+      {
+        "rect": [
+          55,
+          779,
+          393,
+          1006
+        ],
+        "anchor": [
+          174,
+          1007.0
+        ],
+        "scale": 0.5,
+        "registration": "upper-body landmark; 1px run bob, airborne feet remain above the ground"
+      },
+      {
+        "rect": [
+          446,
+          788,
+          773,
+          1006
+        ],
+        "anchor": [
+          557,
+          1018.0
+        ],
+        "scale": 0.5,
+        "registration": "upper-body landmark; 1px run bob, airborne feet remain above the ground"
+      },
+      {
+        "rect": [
+          849,
+          788,
+          1143,
+          1010
+        ],
+        "anchor": [
+          948,
+          1016.0
+        ],
+        "scale": 0.5,
+        "registration": "upper-body landmark; 1px run bob, airborne feet remain above the ground"
+      },
+      {
+        "rect": [
+          1198,
+          790,
+          1522,
+          1001
+        ],
+        "anchor": [
+          1325,
+          1020.0
+        ],
+        "scale": 0.5,
+        "registration": "upper-body landmark; 1px run bob, airborne feet remain above the ground"
+      }
+    ],
+    "Combat.png": [
+      {
+        "rect": [
+          36,
+          63,
+          376,
+          324
+        ],
+        "anchor": [
+          136.8235294117647,
+          324
+        ],
+        "scale": 0.425,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          421,
+          72,
+          761,
+          324
+        ],
+        "anchor": [
+          522.8235294117648,
+          324
+        ],
+        "scale": 0.425,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          804,
+          84,
+          1143,
+          324
+        ],
+        "anchor": [
+          902.8235294117648,
+          324
+        ],
+        "scale": 0.425,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          1181,
+          100,
+          1515,
+          324
+        ],
+        "anchor": [
+          1282.8235294117646,
+          324
+        ],
+        "scale": 0.425,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          29,
+          395,
+          368,
+          629
+        ],
+        "anchor": [
+          127.82352941176471,
+          629
+        ],
+        "scale": 0.425,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          390,
+          411,
+          816,
+          629
+        ],
+        "anchor": [
+          488.8235294117647,
+          629
+        ],
+        "scale": 0.425,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          802,
+          409,
+          1214,
+          629
+        ],
+        "anchor": [
+          900.8235294117648,
+          629
+        ],
+        "scale": 0.425,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          1209,
+          398,
+          1516,
+          629
+        ],
+        "anchor": [
+          1307.8235294117646,
+          629
+        ],
+        "scale": 0.425,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          32,
+          713,
+          374,
+          958
+        ],
+        "anchor": [
+          130.8235294117647,
+          958
+        ],
+        "scale": 0.425,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          438,
+          689,
+          776,
+          958
+        ],
+        "anchor": [
+          663.8235294117648,
+          958
+        ],
+        "scale": 0.425,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          813,
+          689,
+          1140,
+          958
+        ],
+        "anchor": [
+          915.8235294117648,
+          958
+        ],
+        "scale": 0.425,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          1196,
+          691,
+          1516,
+          958
+        ],
+        "anchor": [
+          1295.8235294117646,
+          958
+        ],
+        "scale": 0.425,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      }
+    ],
+    "Reactions.png": [
+      {
+        "rect": [
+          71,
+          54,
+          371,
+          269
+        ],
+        "anchor": [
+          178.0,
+          269
+        ],
+        "scale": 0.5,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          428,
+          50,
+          731,
+          269
+        ],
+        "anchor": [
+          545.0,
+          269
+        ],
+        "scale": 0.5,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          820,
+          53,
+          1124,
+          269
+        ],
+        "anchor": [
+          911.0,
+          269
+        ],
+        "scale": 0.5,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          1196,
+          50,
+          1508,
+          269
+        ],
+        "anchor": [
+          1290.0,
+          269
+        ],
+        "scale": 0.5,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          57,
+          335,
+          382,
+          544
+        ],
+        "anchor": [
+          186.0,
+          544
+        ],
+        "scale": 0.5,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          458,
+          364,
+          773,
+          544
+        ],
+        "anchor": [
+          559.0,
+          544
+        ],
+        "scale": 0.5,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          816,
+          354,
+          1145,
+          544
+        ],
+        "anchor": [
+          911.0,
+          544
+        ],
+        "scale": 0.5,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          1203,
+          321,
+          1514,
+          544
+        ],
+        "anchor": [
+          1295.0,
+          544
+        ],
+        "scale": 0.5,
+        "registration": "rear grounded heel at output x=118; no foot-span recentering"
+      },
+      {
+        "rect": [
+          57,
+          576,
+          368,
+          774
+        ],
+        "anchor": [
+          143.5,
+          774
+        ],
+        "scale": 0.5
+      },
+      {
+        "rect": [
+          413,
+          610,
+          744,
+          774
+        ],
+        "anchor": [
+          543.5,
+          774
+        ],
+        "scale": 0.5
+      },
+      {
+        "rect": [
+          777,
+          648,
+          1141,
+          769
+        ],
+        "anchor": [
+          915.32,
+          769
+        ],
+        "scale": 0.5
+      },
+      {
+        "rect": [
+          1170,
+          679,
+          1522,
+          762
+        ],
+        "anchor": [
+          1303.76,
+          762
+        ],
+        "scale": 0.5
+      },
+      {
+        "rect": [
+          32,
+          873,
+          390,
+          959
+        ],
+        "anchor": [
+          168.04,
+          959
+        ],
+        "scale": 0.5
+      },
+      {
+        "rect": [
+          418,
+          878,
+          787,
+          960
+        ],
+        "anchor": [
+          558.22,
+          960
+        ],
+        "scale": 0.5
+      }
+    ],
+    "Idle_Stable.png": [
+      {
+        "rect": [
+          37,
+          67,
+          511,
+          446
+        ],
+        "anchor": [
+          180.5,
+          446
+        ],
+        "scale": 0.2928759894459103
+      }
+    ]
+  },
+  "clips": {
+    "Idle": [
+      "Idle_Stable.png",
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "Turn": [
+      "Idle_Turn.png",
+      [
+        6,
+        7,
+        8
+      ]
+    ],
+    "Walk": [
+      "Locomotion.png",
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "Chase": [
+      "Locomotion.png",
+      [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    ],
+    "Telegraph": [
+      "Combat.png",
+      [
+        0,
+        1,
+        2,
+        3
+      ]
+    ],
+    "Thrust": [
+      "Combat.png",
+      [
+        3,
+        5,
+        5,
+        7
+      ]
+    ],
+    "Recover": [
+      "Combat.png",
+      [
+        7,
+        2,
+        0,
+        0
+      ]
+    ],
+    "HurtLight": [
+      "Reactions.png",
+      [
+        0,
+        1,
+        3
+      ]
+    ],
+    "HurtHeavy": [
+      "Reactions.png",
+      [
+        4,
+        5,
+        6,
+        7
+      ]
+    ],
+    "Death": [
+      "Reactions.png",
+      [
+        8,
+        9,
+        10,
+        11,
+        11,
+        11
+      ]
+    ]
+  },
+  "idleRig": {
+    "description": "Single image-authored master split into overlapping cutout layers at the belt. Locked legs/feet, one-pixel upper-body breathing.",
+    "lowerFromY": 148,
+    "upperThroughY": 150,
+    "upperOffsetsY": [
+      0,
+      0,
+      -1,
+      -1,
+      0,
+      0
+    ]
+  },
+  "frameOverrides": [
+    {
+      "clip": "Telegraph",
+      "frame": 0,
+      "fromClip": "Idle",
+      "fromFrame": 0
+    },
+    {
+      "clip": "Recover",
+      "frame": 3,
+      "fromClip": "Idle",
+      "fromFrame": 0
+    },
+    {
+      "clip": "HurtLight",
+      "frame": 2,
+      "fromClip": "Idle",
+      "fromFrame": 0
+    },
+    {
+      "clip": "HurtHeavy",
+      "frame": 3,
+      "fromClip": "Idle",
+      "fromFrame": 0
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ashigaru — SecretMission</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#14121e;color:#e5dfd2;font:16px system-ui,sans-serif}main{max-width:1060px;margin:40px auto;padding:0 24px}small{color:#c39c52;letter-spacing:.18em}h1{font-size:44px;margin:10px 0}p{color:#aaa5b5;line-height:1.6}.toolbar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:24px 0}select,button{font:inherit;color:inherit;background:#292537;border:1px solid #65513b;border-radius:6px;padding:10px 15px}button{cursor:pointer}label{display:flex;align-items:center;gap:8px}canvas{width:100%;image-rendering:pixelated;background:#1a1828;border:1px solid #393345}#frames{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}#frames button{font-size:13px;padding:7px}.active{background:#715132!important}.stats{display:flex;gap:40px;flex-wrap:wrap;padding:22px 0;border-bottom:1px solid #393345}.stats strong{display:block;font-size:24px;color:#dfbc70}.note{font-size:14px}input{accent-color:#c39c52}a{color:#dfbc70}
+</style>
+<main><small>SECRETMISSION / ENEMY 01</small><h1>Ashigaru · Lính giáo</h1>
+<p>Mũ jingasa, giáp sơn mài, giáo yari. Đòn đâm có báo hiệu, khoảng hở để phản công và phản ứng trúng đòn riêng.</p>
+<div class="toolbar"><label>Động tác <select id="clip"></select></label><button id="play">Tạm dừng</button><button id="replay">Phát lại</button><label>Tốc độ <select id="speed"><option value="0.5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select></label><label><input id="repeat" type="checkbox">Lặp động tác một lần</label><label><input id="flip" type="checkbox">Quay trái</label><label><input id="hitbox" type="checkbox">Vùng đâm</label></div>
+<canvas id="canvas" width="640" height="400" aria-label="Xem trước animation Ashigaru"></canvas>
+<div id="frames"></div><div class="stats"><div><strong id="name"></strong>Động tác</div><div><strong id="frame"></strong>Frame / thời gian</div><div><strong id="window"></strong>Trạng thái đòn</div></div>
+<p class="note">Khung 320×192 · PPU 48 · pivot ở chân · 10 clip / 50 frame. <span id="attackTiming"></span> Idle giữ nguyên chân, nhịp thở 2.4 giây. Idle/Walk/Chase tự lặp; động tác một lần giữ pose cuối như Unity. Bật tùy chọn lặp khi cần so sánh.</p>
+<p class="note">Vùng đâm là hướng dẫn tích hợp. Prefab có animation và event bridge; AI, HP và sát thương cần hệ thống combat của dự án.</p></main>
+<script>
+const asset=__ASSET_DATA__;
+const $=id=>document.getElementById(id),ctx=$('canvas').getContext('2d');ctx.imageSmoothingEnabled=false;
+const specs=Object.fromEntries(asset.animations.map(a=>[a.name,a])),images={};
+for(const [name,url]of Object.entries(asset.images)){images[name]=new Image();images[name].src=url;}
+$('clip').innerHTML=asset.animations.map(a=>`<option>${a.name}</option>`).join('')+'<option value="Cycle">Chuỗi đâm</option>';
+const attack=asset.moveset.primaryAttack;
+$('attackTiming').textContent=`Chuỗi đâm: ${attack.telegraphMs} ms báo hiệu → ${attack.attackMs} ms đâm (hitbox ${attack.activeWindowMs.join('–')} ms) → ${attack.recoveryMs} ms thu giáo.`;
+let playing=true,clock=0,last=0;
+function sequence(){return $('clip').value==='Cycle'?['Telegraph','Thrust','Recover']:[$('clip').value];}
+function timeline(){return sequence().flatMap(name=>specs[name].durationsMs.map((duration,frame)=>({name,frame,duration})));}
+function isLooping(){return $('repeat').checked||($('clip').value!=='Cycle'&&specs[$('clip').value].loop);}
+function setPlaying(value){playing=value;$('play').textContent=value?'Tạm dừng':'Phát';}
+function replay(){clock=0;last=0;setPlaying(true);}
+function rebuild(){replay();$('frames').innerHTML='';let start=0;timeline().forEach(f=>{const time=start;start+=f.duration;const b=document.createElement('button');b.textContent=`${f.name} ${f.frame} · ${f.duration}ms`;b.onclick=()=>{clock=time;setPlaying(false);};$('frames').appendChild(b);});}
+$('clip').onchange=rebuild;$('replay').onclick=replay;$('play').onclick=()=>{const total=timeline().reduce((a,b)=>a+b.duration,0);if(!playing&&clock>=total)replay();else{last=0;setPlaying(!playing);}};
+document.addEventListener('visibilitychange',()=>{last=0;});rebuild();
+function draw(now){const list=timeline(),total=list.reduce((a,b)=>a+b.duration,0);if(last&&playing){clock+=Math.min(now-last,100)*Number($('speed').value);if(clock>=total){if(isLooping())clock%=total;else{clock=total;setPlaying(false);}}}last=now;let t=clock,index=0;while(index<list.length-1&&t>=list[index].duration){t-=list[index].duration;index++;}const f=list[index];ctx.clearRect(0,0,640,400);
+ctx.fillStyle='#1a1828';ctx.fillRect(0,0,640,400);ctx.strokeStyle='#252134';ctx.lineWidth=1;for(let x=0;x<640;x+=32){ctx.beginPath();ctx.moveTo(x+.5,0);ctx.lineTo(x+.5,384);ctx.stroke();}ctx.fillStyle='#4b413a';ctx.fillRect(0,384,640,1);ctx.fillStyle='#211d29';ctx.fillRect(0,385,640,15);
+const flip=$('flip').checked?-1:1,scale=2;ctx.save();ctx.translate(320,384);ctx.scale(flip*scale,scale);const im=images[f.name];if(im.complete&&im.naturalWidth)ctx.drawImage(im,f.frame*asset.frameWidth,0,asset.frameWidth,asset.frameHeight,-asset.frameWidth/2,-asset.frameHeight,asset.frameWidth,asset.frameHeight);
+const localTime=specs[f.name].durationsMs.slice(0,f.frame).reduce((a,b)=>a+b,0)+t;
+const active=f.name==='Thrust'&&localTime>=attack.activeWindowMs[0]&&localTime<attack.activeWindowMs[1];if($('hitbox').checked&&active){ctx.strokeStyle='#efbf61';ctx.fillStyle='#efbf6133';ctx.lineWidth=1/scale;const hb=attack.hitboxLocalUnits,p=asset.pixelsPerUnit,x=(hb.center.x-hb.size.x/2)*p,y=-(hb.center.y+hb.size.y/2)*p,w=hb.size.x*p,h=hb.size.y*p;ctx.fillRect(x,y,w,h);ctx.strokeRect(x,y,w,h);}ctx.restore();
+$('name').textContent=f.name;$('frame').textContent=`${f.frame} / ${Math.floor(clock)} ms`;$('window').textContent=active?'Đang đâm':f.name==='Telegraph'?'Báo hiệu':f.name==='Recover'?'Thu giáo':'—';
+Array.from($('frames').children).forEach((b,i)=>b.classList.toggle('active',i===index));requestAnimationFrame(draw);}requestAnimationFrame(draw);
+</script></html>
