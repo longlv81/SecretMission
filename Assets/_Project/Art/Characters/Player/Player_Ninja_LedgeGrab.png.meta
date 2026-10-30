@@ -162,6 +162,28 @@ TextureImporter:
       indices:
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Player_Ninja_LedgeGrab_3
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 0
+        width: 96
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.00000000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c75d07f8067db81ed5d17c040f8f17f0
+      internalID: 2213656685737106887
+      vertices: []
+      indices:
+      edges: []
+      weights: []
     outline: []
     customData:
     physicsShape: []
@@ -179,6 +201,7 @@ TextureImporter:
       Player_Ninja_LedgeGrab_0: 5461303902952068344
       Player_Ninja_LedgeGrab_1: 7222474850830625289
       Player_Ninja_LedgeGrab_2: -3515330448890387132
+      Player_Ninja_LedgeGrab_3: 2213656685737106887
   mipmapLimitGroupName:
   pSDRemoveMatte: 0
   userData:

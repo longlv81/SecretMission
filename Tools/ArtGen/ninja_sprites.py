@@ -1029,54 +1029,64 @@ LEDGE_TOP_Y = 32
 CLIMB_END_X = 14
 
 
-def _hang(i=0, **kw):
-    """Treo mình: hai tay bám mép, thân thẳng đứng sát tường, chân buông thõng."""
-    sway = (0, 1, 0, -1)[i % 4]
-    base = dict(hip=(1, 15), lean=-8, nf=(2 + sway, 2), ff=(-1 + sway, 4),
+def _hang(bob=0, phase=0.0, **kw):
+    """
+    Treo mình kiểu nhẫn giả: hai tay bám chắc mép (tay không xê dịch), thân thả lỏng sát tường,
+    hai bàn chân tì vào vách đá. Chỉ khăn & tóc chuyển động — thân không lắc qua lại.
+    """
+    base = dict(hip=(1, 15 - bob), lean=-6, nf=(2, 6 - bob), ff=(0, 9 - bob),
                 nh=(LEDGE_FACE_X, LEDGE_TOP_Y), fh=(LEDGE_FACE_X - 2, LEDGE_TOP_Y),
-                n_bend=-1, f_bend=-1, scarf_angle=262 - sway * 4, scarf_wave=0.5,
-                scarf_phase=i * (math.pi / 2), scarf_len=11, hair_sway=0, saya_angle=232)
+                n_bend=-1, f_bend=-1, scarf_angle=258, scarf_wave=0.6, scarf_phase=phase,
+                scarf_len=11, hair_sway=0, saya_angle=236)
     base.update(kw)
     return P(**base)
 
 
 def anim_ledge_grab():
-    """Chộp lấy mép đá khi đang rơi: tay duỗi căng, chân vung vào tường theo đà rồi lắc ngược lại."""
-    catch = _hang(hip=(1, 14), lean=2, nf=(3, 1), ff=(1, 2), scarf_angle=120, scarf_wave=1.4,
-                  hair_sway=1, saya_angle=215)
-    swing = _hang(hip=(0, 15), lean=-3, nf=(-1, 3), ff=(-3, 4), scarf_angle=200, scarf_wave=1.0,
-                  saya_angle=225)
+    """Chộp mép khi đang rơi: tay duỗi căng theo đà → co tay hãm lại → bàn chân tì vào vách → treo yên."""
+    catch = _hang(hip=(1, 13), lean=-2, nf=(2, 0), ff=(0, 1), scarf_angle=115, scarf_wave=1.2,
+                  hair_sway=1, saya_angle=222)
+    brace = _hang(hip=(1, 16), lean=-4, nf=(2, 4), ff=(0, 6), scarf_angle=170, scarf_wave=1.0,
+                  phase=0.8, saya_angle=230)
+    settle = _hang(bob=1, phase=1.6, scarf_angle=230, scarf_wave=0.8)
 
     def grip_dust(layer, pose):
-        dust(layer, (LEDGE_FACE_X + 2, LEDGE_TOP_Y), 2, 0.4)
+        dust(layer, (LEDGE_FACE_X + 3, LEDGE_TOP_Y), 2, 0.25)
 
-    return [frame(catch, grip_dust), frame(swing), frame(_hang(0))]
+    return [frame(catch, grip_dust), frame(brace), frame(settle), frame(_hang(phase=2.4))]
 
 
 def anim_ledge_hang():
-    """Treo chờ: chân & khăn đung đưa nhẹ (loop)."""
-    return [frame(_hang(i)) for i in range(4)]
+    """Treo chờ (loop): thở nhẹ — thân hạ 1 px rồi lên lại, khăn & tóc phất phơ trong gió."""
+    bobs = (0, 0, 0, 1, 1, 0)
+    return [frame(_hang(bob=bobs[i], phase=i * (2 * math.pi / 6), hair_sway=(0, 0, 1, 1, 0, 0)[i]))
+            for i in range(6)]
 
 
 def anim_ledge_climb():
-    """Đu người lên mép: kéo tay → tì khuỷu, gác gối → bò qua mép → ngồi thụp trên mặt đá."""
+    """Đu người lên mép: co tay kéo người, chân đạp vách → tì khuỷu, gác gối → bò qua mép → ngồi thụp trên mặt đá."""
     top = LEDGE_TOP_Y
-    pull = P(hip=(2, 19), lean=8, nf=(3, 8), ff=(0, 4), nh=(LEDGE_FACE_X + 1, top), fh=(LEDGE_FACE_X - 1, top),
-             n_bend=1, f_bend=1, scarf_angle=240, scarf_wave=0.8, saya_angle=225)
-    mantle = P(hip=(4, 25), lean=30, nf=(3, 18), ff=(0, 11), nh=(11, top), fh=(9, top),
+    face = LEDGE_FACE_X
+    pull = _hang(hip=(1, 18), lean=-2, nf=(2, 9), ff=(0, 6), n_bend=1, f_bend=1, scarf_angle=250, phase=0.5)
+    heave = P(hip=(2, 22), lean=10, nf=(3, 13), ff=(1, 8), nh=(face + 1, top), fh=(face - 1, top),
+              n_bend=1, f_bend=1, scarf_angle=235, scarf_wave=0.8, saya_angle=228)
+    mantle = P(hip=(4, 26), lean=30, nf=(3, 18), ff=(1, 12), nh=(11, top), fh=(9, top),
                n_bend=1, f_bend=1, scarf_angle=215, scarf_wave=1.0, saya_angle=215, hair_sway=-1)
     knee = P(hip=(8, 31), lean=36, nf=(10, top), ff=(3, 22), nh=(14, top), fh=(12, top),
-             n_bend=1, f_bend=1, scarf_angle=200, scarf_wave=1.2, saya_angle=205, hair_sway=-1)
-    over = P(hip=(11, 37), lean=26, nf=(13, top), ff=(8, top), nh=(16, top + 3), fh=(13, top + 2),
-             n_bend=1, f_bend=1, scarf_angle=195, scarf_wave=1.2, scarf_phase=1.0, saya_angle=200)
+             n_bend=1, f_bend=1, scarf_angle=200, scarf_wave=1.0, saya_angle=205, hair_sway=-1)
+    over = P(hip=(11, 36), lean=26, nf=(13, top), ff=(8, top), nh=(16, top + 3), fh=(13, top + 2),
+             n_bend=1, f_bend=1, scarf_angle=195, scarf_wave=1.0, scarf_phase=1.0, saya_angle=200)
     crouch = P(hip=(CLIMB_END_X, top + 8), lean=12, nf=(CLIMB_END_X + 3, top), ff=(CLIMB_END_X - 3, top),
                nh=(CLIMB_END_X + 5, top + 10), fh=(CLIMB_END_X + 1, top + 8),
                scarf_angle=200, scarf_wave=1.0, scarf_phase=2.0, saya_angle=200)
+    rise = P(hip=(CLIMB_END_X, top + 10), lean=8, nf=(CLIMB_END_X + 3, top), ff=(CLIMB_END_X - 3, top),
+             nh=(CLIMB_END_X + 5, top + 13), fh=(CLIMB_END_X, top + 9),
+             scarf_angle=205, scarf_wave=0.9, scarf_phase=2.8, saya_angle=202)
 
     def scuff(layer, pose):
-        dust(layer, (CLIMB_END_X - 6, top), 2, 0.5)
+        dust(layer, (CLIMB_END_X - 6, top), 2, 0.4)
 
-    return [frame(pull), frame(mantle), frame(knee), frame(over, scuff), frame(crouch)]
+    return [frame(pull), frame(heave), frame(mantle), frame(knee), frame(over, scuff), frame(crouch), frame(rise)]
 
 
 # Timing (ms / frame) + Animation Events theo index frame.
@@ -1155,15 +1165,15 @@ ANIMATIONS = [
     },
     {
         "name": "LedgeGrab", "build": anim_ledge_grab, "loop": False, "ledge": True,
-        "durations": [50, 70, 90], "events": [],
+        "durations": [80, 120, 150, 180], "events": [],
     },
     {
         "name": "LedgeHang", "build": anim_ledge_hang, "loop": True, "ledge": True,
-        "durations": [180, 180, 180, 180], "events": [],
+        "durations": [220, 220, 220, 260, 260, 220], "events": [],
     },
     {
         "name": "LedgeClimb", "build": anim_ledge_climb, "loop": False, "ledge": True,
-        "durations": [70, 70, 70, 70, 90], "events": [],
+        "durations": [110, 100, 100, 100, 110, 120, 140], "events": [],
     },
 ]
 
