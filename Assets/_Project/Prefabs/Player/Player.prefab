@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4039631145329295771}
   - component: {fileID: 3282456090000322532}
   - component: {fileID: 5515558409981187353}
+  - component: {fileID: 3681871512305347239}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -115,6 +116,21 @@ MonoBehaviour:
   _input: {fileID: 11400000, guid: 46d532973eadc5b4fa97cde337856cc4, type: 2}
   _animator: {fileID: 4502167292505204387}
   _animationEvents: {fileID: 0}
+  _finisherSlashSpawner: {fileID: 0}
+  _playerDiedChannel: {fileID: 0}
+--- !u!114 &3681871512305347239
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6607061624935703382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11c98ea2f0f94954b92f2a7c9cd16770, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Vfx.VfxSpawner
+  _prefab: {fileID: 9002255994691916418, guid: b76ed92f644b3dc43945866a7bd3efe3, type: 3}
 --- !u!1 &8519405101941141320
 GameObject:
   m_ObjectHideFlags: 0
