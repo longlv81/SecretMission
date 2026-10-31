@@ -66,16 +66,19 @@ namespace SecretMission.Tests.EditMode
             var animator = prefab.GetComponentInChildren<Animator>();
             Assert.IsNotNull(animator);
             Assert.IsFalse(animator.applyRootMotion);
-            Assert.IsNotNull(animator.GetComponent<AshigaruAnimator>());
-            Assert.IsNotNull(animator.GetComponent<AshigaruAnimationEvents>());
+            Assert.IsNotNull(animator.GetComponent<EnemyAnimator>());
+            Assert.IsNotNull(animator.GetComponent<EnemyAnimationEvents>());
             var controller = animator.runtimeAnimatorController as AnimatorController;
             Assert.IsNotNull(controller);
             AnimatorStateMachine states = controller.layers[0].stateMachine;
             Assert.AreEqual("Idle", states.defaultState.name);
-            foreach (AshigaruAnimation animation in Enum.GetValues(typeof(AshigaruAnimation)))
+            foreach (EnemyAnimation animation in Enum.GetValues(typeof(EnemyAnimation)))
             {
                 AnimatorState state = states.states.Select(s => s.state).Single(s => s.name == animation.ToString());
                 Assert.IsNotNull(state.motion);
+                // State chung Attack phát clip đâm giáo của Ashigaru (art gọi là Thrust).
+                string artName = animation == EnemyAnimation.Attack ? "Thrust" : animation.ToString();
+                Assert.AreEqual("Ashigaru_" + artName, state.motion.name);
                 Assert.IsEmpty(state.transitions);
             }
         }

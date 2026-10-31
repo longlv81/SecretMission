@@ -6,15 +6,15 @@ namespace SecretMission.Gameplay.Enemies.States
     /// Đi tuần (Walk) tới đầu đoạn tuần tra theo hướng đang nhìn, đứng nghỉ (Idle) rồi quay đầu (Turn).
     /// Gặp tường / mép vực trước khi tới đầu đoạn cũng coi như tới nơi. Thấy người chơi → Chase.
     /// </summary>
-    internal sealed class AshigaruPatrolState : IState
+    internal sealed class EnemyPatrolState : IState
     {
-        private readonly AshigaruController _owner;
+        private readonly EnemyController _owner;
         private bool _shouldStartWaiting;
         private bool _isWaiting;
         private float _waitTimer;
         private int _moveDirection;
 
-        public AshigaruPatrolState(AshigaruController owner) => _owner = owner;
+        public EnemyPatrolState(EnemyController owner) => _owner = owner;
 
         /// <summary>
         /// <paramref name="startWaiting"/> = đứng nhìn quanh trước khi đi tiếp (vd. vừa mất dấu người chơi).
@@ -61,7 +61,7 @@ namespace SecretMission.Gameplay.Enemies.States
             }
 
             _moveDirection = facing;
-            _owner.Animator.Play(AshigaruAnimation.Walk);
+            _owner.Animator.Play(EnemyAnimation.Walk);
         }
 
         public void FixedTick(float deltaTime) => _owner.Move(_moveDirection, _owner.Data.WalkSpeed, deltaTime);
@@ -76,7 +76,7 @@ namespace SecretMission.Gameplay.Enemies.States
             _isWaiting = true;
             _waitTimer = _owner.Data.PatrolWaitTime;
             _moveDirection = 0;
-            _owner.Animator.Play(AshigaruAnimation.Idle);
+            _owner.Animator.Play(EnemyAnimation.Idle);
         }
     }
 }

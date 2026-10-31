@@ -10,6 +10,8 @@ import re
 TEMPLATES=Path(__file__).parent/'templates/ashigaru'
 ANIM=Path('Assets/_Project/Animations/Enemies/Ashigaru')
 PREFAB=Path('Assets/_Project/Prefabs/Enemies/Enemy_Ashigaru.prefab')
+# Art names its spear attack 'Thrust'; the shared EnemyAnimator state is 'Attack' (EnemyAnimation enum).
+STATE_NAMES={'Thrust':'Attack'}
 
 
 def expand(name,**values):
@@ -49,13 +51,13 @@ def write_native(root, manifest, guid, stable_id, meta_file):
         rel=ANIM/('Ashigaru_'+name+'.anim')
         write_asset(rel,expand('clip.txt',NAME=name,KEYS=keys,MAPPING=mapping,DURATION=f'{starts[-1]/1000:g}',LOOP=int(anim['loop']),EVENTS=events))
         state_id=11020000+i
-        states.append(expand('state.txt',STATE_ID=state_id,NAME=name,CLIP_GUID=asset_guid(rel)))
+        states.append(expand('state.txt',STATE_ID=state_id,NAME=STATE_NAMES.get(name,name),CLIP_GUID=asset_guid(rel)))
         children.append(f'  - serializedVersion: 1\n    m_State: {{fileID: {state_id}}}\n    m_Position: {{x: {300+i%4*220}, y: {i//4*80}, z: 0}}\n')
     controller=ANIM/'Ashigaru_AC.controller'
     write_asset(controller,'%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n'+''.join(states)+expand('controller.txt')+expand('machine.txt',STATES=''.join(children)))
     # Script metadata is created independently of the art output location.
     script_dir=Path('Assets/_Project/Scripts/Gameplay/Enemies')
-    anim_guid=asset_guid(script_dir/'AshigaruAnimator.cs')
-    events_guid=asset_guid(script_dir/'AshigaruAnimationEvents.cs')
+    anim_guid=asset_guid(script_dir/'EnemyAnimator.cs')
+    events_guid=asset_guid(script_dir/'EnemyAnimationEvents.cs')
     write_asset(PREFAB,expand('prefab.txt',IDLE_ID=stable_id('Enemy_Ashigaru_Idle_0'),IDLE_GUID=guid('Enemy_Ashigaru_Idle'),
         CONTROLLER_GUID=asset_guid(controller),ANIMATOR_GUID=anim_guid,ANIMATIONEVENTS_GUID=events_guid), 'PrefabImporter',once=True)

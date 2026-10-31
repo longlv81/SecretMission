@@ -8,7 +8,7 @@ namespace SecretMission.Gameplay.Enemies
     /// reset danh sách mục tiêu theo từng HitboxOpened. Cùng GameObject với Animator.
     /// </summary>
     [RequireComponent(typeof(Animator))]
-    public sealed class AshigaruAnimationEvents : MonoBehaviour
+    public sealed class EnemyAnimationEvents : MonoBehaviour
     {
         public bool IsHitboxOpen { get; private set; }
 
@@ -29,7 +29,7 @@ namespace SecretMission.Gameplay.Enemies
             HitboxClosed?.Invoke();
         }
 
-        // Tên hàm phải khớp Enemy_Ashigaru_Animations.json.
+        // Tên hàm phải khớp Animation Event trong manifest art của từng loại địch (vd. Enemy_Ashigaru_Animations.json).
         private void HitboxOpen(int attackId)
         {
             CancelAttack();

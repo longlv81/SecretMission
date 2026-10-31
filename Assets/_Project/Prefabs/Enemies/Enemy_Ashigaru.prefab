@@ -110,7 +110,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dcb4739817e547ec87efb16399e94cae, type: 3}
   m_Name:
-  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Enemies.AshigaruController
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Enemies.EnemyController
   _data: {fileID: 11400000, guid: f538eed606904439ba87868e7e914ce4, type: 2}
   _animator: {fileID: 4502167292505204387}
 --- !u!1 &8519405101941141320
@@ -241,7 +241,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 52e591d6e1d7944966e83ee8a1e28387, type: 3}
   m_Name:
-  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Enemies.AshigaruAnimator
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Enemies.EnemyAnimator
   _previewAnimation: 0
 --- !u!114 &6203845591187243315
 MonoBehaviour:
@@ -254,4 +254,4 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c94bc6e6c65af5f90f7f5a20f3cfd667, type: 3}
   m_Name:
-  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Enemies.AshigaruAnimationEvents
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Enemies.EnemyAnimationEvents

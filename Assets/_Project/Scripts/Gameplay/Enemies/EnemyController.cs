@@ -9,18 +9,20 @@ using UnityEngine;
 namespace SecretMission.Gameplay.Enemies
 {
     /// <summary>
-    /// AI đơn giản của Ashigaru (Phase 3.2, bản đầu): tuần tra qua lại quanh điểm đặt, nhìn bằng nón từ mắt
-    /// (có kiểm tra che khuất bởi địa hình), thấy Ninja thì đuổi theo và đâm giáo khi tới gần.
+    /// AI cận chiến dùng chung cho mọi kẻ địch (Phase 3.1 — bản đầu dựng cho Ashigaru): tuần tra qua lại quanh điểm đặt,
+    /// nhìn bằng nón từ mắt (có kiểm tra che khuất bởi địa hình), thấy Ninja thì đuổi theo và ra đòn khi tới gần.
+    /// Loại địch mới = prefab mới + <see cref="EnemyDataSO"/> riêng + Animator Controller có đủ state của
+    /// <see cref="EnemyAnimation"/>; không cần viết lại AI.
     /// FSM: Patrol ⇄ Turn ⇄ Chase ⇄ Attack, Any → Hurt → Chase, Any → Death — logic ở các state trong
-    /// <c>Enemies/States/</c>, Animator chỉ phát clip qua <see cref="AshigaruAnimator"/> (CLAUDE.md mục 3.3).
+    /// <c>Enemies/States/</c>, Animator chỉ phát clip qua <see cref="EnemyAnimator"/> (CLAUDE.md mục 3.3).
     /// Mọi chỉ số đọc từ <see cref="EnemyDataSO"/>.
-    /// Combat (Phase 2.1): mũi giáo là <see cref="Hitbox"/> mở theo event HitboxOpen của clip Thrust (số liệu
+    /// Combat (Phase 2.1): vùng đòn là <see cref="Hitbox"/> mở theo event HitboxOpen của clip Attack (số liệu
     /// <see cref="EnemyDataSO.Attack"/>). <see cref="Health"/> nhận đòn: còn thanh tỉnh táo thì chỉ mất máu và đánh tiếp
     /// (bị đánh lén thì quay sang truy đuổi), cạn thanh → Hurt (HurtLight / HurtHeavy), hết máu → Death.
-    /// Đặt trên root (cùng Rigidbody2D + collider); <see cref="AshigaruAnimator"/> ở con <c>Visual</c>.
+    /// Đặt trên root (cùng Rigidbody2D + collider); <see cref="EnemyAnimator"/> ở con <c>Visual</c>.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
-    public sealed class AshigaruController : MonoBehaviour
+    public sealed class EnemyController : MonoBehaviour
     {
         // 1. Constants
         /// <summary>Điểm "đầu" trên collider người chơi (tỉ lệ từ chân lên) — thấy đầu hoặc thân đều tính là thấy.</summary>
@@ -32,7 +34,7 @@ namespace SecretMission.Gameplay.Enemies
         /// <summary>Điểm bắt đầu tia dò mép nhích lên trên chân bấy nhiêu (unit) để không bắt đầu sẵn trong mặt đất.</summary>
         private const float LedgeProbeLift = 0.05f;
 
-        /// <summary>Khi đã báo động, Ashigaru cảnh giác mọi hướng (vẫn giới hạn tầm nhìn và bị địa hình che).</summary>
+        /// <summary>Khi đã báo động, kẻ địch cảnh giác mọi hướng (vẫn giới hạn tầm nhìn và bị địa hình che).</summary>
         private const float AlertedHalfAngle = 180f;
 
 #if UNITY_EDITOR
@@ -48,27 +50,27 @@ namespace SecretMission.Gameplay.Enemies
 
         [Header("References")]
         [Tooltip("Để trống sẽ tự tìm trong con (Visual).")]
-        [SerializeField] private AshigaruAnimator _animator;
+        [SerializeField] private EnemyAnimator _animator;
 
         // 3. Private fields
         private Rigidbody2D _rigidbody;
         private Collider2D _collider;
         private StateMachine _stateMachine;
-        private AshigaruPatrolState _patrolState;
-        private AshigaruTurnState _turnState;
-        private AshigaruChaseState _chaseState;
-        private AshigaruAttackState _attackState;
-        private AshigaruHurtState _hurtState;
-        private AshigaruDeathState _deathState;
+        private EnemyPatrolState _patrolState;
+        private EnemyTurnState _turnState;
+        private EnemyChaseState _chaseState;
+        private EnemyAttackState _attackState;
+        private EnemyHurtState _hurtState;
+        private EnemyDeathState _deathState;
         private float _attackCooldownTimer;
         private Health _health;
         private Hitbox _hitbox;
-        private AshigaruAnimationEvents _animationEvents;
+        private EnemyAnimationEvents _animationEvents;
 
         // 4. Properties
         public EnemyDataSO Data => _data;
 
-        public AshigaruAnimator Animator => _animator;
+        public EnemyAnimator Animator => _animator;
 
         /// <summary>Vị trí đặt trong scene — tâm đoạn tuần tra và mốc giới hạn truy đuổi.</summary>
         public Vector2 HomePosition { get; private set; }
@@ -95,7 +97,7 @@ namespace SecretMission.Gameplay.Enemies
 
         public Health Health => _health;
 
-        /// <summary>Nhìn thấy người chơi ở phía trước, trong tầm giáo và không chênh lệch độ cao quá nhiều.</summary>
+        /// <summary>Nhìn thấy người chơi ở phía trước, trong tầm đòn và không chênh lệch độ cao quá nhiều.</summary>
         public bool IsTargetInAttackRange
         {
             get
@@ -119,7 +121,7 @@ namespace SecretMission.Gameplay.Enemies
         public event Action GaveUp;
 
         /// <summary>Bắn khi hết máu (đếm địch cho màn Purge, rơi đồ...).</summary>
-        public event Action<AshigaruController> Died;
+        public event Action<EnemyController> Died;
 
         // 6. Unity lifecycle
         private void Awake()
@@ -128,23 +130,23 @@ namespace SecretMission.Gameplay.Enemies
             _collider = GetComponent<Collider2D>();
             if (_animator == null)
             {
-                _animator = GetComponentInChildren<AshigaruAnimator>();
+                _animator = GetComponentInChildren<EnemyAnimator>();
             }
             if (_data == null || _animator == null)
             {
-                GameLog.Error("[AshigaruController] Thiếu EnemyDataSO hoặc AshigaruAnimator — tắt AI.", this);
+                GameLog.Error("[EnemyController] Thiếu EnemyDataSO hoặc EnemyAnimator — tắt AI.", this);
                 enabled = false;
                 return;
             }
 
             HomePosition = transform.position;
             _stateMachine = new StateMachine();
-            _patrolState = new AshigaruPatrolState(this);
-            _turnState = new AshigaruTurnState(this);
-            _chaseState = new AshigaruChaseState(this);
-            _attackState = new AshigaruAttackState(this);
-            _hurtState = new AshigaruHurtState(this);
-            _deathState = new AshigaruDeathState(this);
+            _patrolState = new EnemyPatrolState(this);
+            _turnState = new EnemyTurnState(this);
+            _chaseState = new EnemyChaseState(this);
+            _attackState = new EnemyAttackState(this);
+            _hurtState = new EnemyHurtState(this);
+            _deathState = new EnemyDeathState(this);
 
             // Prefab cũ chưa có component combat thì gắn lúc chạy — chạy lại menu Setup Combat (2.1) để lưu vào prefab.
             _health = GetOrAddComponent<Health>();
@@ -152,7 +154,7 @@ namespace SecretMission.Gameplay.Enemies
             _hitbox = GetOrAddComponent<Hitbox>();
             _hitbox.SetTargetMask(GameLayers.PlayerMask);
             _health.Configure(_data.Combat, refill: true);
-            _animationEvents = _animator.GetComponent<AshigaruAnimationEvents>();
+            _animationEvents = _animator.GetComponent<EnemyAnimationEvents>();
         }
 
         private void OnEnable()
@@ -168,7 +170,7 @@ namespace SecretMission.Gameplay.Enemies
 
         private void Start()
         {
-            // Start (không phải Awake) để AshigaruAnimator ở con đã Awake xong trước lần Play đầu tiên.
+            // Start (không phải Awake) để EnemyAnimator ở con đã Awake xong trước lần Play đầu tiên.
             ChangeToPatrol(startWaiting: false);
         }
 
@@ -216,7 +218,7 @@ namespace SecretMission.Gameplay.Enemies
             _rigidbody.linearVelocity = velocity;
         }
 
-        /// <summary>Phía trước có tường hoặc mép vực — Ashigaru không tự nhảy/rơi (moveset: stopAtLedges).</summary>
+        /// <summary>Phía trước có tường hoặc mép vực — kẻ địch không tự nhảy/rơi (moveset: stopAtLedges).</summary>
         public bool IsPathBlocked(int direction)
         {
             if (direction == 0)

@@ -4,7 +4,7 @@ namespace SecretMission.Gameplay.Enemies
 {
     /// <summary>
     /// Nón nhìn 2D quanh hướng mặt (trái/phải) — phép tính thuần, không phụ thuộc MonoBehaviour để test được trong EditMode.
-    /// Chỉ trả lời "điểm có nằm trong nón không"; che khuất (line-of-sight) do <see cref="AshigaruController"/> kiểm tra bằng Linecast.
+    /// Chỉ trả lời "điểm có nằm trong nón không"; che khuất (line-of-sight) do <see cref="EnemyController"/> kiểm tra bằng Linecast.
     /// </summary>
     public readonly struct VisionCone
     {

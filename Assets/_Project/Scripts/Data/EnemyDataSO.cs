@@ -47,7 +47,7 @@ namespace SecretMission.Data
         [Tooltip("Đuổi xa khỏi điểm đặt quá khoảng này (unit) thì bỏ cuộc — tránh bị dụ đi khắp màn.")]
         [SerializeField, Min(0f)] private float _maxChaseDistance = 14f;
 
-        [Tooltip("Người chơi trong khoảng ngang này (unit) thì dừng lại và đâm giáo (Telegraph → Thrust → Recover).")]
+        [Tooltip("Người chơi trong khoảng ngang này (unit) thì dừng lại và ra đòn (Telegraph → Attack → Recover).")]
         [SerializeField, Min(0f)] private float _attackRange = 2.6f;
 
         [Tooltip("Chênh lệch độ cao tối đa (unit) vẫn ra đòn — người chơi đứng trên cao thì chỉ đứng canh.")]

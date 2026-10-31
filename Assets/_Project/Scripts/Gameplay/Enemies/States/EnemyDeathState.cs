@@ -7,21 +7,21 @@ namespace SecretMission.Gameplay.Enemies.States
     /// Hết máu: phát Death một lần, trượt nốt cú đẩy lùi rồi nằm yên. Xác nằm lại <c>CorpseLingerTime</c> giây sau khi
     /// clip xong rồi bị hủy (âm = nằm lại mãi). Không bao giờ rời state này.
     /// </summary>
-    internal sealed class AshigaruDeathState : IState
+    internal sealed class EnemyDeathState : IState
     {
-        private readonly AshigaruController _owner;
+        private readonly EnemyController _owner;
         private Vector2 _knockback;
         private bool _hasPendingKnockback;
         private float _lingerTimer;
 
-        public AshigaruDeathState(AshigaruController owner) => _owner = owner;
+        public EnemyDeathState(EnemyController owner) => _owner = owner;
 
         public void Prepare(Vector2 knockback) => _knockback = knockback;
 
         public void Enter()
         {
-            AshigaruAnimator animator = _owner.Animator;
-            animator.Play(AshigaruAnimation.Death, restart: true);
+            EnemyAnimator animator = _owner.Animator;
+            animator.Play(EnemyAnimation.Death, restart: true);
             if (!Mathf.Approximately(_knockback.x, 0f))
             {
                 animator.Face(-_knockback.x);
