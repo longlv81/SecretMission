@@ -3,7 +3,7 @@ using UnityEngine;
 namespace SecretMission.Data
 {
     /// <summary>
-    /// Chỉ số di chuyển, nhảy, Dash, bám mép, thả xuống ván & combo Katana của Ninja tóc trắng (CLAUDE.md mục 3.1 — không hard-code trong code gameplay).
+    /// Chỉ số di chuyển, nhảy, Dash, bám mép, thả xuống ván, combo Katana & combat (máu, poise) của Ninja tóc trắng (CLAUDE.md mục 3.1 — không hard-code trong code gameplay).
     /// Designer chỉnh trực tiếp trên asset <c>Data/Player/PlayerStats_Ninja.asset</c>, kể cả trong Play Mode.
     /// </summary>
     [CreateAssetMenu(menuName = "SecretMission/Data/Player Stats", fileName = "PlayerStats_Ninja")]
@@ -89,18 +89,42 @@ namespace SecretMission.Data
         [Tooltip("Các đòn trong chuỗi combo \"Gekka\", theo thứ tự Attack1 → Attack5. Bớt phần tử = combo ngắn hơn.")]
         [SerializeField] private KatanaAttackStep[] _comboSteps =
         {
-            new KatanaAttackStep("Kesa-giri", 0.25f, 0f, false),
-            new KatanaAttackStep("Kiri-age", 0.25f, 6f, false),
-            new KatanaAttackStep("Yoko-ichimonji", 0.25f, 0f, false),
-            new KatanaAttackStep("Kabuto-wari", 0.3f, 5f, false),
-            new KatanaAttackStep("Senko Rengiri", 0f, 35f, true),
+            new KatanaAttackStep("Kesa-giri", 0.25f, 0f, false,
+                new AttackData(10, 10f, false, 3f, 1f, new Vector2(0.9f, 0.9f), new Vector2(1.5f, 1.4f))),
+            new KatanaAttackStep("Kiri-age", 0.25f, 6f, false,
+                new AttackData(10, 10f, false, 2f, 6f, new Vector2(0.9f, 1.1f), new Vector2(1.4f, 1.8f))),
+            new KatanaAttackStep("Yoko-ichimonji", 0.25f, 0f, false,
+                new AttackData(12, 12f, false, 4f, 1f, new Vector2(1f, 0.9f), new Vector2(1.8f, 1f))),
+            new KatanaAttackStep("Kabuto-wari", 0.3f, 5f, false,
+                new AttackData(18, 20f, true, 6f, 3f, new Vector2(0.9f, 0.9f), new Vector2(1.5f, 1.8f))),
+            new KatanaAttackStep("Senko Rengiri", 0f, 35f, true,
+                new AttackData(8, 5f, false, 0f, 0f, new Vector2(0.5f, 0.9f), new Vector2(2f, 1.4f))),
         };
+
+        [Tooltip("Đòn 5: prefab VFX_SenkoSlash nổ các vệt chém (frame cue) — đánh thêm 1 lần lên mọi mục tiêu đã trúng trong đoạn lướt " +
+                 "(vùng chém của mục này không dùng).")]
+        [SerializeField] private AttackData _finisherBurst =
+            new AttackData(25, 30f, true, 7f, 4f, Vector2.zero, Vector2.zero);
 
         [Tooltip("Vận tốc lướt tới khi bắt đầu mỗi đòn trên mặt đất (unit/s). 0 = chém tại chỗ.")]
         [SerializeField, Min(0f)] private float _attackStepSpeed = 3f;
 
         [Tooltip("Giảm tốc ngang khi đang chém trên mặt đất (unit/s²). Thấp = trượt xa hơn sau cú lướt.")]
         [SerializeField, Min(0f)] private float _attackDeceleration = 25f;
+
+        [Header("Combat")]
+        [Tooltip("Máu, thanh tỉnh táo (poise) và i-frames sau khi bị đánh. Ninja có poise gốc = 0 — trúng đòn nào cũng bị ngắt.")]
+        [SerializeField] private CombatStats _combat = new CombatStats(
+            CombatDefaults.PlayerBaseHealth, CombatDefaults.PlayerBasePoise, 0f, 0f, CombatDefaults.PlayerHurtInvulnerabilityTime);
+
+        [Tooltip("Thời gian mất điều khiển khi bị đánh khựng (s) — khớp độ dài clip Hurt.")]
+        [SerializeField, Min(0f)] private float _hurtStunTime = 0.28f;
+
+        [Tooltip("Thời gian mất điều khiển khi trúng đòn nặng / ngã khuỵu (s).")]
+        [SerializeField, Min(0f)] private float _knockdownStunTime = 0.6f;
+
+        [Tooltip("Giảm tốc ngang khi đang bị đẩy lùi (unit/s²).")]
+        [SerializeField, Min(0f)] private float _knockbackDeceleration = 20f;
 
         [Header("Ledge Grab")]
         [Tooltip("Khoảng tối đa (unit) từ mép collider tới tường mà vẫn chộp được mép đá khi đang rơi.")]
@@ -156,6 +180,11 @@ namespace SecretMission.Data
         public int ComboStepCount => _comboSteps?.Length ?? 0;
         public float AttackStepSpeed => _attackStepSpeed;
         public float AttackDeceleration => _attackDeceleration;
+        public AttackData FinisherBurst => _finisherBurst;
+        public CombatStats Combat => _combat;
+        public float HurtStunTime => _hurtStunTime;
+        public float KnockdownStunTime => _knockdownStunTime;
+        public float KnockbackDeceleration => _knockbackDeceleration;
         public float LedgeGrabReach => _ledgeGrabReach;
         public float LedgeGrabWindow => _ledgeGrabWindow;
         public float LedgeRegrabCooldown => _ledgeRegrabCooldown;

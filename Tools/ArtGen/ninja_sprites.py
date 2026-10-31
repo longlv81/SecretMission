@@ -9,7 +9,8 @@ pose / timing rồi build lại toàn bộ sprite sheet chỉ bằng một lện
 Output (chạy từ thư mục gốc repo):
     python3 Tools/ArtGen/ninja_sprites.py
     → Assets/_Project/Art/Characters/Player/Player_Ninja_<Anim>.png (+ .meta)  (dải ngang, frame 96×64)
-    → Assets/_Project/Art/Characters/Player/Player_Ninja_Animations.json      (timing + animation events)
+    → Assets/_Project/Art/Characters/Player/Player_Ninja_Animations.json      (timing + animation events + vfx)
+    → Assets/_Project/Art/VFX/VFX_<Name>.png (+ .meta)                         (VFX tách khỏi nhân vật, vd. vệt chém đòn 5)
     → Docs/Characters/img/*                                                    (strip, GIF, contact sheet phóng to)
 
 File .meta sinh kèm đã cắt sẵn frame (Player_Ninja_<Anim>_0…N), PPU 16, Point, không nén, pivot (0.5, 0).
@@ -35,6 +36,7 @@ CX = W // 2
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ART_DIR = os.path.join(ROOT, "Assets", "_Project", "Art", "Characters", "Player")
+VFX_DIR = os.path.join(ROOT, "Assets", "_Project", "Art", "VFX")
 DOC_IMG_DIR = os.path.join(ROOT, "Docs", "Characters", "img")
 
 PAL = {
@@ -783,11 +785,40 @@ def anim_attack4():
     ]
 
 
+# Đòn 5 – các vệt chém đan chéo. Toạ độ tính từ chân nhân vật lúc dừng lướt (frame "skid") → cùng pivot với body.
+SENKO_HIT_C = (-30, 17)  # tâm vệt chém – nơi đối thủ vừa bị lướt qua
+# Không đối xứng tâm: các nhát lệch nhau, dài ngắn khác nhau → cảm giác "nhiều nhát cùng lúc"
+SENKO_SLASHES = [
+    ((-44, 7), (-17, 27)),
+    ((-41, 30), (-20, 4)),
+    ((-47, 19), (-13, 15)),
+    ((-35, 2), (-27, 33)),
+    ((-45, 25), (-24, 12)),
+    ((-30, 29), (-14, 9)),
+]
+# Frame của Attack5 mà vệt chém xuất hiện → event SlashVfxSpawn (prefab VFX tách khỏi nhân vật, đứng yên trong world).
+SENKO_SLASH_SPAWN_FRAME = 4
+
+
+def senko_burst(count, width, strength, flash=False, sparks=()):
+    def fx(layer, pose=None):
+        for a, b in SENKO_SLASHES[:count]:
+            line_slash(layer, a, b, width, strength)
+        if flash:
+            star(layer, SENKO_HIT_C, 6, 1.0)
+        for p, s in sparks:
+            star(layer, p, s, strength)
+    return fx
+
+
 def anim_attack5():
     """
     Đòn 5 – Senkō Rengiri (閃光連斬, "Liên trảm chớp loé"): tra kiếm thủ thế iai, lướt xuyên qua
     đối thủ, để lại nhiều vệt chém đan chéo phía sau rồi nổ tung khi tra kiếm "cạch".
     Nhân vật kết thúc ở PHÍA TRƯỚC vị trí cũ → lợi thế vị trí (vượt qua kẻ địch / áp sát nhóm kế).
+    Sheet này CHỈ có nhân vật (+ afterimage, bụi, ánh loé ở tsuba – những thứ đi theo người). Các vệt chém
+    nằm ở sheet riêng <c>VFX_SenkoSlash</c> (xem anim_senko_slash) – spawn thành prefab ở frame
+    SENKO_SLASH_SPAWN_FRAME và đứng yên tại chỗ cho tới khi tan, kể cả khi nhân vật đã đi chỗ khác.
     """
     iai = P(hip=(-1, 10), lean=22, nf=(7, 0), ff=(-6, 0), nh=(5, 13), fh=(1, 11),
             scarf_angle=200, saya_angle=195)
@@ -809,17 +840,6 @@ def anim_attack5():
              scarf_angle=205, scarf_phase=1.0)
     rest = P(hip=(1, 13), lean=4, nf=(5, 0), ff=(-3, 0), scarf_phase=2.0)
 
-    hit_c = (-30, 17)  # tâm vệt chém – nơi đối thủ vừa bị lướt qua
-    # Không đối xứng tâm: các nhát lệch nhau, dài ngắn khác nhau → cảm giác "nhiều nhát cùng lúc"
-    slashes = [
-        ((-44, 7), (-17, 27)),
-        ((-41, 30), (-20, 4)),
-        ((-47, 19), (-13, 15)),
-        ((-35, 2), (-27, 33)),
-        ((-45, 25), (-24, 12)),
-        ((-30, 29), (-14, 9)),
-    ]
-
     def glint(size):
         def fx(layer, pose):
             star(layer, add(koiguchi(pose), (1, 1)), size)
@@ -832,30 +852,37 @@ def anim_attack5():
             dust(layer, (-12, 0), 3, 0.6)
         return fx
 
-    def burst(count, width, strength, flash=False, sparks=()):
-        def fx(layer, pose):
-            for a, b in slashes[:count]:
-                line_slash(layer, a, b, width, strength)
-            if flash:
-                star(layer, hit_c, 6, 1.0)
-            for p, s in sparks:
-                star(layer, p, s, strength)
-        return fx
-
     ghost_pose = dict(dash)
     return [
         frame(iai, glint(2)),
         frame(coil, lambda l, p: (glint(4)(l, p), dust(l, (-9, 0), 2, 0.7))),
         frame(dash, dash_fx(1.0, 4), ghosts=[(ghost_pose, -14, 150), (iai, -28, 90), (coil, -40, 50)]),
         frame(dash2, dash_fx(0.8, 3), ghosts=[(ghost_pose, -12, 120), (ghost_pose, -24, 70)]),
-        frame(skid, lambda l, p: (burst(2, 3, 1.0)(l, p), dust(l, (-4, 0), 3, 0.8)),
-              ghosts=[(skid, -8, 90)]),
-        frame(zanshin, burst(5, 3, 1.0)),
-        frame(click, lambda l, p: (burst(6, 4, 1.0, flash=True,
-                                         sparks=[((-40, 26), 2), ((-20, 8), 2), ((-34, 6), 1)])(l, p),
-                                   glint(2)(l, p))),
-        frame(fade, burst(6, 3, 0.45, sparks=[((-44, 30), 1), ((-16, 4), 1)])),
-        frame(rest, burst(6, 2, 0.2)),
+        frame(skid, lambda l, p: dust(l, (-4, 0), 3, 0.8), ghosts=[(skid, -8, 90)]),
+        frame(zanshin),
+        frame(click, glint(2)),
+        frame(fade),
+        frame(rest),
+    ]
+
+
+def anim_senko_slash():
+    """
+    VFX vệt chém của đòn 5, tách khỏi nhân vật. Frame i ứng với frame SENKO_SLASH_SPAWN_FRAME + i của Attack5
+    (cùng canvas 96×64, cùng pivot chân) → spawn tại chân nhân vật thì khớp từng pixel với bản bake cũ.
+    Frame 2 = "cạch": các vệt nổ (cue → sát thương FinisherBurst).
+    """
+    def vfx(fx):
+        layer = Layer()
+        fx(layer)
+        return layer.img
+
+    return [
+        vfx(senko_burst(2, 3, 1.0)),
+        vfx(senko_burst(5, 3, 1.0)),
+        vfx(senko_burst(6, 4, 1.0, flash=True, sparks=[((-40, 26), 2), ((-20, 8), 2), ((-34, 6), 1)])),
+        vfx(senko_burst(6, 3, 0.45, sparks=[((-44, 30), 1), ((-16, 4), 1)])),
+        vfx(senko_burst(6, 2, 0.2)),
     ]
 
 
@@ -1090,7 +1117,7 @@ def anim_ledge_climb():
 
 
 # Timing (ms / frame) + Animation Events theo index frame.
-# Event: HitboxOpen(int comboStep) · HitboxClose · ComboWindowOpen · LungeStart · LungeEnd · FinisherBurst · AttackEnd
+# Event: HitboxOpen(int comboStep) · HitboxClose · ComboWindowOpen · LungeStart · LungeEnd · SlashVfxSpawn · AttackEnd
 ANIMATIONS = [
     {
         "name": "Idle", "build": anim_idle, "loop": True,
@@ -1153,7 +1180,7 @@ ANIMATIONS = [
         "durations": [80, 90, 50, 50, 70, 80, 100, 100, 110],
         "events": [{"frame": 2, "fn": "LungeStart"}, {"frame": 2, "fn": "HitboxOpen", "intArg": 5},
                    {"frame": 4, "fn": "HitboxClose"}, {"frame": 4, "fn": "LungeEnd"},
-                   {"frame": 6, "fn": "FinisherBurst"}, {"frame": 8, "fn": "AttackEnd"}],
+                   {"frame": SENKO_SLASH_SPAWN_FRAME, "fn": "SlashVfxSpawn"}, {"frame": 8, "fn": "AttackEnd"}],
     },
     {
         "name": "Hurt", "build": anim_hurt, "loop": False,
@@ -1174,6 +1201,18 @@ ANIMATIONS = [
     {
         "name": "LedgeClimb", "build": anim_ledge_climb, "loop": False, "ledge": True,
         "durations": [110, 100, 100, 100, 110, 120, 140], "events": [],
+    },
+]
+
+
+# VFX tách khỏi nhân vật → Art/VFX/VFX_<name>.png, dựng thành prefab bởi menu Build Player Animations (5.1).
+# host/hostFrame: animation + frame của nhân vật phát event spawn; durations phải khớp đúng các frame đó của host
+# để vệt chém và nhân vật chạy cùng nhịp. cueFrame: frame VFX gây sát thương (FinisherBurst – vệt chém nổ).
+VFX_ANIMATIONS = [
+    {
+        "name": "SenkoSlash", "build": anim_senko_slash, "host": "Attack5",
+        "hostFrame": SENKO_SLASH_SPAWN_FRAME, "cueFrame": 2,
+        "durations": [70, 80, 100, 100, 110],
     },
 ]
 
@@ -1354,23 +1393,54 @@ TextureImporter:
 
 
 
+def write_sheet(folder, sheet_name, frames):
+    sheet = Image.new("RGBA", (W * len(frames), H), (0, 0, 0, 0))
+    for i, f in enumerate(frames):
+        sheet.paste(f, (i * W, 0))
+    sheet.save(os.path.join(folder, sheet_name + ".png"), optimize=True)
+    with open(os.path.join(folder, sheet_name + ".png.meta"), "w", encoding="utf-8", newline="\n") as fp:
+        fp.write(sprite_meta(sheet_name, len(frames)))
+    sheet.save(os.path.join(DOC_IMG_DIR, sheet_name + "_Strip.png"))
+
+
+def build_vfx():
+    """Dựng VFX + kiểm tra khớp nhịp với animation chủ. Trả về {host: [(vfx, frames), ...]}."""
+    durations = {a["name"]: a["durations"] for a in ANIMATIONS}
+    by_host = {}
+    for vfx in VFX_ANIMATIONS:
+        frames = vfx["build"]()
+        n = len(frames)
+        assert len(vfx["durations"]) == n, vfx["name"]
+        start = vfx["hostFrame"]
+        assert durations[vfx["host"]][start:start + n] == vfx["durations"], \
+            f"{vfx['name']}: durations lệch với {vfx['host']}[{start}:{start + n}]"
+        assert 0 <= vfx["cueFrame"] < n, vfx["name"]
+        by_host.setdefault(vfx["host"], []).append((vfx, frames))
+    return by_host
+
+
+def with_vfx(frames, vfx_list):
+    """Ảnh xem trước (Docs): ghép VFX lên nhân vật như lúc chơi khi nhân vật đứng yên sau khi spawn."""
+    out = [f.copy() for f in frames]
+    for vfx, vframes in vfx_list:
+        for i, vf in enumerate(vframes):
+            out[vfx["hostFrame"] + i].alpha_composite(vf)
+    return out
+
+
 def main():
     os.makedirs(ART_DIR, exist_ok=True)
+    os.makedirs(VFX_DIR, exist_ok=True)
     os.makedirs(DOC_IMG_DIR, exist_ok=True)
-    manifest = {"frameWidth": W, "frameHeight": H, "pixelsPerUnit": 16, "animations": []}
+    manifest = {"frameWidth": W, "frameHeight": H, "pixelsPerUnit": 16, "animations": [], "vfx": []}
     contact_rows = []
+    vfx_by_host = build_vfx()
 
     for anim in ANIMATIONS:
         frames = anim["build"]()
         assert len(frames) == len(anim["durations"]), anim["name"]
         sheet_name = f"Player_Ninja_{anim['name']}"
-        sheet = Image.new("RGBA", (W * len(frames), H), (0, 0, 0, 0))
-        for i, f in enumerate(frames):
-            sheet.paste(f, (i * W, 0))
-        sheet.save(os.path.join(ART_DIR, sheet_name + ".png"), optimize=True)
-        with open(os.path.join(ART_DIR, sheet_name + ".png.meta"), "w", encoding="utf-8", newline="\n") as fp:
-            fp.write(sprite_meta(sheet_name, len(frames)))
-        sheet.save(os.path.join(DOC_IMG_DIR, sheet_name + "_Strip.png"))
+        write_sheet(ART_DIR, sheet_name, frames)
         manifest["animations"].append({
             "name": anim["name"],
             "sheet": sheet_name + ".png",
@@ -1379,15 +1449,30 @@ def main():
             "events": anim["events"],
         })
 
+        preview = with_vfx(frames, vfx_by_host.get(anim["name"], []))
         scale = 4
         ledge = anim.get("ledge", False)
-        gif_frames = [preview_frame(f, scale, ledge).convert("RGB") for f in frames]
+        gif_frames = [preview_frame(f, scale, ledge).convert("RGB") for f in preview]
         gif_frames[0].save(
             os.path.join(DOC_IMG_DIR, f"{sheet_name}.gif"), save_all=True,
             append_images=gif_frames[1:], duration=[d * 2 for d in anim["durations"]], loop=0,
             disposal=2)
-        contact_rows.append([preview_frame(f, 3, ledge) for f in frames])
+        contact_rows.append([preview_frame(f, 3, ledge) for f in preview])
         print(f"{sheet_name}.png  {len(frames)} frames")
+
+    for vfx_list in vfx_by_host.values():
+        for vfx, frames in vfx_list:
+            sheet_name = f"VFX_{vfx['name']}"
+            write_sheet(VFX_DIR, sheet_name, frames)
+            manifest["vfx"].append({
+                "name": vfx["name"],
+                "sheet": sheet_name + ".png",
+                "host": vfx["host"],
+                "hostFrame": vfx["hostFrame"],
+                "cueFrame": vfx["cueFrame"],
+                "durationsMs": vfx["durations"],
+            })
+            print(f"{sheet_name}.png  {len(frames)} frames (VFX, spawn ở {vfx['host']}[{vfx['hostFrame']}])")
 
     with open(os.path.join(ART_DIR, "Player_Ninja_Animations.json"), "w", encoding="utf-8", newline="\n") as fp:
         json.dump(manifest, fp, indent=2)
@@ -1410,7 +1495,7 @@ def main():
     hero = preview_frame(idle0, 1).crop(box)
     hero = hero.resize((hero.width * 8, hero.height * 8), Image.NEAREST)
     hero.convert("RGB").save(os.path.join(DOC_IMG_DIR, "Player_Ninja_Design.png"))
-    print("Generated", len(ANIMATIONS), "animations →", os.path.relpath(ART_DIR, ROOT))
+    print("Generated", len(ANIMATIONS), "animations +", len(VFX_ANIMATIONS), "VFX →", os.path.relpath(ART_DIR, ROOT))
 
 
 if __name__ == "__main__":

@@ -23,8 +23,11 @@ namespace SecretMission.Gameplay.Player
         public event Action LungeStarted;
         public event Action LungeEnded;
 
-        /// <summary>Đòn 5: các vệt chém phía sau nổ – lúc áp sát thương nhiều hit lên mục tiêu đã ghi nhận.</summary>
-        public event Action FinisherTriggered;
+        /// <summary>
+        /// Đòn 5: các vệt chém xuất hiện phía sau — spawn prefab VFX_SenkoSlash tại chỗ (tách khỏi nhân vật).
+        /// Sát thương nổ (FinisherBurst) do chính prefab đó gây khi tới frame cue.
+        /// </summary>
+        public event Action SlashVfxSpawned;
 
         public event Action AttackEnded;
 
@@ -34,7 +37,7 @@ namespace SecretMission.Gameplay.Player
         private void ComboWindowOpen() => ComboWindowOpened?.Invoke();
         private void LungeStart() => LungeStarted?.Invoke();
         private void LungeEnd() => LungeEnded?.Invoke();
-        private void FinisherBurst() => FinisherTriggered?.Invoke();
+        private void SlashVfxSpawn() => SlashVfxSpawned?.Invoke();
         private void AttackEnd() => AttackEnded?.Invoke();
     }
 }

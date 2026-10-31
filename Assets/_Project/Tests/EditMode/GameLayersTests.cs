@@ -54,5 +54,11 @@ namespace SecretMission.Tests.EditMode
         {
             Assert.AreEqual(LayerMask.GetMask(GameLayers.GroundName, GameLayers.OneWayPlatformName), GameLayers.GroundMask);
         }
+
+        [Test]
+        public void PlayerMask_ContainsOnlyPlayer()
+        {
+            Assert.AreEqual(LayerMask.GetMask(GameLayers.PlayerName), GameLayers.PlayerMask);
+        }
     }
 }

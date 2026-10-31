@@ -24,21 +24,27 @@ namespace SecretMission.Data
         [Tooltip("Bất tử (i-frames) trong lúc lướt — đòn 5 lướt xuyên qua kẻ địch.")]
         [SerializeField] private bool _isInvulnerableDuringLunge;
 
+        [Tooltip("Sát thương, poise damage, đẩy lùi và vùng chém — áp trong đoạn HitboxOpen → HitboxClose của clip.")]
+        [SerializeField] private AttackData _hit = new AttackData();
+
         public KatanaAttackStep()
         {
         }
 
-        public KatanaAttackStep(string displayName, float comboWindow, float lungeSpeed, bool isInvulnerableDuringLunge)
+        public KatanaAttackStep(string displayName, float comboWindow, float lungeSpeed, bool isInvulnerableDuringLunge,
+            AttackData hit)
         {
             _displayName = displayName;
             _comboWindow = comboWindow;
             _lungeSpeed = lungeSpeed;
             _isInvulnerableDuringLunge = isInvulnerableDuringLunge;
+            _hit = hit ?? new AttackData();
         }
 
         public string DisplayName => _displayName;
         public float ComboWindow => _comboWindow;
         public float LungeSpeed => _lungeSpeed;
         public bool IsInvulnerableDuringLunge => _isInvulnerableDuringLunge;
+        public AttackData Hit => _hit;
     }
 }

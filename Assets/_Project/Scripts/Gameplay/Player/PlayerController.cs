@@ -1,6 +1,9 @@
 using System;
 using SecretMission.Core;
+using SecretMission.Core.Events;
 using SecretMission.Data;
+using SecretMission.Gameplay.Combat;
+using SecretMission.Gameplay.Vfx;
 using UnityEngine;
 
 namespace SecretMission.Gameplay.Player
@@ -12,7 +15,10 @@ namespace SecretMission.Gameplay.Player
     /// Nhảy = bật lên, Xuống / hướng ra xa tường = buông. Xuống + Nhảy trên ván một chiều (layer OneWayPlatform) = thả xuyên qua ván.
     /// Phase 2.2: Katana Combo "Gekka" Attack1 → Attack5 qua <see cref="ComboTracker"/> — số liệu từng đòn trong
     /// <see cref="PlayerStatsSO"/>.ComboSteps, timing (lướt tới, nối đòn sớm) từ Animation Event qua
-    /// <see cref="PlayerAnimationEvents"/>. Chưa có Hitbox (Phase 2.1).
+    /// <see cref="PlayerAnimationEvents"/>.
+    /// Phase 2.1: <see cref="Hitbox"/> mở theo event HitboxOpen của clip chém (số liệu đòn trong ComboSteps[i].Hit),
+    /// <see cref="Health"/> nhận đòn — poise gốc 0 nên trúng đòn nào cũng bị ngắt sang Hurt (đẩy lùi, mất điều khiển
+    /// HurtStunTime / KnockdownStunTime, rồi i-frames), hết máu thì Death.
     /// Đọc input qua <see cref="InputReaderSO"/> trong Update, áp vật lý trong FixedUpdate.
     /// Chọn animation Idle/Run/Jump/Fall tạm thời ở đây — sẽ chuyển vào Player FSM ở Phase 1.5.
     /// </summary>
@@ -57,9 +63,27 @@ namespace SecretMission.Gameplay.Player
         [Tooltip("Nhận Animation Event của clip chém. Để trống sẽ tự tìm trong con (Visual).")]
         [SerializeField] private PlayerAnimationEvents _animationEvents;
 
+        [Tooltip("Spawn vệt chém đòn 5 (VFX_SenkoSlash) — đứng yên trong world, không đi theo Player. " +
+                 "Để trống sẽ tự tìm trên root.")]
+        [SerializeField] private VfxSpawner _finisherSlashSpawner;
+
+        [Header("Event Channels (optional)")]
+        [Tooltip("Raise khi Ninja tử trận — LevelManager / màn Game Over lắng nghe (Phase 2.5).")]
+        [SerializeField] private VoidEventChannelSO _playerDiedChannel;
+
         // 3. Private fields
         private Rigidbody2D _rigidbody;
         private Collider2D _collider;
+        private Health _health;
+        private Hitbox _hitbox;
+
+        /// <summary>Thời gian mất điều khiển còn lại sau khi bị ngắt động tác (0 = không bị đánh).</summary>
+        private float _hurtTimer;
+
+        /// <summary>Vừa bị đánh ở Update/event — FixedUpdate áp vận tốc đẩy lùi.</summary>
+        private bool _hasPendingKnockback;
+        private Vector2 _pendingKnockback;
+        private bool _hasPendingHurtAnimation;
         private int _moveDirection;
         private int _verticalDirection;
         private ContactFilter2D _groundFilter;
@@ -135,6 +159,13 @@ namespace SecretMission.Gameplay.Player
         /// <summary>Đòn hiện tại trong chuỗi combo (1-based), 0 nếu không chém.</summary>
         public int ComboStep => _comboTracker.CurrentStep;
 
+        /// <summary>Đang bị ngắt động tác (Hurt / ngã khuỵu) — mất điều khiển.</summary>
+        public bool IsHurt => _hurtTimer > 0f;
+
+        public bool IsDead { get; private set; }
+
+        public Health Health => _health;
+
         // 5. Events
         public event Action Landed;
 
@@ -159,6 +190,11 @@ namespace SecretMission.Gameplay.Player
         /// <summary>Bắn khi bắt đầu một đòn Katana (1-based) — dùng cho SFX vung kiếm, VFX vệt chém.</summary>
         public event Action<int> AttackStarted;
 
+        /// <summary>Bắn khi bị ngắt động tác; true = đòn nặng (ngã khuỵu).</summary>
+        public event Action<bool> Hurt;
+
+        public event Action Died;
+
         // 6. Unity lifecycle
         private void Awake()
         {
@@ -174,6 +210,17 @@ namespace SecretMission.Gameplay.Player
             {
                 _animationEvents = GetComponentInChildren<PlayerAnimationEvents>();
             }
+            if (_finisherSlashSpawner == null)
+            {
+                _finisherSlashSpawner = GetComponent<VfxSpawner>();
+            }
+
+            // Prefab cũ chưa có component combat thì gắn lúc chạy — chạy lại menu Setup Combat (2.1) để lưu vào prefab.
+            _health = GetOrAddComponent<Health>();
+            GetOrAddComponent<Hurtbox>();
+            _hitbox = GetOrAddComponent<Hitbox>();
+            _hitbox.SetTargetMask(GameLayers.EnemyMask);
+            _health.Configure(_stats.Combat, () => IsInvulnerable, refill: true);
         }
 
         private void OnEnable()
@@ -188,11 +235,26 @@ namespace SecretMission.Gameplay.Player
                 _animationEvents.ComboWindowOpened += OnComboWindowOpened;
                 _animationEvents.LungeStarted += OnLungeStarted;
                 _animationEvents.LungeEnded += OnLungeEnded;
+                _animationEvents.HitboxOpened += OnHitboxOpened;
+                _animationEvents.HitboxClosed += OnHitboxClosed;
+                _animationEvents.SlashVfxSpawned += OnSlashVfxSpawned;
             }
+            _health.Damaged += OnDamaged;
         }
 
         private void Update()
         {
+            // Cập nhật trần máu/poise mỗi frame để designer chỉnh PlayerStatsSO trong Play Mode.
+            _health.Configure(_stats.Combat);
+            if (IsDead || IsHurt)
+            {
+                _moveDirection = 0;
+                _verticalDirection = 0;
+                _hurtTimer = Mathf.Max(0f, _hurtTimer - Time.deltaTime);
+                UpdateAnimation();
+                return;
+            }
+
             _moveDirection = QuantizeDirection(_input.Move.x);
             _verticalDirection = QuantizeDirection(_input.Move.y);
             // Trong lúc chém giữ nguyên hướng để đòn không "lật" giữa chừng — chỉ đổi ở đầu mỗi đòn.
@@ -210,6 +272,11 @@ namespace SecretMission.Gameplay.Player
             float deltaTime = Time.fixedDeltaTime;
             UpdateGrounded();
             UpdateDropThrough(deltaTime);
+            if (IsDead || IsHurt || _hasPendingKnockback)
+            {
+                UpdateHurtPhysics(deltaTime);
+                return;
+            }
             _ledgeRegrabTimer = Mathf.Max(0f, _ledgeRegrabTimer - deltaTime);
             if (!IsOnLedge)
             {
@@ -249,7 +316,13 @@ namespace SecretMission.Gameplay.Player
                 _animationEvents.ComboWindowOpened -= OnComboWindowOpened;
                 _animationEvents.LungeStarted -= OnLungeStarted;
                 _animationEvents.LungeEnded -= OnLungeEnded;
+                _animationEvents.HitboxOpened -= OnHitboxOpened;
+                _animationEvents.HitboxClosed -= OnHitboxClosed;
+                _animationEvents.SlashVfxSpawned -= OnSlashVfxSpawned;
             }
+            _health.Damaged -= OnDamaged;
+            _hurtTimer = 0f;
+            _hasPendingKnockback = false;
             _moveDirection = 0;
             _verticalDirection = 0;
             EndDropThrough();
@@ -273,12 +346,24 @@ namespace SecretMission.Gameplay.Player
         }
 
         // 8. Private methods
-        private void OnJumpPressed() => _jumpTracker.BufferJump();
+        private T GetOrAddComponent<T>() where T : Component =>
+            TryGetComponent(out T component) ? component : gameObject.AddComponent<T>();
+
+        /// <summary>Đang bị đánh / đã chết — bỏ qua mọi input (kể cả buffer, tránh bung đòn ngay khi hồi lại).</summary>
+        private bool IsControlLocked => IsDead || IsHurt;
+
+        private void OnJumpPressed()
+        {
+            if (!IsControlLocked)
+            {
+                _jumpTracker.BufferJump();
+            }
+        }
 
         private void OnDashPressed()
         {
             // Đang bám mép thì bỏ qua — nếu buffer lại, cú Dash sẽ bất ngờ bật ra ngay khi buông tay.
-            if (!IsOnLedge)
+            if (!IsOnLedge && !IsControlLocked)
             {
                 _dashTracker.BufferDash();
             }
@@ -286,10 +371,124 @@ namespace SecretMission.Gameplay.Player
 
         private void OnAttackPressed()
         {
-            if (!IsOnLedge)
+            if (!IsOnLedge && !IsControlLocked)
             {
                 _comboTracker.QueueAttack();
             }
+        }
+
+        private void OnHitboxOpened(int comboStep)
+        {
+            if (IsAttacking)
+            {
+                _hitbox.Open(_stats.GetComboStep(comboStep).Hit, _facingDirection);
+            }
+        }
+
+        private void OnHitboxClosed() => _hitbox.Close();
+
+        /// <summary>
+        /// Đòn 5: các vệt chém hiện ra phía sau — spawn prefab tại chân (vị trí dừng lướt), tách khỏi Player nên đứng yên
+        /// tại chỗ tới khi tan. Prefab tự nổ FinisherBurst lên mọi mục tiêu đã trúng trong đoạn lướt (SlashBurstDamage).
+        /// </summary>
+        private void OnSlashVfxSpawned()
+        {
+            if (!IsAttacking || _finisherSlashSpawner == null)
+            {
+                return;
+            }
+            // Rigidbody (không phải transform nội suy): event tới cùng lúc LungeEnd, transform còn trễ tới 1 bước vật lý
+            // so với điểm dừng — vệt chém phải neo ở chỗ nhân vật thực sự đứng lại.
+            SpriteFlipbook slash = _finisherSlashSpawner.Spawn(_rigidbody.position, _facingDirection);
+            if (slash != null && slash.TryGetComponent(out SlashBurstDamage burst))
+            {
+                burst.Arm(_hitbox, _stats.FinisherBurst, _facingDirection);
+            }
+        }
+
+        private void OnDamaged(DamageInfo info, HitReaction reaction)
+        {
+            if (reaction == HitReaction.Killed)
+            {
+                Die(info);
+                return;
+            }
+            if (!reaction.IsInterrupt())
+            {
+                return;
+            }
+
+            bool isHeavy = reaction == HitReaction.Knockdown;
+            InterruptActions();
+            _hurtTimer = Mathf.Max(0.01f, isHeavy ? _stats.KnockdownStunTime : _stats.HurtStunTime);
+            QueueKnockback(info);
+            Hurt?.Invoke(isHeavy);
+        }
+
+        private void Die(in DamageInfo info)
+        {
+            if (IsDead)
+            {
+                return;
+            }
+            IsDead = true;
+            _hurtTimer = 0f;
+            InterruptActions();
+            QueueKnockback(info);
+            Died?.Invoke();
+            if (_playerDiedChannel != null)
+            {
+                _playerDiedChannel.Raise();
+            }
+        }
+
+        /// <summary>Bị đánh ngắt: hủy chém, Dash, bám mép, thả ván; quay mặt về phía kẻ đánh.</summary>
+        private void InterruptActions()
+        {
+            CancelCombo();
+            _isSwordDrawn = false;
+            if (IsDashing)
+            {
+                _dashTracker.Cancel();
+                DashEnded?.Invoke();
+            }
+            _dashTracker.Reset();
+            _jumpTracker.Reset();
+            if (IsOnLedge)
+            {
+                _ledgeState = LedgeState.None;
+                _ledgeRegrabTimer = _stats.LedgeRegrabCooldown;
+            }
+            _isJumpRising = false;
+            _hasPendingHurtAnimation = true;
+        }
+
+        private void QueueKnockback(in DamageInfo info)
+        {
+            _pendingKnockback = info.KnockbackVelocity;
+            _hasPendingKnockback = true;
+            // Bị đẩy về phía sau lưng → mặt hướng về kẻ đánh.
+            if (!Mathf.Approximately(_pendingKnockback.x, 0f))
+            {
+                _facingDirection = _pendingKnockback.x > 0f ? -1 : 1;
+            }
+        }
+
+        /// <summary>Lúc bị đánh / đã chết: chỉ chịu đẩy lùi + trọng lực, giảm tốc ngang dần.</summary>
+        private void UpdateHurtPhysics(float deltaTime)
+        {
+            if (_hasPendingKnockback)
+            {
+                _hasPendingKnockback = false;
+                _rigidbody.linearVelocity = _pendingKnockback;
+                IsGrounded = IsGrounded && _pendingKnockback.y <= 0f;
+            }
+
+            ApplyGravity();
+            var motion = new HorizontalMotion(_stats.MaxRunSpeed, 0f, _stats.KnockbackDeceleration, 0f);
+            Vector2 velocity = _rigidbody.linearVelocity;
+            velocity.x = motion.Step(velocity.x, 0, deltaTime);
+            _rigidbody.linearVelocity = velocity;
         }
 
         private void OnComboWindowOpened() => _isComboChainOpen = IsAttacking;
@@ -311,6 +510,10 @@ namespace SecretMission.Gameplay.Player
         /// <summary>Hủy chuỗi chém (nhảy / Dash cắt ngang, tắt component).</summary>
         private void CancelCombo()
         {
+            if (_hitbox != null)
+            {
+                _hitbox.Close();
+            }
             _comboTracker.Reset();
             _hasPendingAttackStep = false;
             _isComboChainOpen = false;
@@ -777,6 +980,14 @@ namespace SecretMission.Gameplay.Player
             }
 
             Vector2 velocity = _rigidbody.linearVelocity;
+            if (IsDead || IsHurt)
+            {
+                _animator.Face(_facingDirection);
+                _animator.Play(IsDead ? PlayerAnimation.Death : PlayerAnimation.Hurt, restart: _hasPendingHurtAnimation);
+                _hasPendingHurtAnimation = false;
+                return;
+            }
+
             if (IsOnLedge)
             {
                 UpdateLedgeAnimation();

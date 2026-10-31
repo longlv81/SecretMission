@@ -363,7 +363,8 @@ public sealed class KillAllEnemiesCondition : IWinCondition { /* ... */ }
 - `Hitbox` (Collider2D, `isTrigger`) — bật/tắt theo **Animation Event** trong frame chém.
 - `Hurtbox` — nhận va chạm, chuyển tới `IDamageable`.
 - `DamageInfo` struct: `Amount`, `KnockbackDirection`, `KnockbackForce`, `Source`.
-- Mỗi lần vung kiếm chỉ gây sát thương **1 lần / mục tiêu** (dùng `HashSet` reset khi bắt đầu đòn).
+- Mỗi lần vung kiếm chỉ gây sát thương **1 lần / mục tiêu** (danh sách mục tiêu reset khi bắt đầu đòn).
+- Bản thật (2.1): `Hitbox` không dùng collider trigger con mà quét `Physics2D.OverlapBox` mỗi FixedUpdate trong lúc mở — mỗi đòn có vùng chém riêng (`AttackData.HitboxOffset/Size`, lật theo hướng nhìn). `DamageInfo` có thêm `PoiseDamage`, `IsHeavy`.
 - **Physics Layers:** `Player`, `Enemy`, `PlayerHitbox`, `EnemyHitbox`, `Ground`, `OneWayPlatform`, `Trap`, `Interactable`. Cấu hình Layer Collision Matrix để `PlayerHitbox` chỉ chạm `Enemy`, v.v.
 - **Layer Collision Matrix 2D (chốt ở Phase 0.5)** — chỉ các cặp sau va chạm, mọi cặp khác có layer dự án đều tắt:
 
@@ -700,13 +701,17 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 
 | # | Nhiệm vụ | Branch gợi ý | Trạng thái |
 |---|---|---|---|
-| 2.1 | `Health`, `IDamageable`, `Hitbox`/`Hurtbox`, `DamageInfo` | `feature/combat-core` | ⬜ |
+| 2.1 | `Health`, `IDamageable`, `Hitbox`/`Hurtbox`, `DamageInfo` | `feature/combat-core` | ✅ |
 | 2.2 | Katana Combo 5 đòn + input buffer + combo window (animation + Animation Event + lướt/i-frames đòn 5 đã có; còn Hitbox ở 2.1) | `feature/katana-combo-system` | 🟨 |
 | 2.3 | Hit-Stop, Knockback, Camera Shake, flash trắng khi trúng đòn | `feature/combat-feel` | ⬜ |
 | 2.4 | Stamina (tiêu hao khi Dash) | `feature/player-stamina` | ⬜ |
-| 2.5 | Player Hurt / Death / Respawn tại Checkpoint | `feature/player-death-respawn` | ⬜ |
+| 2.5 | Player Hurt / Death / Respawn tại Checkpoint | `feature/player-death-respawn` | 🟨 |
 
 > ⚔️ **Combo (2.2):** `Scripts/Gameplay/Player/ComboTracker.cs` (thuần C#, test ở `Tests/EditMode/ComboTrackerTests.cs`) + `PlayerController`. Chuỗi **5 đòn** `Attack1 → Attack5`; số liệu từng đòn ở `PlayerStats_Ninja.asset` ▸ *Combo Steps* (`KatanaAttackStep`: `ComboWindow`, `LungeSpeed`, `IsInvulnerableDuringLunge`; bớt phần tử = combo ngắn hơn). Bấm Attack khi đang chém → nối đòn kế ngay khi clip phát event `ComboWindowOpen` (hoặc khi clip xong); hết clip còn `ComboWindow` (s) của đòn đó để nối (đứng yên thì giữ thế chūdan), quá hạn ⇒ `Sheathe` ⇒ `Idle`; xong Attack5 thì bỏ input bấm dồn. Event `LungeStart → LungeEnd` lướt tới với `LungeSpeed` rồi **dừng hẳn** vận tốc ngang khi hết đoạn lướt (không trượt tiếp); đòn 5 có i-frames trong đoạn đó (`IsInvulnerable`). Trên mặt đất mỗi đòn còn bước tới `AttackStepSpeed` và khóa input ngang. Nhảy / Dash cắt ngang combo. Chưa có Hitbox/sát thương (chờ 2.1).
+
+> ⚔️ **Combat (2.1):** `Scripts/Gameplay/Combat/` — `Health` (bọc `CombatVitals`: máu + **thanh tỉnh táo / poise** + i-frames sau khi bị đánh), `Hurtbox` (trên collider thân), `Hitbox` (quét `OverlapBox` theo `AttackData` của đòn trong lúc HitboxOpen → HitboxClose, mỗi mục tiêu trúng 1 lần / lần mở). Chỉ số: `CombatStats` trong `PlayerStatsSO.Combat` / `EnemyDataSO.Combat`, đòn trong `KatanaAttackStep.Hit`, `PlayerStatsSO.FinisherBurst`, `EnemyDataSO.Attack`; giá trị gốc ở `Data/CombatDefaults.cs` (Ninja **100 HP, poise 0**; địch thường 60 HP, poise 30).
+>
+> **Luật poise:** đòn trúng luôn trừ máu. Còn poise → đối tượng làm tiếp động tác (`HitReaction.Absorbed`). Poise cạn → ngắt động tác: `Staggered` (Hurt/HurtLight) hoặc `Knockdown` nếu đòn `IsHeavy` (HurtHeavy), có đẩy lùi, poise hồi đầy. Poise 0 = đòn nào cũng ngắt (Ninja — bù bằng `HurtInvulnerabilityTime`). Controller tự gắn `Health`/`Hurtbox`/`Hitbox` nếu prefab thiếu; menu **SecretMission ▸ Setup ▸ Setup Combat (2.1)** lưu chúng vào prefab. Respawn tại checkpoint (phần còn lại của 2.5) chưa làm.
 
 **✔ DoD:** Có thể chém hình nộm (training dummy — bù nhìn rơm Edo) với cảm giác lực rõ ràng.
 
@@ -714,13 +719,15 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 
 | # | Nhiệm vụ | Branch gợi ý | Trạng thái |
 |---|---|---|---|
-| 3.1 | Enemy base + FSM + `EnemyDataSO` | `feature/enemy-base` | ⬜ |
-| 3.2 | **Ashigaru** (lính giáo — tuần tra, đâm thẳng) | `feature/enemy-ashigaru-ai` | ⬜ |
+| 3.1 | Enemy base + FSM + `EnemyDataSO` | `feature/enemy-base` | 🟨 |
+| 3.2 | **Ashigaru** (lính giáo — tuần tra, đâm thẳng) | `feature/enemy-ashigaru-ai` | 🟨 |
 | 3.3 | **Samurai** (đỡ đòn, chém mạnh có báo hiệu) | `feature/enemy-samurai-ai` | ⬜ |
 | 3.4 | **Ninja đối thủ** (ném shuriken tầm xa) + Object Pool | `feature/enemy-ninja-ranged` | ⬜ |
 | 3.5 | Spawner + Factory | `feature/enemy-spawner` | ⬜ |
 
 **✔ DoD:** 3 loại địch có hành vi khác biệt, đọc được ý đồ (telegraph rõ ràng).
+
+> 👁 **Ashigaru AI (3.1–3.2, bản đầu):** `Scripts/Gameplay/Enemies/AshigaruController.cs` (root prefab `Enemy_Ashigaru`) + state trong `Enemies/States/`: **Patrol** (Walk qua lại ±`PatrolDistance` quanh điểm đặt, nghỉ Idle ở hai đầu) → **Turn** (lật hướng sau khi clip Turn xong) → **Chase** (thấy Ninja) → **Attack** (Telegraph → Thrust → Recover, **chưa gây sát thương**). Tầm nhìn = nón từ mắt (`VisionCone`, `EyeOffset` tự lật theo hướng) + Linecast chỉ bị layer `Ground` che; khi đã báo động thì cảnh giác 360° trong tầm nhìn. Dừng ở tường / mép vực, bỏ cuộc khi mất dấu `LoseSightTime` giây hoặc bị dụ xa quá `MaxChaseDistance`. Chỉ số trong `Data/Enemies/EnemyData_Ashigaru.asset` (`EnemyDataSO`). Nón nhìn vẽ bằng Gizmo (vàng = tuần tra, đỏ = truy đuổi). Chưa dùng: HurtLight/HurtHeavy/Death (chờ combat 2.1).
 
 ### Phase 4 — Level Systems & Win Conditions *(~2 tuần)*
 
@@ -748,7 +755,7 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 
 > 🎨 **5.1 — sprite sheet:** `Assets/_Project/Art/Characters/Player/Player_Ninja_<Action>.png` — mỗi animation là 1 dải ngang, frame **96×64** (chỗ cho vệt chém), nhân vật cao ~32 px, quay mặt sang **phải** (lật bằng `SpriteRenderer.flipX`), pivot ở chân `(0.5, 0)`. File `.meta` đã cắt sẵn frame (`Player_Ninja_Run_0…7`), PPU 16, Point, không nén. Sinh lại bằng `python3 Tools/ArtGen/ninja_sprites.py` (cần `pillow`; GUID & ID frame cố định nên không làm mất tham chiếu) — script cũng ghi `Player_Ninja_Animations.json` (thời lượng **từng frame** + Animation Event) và preview trong `Docs/Characters/`. Thiết kế nhân vật & combo: `Docs/Characters/Player_Ninja.md`. Artist có thể vẽ đè lên các sheet này, giữ nguyên kích thước frame.
 >
-> 🎞 **Animation (5.1):** menu **SecretMission ▸ Setup ▸ Build Player Animations (5.1)** (`Scripts/Editor/Setup/PlayerArtSetup.cs`) đọc manifest JSON và sinh `Animations/Player/Player_<Action>.anim` (thời lượng frame, loop, Animation Event), `Player_AC.controller` (mỗi `PlayerAnimation` = 1 state, **không transition**) và `Prefabs/Player/Player.prefab` (Rigidbody2D + CapsuleCollider2D trên root; con `Visual` có SpriteRenderer + Animator + `PlayerAnimator` + `PlayerAnimationEvents`). **Chạy lại menu này sau mỗi lần sinh lại sprite** → clip cập nhật tại chỗ, giữ GUID. Code gọi `PlayerAnimator.Play(PlayerAnimation.Run)` / `Face(x)`; trong Play Mode đổi field *Preview Animation* để xem thử từng clip. Animation Event (`HitboxOpen`, `ComboWindowOpen`, `LungeStart`...) đi qua `PlayerAnimationEvents` thành C# event — tên hàm phải khớp manifest.
+> 🎞 **Animation (5.1):** menu **SecretMission ▸ Setup ▸ Build Player Animations (5.1)** (`Scripts/Editor/Setup/PlayerArtSetup.cs`) đọc manifest JSON và sinh `Animations/Player/Player_<Action>.anim` (thời lượng frame, loop, Animation Event), `Player_AC.controller` (mỗi `PlayerAnimation` = 1 state, **không transition**) và `Prefabs/Player/Player.prefab` (Rigidbody2D + CapsuleCollider2D trên root; con `Visual` có SpriteRenderer + Animator + `PlayerAnimator` + `PlayerAnimationEvents`). **Chạy lại menu này sau mỗi lần sinh lại sprite** → clip cập nhật tại chỗ, giữ GUID. Code gọi `PlayerAnimator.Play(PlayerAnimation.Run)` / `Face(x)`; trong Play Mode đổi field *Preview Animation* để xem thử từng clip. Animation Event (`HitboxOpen`, `ComboWindowOpen`, `LungeStart`...) đi qua `PlayerAnimationEvents` thành C# event — tên hàm phải khớp manifest. Mục `vfx` của manifest → prefab `Prefabs/VFX/VFX_<Name>.prefab` (vd. vệt chém đòn 5 `VFX_SenkoSlash`: `SpriteFlipbook` + `SlashBurstDamage`, sheet ở `Art/VFX/`), gán vào `VfxSpawner` trên root Player. VFX spawn qua `VfxSpawner` (Object Pool, `Scripts/Gameplay/Vfx/`) nằm ở gốc scene, không đi theo nhân vật.
 >
 > 🛡 **Ashigaru (5.4):** `python3 Tools/ArtGen/ashigaru_sprites.py` xuất 10 sheet / 50 frame **320×192, PPU 48, pivot (0.5, 0)** từ atlas nguồn trong `Tools/ArtGen/Source/Ashigaru` (Idle khóa chân, thở 1 px/2.4 s; Walk/Chase căn thân; chuỗi đâm 1.8 s, hitbox 80–240 ms), JSON timing/moveset, GIF/HTML preview, clip, `Ashigaru_AC` và prefab (chỉ tạo prefab khi chưa có). Menu **SecretMission ▸ Setup ▸ Build Ashigaru Animations (5.4)** cập nhật clip từ manifest. `AshigaruAnimator` khóa hướng khi đâm và đóng cửa sổ hitbox khi ngắt clip; `AshigaruAnimationEvents` là cầu nối cho combat tương lai, chưa áp sát thương. Chi tiết: `Docs/Characters/Enemy_Ashigaru.md`. AI/Health/Hitbox vẫn thuộc Phase 2–3.
 >
