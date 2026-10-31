@@ -26,6 +26,21 @@ MonoBehaviour:
   _attackRange: 2.6
   _attackMaxHeightDifference: 1.2
   _attackCooldown: 0.8
+  _combat:
+    _maxHealth: 60
+    _maxPoise: 30
+    _poiseRegenDelay: 1.5
+    _poiseRegenRate: 20
+    _hurtInvulnerabilityTime: 0
+  _attack:
+    _damage: 20
+    _poiseDamage: 25
+    _isHeavy: 0
+    _knockbackForce: 6
+    _knockbackLift: 2
+    _hitboxOffset: {x: 1.9, y: 1}
+    _hitboxSize: {x: 2.2, y: 0.5}
+  _corpseLingerTime: 3
   _ledgeProbeAhead: 0.3
   _ledgeProbeDepth: 0.6
   _wallProbeDistance: 0.15

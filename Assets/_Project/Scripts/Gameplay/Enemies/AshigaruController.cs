@@ -1,6 +1,7 @@
 using System;
 using SecretMission.Core;
 using SecretMission.Data;
+using SecretMission.Gameplay.Combat;
 using SecretMission.Gameplay.Enemies.States;
 using SecretMission.Gameplay.Player;
 using UnityEngine;
@@ -10,9 +11,12 @@ namespace SecretMission.Gameplay.Enemies
     /// <summary>
     /// AI đơn giản của Ashigaru (Phase 3.2, bản đầu): tuần tra qua lại quanh điểm đặt, nhìn bằng nón từ mắt
     /// (có kiểm tra che khuất bởi địa hình), thấy Ninja thì đuổi theo và đâm giáo khi tới gần.
-    /// FSM: Patrol ⇄ Turn ⇄ Chase ⇄ Attack — logic ở các state trong <c>Enemies/States/</c>, Animator chỉ phát clip
-    /// qua <see cref="AshigaruAnimator"/> (CLAUDE.md mục 3.3). Mọi chỉ số đọc từ <see cref="EnemyDataSO"/>.
-    /// Chưa gây sát thương — Hitbox/Hurtbox, Hurt/Death sẽ nối ở Phase 2.1 + 3.1.
+    /// FSM: Patrol ⇄ Turn ⇄ Chase ⇄ Attack, Any → Hurt → Chase, Any → Death — logic ở các state trong
+    /// <c>Enemies/States/</c>, Animator chỉ phát clip qua <see cref="AshigaruAnimator"/> (CLAUDE.md mục 3.3).
+    /// Mọi chỉ số đọc từ <see cref="EnemyDataSO"/>.
+    /// Combat (Phase 2.1): mũi giáo là <see cref="Hitbox"/> mở theo event HitboxOpen của clip Thrust (số liệu
+    /// <see cref="EnemyDataSO.Attack"/>). <see cref="Health"/> nhận đòn: còn thanh tỉnh táo thì chỉ mất máu và đánh tiếp
+    /// (bị đánh lén thì quay sang truy đuổi), cạn thanh → Hurt (HurtLight / HurtHeavy), hết máu → Death.
     /// Đặt trên root (cùng Rigidbody2D + collider); <see cref="AshigaruAnimator"/> ở con <c>Visual</c>.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
@@ -54,7 +58,12 @@ namespace SecretMission.Gameplay.Enemies
         private AshigaruTurnState _turnState;
         private AshigaruChaseState _chaseState;
         private AshigaruAttackState _attackState;
+        private AshigaruHurtState _hurtState;
+        private AshigaruDeathState _deathState;
         private float _attackCooldownTimer;
+        private Health _health;
+        private Hitbox _hitbox;
+        private AshigaruAnimationEvents _animationEvents;
 
         // 4. Properties
         public EnemyDataSO Data => _data;
@@ -82,6 +91,10 @@ namespace SecretMission.Gameplay.Enemies
 
         public bool CanAttack => _attackCooldownTimer <= 0f;
 
+        public bool IsDead { get; private set; }
+
+        public Health Health => _health;
+
         /// <summary>Nhìn thấy người chơi ở phía trước, trong tầm giáo và không chênh lệch độ cao quá nhiều.</summary>
         public bool IsTargetInAttackRange
         {
@@ -105,6 +118,9 @@ namespace SecretMission.Gameplay.Enemies
         /// <summary>Bắn khi mất dấu / bỏ cuộc, quay về tuần tra.</summary>
         public event Action GaveUp;
 
+        /// <summary>Bắn khi hết máu (đếm địch cho màn Purge, rơi đồ...).</summary>
+        public event Action<AshigaruController> Died;
+
         // 6. Unity lifecycle
         private void Awake()
         {
@@ -127,6 +143,27 @@ namespace SecretMission.Gameplay.Enemies
             _turnState = new AshigaruTurnState(this);
             _chaseState = new AshigaruChaseState(this);
             _attackState = new AshigaruAttackState(this);
+            _hurtState = new AshigaruHurtState(this);
+            _deathState = new AshigaruDeathState(this);
+
+            // Prefab cũ chưa có component combat thì gắn lúc chạy — chạy lại menu Setup Combat (2.1) để lưu vào prefab.
+            _health = GetOrAddComponent<Health>();
+            GetOrAddComponent<Hurtbox>();
+            _hitbox = GetOrAddComponent<Hitbox>();
+            _hitbox.SetTargetMask(GameLayers.PlayerMask);
+            _health.Configure(_data.Combat, refill: true);
+            _animationEvents = _animator.GetComponent<AshigaruAnimationEvents>();
+        }
+
+        private void OnEnable()
+        {
+            if (_health == null)
+            {
+                return;
+            }
+            _health.Damaged += OnDamaged;
+            _animationEvents.HitboxOpened += OnHitboxOpened;
+            _animationEvents.HitboxClosed += OnHitboxClosed;
         }
 
         private void Start()
@@ -138,6 +175,14 @@ namespace SecretMission.Gameplay.Enemies
         private void Update()
         {
             float deltaTime = Time.deltaTime;
+            if (IsDead)
+            {
+                _stateMachine.Tick(deltaTime);
+                return;
+            }
+
+            // Cập nhật trần máu/poise mỗi frame để designer chỉnh EnemyDataSO trong Play Mode.
+            _health.Configure(_data.Combat);
             if (_attackCooldownTimer > 0f)
             {
                 _attackCooldownTimer -= deltaTime;
@@ -147,6 +192,18 @@ namespace SecretMission.Gameplay.Enemies
         }
 
         private void FixedUpdate() => _stateMachine.FixedTick(Time.fixedDeltaTime);
+
+        private void OnDisable()
+        {
+            if (_health == null)
+            {
+                return;
+            }
+            _health.Damaged -= OnDamaged;
+            _animationEvents.HitboxOpened -= OnHitboxOpened;
+            _animationEvents.HitboxClosed -= OnHitboxClosed;
+            _hitbox.Close();
+        }
 
         // 7. Public methods
 
@@ -180,7 +237,25 @@ namespace SecretMission.Gameplay.Enemies
             return !Physics2D.Raycast(ledgeOrigin, Vector2.down, _data.LedgeProbeDepth + LedgeProbeLift, GameLayers.GroundMask);
         }
 
+        /// <summary>Đặt thẳng vận tốc (đẩy lùi khi bị đánh). Gọi trong FixedTick.</summary>
+        public void SetVelocity(Vector2 velocity) => _rigidbody.linearVelocity = velocity;
+
         public void StartAttackCooldown() => _attackCooldownTimer = _data.AttackCooldown;
+
+        /// <summary>
+        /// Bị ngắt động tác (thanh tỉnh táo cạn). Trúng thêm đòn ngắt lúc đang Hurt thì phát lại clip từ đầu
+        /// (StateMachine bỏ qua đổi sang chính state hiện tại nên gọi lại Enter).
+        /// </summary>
+        public void ChangeToHurt(bool isHeavy, Vector2 knockback)
+        {
+            _hurtState.Prepare(isHeavy, knockback);
+            if (_stateMachine.CurrentState == _hurtState)
+            {
+                _hurtState.Enter();
+                return;
+            }
+            _stateMachine.ChangeState(_hurtState);
+        }
 
         public void ChangeToPatrol(bool startWaiting)
         {
@@ -213,6 +288,58 @@ namespace SecretMission.Gameplay.Enemies
         }
 
         // 8. Private methods
+        private T GetOrAddComponent<T>() where T : Component =>
+            TryGetComponent(out T component) ? component : gameObject.AddComponent<T>();
+
+        private void OnHitboxOpened(int attackId) => _hitbox.Open(_data.Attack, FacingDirection);
+
+        private void OnHitboxClosed() => _hitbox.Close();
+
+        private void OnDamaged(DamageInfo info, HitReaction reaction)
+        {
+            if (reaction == HitReaction.Killed)
+            {
+                Die(info);
+                return;
+            }
+
+            // Bị đánh từ ngoài tầm nhìn: biết ngay kẻ đánh ở đâu và quay sang truy đuổi.
+            if (info.Source != null)
+            {
+                Vector2 source = info.Source.transform.position;
+                LastKnownTargetPosition = source;
+                TimeSinceTargetSeen = 0f;
+            }
+
+            if (reaction.IsInterrupt())
+            {
+                IsAlerted = true;
+                ChangeToHurt(reaction == HitReaction.Knockdown, info.KnockbackVelocity);
+                return;
+            }
+
+            // Còn thanh tỉnh táo: đòn đang ra (Attack) không bị ngắt; đang tuần tra thì báo động.
+            if (!IsAlerted)
+            {
+                ChangeToChase();
+            }
+        }
+
+        private void Die(in DamageInfo info)
+        {
+            if (IsDead)
+            {
+                return;
+            }
+            IsDead = true;
+            IsAlerted = false;
+            CanSeeTarget = false;
+            _hitbox.Close();
+            _deathState.Prepare(info.KnockbackVelocity);
+            _stateMachine.ChangeState(_deathState);
+            Died?.Invoke(this);
+        }
+
         private Vector2 GetEyePosition(int facing) =>
             (Vector2)transform.position + new Vector2(_data.EyeOffset.x * facing, _data.EyeOffset.y);
 
