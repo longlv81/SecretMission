@@ -41,7 +41,7 @@ Art nguồn được vẽ lại bằng công cụ tạo ảnh từ preview đã 
 - Hướng bị khóa trong Telegraph/Thrust và đến hết Recover. Ninja có thể dash hoặc dùng Attack5 xuyên qua; Ashigaru không xoay giáo theo giữa đòn.
 - `Turn` là bước thu thế/quay thân; FSM gọi `Face(newDirection)` đúng một lần sau khi Turn hoàn thành. Sprite của cả clip được lưu trong hệ tọa độ nhìn phải, việc quay trái dùng `flipX`.
 - Vùng đầu giáo được đo từ hai frame Thrust đang hoạt động: center `(2.52083, 1.1875)`, size `(0.75, 0.208333)` theo đơn vị Unity. Khi quay trái đổi dấu X của tâm collider; `flipX` không tự đổi collider.
-- `AshigaruAnimationEvents` phát `HitboxOpened(int)` và `HitboxClosed`. `AshigaruAnimator.Play(...)` đóng cửa sổ cũ khi đổi/restart clip; `OnDisable` của event bridge cũng đóng cửa sổ.
+- `EnemyAnimationEvents` phát `HitboxOpened(int)` và `HitboxClosed`. `EnemyAnimator.Play(...)` đóng cửa sổ cũ khi đổi/restart clip; `OnDisable` của event bridge cũng đóng cửa sổ.
 - Consumer combat phải bật collider và deduplicate theo **attack instance + hit window + target**. Đòn đơn của Ashigaru chỉ trúng một lần/target/window; Ninja Attack3 có hai cửa sổ riêng, Attack5 có burst trễ. Không gộp cả combo thành một lần nhận damage.
 - Các điều kiện truy đuổi: dừng trước vực, xét mặt sàn có thể tiếp cận, không đâm xuyên địa hình vào người đang treo dưới mép. HP, damage, tốc độ phải nằm trong `EnemyDataSO` khi triển khai AI/combat.
 
@@ -52,12 +52,13 @@ Art nguồn được vẽ lại bằng công cụ tạo ảnh từ preview đã 
 - Sprite + slicing + manifest: `Assets/_Project/Art/Characters/Enemies/Ashigaru/`.
 - 10 clip và `Ashigaru_AC.controller`: `Assets/_Project/Animations/Enemies/Ashigaru/`.
 - Prefab: `Assets/_Project/Prefabs/Enemies/Enemy_Ashigaru.prefab`.
-- Runtime adapters: `Scripts/Gameplay/Enemies/AshigaruAnimation`, `AshigaruAnimator`, `AshigaruAnimationEvents` (assembly `SecretMission.Gameplay`).
+- Runtime (dùng chung mọi kẻ địch): `Scripts/Gameplay/Enemies/EnemyController`, `EnemyAnimation`, `EnemyAnimator`, `EnemyAnimationEvents` + `Enemies/States/Enemy*State` (assembly `SecretMission.Gameplay`).
+- Sheet/clip `Thrust` của Ashigaru được gắn vào state chung **`Attack`** trong `Ashigaru_AC` (`EnemyAnimation.Attack`); `AshigaruArtSetup` và `ashigaru_unity.py` tự map tên này.
 - Menu: **SecretMission → Setup → Build Ashigaru Animations (5.4)**, class `AshigaruArtSetup` (assembly `SecretMission.Editor`).
 
 Prefab có Rigidbody2D + CapsuleCollider2D 1×2 units trên root (layer Enemy), con Visual có SpriteRenderer (sorting Enemies), Animator, adapter và event bridge. Không có dependency vào PlayerController/InputReader. Animator mặc định Idle, không transition, không root motion.
 
-Trong Unity kéo prefab vào sandbox, Play, đổi `Preview Animation` trên `AshigaruAnimator` để xem từng clip. FSM tương lai gọi `Play(AshigaruAnimation.Telegraph)`, chờ `IsCurrentFinished`, rồi Thrust và Recover. API hiện tại không tự chạy chuỗi hoặc AI.
+Trong Unity kéo prefab vào sandbox, Play, đổi `Preview Animation` trên `EnemyAnimator` để xem từng clip. `EnemyAttackState` gọi `Play(EnemyAnimation.Telegraph)`, chờ `IsCurrentFinished`, rồi Attack (clip Thrust) và Recover.
 
 ## Tái tạo
 
