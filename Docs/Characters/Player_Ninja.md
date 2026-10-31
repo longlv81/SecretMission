@@ -55,7 +55,7 @@ Mỗi đòn khác nhau về **hướng chém** để đọc được và kết h
 
 - Player ↔ Enemy không va chạm thân (CLAUDE.md 3.6) nên lướt **xuyên qua** địch: nhân vật kết thúc ở **sau lưng** mục tiêu, quay lưng lại các đòn của nó.
 - **Bất tử** trong lúc lướt (frame 2–4) → dùng như một Dash tấn công để thoát vây.
-- Sát thương tới **trễ** (event `FinisherBurst` ở frame 6), lúc nhân vật đã an toàn ở phía trước; knockback hướng **ngược** để đẩy địch ra xa.
+- Sát thương tới **trễ** (prefab vệt chém nổ ở frame 6 của đòn = frame cue 2 của VFX), lúc nhân vật đã an toàn ở phía trước; knockback hướng **ngược** để đẩy địch ra xa.
 - Quãng lướt 3.5u ≈ khoảng cách Dash → nối tiếp di chuyển (vượt bẫy, áp sát nhóm địch kế tiếp).
 
 ### Timing & Animation Events
@@ -70,7 +70,8 @@ Nguồn duy nhất: `Assets/_Project/Art/Characters/Player/Player_Ninja_Animatio
 | `Player_Attack2` | 60·**33**·50·70·80·90 | `LungeStart`·`HitboxOpen(2)`(1) · `HitboxClose`·`LungeEnd`·`ComboWindowOpen`(3) · `AttackEnd`(5) |
 | `Player_Attack3` | 70·40·50·50·80·90 | `HitboxOpen(3)`(1) · `HitboxClose`(2) · `HitboxOpen(3)`(3) · `HitboxClose`·`ComboWindowOpen`(4) · `AttackEnd`(5) |
 | `Player_Attack4` | 70·60·60·**33**·90·70·80·90 | `LungeStart`(1) · `HitboxOpen(4)`(3) · `LungeEnd`(4) · `HitboxClose`(5) · `ComboWindowOpen`(6) · `AttackEnd`(7) |
-| `Player_Attack5` | 80·90·**50·50**·70·80·100·100·110 | `LungeStart`·`HitboxOpen(5)`(2) · `HitboxClose`·`LungeEnd`(4) · `FinisherBurst`(6) · `AttackEnd`(8) |
+| `Player_Attack5` | 80·90·**50·50**·70·80·100·100·110 | `LungeStart`·`HitboxOpen(5)`(2) · `HitboxClose`·`LungeEnd`·`SlashVfxSpawn`(4) · `AttackEnd`(8) |
+| `VFX_SenkoSlash` (prefab) | 70·80·**100**·100·110 (= frame 4–8 của Attack5) | cue nổ `FinisherBurst`(2) |
 
 Anticipation ngắn, frame smear 33 ms, follow-through dài → cảm giác **snappy** (CLAUDE.md 1.2).
 Đòn 1–4 kết thúc ở thế **chūdan** (kiếm giữa) để nối đòn; hết combo window ⇒ phát `Sheathe` (tra kiếm) rồi về `Idle`.
@@ -80,7 +81,8 @@ Anticipation ngắn, frame smear 33 ms, follow-through dài → cảm giác **sn
 - Bấm Attack trong lúc chém = xếp hàng đòn kế. Đòn kế bắt đầu ngay khi clip phát event `ComboWindowOpen` (cắt phần follow-through), hoặc khi clip hết.
 - Hết clip mà chưa bấm: còn `Combo Window` giây (theo từng đòn) để nối; đứng yên thì giữ thế chūdan. Quá hạn ⇒ `Sheathe` ⇒ `Idle`.
 - `LungeStart` → `LungeEnd`: lướt tới với `Lunge Speed` của đòn; đòn 5 bật i-frames trong đoạn này (`IsInvulnerable`).
-- `HitboxOpen/Close`, `FinisherBurst`, `AttackEnd` đã được `PlayerAnimationEvents` phát lại thành C# event, chờ Hitbox ở Phase 2.1.
+- `HitboxOpen/Close`, `SlashVfxSpawn`, `AttackEnd` được `PlayerAnimationEvents` phát lại thành C# event.
+- `SlashVfxSpawn` (đòn 5): `VfxSpawner` trên root Player lấy một `VFX_SenkoSlash` từ pool, đặt tại chân (vị trí Rigidbody lúc dừng lướt), **không làm con của Player** → vệt chém đứng yên tại chỗ cho tới khi tan, nhiều instance sống cùng lúc. `SlashBurstDamage` trên prefab chụp lại các mục tiêu Hitbox đã trúng trong đoạn lướt và nổ `FinisherBurst` lên chúng ở frame cue — vẫn nổ kể cả khi Player Nhảy/Dash cắt ngang.
 - Jump / Dash vẫn cắt ngang mọi đòn như trước.
 
 ## 4. Quy trình cập nhật art
@@ -95,4 +97,4 @@ Rồi trong Unity: **SecretMission ▸ Setup ▸ Build Player Animations (5.1)**
 `Player_AC.controller` (state không transition — FSM gọi `Animator.Play`). Tool cũng gắn `PlayerAnimationEvents`
 cạnh `Animator` trong `Player.prefab` nếu thiếu. GUID sheet & ID frame cố định theo tên nên build lại không mất tham chiếu.
 
-> VFX vệt chém đang **bake** vào sprite (đủ cho prototype). Phase 8 có thể tách vệt nổ của đòn 5 thành VFX pooled riêng.
+> VFX vệt chém đòn 1–4 vẫn **bake** vào sprite. Vệt chém đòn 5 đã **tách** ra `Art/VFX/VFX_SenkoSlash.png` (cùng canvas 96×64 & pivot chân với nhân vật; ghép lại trùng từng pixel bản bake cũ) → prefab `Prefabs/VFX/VFX_SenkoSlash.prefab` (`SpriteFlipbook` + `SlashBurstDamage`), do cùng menu Build Player Animations (5.1) dựng và gán vào `VfxSpawner` của Player. Preview GIF trong Docs vẫn ghép VFX lên nhân vật.

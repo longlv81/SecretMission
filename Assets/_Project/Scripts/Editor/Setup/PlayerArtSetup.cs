@@ -1,7 +1,9 @@
 using System;
 using System.Linq;
 using SecretMission.Core;
+using SecretMission.Gameplay.Combat;
 using SecretMission.Gameplay.Player;
+using SecretMission.Gameplay.Vfx;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -12,7 +14,9 @@ namespace SecretMission.Editor.Setup
     /// Công cụ Phase 5.1 (CLAUDE.md – Roadmap): từ sprite sheet <c>Art/Characters/Player/Player_Ninja_*.png</c>
     /// và manifest <c>Player_Ninja_Animations.json</c> (thời lượng từng frame, loop, Animation Event — sinh bởi
     /// <c>Tools/ArtGen/ninja_sprites.py</c>) sinh Animation Clip, <c>Player_AC.controller</c>
-    /// (không transition — FSM điều khiển) và <c>Player.prefab</c>.
+    /// (không transition — FSM điều khiển) và <c>Player.prefab</c>. Mục <c>vfx</c> của manifest (VFX tách khỏi nhân vật,
+    /// vd. vệt chém đòn 5 <c>Art/VFX/VFX_SenkoSlash.png</c>) thành prefab <c>Prefabs/VFX/VFX_&lt;Name&gt;.prefab</c>
+    /// (<see cref="SpriteFlipbook"/> + <see cref="SlashBurstDamage"/>), gán vào <see cref="VfxSpawner"/> trên root Player.
     /// Chạy qua menu: SecretMission ▸ Setup ▸ Build Player Animations (5.1).
     /// Idempotent: chạy lại sau khi artist vẽ lại sheet sẽ cập nhật clip tại chỗ (giữ GUID, không mất tham chiếu).
     /// </summary>
@@ -28,6 +32,11 @@ namespace SecretMission.Editor.Setup
         private const string ControllerPath = AnimationFolder + "/Player_AC.controller";
         private const string PrefabFolder = ProjectRoot + "/Prefabs/Player";
         internal const string PrefabPath = PrefabFolder + "/Player.prefab";
+        private const string VfxSpriteFolder = ProjectRoot + "/Art/VFX";
+        private const string VfxPrefabFolder = ProjectRoot + "/Prefabs/VFX";
+
+        /// <summary>VFX spawn bởi event SlashVfxSpawn của Attack5 → gán vào VfxSpawner của Player.</summary>
+        private const string FinisherSlashVfxName = "SenkoSlash";
 
         private const string VisualChildName = "Visual";
         private const string PlayerTag = "Player";
@@ -43,6 +52,7 @@ namespace SecretMission.Editor.Setup
         {
             Phase0ProjectSetup.EnsureFolder(AnimationFolder);
             Phase0ProjectSetup.EnsureFolder(PrefabFolder);
+            Phase0ProjectSetup.EnsureFolder(VfxPrefabFolder);
 
             ArtManifest manifest = LoadManifest();
             if (manifest == null)
@@ -56,9 +66,23 @@ namespace SecretMission.Editor.Setup
                 return;
             }
 
-            BuildPrefab(controller);
+            SpriteFlipbook finisherSlash = null;
+            foreach (ArtVfx vfx in manifest.vfx ?? Array.Empty<ArtVfx>())
+            {
+                SpriteFlipbook built = BuildVfxPrefab(vfx);
+                if (vfx.name == FinisherSlashVfxName)
+                {
+                    finisherSlash = built;
+                }
+            }
+            if (finisherSlash == null)
+            {
+                Debug.LogError($"[SecretMission] Thiếu VFX {FinisherSlashVfxName} — đòn 5 sẽ không có vệt chém / sát thương nổ.");
+            }
+
+            BuildPrefab(controller, finisherSlash);
             AssetDatabase.SaveAssets();
-            Debug.Log("[SecretMission] ✔ Phase 5.1: Animation Clip + Player_AC + Player.prefab sẵn sàng.");
+            Debug.Log("[SecretMission] ✔ Phase 5.1: Animation Clip + Player_AC + VFX + Player.prefab sẵn sàng.");
         }
 
         [MenuItem(MenuPath, validate = true)]
@@ -207,9 +231,86 @@ namespace SecretMission.Editor.Setup
             return separator >= 0 && int.TryParse(spriteName.AsSpan(separator + 1), out int index) ? index : 0;
         }
 
+        // ───────────────────────────── VFX ─────────────────────────────
+
+        /// <summary>
+        /// Dựng / cập nhật <c>VFX_&lt;Name&gt;.prefab</c>: SpriteRenderer (sorting layer VFX) + SpriteFlipbook (frame + thời lượng
+        /// theo manifest) + SlashBurstDamage (nổ sát thương ở frame cue). Prefab đã có thì chỉ cập nhật dữ liệu, giữ GUID.
+        /// </summary>
+        private static SpriteFlipbook BuildVfxPrefab(ArtVfx vfx)
+        {
+            string sheetName = $"VFX_{vfx.name}";
+            Sprite[] frames = LoadFrames($"{VfxSpriteFolder}/{sheetName}.png");
+            if (frames.Length == 0 || vfx.durationsMs == null || vfx.durationsMs.Length != frames.Length)
+            {
+                Debug.LogError($"[SecretMission] Sheet {VfxSpriteFolder}/{sheetName}.png thiếu hoặc lệch số frame với manifest.");
+                return null;
+            }
+
+            string prefabPath = $"{VfxPrefabFolder}/{sheetName}.prefab";
+            bool exists = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null;
+            GameObject root = exists ? PrefabUtility.LoadPrefabContents(prefabPath) : new GameObject(sheetName);
+            try
+            {
+                var spriteRenderer = EnsureComponent<SpriteRenderer>(root);
+                spriteRenderer.sortingLayerName = GameLayers.Sorting.Vfx;
+                spriteRenderer.sprite = frames[0];
+
+                var flipbook = EnsureComponent<SpriteFlipbook>(root);
+                float[] durations = vfx.durationsMs.Select(ms => ms / 1000f).ToArray();
+                var serialized = new SerializedObject(flipbook);
+                SetObjectArray(serialized.FindProperty("_frames"), frames);
+                SerializedProperty durationsProperty = serialized.FindProperty("_frameDurations");
+                durationsProperty.arraySize = durations.Length;
+                for (int i = 0; i < durations.Length; i++)
+                {
+                    durationsProperty.GetArrayElementAtIndex(i).floatValue = durations[i];
+                }
+                serialized.FindProperty("_cueFrame").intValue = vfx.cueFrame;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+
+                EnsureComponent<SlashBurstDamage>(root);
+                PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            }
+            finally
+            {
+                if (exists)
+                {
+                    PrefabUtility.UnloadPrefabContents(root);
+                }
+                else
+                {
+                    UnityEngine.Object.DestroyImmediate(root);
+                }
+            }
+
+            Debug.Log($"[SecretMission] ✔ {prefabPath}: {frames.Length} frame, cue ở frame {vfx.cueFrame}, spawn ở {vfx.host}[{vfx.hostFrame}]");
+            return AssetDatabase.LoadAssetAtPath<SpriteFlipbook>(prefabPath);
+        }
+
+        private static void SetObjectArray(SerializedProperty property, UnityEngine.Object[] values)
+        {
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+            {
+                property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            }
+        }
+
+        private static T EnsureComponent<T>(GameObject target) where T : Component =>
+            target.TryGetComponent(out T component) ? component : target.AddComponent<T>();
+
+        /// <summary>Gắn VfxSpawner (vệt chém đòn 5) lên root Player và gán prefab.</summary>
+        private static void WireFinisherSlash(GameObject playerRoot, SpriteFlipbook finisherSlash)
+        {
+            var spawner = new SerializedObject(EnsureComponent<VfxSpawner>(playerRoot));
+            spawner.FindProperty("_prefab").objectReferenceValue = finisherSlash;
+            spawner.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         // ───────────────────────────── Prefab ─────────────────────────────
 
-        private static void BuildPrefab(AnimatorController controller)
+        private static void BuildPrefab(AnimatorController controller, SpriteFlipbook finisherSlash)
         {
             if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null)
             {
@@ -225,9 +326,10 @@ namespace SecretMission.Editor.Setup
                         existingAnimator.gameObject.AddComponent<PlayerAnimationEvents>();
                     }
                 }
+                WireFinisherSlash(contents, finisherSlash);
                 PrefabUtility.SaveAsPrefabAsset(contents, PrefabPath);
                 PrefabUtility.UnloadPrefabContents(contents);
-                Debug.Log($"[SecretMission] Prefab đã tồn tại, chỉ cập nhật Animator Controller: {PrefabPath}");
+                Debug.Log($"[SecretMission] Prefab đã tồn tại, chỉ cập nhật Animator Controller + VFX vệt chém: {PrefabPath}");
                 return;
             }
 
@@ -256,6 +358,7 @@ namespace SecretMission.Editor.Setup
             animator.runtimeAnimatorController = controller;
             visual.AddComponent<PlayerAnimator>();
             visual.AddComponent<PlayerAnimationEvents>();
+            WireFinisherSlash(root, finisherSlash);
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             UnityEngine.Object.DestroyImmediate(root);
@@ -269,6 +372,17 @@ namespace SecretMission.Editor.Setup
         private sealed class ArtManifest
         {
             public ArtAnimation[] animations;
+            public ArtVfx[] vfx;
+        }
+
+        [Serializable]
+        private sealed class ArtVfx
+        {
+            public string name;
+            public string host;
+            public int hostFrame;
+            public int cueFrame;
+            public int[] durationsMs;
         }
 
         [Serializable]

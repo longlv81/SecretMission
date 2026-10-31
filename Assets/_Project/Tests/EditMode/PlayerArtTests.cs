@@ -1,7 +1,9 @@
 using System;
 using System.Linq;
 using NUnit.Framework;
+using SecretMission.Gameplay.Combat;
 using SecretMission.Gameplay.Player;
+using SecretMission.Gameplay.Vfx;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -17,6 +19,9 @@ namespace SecretMission.Tests.EditMode
         private const string SpriteFolder = "Assets/_Project/Art/Characters/Player";
         private const string ManifestPath = SpriteFolder + "/Player_Ninja_Animations.json";
         private const string ControllerPath = "Assets/_Project/Animations/Player/Player_AC.controller";
+        private const string PlayerPrefabPath = "Assets/_Project/Prefabs/Player/Player.prefab";
+        private const string SlashSheetPath = "Assets/_Project/Art/VFX/VFX_SenkoSlash.png";
+        private const string SlashPrefabPath = "Assets/_Project/Prefabs/VFX/VFX_SenkoSlash.prefab";
 
         private static PlayerAnimation[] AllAnimations => (PlayerAnimation[])Enum.GetValues(typeof(PlayerAnimation));
 
@@ -63,11 +68,51 @@ namespace SecretMission.Tests.EditMode
             Assert.AreEqual(PlayerAnimator.GetStateName(PlayerAnimation.Idle), stateMachine.defaultState.name);
         }
 
+        [Test]
+        public void SenkoSlash_SheetMatchesManifestAndHostTiming()
+        {
+            ManifestDto manifest = JsonUtility.FromJson<ManifestDto>(
+                AssetDatabase.LoadAssetAtPath<TextAsset>(ManifestPath).text);
+            VfxDto vfx = manifest.vfx?.FirstOrDefault(v => v.name == "SenkoSlash");
+            Assert.IsNotNull(vfx, "Manifest thiếu vfx SenkoSlash — chạy python3 Tools/ArtGen/ninja_sprites.py");
+
+            int frameCount = AssetDatabase.LoadAllAssetsAtPath(SlashSheetPath).OfType<Sprite>().Count();
+            Assert.AreEqual(vfx.durationsMs.Length, frameCount, $"Số frame của {SlashSheetPath} lệch với manifest");
+
+            // Vệt chém chạy cùng nhịp với các frame tương ứng của nhân vật.
+            ManifestAnimationDto host = manifest.animations.First(a => a.name == vfx.host);
+            CollectionAssert.AreEqual(host.durationsMs.Skip(vfx.hostFrame).Take(vfx.durationsMs.Length), vfx.durationsMs);
+        }
+
+        [Test]
+        public void SenkoSlash_PrefabIsWiredToPlayer()
+        {
+            var slash = AssetDatabase.LoadAssetAtPath<GameObject>(SlashPrefabPath);
+            Assert.IsNotNull(slash, $"Chưa có {SlashPrefabPath} — chạy Build Player Animations (5.1)");
+            Assert.IsTrue(slash.TryGetComponent(out SpriteFlipbook _));
+            Assert.IsTrue(slash.TryGetComponent(out SlashBurstDamage _));
+
+            var player = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
+            Assert.IsNotNull(player);
+            Assert.IsTrue(player.TryGetComponent(out VfxSpawner spawner), "Player thiếu VfxSpawner");
+            Assert.IsTrue(spawner.HasPrefab, "VfxSpawner của Player chưa gán prefab vệt chém");
+        }
+
 #pragma warning disable 0649
         [Serializable]
         private sealed class ManifestDto
         {
             public ManifestAnimationDto[] animations;
+            public VfxDto[] vfx;
+        }
+
+        [Serializable]
+        private sealed class VfxDto
+        {
+            public string name;
+            public string host;
+            public int hostFrame;
+            public int[] durationsMs;
         }
 
         [Serializable]
