@@ -5,7 +5,7 @@ namespace SecretMission.Data
     /// <summary>
     /// Chỉ số di chuyển, tuần tra, tầm nhìn và truy đuổi của một loại kẻ địch (CLAUDE.md mục 3.1 — không hard-code).
     /// Asset: <c>Data/Enemies/EnemyData_&lt;Tên&gt;.asset</c>. Designer chỉnh trực tiếp, kể cả trong Play Mode.
-    /// Máu / sát thương sẽ thêm ở Phase 2.1 + 3.1 khi có hệ thống combat.
+    /// Mục Combat (máu, thanh tỉnh táo, đòn đánh) dùng chung giá trị gốc <see cref="CombatDefaults"/> cho mọi loại kẻ địch.
     /// </summary>
     [CreateAssetMenu(menuName = "SecretMission/Data/Enemy Data", fileName = "EnemyData_New")]
     public sealed class EnemyDataSO : ScriptableObject
@@ -56,6 +56,17 @@ namespace SecretMission.Data
         [Tooltip("Nghỉ giữa hai lần đâm (s), tính từ lúc Recover kết thúc.")]
         [SerializeField, Min(0f)] private float _attackCooldown = 0.8f;
 
+        [Header("Combat")]
+        [Tooltip("Máu, thanh tỉnh táo (poise) — còn thanh thì trúng đòn vẫn mất máu nhưng không bị ngắt đòn đang ra.")]
+        [SerializeField] private CombatStats _combat = new CombatStats();
+
+        [Tooltip("Đòn đánh chính (Ashigaru: đâm giáo) — áp trong đoạn HitboxOpen → HitboxClose của clip.")]
+        [SerializeField] private AttackData _attack =
+            new AttackData(20, 25f, false, 6f, 2f, new Vector2(1.9f, 1f), new Vector2(2.2f, 0.5f));
+
+        [Tooltip("Xác nằm lại bấy nhiêu giây sau khi clip Death chạy xong rồi biến mất. Âm = nằm lại mãi.")]
+        [SerializeField] private float _corpseLingerTime = 3f;
+
         [Header("Environment Probes")]
         [Tooltip("Điểm dò mép vực nằm trước mép collider bấy nhiêu (unit).")]
         [SerializeField, Min(0f)] private float _ledgeProbeAhead = 0.3f;
@@ -80,6 +91,9 @@ namespace SecretMission.Data
         public float AttackRange => _attackRange;
         public float AttackMaxHeightDifference => _attackMaxHeightDifference;
         public float AttackCooldown => _attackCooldown;
+        public CombatStats Combat => _combat;
+        public AttackData Attack => _attack;
+        public float CorpseLingerTime => _corpseLingerTime;
         public float LedgeProbeAhead => _ledgeProbeAhead;
         public float LedgeProbeDepth => _ledgeProbeDepth;
         public float WallProbeDistance => _wallProbeDistance;

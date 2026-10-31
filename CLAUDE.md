@@ -363,7 +363,8 @@ public sealed class KillAllEnemiesCondition : IWinCondition { /* ... */ }
 - `Hitbox` (Collider2D, `isTrigger`) — bật/tắt theo **Animation Event** trong frame chém.
 - `Hurtbox` — nhận va chạm, chuyển tới `IDamageable`.
 - `DamageInfo` struct: `Amount`, `KnockbackDirection`, `KnockbackForce`, `Source`.
-- Mỗi lần vung kiếm chỉ gây sát thương **1 lần / mục tiêu** (dùng `HashSet` reset khi bắt đầu đòn).
+- Mỗi lần vung kiếm chỉ gây sát thương **1 lần / mục tiêu** (danh sách mục tiêu reset khi bắt đầu đòn).
+- Bản thật (2.1): `Hitbox` không dùng collider trigger con mà quét `Physics2D.OverlapBox` mỗi FixedUpdate trong lúc mở — mỗi đòn có vùng chém riêng (`AttackData.HitboxOffset/Size`, lật theo hướng nhìn). `DamageInfo` có thêm `PoiseDamage`, `IsHeavy`.
 - **Physics Layers:** `Player`, `Enemy`, `PlayerHitbox`, `EnemyHitbox`, `Ground`, `OneWayPlatform`, `Trap`, `Interactable`. Cấu hình Layer Collision Matrix để `PlayerHitbox` chỉ chạm `Enemy`, v.v.
 - **Layer Collision Matrix 2D (chốt ở Phase 0.5)** — chỉ các cặp sau va chạm, mọi cặp khác có layer dự án đều tắt:
 
@@ -700,13 +701,17 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 
 | # | Nhiệm vụ | Branch gợi ý | Trạng thái |
 |---|---|---|---|
-| 2.1 | `Health`, `IDamageable`, `Hitbox`/`Hurtbox`, `DamageInfo` | `feature/combat-core` | ⬜ |
+| 2.1 | `Health`, `IDamageable`, `Hitbox`/`Hurtbox`, `DamageInfo` | `feature/combat-core` | ✅ |
 | 2.2 | Katana Combo 5 đòn + input buffer + combo window (animation + Animation Event + lướt/i-frames đòn 5 đã có; còn Hitbox ở 2.1) | `feature/katana-combo-system` | 🟨 |
 | 2.3 | Hit-Stop, Knockback, Camera Shake, flash trắng khi trúng đòn | `feature/combat-feel` | ⬜ |
 | 2.4 | Stamina (tiêu hao khi Dash) | `feature/player-stamina` | ⬜ |
-| 2.5 | Player Hurt / Death / Respawn tại Checkpoint | `feature/player-death-respawn` | ⬜ |
+| 2.5 | Player Hurt / Death / Respawn tại Checkpoint | `feature/player-death-respawn` | 🟨 |
 
 > ⚔️ **Combo (2.2):** `Scripts/Gameplay/Player/ComboTracker.cs` (thuần C#, test ở `Tests/EditMode/ComboTrackerTests.cs`) + `PlayerController`. Chuỗi **5 đòn** `Attack1 → Attack5`; số liệu từng đòn ở `PlayerStats_Ninja.asset` ▸ *Combo Steps* (`KatanaAttackStep`: `ComboWindow`, `LungeSpeed`, `IsInvulnerableDuringLunge`; bớt phần tử = combo ngắn hơn). Bấm Attack khi đang chém → nối đòn kế ngay khi clip phát event `ComboWindowOpen` (hoặc khi clip xong); hết clip còn `ComboWindow` (s) của đòn đó để nối (đứng yên thì giữ thế chūdan), quá hạn ⇒ `Sheathe` ⇒ `Idle`; xong Attack5 thì bỏ input bấm dồn. Event `LungeStart → LungeEnd` lướt tới với `LungeSpeed` rồi **dừng hẳn** vận tốc ngang khi hết đoạn lướt (không trượt tiếp); đòn 5 có i-frames trong đoạn đó (`IsInvulnerable`). Trên mặt đất mỗi đòn còn bước tới `AttackStepSpeed` và khóa input ngang. Nhảy / Dash cắt ngang combo. Chưa có Hitbox/sát thương (chờ 2.1).
+
+> ⚔️ **Combat (2.1):** `Scripts/Gameplay/Combat/` — `Health` (bọc `CombatVitals`: máu + **thanh tỉnh táo / poise** + i-frames sau khi bị đánh), `Hurtbox` (trên collider thân), `Hitbox` (quét `OverlapBox` theo `AttackData` của đòn trong lúc HitboxOpen → HitboxClose, mỗi mục tiêu trúng 1 lần / lần mở). Chỉ số: `CombatStats` trong `PlayerStatsSO.Combat` / `EnemyDataSO.Combat`, đòn trong `KatanaAttackStep.Hit`, `PlayerStatsSO.FinisherBurst`, `EnemyDataSO.Attack`; giá trị gốc ở `Data/CombatDefaults.cs` (Ninja **100 HP, poise 0**; địch thường 60 HP, poise 30).
+>
+> **Luật poise:** đòn trúng luôn trừ máu. Còn poise → đối tượng làm tiếp động tác (`HitReaction.Absorbed`). Poise cạn → ngắt động tác: `Staggered` (Hurt/HurtLight) hoặc `Knockdown` nếu đòn `IsHeavy` (HurtHeavy), có đẩy lùi, poise hồi đầy. Poise 0 = đòn nào cũng ngắt (Ninja — bù bằng `HurtInvulnerabilityTime`). Controller tự gắn `Health`/`Hurtbox`/`Hitbox` nếu prefab thiếu; menu **SecretMission ▸ Setup ▸ Setup Combat (2.1)** lưu chúng vào prefab. Respawn tại checkpoint (phần còn lại của 2.5) chưa làm.
 
 **✔ DoD:** Có thể chém hình nộm (training dummy — bù nhìn rơm Edo) với cảm giác lực rõ ràng.
 
