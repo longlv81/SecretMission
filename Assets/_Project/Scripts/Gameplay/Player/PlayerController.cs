@@ -134,6 +134,9 @@ namespace SecretMission.Gameplay.Player
         /// <summary>Vừa nhảy ở FixedUpdate — Update sẽ phát lại clip từ đầu (Double Jump liên tiếp).</summary>
         private bool _hasPendingJumpAnimation;
 
+        /// <summary>Đã cảnh báo thiếu prefab vệt chém đòn 5 (chỉ cảnh báo một lần).</summary>
+        private bool _hasWarnedMissingSlashVfx;
+
         // 4. Properties
         public bool IsGrounded { get; private set; }
 
@@ -393,8 +396,18 @@ namespace SecretMission.Gameplay.Player
         /// </summary>
         private void OnSlashVfxSpawned()
         {
-            if (!IsAttacking || _finisherSlashSpawner == null)
+            if (!IsAttacking)
             {
+                return;
+            }
+            if (_finisherSlashSpawner == null || !_finisherSlashSpawner.HasPrefab)
+            {
+                if (!_hasWarnedMissingSlashVfx)
+                {
+                    _hasWarnedMissingSlashVfx = true;
+                    GameLog.Warning("[PlayerController] Player chưa có VfxSpawner gán VFX_SenkoSlash — đòn 5 sẽ không có vệt " +
+                        "chém / sát thương nổ. Chạy SecretMission ▸ Setup ▸ Build Player Animations (5.1).", this);
+                }
                 return;
             }
             // Rigidbody (không phải transform nội suy): event tới cùng lúc LungeEnd, transform còn trễ tới 1 bước vật lý
