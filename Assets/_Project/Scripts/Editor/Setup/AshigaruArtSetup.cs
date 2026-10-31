@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using SecretMission.Core;
+using SecretMission.Data;
 using SecretMission.Gameplay.Enemies;
 using UnityEditor;
 using UnityEditor.Animations;
@@ -28,6 +29,7 @@ namespace SecretMission.Editor.Setup
         private const string ControllerPath = AnimationFolder + "/Ashigaru_AC.controller";
         private const string PrefabFolder = ProjectRoot + "/Prefabs/Enemies";
         internal const string PrefabPath = PrefabFolder + "/Enemy_Ashigaru.prefab";
+        private const string EnemyDataPath = ProjectRoot + "/Data/Enemies/EnemyData_Ashigaru.asset";
 
         private const string VisualChildName = "Visual";
         private const string AshigaruTag = "Untagged";
@@ -232,6 +234,7 @@ namespace SecretMission.Editor.Setup
                         existingAnimator.gameObject.AddComponent<AshigaruAnimationEvents>();
                     }
                 }
+                EnsureController(contents);
                 PrefabUtility.SaveAsPrefabAsset(contents, PrefabPath);
                 PrefabUtility.UnloadPrefabContents(contents);
                 Debug.Log($"[SecretMission] Prefab đã tồn tại, chỉ cập nhật Animator Controller: {PrefabPath}");
@@ -263,10 +266,28 @@ namespace SecretMission.Editor.Setup
             animator.runtimeAnimatorController = controller;
             visual.AddComponent<AshigaruAnimator>();
             visual.AddComponent<AshigaruAnimationEvents>();
+            EnsureController(root);
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             UnityEngine.Object.DestroyImmediate(root);
             Debug.Log($"[SecretMission] ✔ Tạo prefab: {PrefabPath}");
+        }
+
+        /// <summary>Gắn AI (<see cref="AshigaruController"/>) lên root nếu thiếu và gán EnemyData_Ashigaru nếu chưa có.</summary>
+        private static void EnsureController(GameObject root)
+        {
+            if (!root.TryGetComponent(out AshigaruController controller))
+            {
+                controller = root.AddComponent<AshigaruController>();
+            }
+
+            var serialized = new SerializedObject(controller);
+            SerializedProperty data = serialized.FindProperty("_data");
+            if (data.objectReferenceValue == null)
+            {
+                data.objectReferenceValue = AssetDatabase.LoadAssetAtPath<EnemyDataSO>(EnemyDataPath);
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
         }
 
         // ───────────────────────────── Manifest ─────────────────────────────
