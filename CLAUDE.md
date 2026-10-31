@@ -714,13 +714,15 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 
 | # | Nhiệm vụ | Branch gợi ý | Trạng thái |
 |---|---|---|---|
-| 3.1 | Enemy base + FSM + `EnemyDataSO` | `feature/enemy-base` | ⬜ |
-| 3.2 | **Ashigaru** (lính giáo — tuần tra, đâm thẳng) | `feature/enemy-ashigaru-ai` | ⬜ |
+| 3.1 | Enemy base + FSM + `EnemyDataSO` | `feature/enemy-base` | 🟨 |
+| 3.2 | **Ashigaru** (lính giáo — tuần tra, đâm thẳng) | `feature/enemy-ashigaru-ai` | 🟨 |
 | 3.3 | **Samurai** (đỡ đòn, chém mạnh có báo hiệu) | `feature/enemy-samurai-ai` | ⬜ |
 | 3.4 | **Ninja đối thủ** (ném shuriken tầm xa) + Object Pool | `feature/enemy-ninja-ranged` | ⬜ |
 | 3.5 | Spawner + Factory | `feature/enemy-spawner` | ⬜ |
 
 **✔ DoD:** 3 loại địch có hành vi khác biệt, đọc được ý đồ (telegraph rõ ràng).
+
+> 👁 **Ashigaru AI (3.1–3.2, bản đầu):** `Scripts/Gameplay/Enemies/AshigaruController.cs` (root prefab `Enemy_Ashigaru`) + state trong `Enemies/States/`: **Patrol** (Walk qua lại ±`PatrolDistance` quanh điểm đặt, nghỉ Idle ở hai đầu) → **Turn** (lật hướng sau khi clip Turn xong) → **Chase** (thấy Ninja) → **Attack** (Telegraph → Thrust → Recover, **chưa gây sát thương**). Tầm nhìn = nón từ mắt (`VisionCone`, `EyeOffset` tự lật theo hướng) + Linecast chỉ bị layer `Ground` che; khi đã báo động thì cảnh giác 360° trong tầm nhìn. Dừng ở tường / mép vực, bỏ cuộc khi mất dấu `LoseSightTime` giây hoặc bị dụ xa quá `MaxChaseDistance`. Chỉ số trong `Data/Enemies/EnemyData_Ashigaru.asset` (`EnemyDataSO`). Nón nhìn vẽ bằng Gizmo (vàng = tuần tra, đỏ = truy đuổi). Chưa dùng: HurtLight/HurtHeavy/Death (chờ combat 2.1).
 
 ### Phase 4 — Level Systems & Win Conditions *(~2 tuần)*
 

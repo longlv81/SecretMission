@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4410161185301678265}
   - component: {fileID: 4039631145329295771}
   - component: {fileID: 3282456090000322532}
+  - component: {fileID: 7203519846612093517}
   m_Layer: 7
   m_Name: Enemy_Ashigaru
   m_TagString: Untagged
@@ -98,6 +99,20 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: 1}
   m_Size: {x: 1, y: 2}
   m_Direction: 0
+--- !u!114 &7203519846612093517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6607061624935703382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcb4739817e547ec87efb16399e94cae, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Enemies.AshigaruController
+  _data: {fileID: 11400000, guid: f538eed606904439ba87868e7e914ce4, type: 2}
+  _animator: {fileID: 4502167292505204387}
 --- !u!1 &8519405101941141320
 GameObject:
   m_ObjectHideFlags: 0
