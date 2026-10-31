@@ -287,8 +287,8 @@
           "fn": "LungeEnd"
         },
         {
-          "frame": 6,
-          "fn": "FinisherBurst"
+          "frame": 4,
+          "fn": "SlashVfxSpawn"
         },
         {
           "frame": 8,
@@ -361,6 +361,22 @@
         140
       ],
       "events": []
+    }
+  ],
+  "vfx": [
+    {
+      "name": "SenkoSlash",
+      "sheet": "VFX_SenkoSlash.png",
+      "host": "Attack5",
+      "hostFrame": 4,
+      "cueFrame": 2,
+      "durationsMs": [
+        70,
+        80,
+        100,
+        100,
+        110
+      ]
     }
   ]
 }

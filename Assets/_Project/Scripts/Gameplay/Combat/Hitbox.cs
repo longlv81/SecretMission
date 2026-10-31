@@ -82,19 +82,40 @@ namespace SecretMission.Gameplay.Combat
         public void Close() => IsOpen = false;
 
         /// <summary>Đánh thêm một lần bằng <paramref name="attack"/> lên mọi mục tiêu đã trúng ở lần mở gần nhất.</summary>
-        public void RehitAll(AttackData attack, int facing)
+        public void RehitAll(AttackData attack, int facing) => Rehit(_hitTargets, attack, facing);
+
+        /// <summary>
+        /// Chép các mục tiêu đã trúng ở lần mở gần nhất vào <paramref name="destination"/> (không xóa trước) —
+        /// để VFX nổ trễ (<see cref="SlashBurstDamage"/>) giữ danh sách riêng, không bị lần mở kế tiếp xóa mất.
+        /// </summary>
+        public void CopyHitTargets(List<Hurtbox> destination)
         {
-            if (attack == null)
+            for (int i = 0; i < _hitTargets.Count; i++)
+            {
+                if (_hitTargets[i] != null)
+                {
+                    destination.Add(_hitTargets[i]);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Đánh thêm một lần bằng <paramref name="attack"/> lên <paramref name="targets"/> (bỏ mục tiêu đã bị hủy khỏi
+        /// danh sách). Trúng vẫn phát <see cref="Hit"/> như đòn thường.
+        /// </summary>
+        public void Rehit(List<Hurtbox> targets, AttackData attack, int facing)
+        {
+            if (attack == null || targets == null)
             {
                 return;
             }
             var info = DamageInfo.FromAttack(attack, facing >= 0 ? 1 : -1, gameObject);
-            for (int i = _hitTargets.Count - 1; i >= 0; i--)
+            for (int i = targets.Count - 1; i >= 0; i--)
             {
-                Hurtbox target = _hitTargets[i];
+                Hurtbox target = targets[i];
                 if (target == null)
                 {
-                    _hitTargets.RemoveAt(i);
+                    targets.RemoveAt(i);
                     continue;
                 }
                 Deliver(target, info);

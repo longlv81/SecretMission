@@ -3,6 +3,7 @@ using SecretMission.Core;
 using SecretMission.Core.Events;
 using SecretMission.Data;
 using SecretMission.Gameplay.Combat;
+using SecretMission.Gameplay.Vfx;
 using UnityEngine;
 
 namespace SecretMission.Gameplay.Player
@@ -61,6 +62,10 @@ namespace SecretMission.Gameplay.Player
 
         [Tooltip("Nhận Animation Event của clip chém. Để trống sẽ tự tìm trong con (Visual).")]
         [SerializeField] private PlayerAnimationEvents _animationEvents;
+
+        [Tooltip("Spawn vệt chém đòn 5 (VFX_SenkoSlash) — đứng yên trong world, không đi theo Player. " +
+                 "Để trống sẽ tự tìm trên root.")]
+        [SerializeField] private VfxSpawner _finisherSlashSpawner;
 
         [Header("Event Channels (optional)")]
         [Tooltip("Raise khi Ninja tử trận — LevelManager / màn Game Over lắng nghe (Phase 2.5).")]
@@ -205,6 +210,10 @@ namespace SecretMission.Gameplay.Player
             {
                 _animationEvents = GetComponentInChildren<PlayerAnimationEvents>();
             }
+            if (_finisherSlashSpawner == null)
+            {
+                _finisherSlashSpawner = GetComponent<VfxSpawner>();
+            }
 
             // Prefab cũ chưa có component combat thì gắn lúc chạy — chạy lại menu Setup Combat (2.1) để lưu vào prefab.
             _health = GetOrAddComponent<Health>();
@@ -228,7 +237,7 @@ namespace SecretMission.Gameplay.Player
                 _animationEvents.LungeEnded += OnLungeEnded;
                 _animationEvents.HitboxOpened += OnHitboxOpened;
                 _animationEvents.HitboxClosed += OnHitboxClosed;
-                _animationEvents.FinisherTriggered += OnFinisherTriggered;
+                _animationEvents.SlashVfxSpawned += OnSlashVfxSpawned;
             }
             _health.Damaged += OnDamaged;
         }
@@ -309,7 +318,7 @@ namespace SecretMission.Gameplay.Player
                 _animationEvents.LungeEnded -= OnLungeEnded;
                 _animationEvents.HitboxOpened -= OnHitboxOpened;
                 _animationEvents.HitboxClosed -= OnHitboxClosed;
-                _animationEvents.FinisherTriggered -= OnFinisherTriggered;
+                _animationEvents.SlashVfxSpawned -= OnSlashVfxSpawned;
             }
             _health.Damaged -= OnDamaged;
             _hurtTimer = 0f;
@@ -378,12 +387,22 @@ namespace SecretMission.Gameplay.Player
 
         private void OnHitboxClosed() => _hitbox.Close();
 
-        /// <summary>Đòn 5: vệt chém phía sau nổ — đánh thêm 1 lần lên mọi mục tiêu đã trúng trong đoạn lướt.</summary>
-        private void OnFinisherTriggered()
+        /// <summary>
+        /// Đòn 5: các vệt chém hiện ra phía sau — spawn prefab tại chân (vị trí dừng lướt), tách khỏi Player nên đứng yên
+        /// tại chỗ tới khi tan. Prefab tự nổ FinisherBurst lên mọi mục tiêu đã trúng trong đoạn lướt (SlashBurstDamage).
+        /// </summary>
+        private void OnSlashVfxSpawned()
         {
-            if (IsAttacking)
+            if (!IsAttacking || _finisherSlashSpawner == null)
             {
-                _hitbox.RehitAll(_stats.FinisherBurst, _facingDirection);
+                return;
+            }
+            // Rigidbody (không phải transform nội suy): event tới cùng lúc LungeEnd, transform còn trễ tới 1 bước vật lý
+            // so với điểm dừng — vệt chém phải neo ở chỗ nhân vật thực sự đứng lại.
+            SpriteFlipbook slash = _finisherSlashSpawner.Spawn(_rigidbody.position, _facingDirection);
+            if (slash != null && slash.TryGetComponent(out SlashBurstDamage burst))
+            {
+                burst.Arm(_hitbox, _stats.FinisherBurst, _facingDirection);
             }
         }
 

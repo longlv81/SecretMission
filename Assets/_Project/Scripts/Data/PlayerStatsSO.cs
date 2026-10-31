@@ -101,7 +101,7 @@ namespace SecretMission.Data
                 new AttackData(8, 5f, false, 0f, 0f, new Vector2(0.5f, 0.9f), new Vector2(2f, 1.4f))),
         };
 
-        [Tooltip("Đòn 5: event FinisherBurst nổ các vệt chém — đánh thêm 1 lần lên mọi mục tiêu đã trúng trong đoạn lướt " +
+        [Tooltip("Đòn 5: prefab VFX_SenkoSlash nổ các vệt chém (frame cue) — đánh thêm 1 lần lên mọi mục tiêu đã trúng trong đoạn lướt " +
                  "(vùng chém của mục này không dùng).")]
         [SerializeField] private AttackData _finisherBurst =
             new AttackData(25, 30f, true, 7f, 4f, Vector2.zero, Vector2.zero);
