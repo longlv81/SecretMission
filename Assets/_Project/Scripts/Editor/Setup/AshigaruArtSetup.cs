@@ -15,6 +15,8 @@ namespace SecretMission.Editor.Setup
     /// <c>Tools/ArtGen/ashigaru_sprites.py</c>) sinh Animation Clip, <c>Ashigaru_AC.controller</c>
     /// (không transition — FSM điều khiển) và <c>Ashigaru.prefab</c>.
     /// Chạy qua menu: SecretMission ▸ Setup ▸ Build Ashigaru Animations (5.4).
+    /// Prefab dùng các script địch chung (<see cref="EnemyController"/>, <see cref="EnemyAnimator"/>) — mẫu cho tool art
+    /// của các loại địch sau (Samurai, Ronin...).
     /// Idempotent: chạy lại sau khi artist vẽ lại sheet sẽ cập nhật clip tại chỗ (giữ GUID, không mất tham chiếu).
     /// </summary>
     public static class AshigaruArtSetup
@@ -30,6 +32,8 @@ namespace SecretMission.Editor.Setup
         private const string PrefabFolder = ProjectRoot + "/Prefabs/Enemies";
         internal const string PrefabPath = PrefabFolder + "/Enemy_Ashigaru.prefab";
         private const string EnemyDataPath = ProjectRoot + "/Data/Enemies/EnemyData_Ashigaru.asset";
+
+        private const string AttackArtName = "Thrust";
 
         private const string VisualChildName = "Visual";
         private const string AshigaruTag = "Untagged";
@@ -66,6 +70,13 @@ namespace SecretMission.Editor.Setup
         [MenuItem(MenuPath, validate = true)]
         private static bool ValidateRunAll() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
+        /// <summary>
+        /// Tên animation trong art Ashigaru (sheet, manifest, clip) ứng với state chung <see cref="EnemyAnimation"/>.
+        /// Đòn chính của Ashigaru là đâm giáo nên art gọi là <c>Thrust</c>; state trong Animator Controller vẫn là <c>Attack</c>.
+        /// </summary>
+        internal static string GetArtName(EnemyAnimation animation) =>
+            animation == EnemyAnimation.Attack ? AttackArtName : animation.ToString();
+
         // ───────────────────────────── Animation ─────────────────────────────
 
         private static ArtManifest LoadManifest()
@@ -88,14 +99,14 @@ namespace SecretMission.Editor.Setup
             }
             AnimatorStateMachine stateMachine = controller.layers[0].stateMachine;
 
-            var animations = (AshigaruAnimation[])Enum.GetValues(typeof(AshigaruAnimation));
+            var animations = (EnemyAnimation[])Enum.GetValues(typeof(EnemyAnimation));
             for (int i = 0; i < animations.Length; i++)
             {
-                AshigaruAnimation animation = animations[i];
-                ArtAnimation spec = manifest.animations?.FirstOrDefault(a => a.name == animation.ToString());
+                EnemyAnimation animation = animations[i];
+                ArtAnimation spec = manifest.animations?.FirstOrDefault(a => a.name == GetArtName(animation));
                 if (spec == null)
                 {
-                    Debug.LogError($"[SecretMission] {ManifestPath} không có animation {animation} — dừng lại.");
+                    Debug.LogError($"[SecretMission] {ManifestPath} không có animation {GetArtName(animation)} — dừng lại.");
                     return null;
                 }
 
@@ -106,7 +117,7 @@ namespace SecretMission.Editor.Setup
                     return null;
                 }
 
-                string stateName = AshigaruAnimator.GetStateName(animation);
+                string stateName = EnemyAnimator.GetStateName(animation);
                 AnimatorState state = stateMachine.states.Select(s => s.state).FirstOrDefault(s => s.name == stateName);
                 if (state == null)
                 {
@@ -117,7 +128,7 @@ namespace SecretMission.Editor.Setup
 
                 state.motion = clip;
                 state.writeDefaultValues = false;
-                if (animation == AshigaruAnimation.Idle)
+                if (animation == EnemyAnimation.Idle)
                 {
                     stateMachine.defaultState = state;
                 }
@@ -127,9 +138,9 @@ namespace SecretMission.Editor.Setup
             return controller;
         }
 
-        private static AnimationClip BuildClip(AshigaruAnimation animation, ArtAnimation spec)
+        private static AnimationClip BuildClip(EnemyAnimation animation, ArtAnimation spec)
         {
-            string sheetPath = $"{SpriteFolder}/{SpritePrefix}{animation}.png";
+            string sheetPath = $"{SpriteFolder}/{SpritePrefix}{GetArtName(animation)}.png";
             Sprite[] frames = LoadFrames(sheetPath);
             if (frames.Length == 0 || spec.durationsMs == null || spec.durationsMs.Length != frames.Length ||
                 spec.durationsMs.Any(duration => duration <= 0))
@@ -143,7 +154,7 @@ namespace SecretMission.Editor.Setup
                 throw new InvalidOperationException($"Invalid Ashigaru events: {animation}");
             }
 
-            string clipPath = $"{AnimationFolder}/Ashigaru_{animation}.anim";
+            string clipPath = $"{AnimationFolder}/Ashigaru_{GetArtName(animation)}.anim";
             AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath);
             bool isNew = clip == null;
             if (isNew)
@@ -172,7 +183,7 @@ namespace SecretMission.Editor.Setup
             var binding = EditorCurveBinding.PPtrCurve(string.Empty, typeof(SpriteRenderer), "m_Sprite");
             AnimationUtility.SetObjectReferenceCurve(clip, binding, keys);
 
-            // Animation Event → AshigaruAnimationEvents (cùng GameObject với Animator).
+            // Animation Event → EnemyAnimationEvents (cùng GameObject với Animator).
             ArtEvent[] events = spec.events ?? Array.Empty<ArtEvent>();
             var clipEvents = new AnimationEvent[events.Length];
             for (int i = 0; i < events.Length; i++)
@@ -229,9 +240,9 @@ namespace SecretMission.Editor.Setup
                 if (existingAnimator != null)
                 {
                     existingAnimator.runtimeAnimatorController = controller;
-                    if (!existingAnimator.TryGetComponent(out AshigaruAnimationEvents _))
+                    if (!existingAnimator.TryGetComponent(out EnemyAnimationEvents _))
                     {
-                        existingAnimator.gameObject.AddComponent<AshigaruAnimationEvents>();
+                        existingAnimator.gameObject.AddComponent<EnemyAnimationEvents>();
                     }
                 }
                 EnsureController(contents);
@@ -260,12 +271,12 @@ namespace SecretMission.Editor.Setup
 
             var spriteRenderer = visual.AddComponent<SpriteRenderer>();
             spriteRenderer.sortingLayerName = GameLayers.Sorting.Enemies;
-            spriteRenderer.sprite = LoadFrames($"{SpriteFolder}/{SpritePrefix}{AshigaruAnimation.Idle}.png").FirstOrDefault();
+            spriteRenderer.sprite = LoadFrames($"{SpriteFolder}/{SpritePrefix}{EnemyAnimation.Idle}.png").FirstOrDefault();
 
             var animator = visual.AddComponent<Animator>();
             animator.runtimeAnimatorController = controller;
-            visual.AddComponent<AshigaruAnimator>();
-            visual.AddComponent<AshigaruAnimationEvents>();
+            visual.AddComponent<EnemyAnimator>();
+            visual.AddComponent<EnemyAnimationEvents>();
             EnsureController(root);
 
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
@@ -273,12 +284,12 @@ namespace SecretMission.Editor.Setup
             Debug.Log($"[SecretMission] ✔ Tạo prefab: {PrefabPath}");
         }
 
-        /// <summary>Gắn AI (<see cref="AshigaruController"/>) lên root nếu thiếu và gán EnemyData_Ashigaru nếu chưa có.</summary>
+        /// <summary>Gắn AI (<see cref="EnemyController"/>) lên root nếu thiếu và gán EnemyData_Ashigaru nếu chưa có.</summary>
         private static void EnsureController(GameObject root)
         {
-            if (!root.TryGetComponent(out AshigaruController controller))
+            if (!root.TryGetComponent(out EnemyController controller))
             {
-                controller = root.AddComponent<AshigaruController>();
+                controller = root.AddComponent<EnemyController>();
             }
 
             var serialized = new SerializedObject(controller);

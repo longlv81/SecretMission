@@ -4,10 +4,12 @@ using UnityEngine;
 namespace SecretMission.Gameplay.Enemies.States
 {
     /// <summary>
-    /// Chạy (Chase) tới vị trí người chơi lần cuối nhìn thấy. Người chơi ra sau lưng → Turn; trong tầm giáo → Attack.
-    /// Bị tường / mép vực chặn hoặc đã tới nơi → đứng canh (Idle). Mất dấu quá lâu hoặc bị dụ quá xa → về Patrol.
+    /// Chạy (Chase) tới vị trí người chơi lần cuối nhìn thấy. Người chơi ra sau lưng → Turn; trong tầm đòn → Attack.
+    /// Bị tường / mép vực chặn hoặc đã tới nơi → đứng canh (Idle). Mất dấu quá lâu → về Patrol.
+    /// Tới giới hạn truy đuổi (MaxChaseDistance) thì không đi xa thêm: còn thấy người chơi thì đứng canh ở mép và vẫn
+    /// ra đòn khi họ vào tầm; mất dấu ở phía ngoài giới hạn mới bỏ cuộc về Patrol.
     /// </summary>
-    internal sealed class AshigaruChaseState : IState
+    internal sealed class EnemyChaseState : IState
     {
         /// <summary>Người chơi phải ra sau lưng quá khoảng này (unit) mới quay đầu — tránh lật liên tục khi họ nhảy qua đầu.</summary>
         private const float TurnThreshold = 0.3f;
@@ -15,16 +17,16 @@ namespace SecretMission.Gameplay.Enemies.States
         /// <summary>Tới gần vị trí lần cuối thấy trong khoảng này (unit) thì dừng lại nhìn quanh.</summary>
         private const float ArrivalDistance = 0.3f;
 
-        private readonly AshigaruController _owner;
+        private readonly EnemyController _owner;
         private int _moveDirection;
 
-        public AshigaruChaseState(AshigaruController owner) => _owner = owner;
+        public EnemyChaseState(EnemyController owner) => _owner = owner;
 
         public void Enter() => _moveDirection = 0;
 
         public void Tick(float deltaTime)
         {
-            if (_owner.TimeSinceTargetSeen > _owner.Data.LoseSightTime || IsBeyondLeash())
+            if (_owner.TimeSinceTargetSeen > _owner.Data.LoseSightTime)
             {
                 _owner.ChangeToPatrol(startWaiting: true);
                 return;
@@ -38,24 +40,34 @@ namespace SecretMission.Gameplay.Enemies.States
                 return;
             }
 
+            // Xét tầm đòn TRƯỚC giới hạn truy đuổi: trước đây bỏ cuộc ở mép làm Patrol ↔ Chase lật qua lại mỗi frame
+            // (Patrol thấy người chơi → Chase → quá giới hạn → Patrol...) nên không bao giờ tới được lệnh đâm.
             if (_owner.IsTargetInAttackRange && _owner.CanAttack)
             {
                 _owner.ChangeToAttack();
                 return;
             }
 
-            // Thấy người chơi thì dừng ở tầm giáo (chờ hồi đòn); mất dấu thì đi tới đúng chỗ cuối cùng thấy họ.
+            bool isAtLeash = IsBeyondLeash();
+            if (isAtLeash && !_owner.CanSeeTarget)
+            {
+                _owner.ChangeToPatrol(startWaiting: true);
+                return;
+            }
+
+            // Thấy người chơi thì dừng ở tầm đòn (chờ hồi đòn); mất dấu thì đi tới đúng chỗ cuối cùng thấy họ.
+            // Ở mép giới hạn thì đứng canh, không bước ra ngoài thêm.
             float stopDistance = _owner.CanSeeTarget ? _owner.Data.AttackRange : ArrivalDistance;
-            bool shouldMove = Mathf.Abs(toTargetX) > stopDistance && !_owner.IsPathBlocked(facing);
+            bool shouldMove = !isAtLeash && Mathf.Abs(toTargetX) > stopDistance && !_owner.IsPathBlocked(facing);
             _moveDirection = shouldMove ? facing : 0;
-            _owner.Animator.Play(shouldMove ? AshigaruAnimation.Chase : AshigaruAnimation.Idle);
+            _owner.Animator.Play(shouldMove ? EnemyAnimation.Chase : EnemyAnimation.Idle);
         }
 
         public void FixedTick(float deltaTime) => _owner.Move(_moveDirection, _owner.Data.ChaseSpeed, deltaTime);
 
         public void Exit() => _moveDirection = 0;
 
-        /// <summary>Đã đuổi quá xa khỏi nhà và người chơi còn ở xa hơn nữa.</summary>
+        /// <summary>Đã tới giới hạn truy đuổi và người chơi (vị trí lần cuối thấy) còn ở phía ngoài nữa.</summary>
         private bool IsBeyondLeash()
         {
             float fromHomeX = _owner.transform.position.x - _owner.HomePosition.x;

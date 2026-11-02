@@ -4,18 +4,18 @@ namespace SecretMission.Gameplay.Enemies.States
 {
     /// <summary>
     /// Quay đầu: đứng lại, phát clip Turn và chỉ lật hướng đúng một lần khi clip chạy xong
-    /// (Enemy_Ashigaru_Moveset.json — turnFlip). Sau đó về Chase hoặc Patrol.
+    /// (moveset art, vd. Enemy_Ashigaru_Moveset.json — turnFlip). Sau đó về Chase hoặc Patrol.
     /// </summary>
-    internal sealed class AshigaruTurnState : IState
+    internal sealed class EnemyTurnState : IState
     {
-        private readonly AshigaruController _owner;
+        private readonly EnemyController _owner;
         private bool _shouldResumeChase;
 
-        public AshigaruTurnState(AshigaruController owner) => _owner = owner;
+        public EnemyTurnState(EnemyController owner) => _owner = owner;
 
         public void Prepare(bool resumeChase) => _shouldResumeChase = resumeChase;
 
-        public void Enter() => _owner.Animator.Play(AshigaruAnimation.Turn, restart: true);
+        public void Enter() => _owner.Animator.Play(EnemyAnimation.Turn, restart: true);
 
         public void Tick(float deltaTime)
         {

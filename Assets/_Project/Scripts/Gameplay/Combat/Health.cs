@@ -7,7 +7,7 @@ namespace SecretMission.Gameplay.Combat
 {
     /// <summary>
     /// Máu + thanh tỉnh táo (poise) của một đối tượng chiến đấu (CLAUDE.md mục 3.4, 3.6). Chủ thể (PlayerController,
-    /// AshigaruController) gọi <see cref="Configure"/> với <see cref="CombatStats"/> từ SO của nó, cấp hàm kiểm tra
+    /// EnemyController) gọi <see cref="Configure"/> với <see cref="CombatStats"/> từ SO của nó, cấp hàm kiểm tra
     /// i-frames, rồi lắng nghe <see cref="Damaged"/> để chuyển sang Hurt / Death. Logic nằm ở <see cref="CombatVitals"/>.
     /// Kênh sự kiện (tùy chọn) để HUD lắng nghe mà Gameplay không tham chiếu UI.
     /// </summary>

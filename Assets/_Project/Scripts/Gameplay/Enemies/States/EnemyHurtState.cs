@@ -6,16 +6,16 @@ namespace SecretMission.Gameplay.Enemies.States
     /// <summary>
     /// Bị ngắt động tác khi thanh tỉnh táo cạn: HurtLight (khựng) hoặc HurtHeavy (ngã khuỵu — đòn nặng).
     /// Hủy đòn đang ra (clip mới tự đóng hitbox), quay về phía kẻ đánh, bị đẩy lùi rồi giảm tốc. Hết clip → báo động, Chase.
-    /// Trúng thêm đòn ngắt trong lúc này thì phát lại từ đầu (<see cref="AshigaruController.ChangeToHurt"/>).
+    /// Trúng thêm đòn ngắt trong lúc này thì phát lại từ đầu (<see cref="EnemyController.ChangeToHurt"/>).
     /// </summary>
-    internal sealed class AshigaruHurtState : IState
+    internal sealed class EnemyHurtState : IState
     {
-        private readonly AshigaruController _owner;
+        private readonly EnemyController _owner;
         private bool _isHeavy;
         private Vector2 _knockback;
         private bool _hasPendingKnockback;
 
-        public AshigaruHurtState(AshigaruController owner) => _owner = owner;
+        public EnemyHurtState(EnemyController owner) => _owner = owner;
 
         public void Prepare(bool isHeavy, Vector2 knockback)
         {
@@ -25,8 +25,8 @@ namespace SecretMission.Gameplay.Enemies.States
 
         public void Enter()
         {
-            AshigaruAnimator animator = _owner.Animator;
-            animator.Play(_isHeavy ? AshigaruAnimation.HurtHeavy : AshigaruAnimation.HurtLight, restart: true);
+            EnemyAnimator animator = _owner.Animator;
+            animator.Play(_isHeavy ? EnemyAnimation.HurtHeavy : EnemyAnimation.HurtLight, restart: true);
             // Bị đẩy về phía sau lưng → mặt hướng về kẻ đánh. Face được phép vì clip hiện tại đã là Hurt.
             if (!Mathf.Approximately(_knockback.x, 0f))
             {

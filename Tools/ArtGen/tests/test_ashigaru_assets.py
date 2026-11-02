@@ -134,7 +134,7 @@ class AshigaruAssetsTests(unittest.TestCase):
         prefab=(ROOT/'Assets/_Project/Prefabs/Enemies/Enemy_Ashigaru.prefab').read_text()
         self.assertNotIn('PlayerController',prefab)
         self.assertNotIn('Gameplay.Player',prefab)
-        self.assertIn('AshigaruAnimationEvents',prefab)
+        self.assertIn('EnemyAnimationEvents',prefab)
         self.assertIn('m_Layer: 7',prefab)
         self.assertIn('m_ApplyRootMotion: 0',prefab)
         for text in [controller,prefab]:
@@ -148,12 +148,12 @@ class AshigaruAssetsTests(unittest.TestCase):
             self.assertTrue(ref in known or ref==package_material,ref)
 
     def test_event_names_exist_on_receiver(self):
-        source=(ROOT/'Assets/_Project/Scripts/Gameplay/Enemies/AshigaruAnimationEvents.cs').read_text()
+        source=(ROOT/'Assets/_Project/Scripts/Gameplay/Enemies/EnemyAnimationEvents.cs').read_text()
         for a in self.manifest['animations']:
             for e in a['events']:
                 self.assertRegex(source,r'void '+e['fn']+r'\(')
                 self.assertLess(e['frame'],len(a['durationsMs']))
-        wrapper=(ROOT/'Assets/_Project/Scripts/Gameplay/Enemies/AshigaruAnimator.cs').read_text()
+        wrapper=(ROOT/'Assets/_Project/Scripts/Gameplay/Enemies/EnemyAnimator.cs').read_text()
         self.assertIn('_animationEvents.CancelAttack();',wrapper)
 
     def test_gif_preview_durations_match_runtime(self):
