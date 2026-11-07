@@ -1,0 +1,451 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using SecretMission.Core;
+using SecretMission.Gameplay.Level;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.Tilemaps;
+
+namespace SecretMission.Editor.Setup
+{
+    /// <summary>
+    /// Dựng scene stage từ file layout ký tự (<see cref="StageLayout"/>, sinh bởi <c>Tools/LevelGen/*.py</c>):
+    /// vẽ Tilemap_Ground / Tilemap_OneWayPlatform / Tilemap_Background, đặt PlayerSpawn, Ashigaru, checkpoint Hokora,
+    /// cổng ra, KillZone đáy hố; rồi gắn Player + camera (menu 1.6) và nền parallax (menu 5.3).
+    /// Menu: SecretMission ▸ Level ▸ Build Stage 01 (Castle Gate).
+    /// Batch:  Unity -batchmode -quit -projectPath . -executeMethod SecretMission.Editor.Setup.StageLayoutBuilder.BuildStage01
+    /// Idempotent: chạy lại sẽ vẽ lại tile và tạo lại entity theo layout; chỉnh tay trong scene sẽ bị ghi đè
+    /// (sửa ở script Python rồi chạy lại).
+    /// </summary>
+    public static class StageLayoutBuilder
+    {
+        private const string Stage01MenuPath = "SecretMission/Level/Build Stage 01 (Castle Gate)";
+        internal const string Stage01LayoutPath = "Assets/_Project/Data/Levels/Stage01_CastleGate_Layout.txt";
+        internal const string Stage01ScenePath = "Assets/_Project/Scenes/Stages/Stage_01_CastleGate.unity";
+        private const string AshigaruPrefabPath = "Assets/_Project/Prefabs/Enemies/Enemy_Ashigaru.prefab";
+        private const string GreyboxSprite = "UI/Skin/UISprite.psd";
+
+        private const string SystemsSeparator = "--- SYSTEMS ---";
+        private const string EnvironmentSeparator = "--- ENVIRONMENT ---";
+        private const string EntitiesSeparator = "--- ENTITIES ---";
+        private const string UiSeparator = "--- UI ---";
+        private const string AudioSeparator = "--- AUDIO ---";
+
+        private const string GridName = "Grid";
+        private const string BackgroundTilemapName = "Tilemap_Background";
+        private const string GroundTilemapName = "Tilemap_Ground";
+        private const string ForegroundTilemapName = "Tilemap_Foreground";
+        private const string RespawnerName = "StageRespawner";
+        private const string PlayerSpawnName = "PlayerSpawn";
+        private const string EnemiesName = "Enemies";
+        private const string CheckpointsName = "Checkpoints";
+        private const string ExitName = "ExitGate_SecretPassage";
+        private const string BoundsName = "Bounds";
+        private const string ConfinerName = "CameraConfiner";
+        private const string KillZoneName = "KillZone";
+
+        /// <summary>Vách trong thành tô tối để đọc rõ là nền (khớp BACKWALL_TINT trong layout_preview.py).</summary>
+        private static readonly Color BackwallTint = new(0.38f, 0.34f, 0.42f);
+
+        private const int BackgroundSortingOrder = -10;
+
+        /// <summary>KillZone nằm dưới mặt đất thấp nhất này (unit) — rơi quá đó coi như rơi xuống hào.</summary>
+        private const float KillZoneDepthBelowSurface = 5f;
+        private const float KillZoneHeight = 6f;
+
+        // Hình khối tạm (greybox) cho hokora / cổng ra cho tới khi có art Phase 5.
+        private static readonly Vector2 CheckpointTriggerSize = new(2f, 3f);
+        private static readonly Color HokoraWood = new(0.55f, 0.4f, 0.26f);
+        private static readonly Color HokoraRoof = new(0.24f, 0.27f, 0.35f);
+        private static readonly Color DoorFrameWood = new(0.36f, 0.25f, 0.18f);
+        private static readonly Color DoorDark = new(0.05f, 0.04f, 0.07f);
+
+        // ───────────────────────────── Entry points ─────────────────────────────
+
+        [MenuItem(Stage01MenuPath, priority = 40)]
+        private static void BuildStage01Menu()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                return;
+            }
+            Build(Stage01LayoutPath, Stage01ScenePath);
+        }
+
+        [MenuItem(Stage01MenuPath, validate = true)]
+        private static bool ValidateBuildStage01() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
+        /// <summary>Gọi từ dòng lệnh (-executeMethod); thoát mã 1 nếu lỗi.</summary>
+        public static void BuildStage01()
+        {
+            bool ok = Build(Stage01LayoutPath, Stage01ScenePath);
+            if (Application.isBatchMode)
+            {
+                EditorApplication.Exit(ok ? 0 : 1);
+            }
+        }
+
+        internal static bool Build(string layoutPath, string scenePath)
+        {
+            var layoutAsset = AssetDatabase.LoadAssetAtPath<TextAsset>(layoutPath);
+            if (layoutAsset == null)
+            {
+                Debug.LogError($"[SecretMission] Thiếu {layoutPath} — chạy python3 Tools/LevelGen/stage01_castle.py.");
+                return false;
+            }
+
+            StageLayout layout = StageLayout.Parse(layoutAsset.text);
+            Dictionary<char, TileBase> tiles = LoadTiles();
+            var ashigaru = AssetDatabase.LoadAssetAtPath<GameObject>(AshigaruPrefabPath);
+            if (tiles == null || ashigaru == null)
+            {
+                Debug.LogError($"[SecretMission] Thiếu RuleTile hoặc {AshigaruPrefabPath} — chạy menu 5.2 và Ashigaru Setup trước.");
+                return false;
+            }
+
+            Scene scene = OpenOrCreateScene(scenePath);
+            Transform systems = FindOrCreateRoot(scene, SystemsSeparator);
+            Transform environment = FindOrCreateRoot(scene, EnvironmentSeparator);
+            Transform entities = FindOrCreateRoot(scene, EntitiesSeparator);
+
+            PaintTilemaps(layout, tiles, environment);
+
+            Transform spawn = FindOrCreateChild(entities, PlayerSpawnName);
+            spawn.position = CellToFeet(FirstCellOf(layout, StageLayout.PlayerSpawn));
+
+            StageRespawner respawner = EnsureRespawner(systems, spawn);
+            PlaceEnemies(layout, ashigaru, entities);
+            PlaceCheckpoints(layout, entities, respawner);
+            PlaceExit(layout, entities);
+            EnsureKillZone(layout, environment, respawner);
+
+            Transform player = PlayerCameraSetup.AddPlayerAndCamera(scene);
+            if (player == null)
+            {
+                return false;
+            }
+            player.position = spawn.position;
+            FitCameraConfiner(layout, environment);
+
+            // Neo parallax tại điểm xuất phát: đặt Main Camera về chỗ camera follow sẽ nhìn lúc bắt đầu.
+            Camera mainCamera = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<Camera>(true))
+                .First(camera => camera.CompareTag("MainCamera"));
+            mainCamera.transform.position = new Vector3(spawn.position.x, spawn.position.y, mainCamera.transform.position.z);
+            EnvironmentArtSetup.AddParallax(scene);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, scenePath);
+            AddToBuildSettings(scenePath);
+
+            int enemyCount = layout.NonEmptyCells().Count(c => c.Symbol == StageLayout.Ashigaru);
+            Debug.Log($"[SecretMission] ✔ {layout.Name}: {layout.Width}×{layout.Height} ô, {layout.Acts.Count} hồi, " +
+                      $"{enemyCount} Ashigaru → {scenePath}. Bấm Play để chơi thử.");
+            return true;
+        }
+
+        // ───────────────────────────── Scene ─────────────────────────────
+
+        private static Scene OpenOrCreateScene(string scenePath)
+        {
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath) != null)
+            {
+                return EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            }
+
+            Phase0ProjectSetup.EnsureFolder(Path.GetDirectoryName(scenePath)?.Replace('\\', '/'));
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            // Hierarchy chuẩn — CLAUDE.md mục 5.2
+            Transform systems = Phase0ProjectSetup.CreateSeparator(SystemsSeparator);
+            Phase0ProjectSetup.CreateSeparator(EnvironmentSeparator);
+            Phase0ProjectSetup.CreateSeparator(EntitiesSeparator);
+            Phase0ProjectSetup.CreateSeparator(UiSeparator);
+            Phase0ProjectSetup.CreateSeparator(AudioSeparator);
+
+            Phase0ProjectSetup.CreateMainCamera(Phase0ProjectSetup.CreateChild("CameraRig", systems));
+            Phase0ProjectSetup.CreateGlobalLight(systems);
+            EditorSceneManager.SaveScene(scene, scenePath);
+            return scene;
+        }
+
+        private static void AddToBuildSettings(string scenePath)
+        {
+            List<EditorBuildSettingsScene> scenes = EditorBuildSettings.scenes.ToList();
+            if (scenes.Any(s => s.path == scenePath))
+            {
+                return;
+            }
+            scenes.Add(new EditorBuildSettingsScene(scenePath, true));
+            EditorBuildSettings.scenes = scenes.ToArray();
+        }
+
+        // ───────────────────────────── Tilemaps ─────────────────────────────
+
+        private static Dictionary<char, TileBase> LoadTiles()
+        {
+            var tiles = new Dictionary<char, TileBase>
+            {
+                [StageLayout.Earth] = AssetDatabase.LoadAssetAtPath<TileBase>(EnvironmentArtSetup.RuleTilePath("Earth")),
+                [StageLayout.Ishigaki] = AssetDatabase.LoadAssetAtPath<TileBase>(EnvironmentArtSetup.RuleTilePath("Ishigaki")),
+                [StageLayout.Kawara] = AssetDatabase.LoadAssetAtPath<TileBase>(EnvironmentArtSetup.RuleTilePath("Kawara")),
+                [StageLayout.Plank] = AssetDatabase.LoadAssetAtPath<TileBase>(EnvironmentArtSetup.RuleTilePath("WoodPlatform")),
+            };
+            return tiles.Values.Any(tile => tile == null) ? null : tiles;
+        }
+
+        private static void PaintTilemaps(StageLayout layout, Dictionary<char, TileBase> tiles, Transform environment)
+        {
+            Transform grid = FindOrCreateChild(environment, GridName);
+            if (!grid.TryGetComponent(out Grid _))
+            {
+                grid.gameObject.AddComponent<Grid>();
+            }
+
+            Tilemap background = EnsureTilemap(grid, BackgroundTilemapName, GameLayers.Sorting.Background, BackgroundSortingOrder);
+            background.color = BackwallTint;
+            Tilemap ground = EnsureGroundTilemap(grid);
+            Tilemap oneWay = EnvironmentArtSetup.EnsureOneWayTilemap(grid);
+            EnsureTilemap(grid, ForegroundTilemapName, GameLayers.Sorting.Foreground, 0);
+
+            var groundCells = new List<Vector3Int>();
+            var groundTiles = new List<TileBase>();
+            var plankCells = new List<Vector3Int>();
+            foreach ((Vector2Int cell, char symbol) in layout.NonEmptyCells())
+            {
+                if (StageLayout.IsSolid(symbol))
+                {
+                    groundCells.Add((Vector3Int)cell);
+                    groundTiles.Add(tiles[symbol]);
+                }
+                else if (symbol == StageLayout.Plank)
+                {
+                    plankCells.Add((Vector3Int)cell);
+                }
+            }
+
+            var backCells = new HashSet<Vector3Int>();
+            foreach (RectInt rect in layout.Backwalls)
+            {
+                foreach (Vector2Int cell in rect.allPositionsWithin)
+                {
+                    backCells.Add((Vector3Int)cell);
+                }
+            }
+
+            Paint(ground, groundCells, groundTiles);
+            Paint(oneWay, plankCells, Enumerable.Repeat(tiles[StageLayout.Plank], plankCells.Count).ToList());
+            Paint(background, backCells.ToList(), Enumerable.Repeat(tiles[StageLayout.Ishigaki], backCells.Count).ToList());
+        }
+
+        private static void Paint(Tilemap tilemap, List<Vector3Int> cells, List<TileBase> tiles)
+        {
+            tilemap.ClearAllTiles();
+            tilemap.SetTiles(cells.ToArray(), tiles.ToArray());
+            tilemap.CompressBounds();
+            EditorUtility.SetDirty(tilemap);
+        }
+
+        private static Tilemap EnsureTilemap(Transform grid, string name, string sortingLayer, int sortingOrder)
+        {
+            GameObject tilemapObject = FindOrCreateChild(grid, name).gameObject;
+            Tilemap tilemap = GetOrAdd<Tilemap>(tilemapObject);
+            TilemapRenderer tilemapRenderer = GetOrAdd<TilemapRenderer>(tilemapObject);
+            tilemapRenderer.sortingLayerName = sortingLayer;
+            tilemapRenderer.sortingOrder = sortingOrder;
+            return tilemap;
+        }
+
+        /// <summary>Địa hình rắn: layer Ground + collider gộp (Composite) để nhân vật không vấp mép ô.</summary>
+        private static Tilemap EnsureGroundTilemap(Transform grid)
+        {
+            Tilemap tilemap = EnsureTilemap(grid, GroundTilemapName, GameLayers.Sorting.Midground, 0);
+            GameObject tilemapObject = tilemap.gameObject;
+            tilemapObject.layer = GameLayers.Ground;
+            if (!tilemapObject.TryGetComponent(out Rigidbody2D _))
+            {
+                tilemapObject.AddComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Static;
+            }
+            if (!tilemapObject.TryGetComponent(out CompositeCollider2D _))
+            {
+                tilemapObject.AddComponent<CompositeCollider2D>().geometryType = CompositeCollider2D.GeometryType.Polygons;
+            }
+            if (!tilemapObject.TryGetComponent(out TilemapCollider2D _))
+            {
+                tilemapObject.AddComponent<TilemapCollider2D>().compositeOperation = Collider2D.CompositeOperation.Merge;
+            }
+            return tilemap;
+        }
+
+        // ───────────────────────────── Entities ─────────────────────────────
+
+        private static StageRespawner EnsureRespawner(Transform systems, Transform spawn)
+        {
+            StageRespawner respawner = GetOrAdd<StageRespawner>(FindOrCreateChild(systems, RespawnerName).gameObject);
+            SetReference(respawner, "_initialPoint", spawn);
+            return respawner;
+        }
+
+        private static void PlaceEnemies(StageLayout layout, GameObject prefab, Transform entities)
+        {
+            Transform enemies = RecreateChild(entities, EnemiesName);
+            int index = 0;
+            foreach (Vector2Int cell in CellsOf(layout, StageLayout.Ashigaru))
+            {
+                Transform act = FindOrCreateChild(enemies, layout.ActAt(cell.x).Name ?? "Act");
+                var enemy = (GameObject)PrefabUtility.InstantiatePrefab(prefab, entities.gameObject.scene);
+                enemy.name = $"Enemy_Ashigaru_{++index:00}";
+                enemy.transform.SetParent(act, false);
+                enemy.transform.position = CellToFeet(cell);
+            }
+        }
+
+        private static void PlaceCheckpoints(StageLayout layout, Transform entities, StageRespawner respawner)
+        {
+            Transform checkpoints = RecreateChild(entities, CheckpointsName);
+            int index = 0;
+            foreach (Vector2Int cell in CellsOf(layout, StageLayout.Hokora))
+            {
+                Transform hokora = Phase0ProjectSetup.CreateChild($"Checkpoint_Hokora_{++index:00}", checkpoints);
+                hokora.position = CellToFeet(cell);
+                hokora.gameObject.layer = GameLayers.Interactable;
+
+                var trigger = hokora.gameObject.AddComponent<BoxCollider2D>();
+                trigger.isTrigger = true;
+                trigger.size = CheckpointTriggerSize;
+                trigger.offset = new Vector2(0f, CheckpointTriggerSize.y * 0.5f);
+
+                // Greybox: thân gỗ + mái + đèn lồng (đèn đổi màu khi kích hoạt).
+                CreateBox(hokora, "Body", new Rect(-0.6f, 0f, 1.2f, 1.3f), HokoraWood, GameLayers.Sorting.Props, 0);
+                CreateBox(hokora, "Roof", new Rect(-0.85f, 1.3f, 1.7f, 0.35f), HokoraRoof, GameLayers.Sorting.Props, 1);
+                SpriteRenderer lantern = CreateBox(hokora, "Lantern", new Rect(-0.2f, 0.35f, 0.4f, 0.5f),
+                    Color.white, GameLayers.Sorting.Props, 2);
+
+                var checkpoint = hokora.gameObject.AddComponent<Checkpoint>();
+                SetReference(checkpoint, "_respawner", respawner);
+                SetReference(checkpoint, "_lantern", lantern);
+            }
+        }
+
+        /// <summary>Điểm B — mật đạo. Chưa có logic thắng (roadmap 4.2 sẽ gắn ReachExitCondition vào đây).</summary>
+        private static void PlaceExit(StageLayout layout, Transform entities)
+        {
+            Transform existing = entities.Find(ExitName);
+            if (existing != null)
+            {
+                Object.DestroyImmediate(existing.gameObject);
+            }
+
+            foreach (Vector2Int cell in CellsOf(layout, StageLayout.Exit))
+            {
+                Transform exit = Phase0ProjectSetup.CreateChild(ExitName, entities);
+                exit.position = CellToFeet(cell);
+                CreateBox(exit, "Opening", new Rect(-1f, 0f, 2f, 3f), DoorDark, GameLayers.Sorting.Props, 0);
+                CreateBox(exit, "Post_L", new Rect(-1.3f, 0f, 0.3f, 3.3f), DoorFrameWood, GameLayers.Sorting.Props, 1);
+                CreateBox(exit, "Post_R", new Rect(1f, 0f, 0.3f, 3.3f), DoorFrameWood, GameLayers.Sorting.Props, 1);
+                CreateBox(exit, "Lintel", new Rect(-1.5f, 3f, 3f, 0.35f), DoorFrameWood, GameLayers.Sorting.Props, 1);
+            }
+        }
+
+        private static void EnsureKillZone(StageLayout layout, Transform environment, StageRespawner respawner)
+        {
+            Transform bounds = FindOrCreateChild(environment, BoundsName);
+            GameObject zone = FindOrCreateChild(bounds, KillZoneName).gameObject;
+            zone.layer = GameLayers.Trap;
+
+            RectInt area = layout.Bounds;
+            float top = -KillZoneDepthBelowSurface;
+            zone.transform.position = new Vector3(area.center.x, top - KillZoneHeight * 0.5f, 0f);
+
+            BoxCollider2D box = GetOrAdd<BoxCollider2D>(zone);
+            box.isTrigger = true;
+            box.offset = Vector2.zero;
+            box.size = new Vector2(area.width + 2f, KillZoneHeight);
+
+            SetReference(GetOrAdd<KillZone>(zone), "_respawner", respawner);
+        }
+
+        private static void FitCameraConfiner(StageLayout layout, Transform environment)
+        {
+            Transform confiner = environment.Find($"{BoundsName}/{ConfinerName}");
+            if (confiner == null || !confiner.TryGetComponent(out PolygonCollider2D polygon))
+            {
+                return;
+            }
+
+            RectInt r = layout.Bounds;
+            confiner.position = Vector3.zero;
+            polygon.points = new[]
+            {
+                new Vector2(r.xMin, r.yMin),
+                new Vector2(r.xMax, r.yMin),
+                new Vector2(r.xMax, r.yMax),
+                new Vector2(r.xMin, r.yMax),
+            };
+            EditorUtility.SetDirty(polygon);
+        }
+
+        // ───────────────────────────── Helpers ─────────────────────────────
+
+        /// <summary>Chân nhân vật / đáy vật thể: giữa ô theo X, mép dưới ô theo Y.</summary>
+        private static Vector3 CellToFeet(Vector2Int cell) => new(cell.x + 0.5f, cell.y, 0f);
+
+        private static IEnumerable<Vector2Int> CellsOf(StageLayout layout, char symbol) =>
+            layout.NonEmptyCells().Where(c => c.Symbol == symbol).Select(c => c.Cell).OrderBy(c => c.x).ThenBy(c => c.y);
+
+        private static Vector2Int FirstCellOf(StageLayout layout, char symbol) => CellsOf(layout, symbol).First();
+
+        private static SpriteRenderer CreateBox(Transform parent, string name, Rect rect, Color color,
+            string sortingLayer, int sortingOrder)
+        {
+            Transform box = Phase0ProjectSetup.CreateChild(name, parent);
+            var spriteRenderer = box.gameObject.AddComponent<SpriteRenderer>();
+            spriteRenderer.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>(GreyboxSprite);
+            spriteRenderer.color = color;
+            spriteRenderer.sortingLayerName = sortingLayer;
+            spriteRenderer.sortingOrder = sortingOrder;
+
+            // Scale thay vì DrawMode.Sliced (sprite built-in không Full Rect — xem PlayerCameraSetup).
+            Vector2 spriteSize = spriteRenderer.sprite.bounds.size;
+            box.localPosition = rect.center;
+            box.localScale = new Vector3(rect.width / spriteSize.x, rect.height / spriteSize.y, 1f);
+            return spriteRenderer;
+        }
+
+        private static void SetReference(Object target, string field, Object value)
+        {
+            var serialized = new SerializedObject(target);
+            serialized.FindProperty(field).objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static T GetOrAdd<T>(GameObject target) where T : Component =>
+            target.TryGetComponent(out T component) ? component : target.AddComponent<T>();
+
+        private static Transform FindOrCreateRoot(Scene scene, string name)
+        {
+            GameObject root = scene.GetRootGameObjects().FirstOrDefault(go => go.name == name);
+            return root != null ? root.transform : Phase0ProjectSetup.CreateSeparator(name);
+        }
+
+        private static Transform FindOrCreateChild(Transform parent, string name)
+        {
+            Transform child = parent.Find(name);
+            return child != null ? child : Phase0ProjectSetup.CreateChild(name, parent);
+        }
+
+        /// <summary>Xóa nhóm cũ rồi tạo lại — đảm bảo entity khớp layout sau mỗi lần build.</summary>
+        private static Transform RecreateChild(Transform parent, string name)
+        {
+            Transform existing = parent.Find(name);
+            if (existing != null)
+            {
+                Object.DestroyImmediate(existing.gameObject);
+            }
+            return Phase0ProjectSetup.CreateChild(name, parent);
+        }
+    }
+}
