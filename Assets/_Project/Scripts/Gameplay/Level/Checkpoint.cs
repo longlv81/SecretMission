@@ -6,11 +6,16 @@ namespace SecretMission.Gameplay.Level
     /// <summary>
     /// Checkpoint đền nhỏ (hokora): người chơi đi qua → trở thành điểm hồi sinh, đèn lồng sáng lên.
     /// Collider trigger đặt trên layer Interactable (chỉ va chạm Player — CLAUDE.md 3.6).
+    /// <see cref="Id"/> là khóa ghi vào file save (<see cref="StageProgress"/>) — giữ ổn định giữa các lần build scene.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public sealed class Checkpoint : MonoBehaviour
     {
         // 2. Serialized fields
+        [Header("Save")]
+        [Tooltip("Id trong file save. Để trống = dùng tên GameObject (vd. Checkpoint_Hokora_01).")]
+        [SerializeField] private string _checkpointId = string.Empty;
+
         [Header("References")]
         [SerializeField] private StageRespawner _respawner;
 
@@ -22,6 +27,8 @@ namespace SecretMission.Gameplay.Level
         [SerializeField] private Color _litColor = new Color(1f, 0.72f, 0.3f);
 
         // 4. Properties
+        public string Id => string.IsNullOrEmpty(_checkpointId) ? name : _checkpointId;
+
         public bool IsActive => _respawner != null && _respawner.CurrentPoint == transform;
 
         // 6. Unity lifecycle

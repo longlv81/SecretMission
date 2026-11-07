@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using SecretMission.Core;
+using SecretMission.Data;
 using SecretMission.Gameplay.Level;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -14,7 +15,8 @@ namespace SecretMission.Editor.Setup
     /// <summary>
     /// Dựng scene stage từ file layout ký tự (<see cref="StageLayout"/>, sinh bởi <c>Tools/LevelGen/*.py</c>):
     /// vẽ Tilemap_Ground / Tilemap_OneWayPlatform / Tilemap_Background, đặt PlayerSpawn, Ashigaru, checkpoint Hokora,
-    /// cổng ra, KillZone đáy hố; rồi gắn Player + camera (menu 1.6) và nền parallax (menu 5.3).
+    /// cổng ra, KillZone đáy hố; rồi gắn Player + camera (menu 1.6), nền parallax (menu 5.3)
+    /// và <see cref="StageProgress"/> (lưu hokora vào file save, đọc <c>Level_Stage01.asset</c>).
     /// Menu: SecretMission ▸ Level ▸ Build Stage 01 (Castle Gate).
     /// Batch:  Unity -batchmode -quit -projectPath . -executeMethod SecretMission.Editor.Setup.StageLayoutBuilder.BuildStage01
     /// Idempotent: chạy lại sẽ vẽ lại tile và tạo lại entity theo layout; chỉnh tay trong scene sẽ bị ghi đè
@@ -25,6 +27,7 @@ namespace SecretMission.Editor.Setup
         private const string Stage01MenuPath = "SecretMission/Level/Build Stage 01 (Castle Gate)";
         internal const string Stage01LayoutPath = "Assets/_Project/Data/Levels/Stage01_CastleGate_Layout.txt";
         internal const string Stage01ScenePath = "Assets/_Project/Scenes/Stages/Stage_01_CastleGate.unity";
+        internal const string Stage01LevelDataPath = "Assets/_Project/Data/Levels/Level_Stage01.asset";
         private const string AshigaruPrefabPath = "Assets/_Project/Prefabs/Enemies/Enemy_Ashigaru.prefab";
         private const string GreyboxSprite = "UI/Skin/UISprite.psd";
 
@@ -39,6 +42,7 @@ namespace SecretMission.Editor.Setup
         private const string GroundTilemapName = "Tilemap_Ground";
         private const string ForegroundTilemapName = "Tilemap_Foreground";
         private const string RespawnerName = "StageRespawner";
+        private const string StageProgressName = "StageProgress";
         private const string PlayerSpawnName = "PlayerSpawn";
         private const string EnemiesName = "Enemies";
         private const string CheckpointsName = "Checkpoints";
@@ -72,7 +76,7 @@ namespace SecretMission.Editor.Setup
             {
                 return;
             }
-            Build(Stage01LayoutPath, Stage01ScenePath);
+            Build(Stage01LayoutPath, Stage01ScenePath, Stage01LevelDataPath);
         }
 
         [MenuItem(Stage01MenuPath, validate = true)]
@@ -81,15 +85,21 @@ namespace SecretMission.Editor.Setup
         /// <summary>Gọi từ dòng lệnh (-executeMethod); thoát mã 1 nếu lỗi.</summary>
         public static void BuildStage01()
         {
-            bool ok = Build(Stage01LayoutPath, Stage01ScenePath);
+            bool ok = Build(Stage01LayoutPath, Stage01ScenePath, Stage01LevelDataPath);
             if (Application.isBatchMode)
             {
                 EditorApplication.Exit(ok ? 0 : 1);
             }
         }
 
-        internal static bool Build(string layoutPath, string scenePath)
+        internal static bool Build(string layoutPath, string scenePath, string levelDataPath)
         {
+            var levelData = AssetDatabase.LoadAssetAtPath<LevelDataSO>(levelDataPath);
+            if (levelData == null)
+            {
+                Debug.LogWarning($"[SecretMission] Thiếu {levelDataPath} — stage vẫn dựng nhưng không lưu checkpoint vào save.");
+            }
+
             var layoutAsset = AssetDatabase.LoadAssetAtPath<TextAsset>(layoutPath);
             if (layoutAsset == null)
             {
@@ -118,7 +128,7 @@ namespace SecretMission.Editor.Setup
 
             StageRespawner respawner = EnsureRespawner(systems, spawn);
             PlaceEnemies(layout, ashigaru, entities);
-            PlaceCheckpoints(layout, entities, respawner);
+            Checkpoint[] checkpoints = PlaceCheckpoints(layout, entities, respawner);
             PlaceExit(layout, entities);
             EnsureKillZone(layout, environment, respawner);
 
@@ -128,6 +138,7 @@ namespace SecretMission.Editor.Setup
                 return false;
             }
             player.position = spawn.position;
+            EnsureStageProgress(systems, levelData, respawner, player, checkpoints);
             FitCameraConfiner(layout, environment);
 
             // Neo parallax tại điểm xuất phát: đặt Main Camera về chỗ camera follow sẽ nhìn lúc bắt đầu.
@@ -303,9 +314,10 @@ namespace SecretMission.Editor.Setup
             }
         }
 
-        private static void PlaceCheckpoints(StageLayout layout, Transform entities, StageRespawner respawner)
+        private static Checkpoint[] PlaceCheckpoints(StageLayout layout, Transform entities, StageRespawner respawner)
         {
             Transform checkpoints = RecreateChild(entities, CheckpointsName);
+            var placed = new List<Checkpoint>();
             int index = 0;
             foreach (Vector2Int cell in CellsOf(layout, StageLayout.Hokora))
             {
@@ -327,7 +339,29 @@ namespace SecretMission.Editor.Setup
                 var checkpoint = hokora.gameObject.AddComponent<Checkpoint>();
                 SetReference(checkpoint, "_respawner", respawner);
                 SetReference(checkpoint, "_lantern", lantern);
+                // Id cố định theo thứ tự trái → phải trong layout: build lại scene không làm mất save.
+                SetString(checkpoint, "_checkpointId", hokora.name);
+                placed.Add(checkpoint);
             }
+            return placed.ToArray();
+        }
+
+        private static void EnsureStageProgress(Transform systems, LevelDataSO levelData, StageRespawner respawner,
+            Transform player, Checkpoint[] checkpoints)
+        {
+            StageProgress progress = GetOrAdd<StageProgress>(FindOrCreateChild(systems, StageProgressName).gameObject);
+            SetReference(progress, "_level", levelData);
+            SetReference(progress, "_respawner", respawner);
+            SetReference(progress, "_player", player.GetComponent<Rigidbody2D>());
+
+            var serialized = new SerializedObject(progress);
+            SerializedProperty array = serialized.FindProperty("_checkpoints");
+            array.arraySize = checkpoints.Length;
+            for (int i = 0; i < checkpoints.Length; i++)
+            {
+                array.GetArrayElementAtIndex(i).objectReferenceValue = checkpoints[i];
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>Điểm B — mật đạo. Chưa có logic thắng (roadmap 4.2 sẽ gắn ReachExitCondition vào đây).</summary>
@@ -419,6 +453,13 @@ namespace SecretMission.Editor.Setup
         {
             var serialized = new SerializedObject(target);
             serialized.FindProperty(field).objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetString(Object target, string field, string value)
+        {
+            var serialized = new SerializedObject(target);
+            serialized.FindProperty(field).stringValue = value;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

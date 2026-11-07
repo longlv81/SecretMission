@@ -399,6 +399,24 @@ Giảm thời gian compile và ngăn phụ thuộc vòng (UI không được tha
 
 ---
 
+### 3.8. Lưu trữ dữ liệu (Save / Settings / Data)
+
+Không dùng database (SQLite...). Mỗi loại dữ liệu có đúng một chỗ:
+
+| Dữ liệu | Lưu ở đâu | Code |
+|---|---|---|
+| Dữ liệu tĩnh designer chỉnh (máu địch, loại màn, phần thưởng) | **ScriptableObject** (`Data/`) | `EnemyDataSO`, `LevelDataSO`, `PlayerStatsSO` |
+| Tiến trình: hokora gần nhất, màn đã qua, mở khóa | **1 file JSON** `save.json` trong `Application.persistentDataPath` | `Scripts/Core/Save/` — `SaveManager` (Singleton, Bootstrap) → `SaveService` → `FileSaveStorage` |
+| Cài đặt máy: âm lượng, phím đã đổi | **PlayerPrefs** | `Scripts/Core/Settings/` — `SettingsStore`, `GameSettings` |
+
+- File save chỉ chứa **id dạng chuỗi** (`LevelDataSO.StageId`, `Checkpoint.Id`) — không chứa số liệu cân bằng. **Không đổi** `StageId` / tên hokora sau khi phát hành.
+- Ghi ngay khi tiến trình đổi (chạm hokora, qua màn), không chờ thoát game. Ghi an toàn: `.tmp` → thay file chính, bản cũ giữ làm `.bak`; file chính hỏng → tự đọc `.bak`.
+- Đổi cấu trúc `SaveData` → tăng `SaveData.CurrentVersion` và thêm bước nâng cấp trong `SaveSerializer.Migrate`. Field trong `SaveData` là khóa JSON — đổi tên = mất save cũ.
+- Mỗi stage có `StageProgress` (dưới `--- SYSTEMS ---`): khôi phục hokora khi vào màn, ghi save khi chạm hokora mới, `CompleteStage()` khi qua màn.
+- Chưa có Unity Cloud Save; thêm sau bằng một `ISaveStorage` mới.
+
+---
+
 ## 4. Naming Conventions & Code Style (C#)
 
 ### 4.1. Bảng quy tắc đặt tên
@@ -774,8 +792,10 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 | 6.1 | HUD: thanh HP (biểu tượng), Stamina, đếm địch còn lại (màn Purge) | ⬜ |
 | 6.2 | Main Menu, Pause Menu, Settings (âm lượng, phím) | ⬜ |
 | 6.3 | Màn hình Stage Select, Stage Clear / Game Over | ⬜ |
-| 6.4 | Save/Load tiến trình (JSON) | ⬜ |
+| 6.4 | Save/Load tiến trình (JSON) | 🟨 |
 | 6.5 | Hỗ trợ Gamepad + rebind phím | ⬜ |
+
+> 💾 **Save (6.4):** lõi đã xong (Mục 3.8): lưu hokora / màn đã qua / mở khóa vào `save.json`, cài đặt vào PlayerPrefs. Menu **SecretMission ▸ Save ▸** *Add SaveManager To Bootstrap*, *Open Save Folder*, *Print Save File*, *Delete Save File*, *Reset Settings*. Còn lại: nút Continue / New Game ở Main Menu (6.2) và gọi `StageProgress.CompleteStage()` từ cổng ra (4.2). Thử nhanh: chuột phải component `StageProgress` ▸ *Debug: Complete Stage*.
 
 ### Phase 7 — Audio *(~1 tuần)*
 
