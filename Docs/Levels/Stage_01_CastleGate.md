@@ -1,0 +1,33 @@
+# Stage 01 — Castle Gate (Thành môn)
+
+Màn đầu tiên: ninja đi từ hào ngoài thành, qua vườn Ninomaru, rồi leo 4 tầng tenshu tới mật đạo.
+342 × 46 ô (1 ô = 1 unit), 16 Ashigaru, 7 checkpoint hokora.
+
+| Hồi | Cột | Bối cảnh | Lính | Thử thách chính |
+|---|---|---|---|---|
+| 1 — Ngoài thành | 0–123 | Hào, tường ishigaki, cổng Ōte-mon | 4 | Nhảy, ván một chiều, nhảy đôi qua hào, bám mép leo tường, trận 2 lính |
+| 2 — Vườn thành | 124–245 | Ao đá bước, cầu cong, trà thất, rừng tre | 4 | Nhảy chính xác, đánh trên cầu, đường lén trên mái, khe 8 ô (nhảy đôi/dash) |
+| 3 — Trong thành | 246–341 | Tenshu 4 tầng, leo zig-zag | 8 | Chiếu nghỉ + nhảy đôi, rơi xuyên sàn, trụ đá bám mép, sảnh cuối 3 lính |
+
+Đường tắt tuỳ chọn ở hồi 1: từ đỉnh tường bay lên mái cổng (13 ô) bằng nhảy đôi + dash, hoặc nhảy trong cú lướt của Attack 5.
+
+![Hồi 1](img/Stage_01_Act1.png)
+![Hồi 2](img/Stage_01_Act2.png)
+![Hồi 3](img/Stage_01_Act3.png)
+
+## Sửa màn
+
+1. Sửa `Tools/LevelGen/stage01_castle.py` (hàm `act1/act2/act3`) rồi chạy
+   `python3 Tools/LevelGen/stage01_castle.py --preview Docs/Levels/img/Stage_01_Full.png`.
+   Script tự kiểm tra: đúng 1 spawn, lính có ≥ 3 ô nền mỗi bên, không entity nào kẹt trong tường.
+2. Trong Unity: **SecretMission ▸ Level ▸ Build Stage 01 (Castle Gate)** → dựng lại `Scenes/Stages/Stage_01_CastleGate.unity`
+   từ `Data/Levels/Stage01_CastleGate_Layout.txt`. Chỉnh tay trong scene sẽ bị ghi đè ở lần build sau.
+
+Ký hiệu layout: `E` đất · `I` ishigaki · `K` ngói · `=` ván một chiều · `P` spawn · `A` Ashigaru · `H` hokora · `T` lối ra;
+`@backwall` = vách nền tối, không va chạm (trong thành, cột cổng).
+
+## Còn tạm / chưa có
+- Hokora và cửa mật đạo là khối greybox (chờ art props 5.3); chưa có tile nước, ao/hào là hố.
+- Rơi xuống hố → `KillZone` đưa về hokora gần nhất (`StageRespawner`); chưa trừ máu (chờ 2.5).
+- Chạm lối ra chưa thắng màn (chờ `LevelManager` + `ReachExitCondition`, 4.1–4.2).
+- Lính bị hất xuống hố rơi mãi (Enemy không va chạm layer Trap).

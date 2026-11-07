@@ -245,6 +245,23 @@ namespace SecretMission.Editor.Setup
         [MenuItem(SceneMenuPath, validate = true)]
         private static bool ValidateAddToScene() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
+        /// <summary>
+        /// Dựng/cập nhật các lớp <see cref="ParallaxLayer"/>, neo tại vị trí hiện tại của Main Camera (không lưu scene).
+        /// Dùng cho công cụ dựng stage (<see cref="StageLayoutBuilder"/>), nơi địa hình đã được vẽ từ layout.
+        /// </summary>
+        internal static bool AddParallax(Scene scene)
+        {
+            Manifest manifest = LoadManifest();
+            Camera mainCamera = FindInScene<Camera>(scene, camera => camera.CompareTag("MainCamera"));
+            if (manifest == null || mainCamera == null)
+            {
+                return false;
+            }
+
+            BuildParallax(manifest, FindOrCreateRoot(scene, EnvironmentSeparator), mainCamera);
+            return true;
+        }
+
         private static void BuildParallax(Manifest manifest, Transform environment, Camera mainCamera)
         {
             Transform parallax = FindOrCreateChild(environment, ParallaxName);
@@ -334,7 +351,7 @@ namespace SecretMission.Editor.Setup
         }
 
         /// <summary>Tilemap ván một chiều (CLAUDE.md 5.2): PlatformEffector2D, layer OneWayPlatform.</summary>
-        private static Tilemap EnsureOneWayTilemap(Transform grid)
+        internal static Tilemap EnsureOneWayTilemap(Transform grid)
         {
             Transform existing = grid.Find(OneWayTilemapName);
             if (existing != null && existing.TryGetComponent(out Tilemap found))
