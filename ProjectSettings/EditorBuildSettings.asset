@@ -11,6 +11,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/MainMenu.unity
     guid: f7b8bc8282f340d4cb57010d7ea32858
+  - enabled: 1
+    path: Assets/_Project/Scenes/Stages/Stage_01_CastleGate.unity
+    guid: 8833cd7f1898fad429309e3a0a64471e
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
