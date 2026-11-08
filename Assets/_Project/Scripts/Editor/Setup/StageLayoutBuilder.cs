@@ -28,7 +28,7 @@ namespace SecretMission.Editor.Setup
         internal const string Stage01LayoutPath = "Assets/_Project/Data/Levels/Stage01_CastleGate_Layout.txt";
         internal const string Stage01ScenePath = "Assets/_Project/Scenes/Stages/Stage_01_CastleGate.unity";
         internal const string Stage01LevelDataPath = "Assets/_Project/Data/Levels/Level_Stage01.asset";
-        private const string AshigaruPrefabPath = "Assets/_Project/Prefabs/Enemies/Enemy_Ashigaru.prefab";
+        private const string AshigaruPrefabPath = "Assets/_Project/Prefabs/Enemies/Yari/Enemy_Ashigaru.prefab";
         private const string GreyboxSprite = "UI/Skin/UISprite.psd";
 
         private const string SystemsSeparator = "--- SYSTEMS ---";

@@ -8,10 +8,10 @@ from itertools import accumulate
 import re
 
 TEMPLATES=Path(__file__).parent/'templates/ashigaru'
-ANIM=Path('Assets/_Project/Animations/Enemies/Ashigaru')
-PREFAB=Path('Assets/_Project/Prefabs/Enemies/Enemy_Ashigaru.prefab')
+ANIM=Path('Assets/_Project/Animations/Enemies/Yari/Ashigaru')
+PREFAB=Path('Assets/_Project/Prefabs/Enemies/Yari/Enemy_Ashigaru.prefab')
 # Art names its spear attack 'Thrust'; the shared EnemyAnimator state is 'Attack' (EnemyAnimation enum).
-STATE_NAMES={'Thrust':'Attack'}
+STATE_NAMES={'Thrust':'Attack','Sandanzuki':'Attack'}
 
 
 def expand(name,**values):

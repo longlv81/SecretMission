@@ -27,14 +27,12 @@ namespace SecretMission.Editor.Setup
         private const string KumigashiraMenuPath = "SecretMission/Setup/Build Kumigashira (Elite Ashigaru) Animations (5.4)";
 
         private const string ProjectRoot = "Assets/_Project";
-        private const string PrefabFolder = ProjectRoot + "/Prefabs/Enemies";
+        private const string PrefabFolder = ProjectRoot + "/Prefabs/Enemies/Yari";
         internal const string PrefabPath = PrefabFolder + "/Enemy_Ashigaru.prefab";
         internal const string KumigashiraPrefabPath = PrefabFolder + "/Enemy_Kumigashira.prefab";
 
-        private static readonly EnemyArtSet Ashigaru = new EnemyArtSet("Ashigaru", PrefabPath);
-        private static readonly EnemyArtSet Kumigashira = new EnemyArtSet("Kumigashira", KumigashiraPrefabPath);
-
-        private const string AttackArtName = "Thrust";
+        private static readonly EnemyArtSet Ashigaru = new EnemyArtSet("Ashigaru", PrefabPath, "Thrust");
+        private static readonly EnemyArtSet Kumigashira = new EnemyArtSet("Kumigashira", KumigashiraPrefabPath, "Sandanzuki");
 
         private const string VisualChildName = "Visual";
         private const string AshigaruTag = "Untagged";
@@ -78,11 +76,12 @@ namespace SecretMission.Editor.Setup
         }
 
         /// <summary>
-        /// Tên animation trong art Ashigaru (sheet, manifest, clip) ứng với state chung <see cref="EnemyAnimation"/>.
-        /// Đòn chính của Ashigaru là đâm giáo nên art gọi là <c>Thrust</c>; state trong Animator Controller vẫn là <c>Attack</c>.
+        /// Tên animation trong art (sheet, manifest, clip) ứng với state chung <see cref="EnemyAnimation"/>.
+        /// Đòn chính mỗi loại có tên riêng (Ashigaru <c>Thrust</c>, Kumigashira <c>Sandanzuki</c>); state trong
+        /// Animator Controller vẫn là <c>Attack</c>.
         /// </summary>
-        internal static string GetArtName(EnemyAnimation animation) =>
-            animation == EnemyAnimation.Attack ? AttackArtName : animation.ToString();
+        private static string GetArtName(EnemyArtSet set, EnemyAnimation animation) =>
+            animation == EnemyAnimation.Attack ? set.AttackArtName : animation.ToString();
 
         // ───────────────────────────── Animation ─────────────────────────────
 
@@ -110,10 +109,10 @@ namespace SecretMission.Editor.Setup
             for (int i = 0; i < animations.Length; i++)
             {
                 EnemyAnimation animation = animations[i];
-                ArtAnimation spec = manifest.animations?.FirstOrDefault(a => a.name == GetArtName(animation));
+                ArtAnimation spec = manifest.animations?.FirstOrDefault(a => a.name == GetArtName(set, animation));
                 if (spec == null)
                 {
-                    Debug.LogError($"[SecretMission] {set.ManifestPath} không có animation {GetArtName(animation)} — dừng lại.");
+                    Debug.LogError($"[SecretMission] {set.ManifestPath} không có animation {GetArtName(set, animation)} — dừng lại.");
                     return null;
                 }
 
@@ -147,7 +146,7 @@ namespace SecretMission.Editor.Setup
 
         private static AnimationClip BuildClip(EnemyArtSet set, EnemyAnimation animation, ArtAnimation spec)
         {
-            string sheetPath = $"{set.SpriteFolder}/{set.SpritePrefix}{GetArtName(animation)}.png";
+            string sheetPath = $"{set.SpriteFolder}/{set.SpritePrefix}{GetArtName(set, animation)}.png";
             Sprite[] frames = LoadFrames(sheetPath);
             if (frames.Length == 0 || spec.durationsMs == null || spec.durationsMs.Length != frames.Length ||
                 spec.durationsMs.Any(duration => duration <= 0))
@@ -161,7 +160,7 @@ namespace SecretMission.Editor.Setup
                 throw new InvalidOperationException($"Invalid {set.Name} events: {animation}");
             }
 
-            string clipPath = $"{set.AnimationFolder}/{set.Name}_{GetArtName(animation)}.anim";
+            string clipPath = $"{set.AnimationFolder}/{set.Name}_{GetArtName(set, animation)}.anim";
             AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath);
             bool isNew = clip == null;
             if (isNew)
@@ -313,22 +312,24 @@ namespace SecretMission.Editor.Setup
         /// <summary>Đường dẫn asset của một bộ art địch dùng chung FSM/clip layout của Ashigaru.</summary>
         private sealed class EnemyArtSet
         {
-            public EnemyArtSet(string name, string prefabPath)
+            public EnemyArtSet(string name, string prefabPath, string attackArtName)
             {
                 Name = name;
                 PrefabPath = prefabPath;
+                AttackArtName = attackArtName;
             }
 
             /// <summary>Tên ngắn: thư mục art/animation, tiền tố clip (<c>Name_Idle.anim</c>) và controller.</summary>
             public string Name { get; }
             public string PrefabPath { get; }
+            public string AttackArtName { get; }
             public string PrefabName => "Enemy_" + Name;
-            public string SpriteFolder => $"{ProjectRoot}/Art/Characters/Enemies/{Name}";
+            public string SpriteFolder => $"{ProjectRoot}/Art/Characters/Enemies/Yari/{Name}";
             public string SpritePrefix => $"Enemy_{Name}_";
             public string ManifestPath => $"{SpriteFolder}/{SpritePrefix}Animations.json";
-            public string AnimationFolder => $"{ProjectRoot}/Animations/Enemies/{Name}";
+            public string AnimationFolder => $"{ProjectRoot}/Animations/Enemies/Yari/{Name}";
             public string ControllerPath => $"{AnimationFolder}/{Name}_AC.controller";
-            public string EnemyDataPath => $"{ProjectRoot}/Data/Enemies/EnemyData_{Name}.asset";
+            public string EnemyDataPath => $"{ProjectRoot}/Data/Enemies/Yari/EnemyData_{Name}.asset";
         }
 
         // ───────────────────────────── Manifest ─────────────────────────────

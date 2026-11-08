@@ -1,43 +1,73 @@
-# Kumigashira — đội trưởng Ashigaru (kẻ địch tinh nhuệ)
+# Kumigashira — đội trưởng đội giáo (Yari-gumi)
 
-Biến thể **tinh nhuệ** của Ashigaru: đội trưởng (組頭 *kumigashira*) mặc giáp sơn mài đen (*kuro-urushi*), vải đỏ thẫm, nón jingasa đen viền vàng có **huy hiệu mon** vàng ở mặt trước, và **viền đỏ 1 px** quanh dáng để người chơi nhận ra ngay trong màn tối.
+**Kumigashira** (組頭) chỉ huy tiểu đội lính giáo Ashigaru. Cả hai cùng thuộc **đội giáo Yari** (`EnemyCorps.Yari`): asset nằm chung trong các thư mục `…/Enemies/Yari/`, data có `_corps: Yari`.
+
+Dáng và màu được giữ **gần với lính Ashigaru** để người chơi nhận ra cùng một đội. Cấp bậc thể hiện qua các chi tiết thêm vào:
 
 ![Ashigaru (trái) và Kumigashira (phải)](img/Kumigashira/Enemy_Kumigashira_VsAshigaru.png)
 
-[Bảng 50 frame](img/Kumigashira/Enemy_Kumigashira_ContactSheet.png) · [Chuỗi đâm](img/Kumigashira/Enemy_Kumigashira_AttackCycle.gif) · [Idle](img/Kumigashira/Enemy_Kumigashira_Idle.gif) · [Chase](img/Kumigashira/Enemy_Kumigashira_Chase.gif) · [Death](img/Kumigashira/Enemy_Kumigashira_Death.gif)
+| Chi tiết | Ý nghĩa |
+|---|---|
+| **Sashimono** sau lưng: cờ đỏ thẫm có mon vàng | dấu hiệu chỉ huy, nhìn thấy từ xa |
+| **Mon vàng + chóp vàng** trên nón jingasa | hàm đội trưởng |
+| **Jūmonji-yari**: mũi giáo chữ thập có tua đỏ | vũ khí của người có cấp bậc trong đội giáo |
+| Giáp sơn đỏ thẫm hơn, vải chàm tối hơn, viền vàng sáng hơn | cùng quân phục nhưng chất liệu tốt hơn |
 
-## Giống Ashigaru ở điểm nào
+Lá cờ nghiêng theo nón khi bị đánh, và nằm trên mặt đất khi xác đã nằm yên trong Death.
 
-Kumigashira được dựng **từng pose một** từ sheet Ashigaru đã xuất, nên mọi hợp đồng với code giữ nguyên:
+[Bảng toàn bộ frame](img/Kumigashira/Enemy_Kumigashira_ContactSheet.png) · [Chuỗi tấn công](img/Kumigashira/Enemy_Kumigashira_AttackCycle.gif) · [Sandanzuki](img/Kumigashira/Enemy_Kumigashira_Sandanzuki.gif) · [Idle](img/Kumigashira/Enemy_Kumigashira_Idle.gif) · [Death](img/Kumigashira/Enemy_Kumigashira_Death.gif)
 
-- Frame **320×192, PPU 48, pivot `(0.5, 0)`**, mặt sang phải (lật bằng `flipX`).
-- Cùng 10 clip / **50 frame**, cùng thời lượng từng frame, cùng loop: Idle, Walk, Chase, Turn, Telegraph, Thrust (state `Attack`), Recover, HurtLight, HurtHeavy, Death. Bảng timing: [Enemy_Ashigaru.md](Enemy_Ashigaru.md#bộ-động-tác).
-- Cùng event `HitboxOpen(1)` / `HitboxClose`, cửa sổ sát thương 80–240 ms trong Thrust, cùng vùng đầu giáo (`Enemy_Kumigashira_Moveset.json` chép từ Ashigaru).
-- Cùng pose chuyển tiếp (Idle↔Telegraph↔Thrust↔Recover, cuối Hurt → Idle) và pose nằm ổn định của Death — không giật khi đổi clip.
-- Dùng **nguyên AI chung** `EnemyController` + `EnemyAnimator` + `EnemyAnimationEvents`; không có script riêng.
+## Bộ động tác (cấp cao)
 
-## Khác ở điểm nào
+Frame vẫn **320×192, PPU 48, pivot `(0.5, 0)`**, dùng nguyên AI chung `EnemyController` và đủ 10 state của `EnemyAnimation`.
+
+| Clip | Frame | Thời lượng (ms) | So với Ashigaru |
+|---|---:|---|---|
+| Idle / Walk / Chase | 6 / 8 / 8 | như Ashigaru | — |
+| Turn | 3 | 120 × 3 | nhanh hơn (480 → 360) |
+| Telegraph | 4 | 100, 120, 140, 200 | ngắn hơn (640 → 560); **lóe sáng ở mũi giáo** 2 frame cuối để vẫn đọc được đòn |
+| **Sandanzuki** (state `Attack`) | 10 | 80, 70, 60, 70, 60, 80, 70, 90, 110, 150 | thay cho 1 nhát đâm: **3 nhát đâm liên tiếp + hất giáo lên** |
+| Recover | 4 | 110, 130, 150, 200 | nhanh hơn (800 → 590) |
+| HurtLight / HurtHeavy / Death | 3 / 4 / 6 | như Ashigaru | — |
+
+**Sandanzuki** (三段突き, "đâm ba tầng") → **Kiri-age** (hất lên):
+
+| Cửa sổ | Thời điểm trong clip | `HitboxOpen(id)` | Số liệu |
+|---|---|---|---|
+| Đâm 1 | 80–150 ms | 1 | `EnemyDataSO.Attack`: 18 dmg, poise 20, vùng = đầu giáo như Ashigaru |
+| Đâm 2 | 210–280 ms | 1 | như trên |
+| Đâm 3 (mạnh nhất, có vệt gió dày + lóe sáng) | 340–420 ms | 1 | như trên |
+| Hất giáo lên | 490–690 ms | 2 | `EnemyDataSO` ▸ *Extra Attacks* [0]: 30 dmg, poise 60, **đòn nặng** (đánh ngã), vùng phủ cung hất trước-trên đầu — bắt cả người chơi nhảy qua |
+
+Mỗi lần mở cửa sổ, danh sách mục tiêu được reset, nên mỗi nhát trúng tối đa 1 lần. Nhát đâm vẽ thêm vệt gió, nhát hất vẽ cung trăng lưỡi liềm. Pose nối giữa các clip vẫn giống hệt nhau (cuối Telegraph = đầu Sandanzuki, cuối Sandanzuki = đầu Recover, cuối Recover/Hurt = Idle), nên đổi clip không bị giật.
+
+Chu kỳ tấn công: Telegraph 560 + Sandanzuki 840 + Recover 590 ≈ **2 s**, nghỉ 0.7 s rồi mới đâm lại.
+
+## Chỉ số
 
 | | Ashigaru | Kumigashira |
 |---|---|---|
-| Giáp, nón, cán giáo | sơn đỏ nâu | sơn mài đen, giữ đinh/viền vàng |
-| Khăn trùm, quần, tabi | chàm | đỏ thẫm |
-| Dấu hiệu tinh nhuệ | — | mon vàng trên nón + viền đỏ quanh dáng |
 | Máu / poise | 60 / 30 | **150 / 60** (hồi poise sau 1 s, 30/s) |
-| Sát thương / poise damage | 20 / 25 | **30 / 40**, knockback 8 |
-| Tốc độ đuổi | 4.5 | **5.2** (Ninja 8 — vẫn thoát được) |
+| Đòn | 1 nhát đâm 20 dmg | 3 nhát đâm 18 dmg + hất giáo 30 dmg (nặng) |
+| Tốc độ đuổi | 4.5 | **5.2** (Ninja 8, vẫn thoát được) |
 | Tầm nhìn | 7 u, nón 60° | **8.5 u, nón 80°**, nhớ dấu 3 s, đuổi xa 18 u |
-| Nghỉ giữa hai lần đâm | 0.8 s | **0.5 s** (telegraph vẫn 640 ms — vẫn đọc được đòn) |
+| Nghỉ giữa hai chuỗi đòn | 0.8 s | 0.7 s |
 
-Số liệu nằm trong `Data/Enemies/EnemyData_Kumigashira.asset`; designer chỉnh trực tiếp.
+Số liệu trong `Data/Enemies/Yari/EnemyData_Kumigashira.asset`, designer chỉnh trực tiếp.
+
+## Code
+
+- `EnemyCorps` (`Scripts/Data/EnemyCorps.cs`): đội binh chủng theo vũ khí. Hiện có `Yari`. Field `_corps` trong `EnemyDataSO`.
+- `EnemyDataSO.GetAttack(id)`: `HitboxOpen(1)` dùng `Attack`, `HitboxOpen(2)` dùng `Extra Attacks[0]`, và cứ thế tiếp. `EnemyController` mở hitbox bằng hàm này, nên Ashigaru (chỉ có id 1) không thay đổi gì.
+- `AshigaruArtSetup`: mỗi bộ art có tên clip đòn chính riêng (Ashigaru `Thrust`, Kumigashira `Sandanzuki`), đều gắn vào state `Attack`.
 
 ## Cách tạo
 
-`Tools/ArtGen/kumigashira_sprites.py` đọc các sheet `Enemy_Ashigaru_*.png` và xử lý từng frame:
+`Tools/ArtGen/kumigashira_sprites.py` đọc các sheet `Enemy_Ashigaru_*.png` rồi:
 
-1. **Đổi bảng màu** theo nhóm màu: sơn đỏ nâu → đen (giữ sắc độ của từng phiến giáp), chàm → đỏ thẫm, vàng sáng hơn chút. Da, xà cạp, viền đen và thép giữ nguyên.
-2. **Mon vàng trên nón:** tìm mảng sơn của nón ở frame đầu mỗi clip (mảng sơn cao nhất), theo dấu nón qua các frame sau. Khi nón quay đi (Death nằm sấp) thì bỏ mon thay vì vẽ nhầm lên giáp. Pose dùng chung giữa các clip luôn cho ra cùng một frame.
-3. **Viền đỏ 1 px** quanh dáng (không đè lên pixel cũ).
+1. **Mặc quân phục đội trưởng** cho từng frame nguồn: đổi màu nhẹ; tìm nón (theo dấu qua từng clip, `HAT_SEEDS` cho frame nón văng quá xa); vẽ mon và chóp lên nón theo độ nghiêng của nón; vẽ cờ sau lưng (sau thân); tìm mũi giáo (PCA) để vẽ lưỡi chữ thập và tua theo đúng góc giáo.
+2. **Ghép clip** theo bảng `CLIPS`: mỗi frame = (clip nguồn, frame nguồn, hiệu ứng: lóe sáng / vệt gió / cung hất).
+3. Đo vùng hitbox của nhát hất từ cung đã vẽ, ghi vào moveset JSON và vào data khi tạo lần đầu.
 
 ```bash
 python3 Tools/ArtGen/ashigaru_sprites.py      # nếu Ashigaru thay đổi
@@ -45,18 +75,18 @@ python3 Tools/ArtGen/kumigashira_sprites.py
 python3 -m unittest discover -s Tools/ArtGen/tests -v
 ```
 
-Khi Ashigaru được vẽ lại, chạy lại script này là Kumigashira cập nhật theo. Prefab và EnemyData **chỉ tạo khi chưa có** để giữ chỉnh sửa của designer. GUID và ID sprite cố định theo tên.
+Prefab và EnemyData **chỉ tạo khi chưa có** để giữ chỉnh sửa của designer. GUID và ID sprite cố định theo tên.
 
 ## File
 
-- Sprite + slicing + manifest/moveset: `Assets/_Project/Art/Characters/Enemies/Kumigashira/`
-- Clip + `Kumigashira_AC.controller`: `Assets/_Project/Animations/Enemies/Kumigashira/`
-- Prefab: `Assets/_Project/Prefabs/Enemies/Enemy_Kumigashira.prefab`
-- Data: `Assets/_Project/Data/Enemies/EnemyData_Kumigashira.asset`
-- Menu Unity: **SecretMission ▸ Setup ▸ Build Kumigashira (Elite Ashigaru) Animations (5.4)** (`AshigaruArtSetup`). Chạy **Setup Combat (2.1)** để lưu Health/Hurtbox/Hitbox vào prefab (không bắt buộc — controller tự gắn khi chạy).
+- Sprite + manifest/moveset: `Assets/_Project/Art/Characters/Enemies/Yari/Kumigashira/`
+- Clip + `Kumigashira_AC.controller`: `Assets/_Project/Animations/Enemies/Yari/Kumigashira/`
+- Prefab: `Assets/_Project/Prefabs/Enemies/Yari/Enemy_Kumigashira.prefab`
+- Data: `Assets/_Project/Data/Enemies/Yari/EnemyData_Kumigashira.asset`
+- Menu Unity: **SecretMission ▸ Setup ▸ Build Kumigashira (Elite Ashigaru) Animations (5.4)**. Chạy **Setup Combat (2.1)** để lưu Health/Hurtbox/Hitbox vào prefab (không bắt buộc, controller tự gắn khi chạy).
 
 ## Kiểm tra
 
-`Tools/ArtGen/tests/test_kumigashira_assets.py` (8 kiểm tra): cùng kích thước/số frame/timing/event với Ashigaru, không mất pixel nào của pose gốc và chỉ thêm viền 1 px, pose chuyển tiếp không giật, hitbox giữ nguyên, clip/controller/prefab tham chiếu đúng GUID, data mạnh hơn Ashigaru, xuất lại cho kết quả giống hệt và giữ prefab/data đã chỉnh. `AshigaruArtTests` (EditMode) chạy cho cả Ashigaru và Kumigashira.
+`Tools/ArtGen/tests/test_kumigashira_assets.py` (11 kiểm tra): thư mục và `_corps` của đội Yari, khung frame và đủ state, chân giữ nguyên vị trí như Ashigaru, chi tiết cấp bậc có ở mọi frame đứng, màu gần Ashigaru, pose nối không giật, timing nhanh hơn nhưng Telegraph ≥ 500 ms, 4 cửa sổ đòn với id 1-1-1-2, cung hất nằm trong hitbox của nó, tham chiếu GUID, data mạnh hơn, xuất lại cho cùng kết quả. `AshigaruArtTests` (EditMode) chạy cho cả hai loại địch.
 
-**Chưa chạy trong Unity** (môi trường cloud không có Unity Editor): cần mở project để Unity import, chạy `AshigaruArtTests` và kéo `Enemy_Kumigashira.prefab` vào sandbox để xem.
+**Chưa chạy trong Unity** (môi trường cloud không có Unity Editor): cần mở project để Unity import, chạy `AshigaruArtTests`, và kéo `Enemy_Kumigashira.prefab` vào sandbox để xem.

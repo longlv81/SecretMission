@@ -131,7 +131,7 @@ class AshigaruAssetsTests(unittest.TestCase):
         self.assertEqual(controller.count('\nAnimatorState:\n'),10)
         self.assertEqual(controller.count('m_Transitions: []'),10)
         self.assertIn('m_DefaultState: {fileID: 11020000}',controller)
-        prefab=(ROOT/'Assets/_Project/Prefabs/Enemies/Enemy_Ashigaru.prefab').read_text()
+        prefab=(ROOT/'Assets/_Project/Prefabs/Enemies/Yari/Enemy_Ashigaru.prefab').read_text()
         self.assertNotIn('PlayerController',prefab)
         self.assertNotIn('Gameplay.Player',prefab)
         self.assertIn('EnemyAnimationEvents',prefab)
@@ -175,7 +175,7 @@ class AshigaruAssetsTests(unittest.TestCase):
             subprocess.run([sys.executable,str(ROOT/'Tools/ArtGen/ashigaru_sprites.py'),'--output-root',d],check=True,stdout=subprocess.DEVNULL)
             paths=[p for p in root.rglob('*') if p.is_file()]
             hashes={p.relative_to(root):hashlib.sha256(p.read_bytes()).digest() for p in paths}
-            prefab=root/'Assets/_Project/Prefabs/Enemies/Enemy_Ashigaru.prefab'
+            prefab=root/'Assets/_Project/Prefabs/Enemies/Yari/Enemy_Ashigaru.prefab'
             prefab.write_text(prefab.read_text()+'# designer annotation\n')
             subprocess.run([sys.executable,str(ROOT/'Tools/ArtGen/ashigaru_sprites.py'),'--output-root',d],check=True,stdout=subprocess.DEVNULL)
             for rel,h in hashes.items():

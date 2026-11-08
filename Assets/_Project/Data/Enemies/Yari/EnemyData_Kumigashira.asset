@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c1d82eddf17e4bcea474c79fd4cea2c9, type: 3}
   m_Name: EnemyData_Kumigashira
   m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Data.EnemyDataSO
+  _corps: 1
   _walkSpeed: 1.5
   _chaseSpeed: 5.2
   _acceleration: 30
@@ -25,7 +26,7 @@ MonoBehaviour:
   _maxChaseDistance: 18
   _attackRange: 2.6
   _attackMaxHeightDifference: 1.2
-  _attackCooldown: 0.5
+  _attackCooldown: 0.7
   _combat:
     _maxHealth: 150
     _maxPoise: 60
@@ -33,13 +34,21 @@ MonoBehaviour:
     _poiseRegenRate: 30
     _hurtInvulnerabilityTime: 0
   _attack:
-    _damage: 30
-    _poiseDamage: 40
+    _damage: 18
+    _poiseDamage: 20
     _isHeavy: 0
-    _knockbackForce: 8
-    _knockbackLift: 2.5
+    _knockbackForce: 5
+    _knockbackLift: 1.5
     _hitboxOffset: {x: 1.9, y: 1}
     _hitboxSize: {x: 2.2, y: 0.5}
+  _extraAttacks:
+  - _damage: 30
+    _poiseDamage: 60
+    _isHeavy: 1
+    _knockbackForce: 9
+    _knockbackLift: 5
+    _hitboxOffset: {x: 1.6863, y: 2.1241}
+    _hitboxSize: {x: 1.3764, y: 1.1338}
   _corpseLingerTime: 3
   _ledgeProbeAhead: 0.3
   _ledgeProbeDepth: 0.6

@@ -11,8 +11,10 @@ namespace SecretMission.Tests.EditMode
     /// <summary>Ashigaru và biến thể tinh nhuệ Kumigashira dùng chung bố cục clip/state, nên chạy cùng bộ kiểm tra.</summary>
     public sealed class AshigaruArtTests
     {
-        private static string ArtRoot(string enemy) => $"Assets/_Project/Art/Characters/Enemies/{enemy}/";
-        private static string AnimationRoot(string enemy) => $"Assets/_Project/Animations/Enemies/{enemy}/";
+        private static string ArtRoot(string enemy) => $"Assets/_Project/Art/Characters/Enemies/Yari/{enemy}/";
+        // Đòn chính mỗi loại có tên art riêng; state chung vẫn là Attack.
+        private static string AttackArtName(string enemy) => enemy == "Kumigashira" ? "Sandanzuki" : "Thrust";
+        private static string AnimationRoot(string enemy) => $"Assets/_Project/Animations/Enemies/Yari/{enemy}/";
 
         [TestCase("Ashigaru")]
         [TestCase("Kumigashira")]
@@ -64,7 +66,7 @@ namespace SecretMission.Tests.EditMode
         [TestCase("Kumigashira")]
         public void PrefabHasEveryAnimationAndEventReceiver(string enemy)
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Prefabs/Enemies/Enemy_{enemy}.prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Prefabs/Enemies/Yari/Enemy_{enemy}.prefab");
             Assert.IsNotNull(prefab);
             var ai = prefab.GetComponent<EnemyController>();
             Assert.IsNotNull(ai);
@@ -83,8 +85,7 @@ namespace SecretMission.Tests.EditMode
             {
                 AnimatorState state = states.states.Select(s => s.state).Single(s => s.name == animation.ToString());
                 Assert.IsNotNull(state.motion);
-                // State chung Attack phát clip đâm giáo của Ashigaru (art gọi là Thrust).
-                string artName = animation == EnemyAnimation.Attack ? "Thrust" : animation.ToString();
+                                string artName = animation == EnemyAnimation.Attack ? AttackArtName(enemy) : animation.ToString();
                 Assert.AreEqual(enemy + "_" + artName, state.motion.name);
                 Assert.IsEmpty(state.transitions);
             }
