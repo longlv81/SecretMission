@@ -55,6 +55,7 @@ namespace SecretMission.Editor.Setup
             Transform systems = Phase0ProjectSetup.CreateSeparator("--- SYSTEMS ---");
             Transform loader = Phase0ProjectSetup.CreateChild("BootstrapLoader", systems);
             loader.gameObject.AddComponent<BootstrapLoader>();
+            SaveSetup.EnsureSaveManager(scene);
 
             EditorSceneManager.SaveScene(scene, BootstrapScenePath);
             Debug.Log($"[SecretMission] ✔ Tạo scene: {BootstrapScenePath}");
