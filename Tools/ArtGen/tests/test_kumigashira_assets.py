@@ -127,15 +127,15 @@ class KumigashiraAssetsTests(unittest.TestCase):
         base_box=json.loads((self.base_folder/'Enemy_Ashigaru_Moveset.json').read_text())['primaryAttack']['hitboxLocalUnits']
         self.assertEqual(boxes['1'],base_box)
         finisher=boxes['2']
-        # The rising sweep frames draw their arc inside the finisher box.
+        # The rising sweep frames draw no stray arc (only the spear and its tip glint), and the raised
+        # spear tip lies inside the finisher box.
         attack=self.elite('Sandanzuki')
         for index in (7,8):
             px=attack[index].load()
-            arc=[(x,y) for y in range(H) for x in range(W) if px[x,y]==art.STREAK[1]]
-            self.assertGreater(len(arc),20)
-            for x,y in arc:
-                self.assertLessEqual(abs((x+.5-160)/48-finisher['center']['x']),finisher['size']['x']/2+0.05)
-                self.assertLessEqual(abs((192-y-.5)/48-finisher['center']['y']),finisher['size']['y']/2+0.05)
+            self.assertFalse(any(px[x,y]==art.STREAK[1] for y in range(H) for x in range(W)))
+            tx,ty=art.find_blade(attack[index])['tip']
+            self.assertLessEqual(abs((tx+.5-160)/48-finisher['center']['x']),finisher['size']['x']/2+0.05)
+            self.assertLessEqual(abs((192-ty-.5)/48-finisher['center']['y']),finisher['size']['y']/2+0.05)
         data=(ROOT/art.DATA).read_text()
         extra=data.split('_extraAttacks:')[1].split('_corpseLingerTime')[0]
         self.assertIn('_isHeavy: 1',extra)

@@ -416,7 +416,9 @@ SWEEP_RADIUS = 64
 
 
 def sweep_arc(frame, blade, big):
-    """Rising sweep: arc traced by the spear tip from level (thrust) up to the current angle."""
+    """Rising sweep: arc traced by the spear tip from level (thrust) up to the current angle.
+    The arc is only measured (it sizes the finisher hitbox), not drawn: drawn, it read as a stray second
+    blade beside the spear head. The tip glint on the top frame carries the hit instead."""
     (tx, ty), (dx, dy) = blade['tip'], blade['dir']
     px_, py_ = tx - dx * SWEEP_RADIUS, ty - dy * SWEEP_RADIUS
     end = math.atan2(dy, dx)
@@ -431,7 +433,6 @@ def sweep_arc(frame, blade, big):
         for k in range(thick + 1):
             radius = SWEEP_RADIUS + 1 - k
             pt = (px_ + math.cos(a) * radius, py_ + math.sin(a) * radius)
-            draw_behind(frame, [pt], STREAK[1] if k < 2 else STREAK[0])
             points.append(pt)
     if big:
         glint(frame, blade, True)

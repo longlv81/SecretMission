@@ -39,7 +39,7 @@ Frame vẫn **320×192, PPU 48, pivot `(0.5, 0)`**, dùng nguyên AI chung `Enem
 | Đâm 3 (mạnh nhất, có vệt gió dày + lóe sáng) | 340–420 ms | 1 | như trên |
 | Hất giáo lên | 490–690 ms | 2 | `EnemyDataSO` ▸ *Extra Attacks* [0]: 30 dmg, poise 60, **đòn nặng** (đánh ngã), vùng phủ cung hất trước-trên đầu — bắt cả người chơi nhảy qua |
 
-Mỗi lần mở cửa sổ, danh sách mục tiêu được reset, nên mỗi nhát trúng tối đa 1 lần. Nhát đâm vẽ thêm vệt gió, nhát hất vẽ cung trăng lưỡi liềm. Pose nối giữa các clip vẫn giống hệt nhau (cuối Telegraph = đầu Sandanzuki, cuối Sandanzuki = đầu Recover, cuối Recover/Hurt = Idle), nên đổi clip không bị giật.
+Mỗi lần mở cửa sổ, danh sách mục tiêu được reset, nên mỗi nhát trúng tối đa 1 lần. Nhát đâm vẽ thêm vệt gió; nhát hất chỉ lóe sáng ở mũi giáo (cung hất chỉ dùng để đo hitbox, không vẽ). Pose nối giữa các clip vẫn giống hệt nhau (cuối Telegraph = đầu Sandanzuki, cuối Sandanzuki = đầu Recover, cuối Recover/Hurt = Idle), nên đổi clip không bị giật.
 
 Chu kỳ tấn công: Telegraph 560 + Sandanzuki 840 + Recover 590 ≈ **2 s**, nghỉ 0.7 s rồi mới đâm lại.
 
@@ -66,8 +66,8 @@ Số liệu trong `Data/Enemies/Yari/EnemyData_Kumigashira.asset`, designer ch�
 `Tools/ArtGen/kumigashira_sprites.py` đọc các sheet `Enemy_Ashigaru_*.png` rồi:
 
 1. **Mặc quân phục đội trưởng** cho từng frame nguồn: đổi màu nhẹ; tìm nón (theo dấu qua từng clip, `HAT_SEEDS` cho frame nón văng quá xa); vẽ mon và chóp lên nón theo độ nghiêng của nón; vẽ cờ sau lưng (sau thân); tìm mũi giáo (PCA) để vẽ lưỡi chữ thập và tua theo đúng góc giáo.
-2. **Ghép clip** theo bảng `CLIPS`: mỗi frame = (clip nguồn, frame nguồn, hiệu ứng: lóe sáng / vệt gió / cung hất).
-3. Đo vùng hitbox của nhát hất từ cung đã vẽ, ghi vào moveset JSON và vào data khi tạo lần đầu.
+2. **Ghép clip** theo bảng `CLIPS`: mỗi frame = (clip nguồn, frame nguồn, hiệu ứng: lóe sáng / vệt gió / cung hất chỉ đo, không vẽ).
+3. Đo vùng hitbox của nhát hất từ cung mũi giáo quét qua, ghi vào moveset JSON và vào data khi tạo lần đầu.
 
 ```bash
 python3 Tools/ArtGen/ashigaru_sprites.py      # nếu Ashigaru thay đổi
@@ -87,6 +87,6 @@ Prefab và EnemyData **chỉ tạo khi chưa có** để giữ chỉnh sửa c�
 
 ## Kiểm tra
 
-`Tools/ArtGen/tests/test_kumigashira_assets.py` (11 kiểm tra): thư mục và `_corps` của đội Yari, khung frame và đủ state, chân giữ nguyên vị trí như Ashigaru, chi tiết cấp bậc có ở mọi frame đứng, màu gần Ashigaru, pose nối không giật, timing nhanh hơn nhưng Telegraph ≥ 500 ms, 4 cửa sổ đòn với id 1-1-1-2, cung hất nằm trong hitbox của nó, tham chiếu GUID, data mạnh hơn, xuất lại cho cùng kết quả. `AshigaruArtTests` (EditMode) chạy cho cả hai loại địch.
+`Tools/ArtGen/tests/test_kumigashira_assets.py` (11 kiểm tra): thư mục và `_corps` của đội Yari, khung frame và đủ state, chân giữ nguyên vị trí như Ashigaru, chi tiết cấp bậc có ở mọi frame đứng, màu gần Ashigaru, pose nối không giật, timing nhanh hơn nhưng Telegraph ≥ 500 ms, 4 cửa sổ đòn với id 1-1-1-2, nhát hất không có mảnh cung thừa và mũi giáo nằm trong hitbox, tham chiếu GUID, data mạnh hơn, xuất lại cho cùng kết quả. `AshigaruArtTests` (EditMode) chạy cho cả hai loại địch.
 
 **Chưa chạy trong Unity** (môi trường cloud không có Unity Editor): cần mở project để Unity import, chạy `AshigaruArtTests`, và kéo `Enemy_Kumigashira.prefab` vào sandbox để xem.
