@@ -50,6 +50,15 @@ namespace SecretMission.Editor.Setup
         private const string BoundsName = "Bounds";
         private const string ConfinerName = "CameraConfiner";
         private const string KillZoneName = "KillZone";
+        private const string ParallaxName = "Parallax";
+
+        /// <summary>
+        /// Vị trí nền parallax Stage 01 đã căn tay trong scene (nhóm <c>Parallax</c> + offset từng lớp <c>BG_*</c>).
+        /// Điểm neo world của mỗi lớp = Root + LayerOffset = (46.1, 12.4); <see cref="ParallaxLayer"/> đọc nó lúc Awake.
+        /// Căn lại trong scene thì cập nhật 2 giá trị này để lần build sau không ghi đè.
+        /// </summary>
+        private static readonly Vector3 Stage01ParallaxRootPosition = new(81.1f, 21.7f, 0f);
+        private static readonly Vector3 Stage01ParallaxLayerOffset = new(-35f, -9.3f, 0f);
 
         /// <summary>Vách trong thành tô tối để đọc rõ là nền (khớp BACKWALL_TINT trong layout_preview.py).</summary>
         private static readonly Color BackwallTint = new(0.38f, 0.34f, 0.42f);
@@ -144,12 +153,15 @@ namespace SecretMission.Editor.Setup
             EnsureStageProgress(systems, levelData, respawner, player, checkpoints);
             FitCameraConfiner(layout, environment);
 
-            // Neo parallax tại điểm xuất phát: đặt Main Camera về chỗ camera follow sẽ nhìn lúc bắt đầu.
+            // Đặt Main Camera về chỗ camera follow sẽ nhìn lúc bắt đầu.
             Camera mainCamera = scene.GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<Camera>(true))
                 .First(camera => camera.CompareTag("MainCamera"));
             mainCamera.transform.position = new Vector3(spawn.position.x, spawn.position.y, mainCamera.transform.position.z);
-            EnvironmentArtSetup.AddParallax(scene);
+            if (EnvironmentArtSetup.AddParallax(scene))
+            {
+                PlaceParallax(environment, Stage01ParallaxRootPosition, Stage01ParallaxLayerOffset);
+            }
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, scenePath);
@@ -444,6 +456,24 @@ namespace SecretMission.Editor.Setup
                 new Vector2(r.xMin, r.yMax),
             };
             EditorUtility.SetDirty(polygon);
+        }
+
+        /// <summary>
+        /// AddParallax neo mọi lớp tại Main Camera; ghi đè bằng vị trí đã căn tay để build lại giữ nguyên bố cục nền.
+        /// </summary>
+        private static void PlaceParallax(Transform environment, Vector3 rootPosition, Vector3 layerOffset)
+        {
+            Transform parallax = environment.Find(ParallaxName);
+            if (parallax == null)
+            {
+                return;
+            }
+
+            parallax.localPosition = rootPosition;
+            foreach (Transform layer in parallax)
+            {
+                layer.localPosition = layerOffset;
+            }
         }
 
         // ───────────────────────────── Helpers ─────────────────────────────
