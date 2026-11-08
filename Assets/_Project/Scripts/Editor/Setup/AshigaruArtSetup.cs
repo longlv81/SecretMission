@@ -18,20 +18,21 @@ namespace SecretMission.Editor.Setup
     /// Prefab dùng các script địch chung (<see cref="EnemyController"/>, <see cref="EnemyAnimator"/>) — mẫu cho tool art
     /// của các loại địch sau (Samurai, Ronin...).
     /// Idempotent: chạy lại sau khi artist vẽ lại sheet sẽ cập nhật clip tại chỗ (giữ GUID, không mất tham chiếu).
+    /// Cùng công cụ dựng biến thể tinh nhuệ <b>Kumigashira</b> (đội trưởng Ashigaru — <c>kumigashira_sprites.py</c>):
+    /// cùng pose/timing/event, khác sprite, controller, prefab và <c>EnemyData_Kumigashira</c>.
     /// </summary>
     public static class AshigaruArtSetup
     {
         private const string MenuPath = "SecretMission/Setup/Build Ashigaru Animations (5.4)";
+        private const string KumigashiraMenuPath = "SecretMission/Setup/Build Kumigashira (Elite Ashigaru) Animations (5.4)";
 
         private const string ProjectRoot = "Assets/_Project";
-        private const string SpriteFolder = ProjectRoot + "/Art/Characters/Enemies/Ashigaru";
-        private const string SpritePrefix = "Enemy_Ashigaru_";
-        private const string ManifestPath = SpriteFolder + "/Enemy_Ashigaru_Animations.json";
-        private const string AnimationFolder = ProjectRoot + "/Animations/Enemies/Ashigaru";
-        private const string ControllerPath = AnimationFolder + "/Ashigaru_AC.controller";
         private const string PrefabFolder = ProjectRoot + "/Prefabs/Enemies";
         internal const string PrefabPath = PrefabFolder + "/Enemy_Ashigaru.prefab";
-        private const string EnemyDataPath = ProjectRoot + "/Data/Enemies/EnemyData_Ashigaru.asset";
+        internal const string KumigashiraPrefabPath = PrefabFolder + "/Enemy_Kumigashira.prefab";
+
+        private static readonly EnemyArtSet Ashigaru = new EnemyArtSet("Ashigaru", PrefabPath);
+        private static readonly EnemyArtSet Kumigashira = new EnemyArtSet("Kumigashira", KumigashiraPrefabPath);
 
         private const string AttackArtName = "Thrust";
 
@@ -45,30 +46,36 @@ namespace SecretMission.Editor.Setup
         private static readonly Vector2 BodySize = new Vector2(1f, 2f);
 
         [MenuItem(MenuPath, priority = 10)]
-        private static void RunAll()
+        private static void RunAshigaru() => Run(Ashigaru);
+
+        [MenuItem(KumigashiraMenuPath, priority = 11)]
+        private static void RunKumigashira() => Run(Kumigashira);
+
+        [MenuItem(MenuPath, validate = true)]
+        [MenuItem(KumigashiraMenuPath, validate = true)]
+        private static bool ValidateRun() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
+        private static void Run(EnemyArtSet set)
         {
-            Phase0ProjectSetup.EnsureFolder(AnimationFolder);
+            Phase0ProjectSetup.EnsureFolder(set.AnimationFolder);
             Phase0ProjectSetup.EnsureFolder(PrefabFolder);
 
-            ArtManifest manifest = LoadManifest();
+            ArtManifest manifest = LoadManifest(set);
             if (manifest == null)
             {
                 return;
             }
 
-            AnimatorController controller = BuildController(manifest);
+            AnimatorController controller = BuildController(set, manifest);
             if (controller == null)
             {
                 return;
             }
 
-            BuildPrefab(controller);
+            BuildPrefab(set, controller);
             AssetDatabase.SaveAssets();
-            Debug.Log("[SecretMission] ✔ Phase 5.4: Animation Clip + Ashigaru_AC + Ashigaru.prefab sẵn sàng.");
+            Debug.Log($"[SecretMission] ✔ Phase 5.4: Animation Clip + {set.Name}_AC + {set.PrefabName}.prefab sẵn sàng.");
         }
-
-        [MenuItem(MenuPath, validate = true)]
-        private static bool ValidateRunAll() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
         /// <summary>
         /// Tên animation trong art Ashigaru (sheet, manifest, clip) ứng với state chung <see cref="EnemyAnimation"/>.
@@ -79,23 +86,23 @@ namespace SecretMission.Editor.Setup
 
         // ───────────────────────────── Animation ─────────────────────────────
 
-        private static ArtManifest LoadManifest()
+        private static ArtManifest LoadManifest(EnemyArtSet set)
         {
-            var json = AssetDatabase.LoadAssetAtPath<TextAsset>(ManifestPath);
+            var json = AssetDatabase.LoadAssetAtPath<TextAsset>(set.ManifestPath);
             if (json == null)
             {
-                Debug.LogError($"[SecretMission] Thiếu {ManifestPath} — chạy python3 Tools/ArtGen/ashigaru_sprites.py.");
+                Debug.LogError($"[SecretMission] Thiếu {set.ManifestPath} — chạy python3 Tools/ArtGen/{set.Name.ToLowerInvariant()}_sprites.py.");
                 return null;
             }
             return JsonUtility.FromJson<ArtManifest>(json.text);
         }
 
-        private static AnimatorController BuildController(ArtManifest manifest)
+        private static AnimatorController BuildController(EnemyArtSet set, ArtManifest manifest)
         {
-            AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(set.ControllerPath);
             if (controller == null)
             {
-                controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
+                controller = AnimatorController.CreateAnimatorControllerAtPath(set.ControllerPath);
             }
             AnimatorStateMachine stateMachine = controller.layers[0].stateMachine;
 
@@ -106,11 +113,11 @@ namespace SecretMission.Editor.Setup
                 ArtAnimation spec = manifest.animations?.FirstOrDefault(a => a.name == GetArtName(animation));
                 if (spec == null)
                 {
-                    Debug.LogError($"[SecretMission] {ManifestPath} không có animation {GetArtName(animation)} — dừng lại.");
+                    Debug.LogError($"[SecretMission] {set.ManifestPath} không có animation {GetArtName(animation)} — dừng lại.");
                     return null;
                 }
 
-                AnimationClip clip = BuildClip(animation, spec);
+                AnimationClip clip = BuildClip(set, animation, spec);
                 if (clip == null)
                 {
                     Debug.LogError($"[SecretMission] Sprite sheet của {animation} thiếu hoặc lệch số frame với manifest — dừng lại.");
@@ -138,9 +145,9 @@ namespace SecretMission.Editor.Setup
             return controller;
         }
 
-        private static AnimationClip BuildClip(EnemyAnimation animation, ArtAnimation spec)
+        private static AnimationClip BuildClip(EnemyArtSet set, EnemyAnimation animation, ArtAnimation spec)
         {
-            string sheetPath = $"{SpriteFolder}/{SpritePrefix}{GetArtName(animation)}.png";
+            string sheetPath = $"{set.SpriteFolder}/{set.SpritePrefix}{GetArtName(animation)}.png";
             Sprite[] frames = LoadFrames(sheetPath);
             if (frames.Length == 0 || spec.durationsMs == null || spec.durationsMs.Length != frames.Length ||
                 spec.durationsMs.Any(duration => duration <= 0))
@@ -151,10 +158,10 @@ namespace SecretMission.Editor.Setup
             if (spec.events != null && spec.events.Any(e => e.frame < 0 || e.frame >= frames.Length ||
                 (e.fn != "HitboxOpen" && e.fn != "HitboxClose")))
             {
-                throw new InvalidOperationException($"Invalid Ashigaru events: {animation}");
+                throw new InvalidOperationException($"Invalid {set.Name} events: {animation}");
             }
 
-            string clipPath = $"{AnimationFolder}/Ashigaru_{GetArtName(animation)}.anim";
+            string clipPath = $"{set.AnimationFolder}/{set.Name}_{GetArtName(animation)}.anim";
             AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(clipPath);
             bool isNew = clip == null;
             if (isNew)
@@ -229,13 +236,13 @@ namespace SecretMission.Editor.Setup
 
         // ───────────────────────────── Prefab ─────────────────────────────
 
-        private static void BuildPrefab(AnimatorController controller)
+        private static void BuildPrefab(EnemyArtSet set, AnimatorController controller)
         {
-            if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null)
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(set.PrefabPath) != null)
             {
                 // Prefab đã có (có thể đã được chỉnh tay) — chỉ gán lại controller (và bộ nhận Animation Event
                 // nếu thiếu), không dựng lại từ đầu.
-                GameObject contents = PrefabUtility.LoadPrefabContents(PrefabPath);
+                GameObject contents = PrefabUtility.LoadPrefabContents(set.PrefabPath);
                 Animator existingAnimator = contents.GetComponentInChildren<Animator>();
                 if (existingAnimator != null)
                 {
@@ -245,14 +252,14 @@ namespace SecretMission.Editor.Setup
                         existingAnimator.gameObject.AddComponent<EnemyAnimationEvents>();
                     }
                 }
-                EnsureController(contents);
-                PrefabUtility.SaveAsPrefabAsset(contents, PrefabPath);
+                EnsureController(contents, set.EnemyDataPath);
+                PrefabUtility.SaveAsPrefabAsset(contents, set.PrefabPath);
                 PrefabUtility.UnloadPrefabContents(contents);
-                Debug.Log($"[SecretMission] Prefab đã tồn tại, chỉ cập nhật Animator Controller: {PrefabPath}");
+                Debug.Log($"[SecretMission] Prefab đã tồn tại, chỉ cập nhật Animator Controller: {set.PrefabPath}");
                 return;
             }
 
-            var root = new GameObject("Enemy_Ashigaru") { tag = AshigaruTag, layer = GameLayers.Enemy };
+            var root = new GameObject(set.PrefabName) { tag = AshigaruTag, layer = GameLayers.Enemy };
 
             var body = root.AddComponent<Rigidbody2D>();
             body.freezeRotation = true;
@@ -271,21 +278,21 @@ namespace SecretMission.Editor.Setup
 
             var spriteRenderer = visual.AddComponent<SpriteRenderer>();
             spriteRenderer.sortingLayerName = GameLayers.Sorting.Enemies;
-            spriteRenderer.sprite = LoadFrames($"{SpriteFolder}/{SpritePrefix}{EnemyAnimation.Idle}.png").FirstOrDefault();
+            spriteRenderer.sprite = LoadFrames($"{set.SpriteFolder}/{set.SpritePrefix}{EnemyAnimation.Idle}.png").FirstOrDefault();
 
             var animator = visual.AddComponent<Animator>();
             animator.runtimeAnimatorController = controller;
             visual.AddComponent<EnemyAnimator>();
             visual.AddComponent<EnemyAnimationEvents>();
-            EnsureController(root);
+            EnsureController(root, set.EnemyDataPath);
 
-            PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            PrefabUtility.SaveAsPrefabAsset(root, set.PrefabPath);
             UnityEngine.Object.DestroyImmediate(root);
-            Debug.Log($"[SecretMission] ✔ Tạo prefab: {PrefabPath}");
+            Debug.Log($"[SecretMission] ✔ Tạo prefab: {set.PrefabPath}");
         }
 
-        /// <summary>Gắn AI (<see cref="EnemyController"/>) lên root nếu thiếu và gán EnemyData_Ashigaru nếu chưa có.</summary>
-        private static void EnsureController(GameObject root)
+        /// <summary>Gắn AI (<see cref="EnemyController"/>) lên root nếu thiếu và gán EnemyData của loại địch nếu chưa có.</summary>
+        private static void EnsureController(GameObject root, string enemyDataPath)
         {
             if (!root.TryGetComponent(out EnemyController controller))
             {
@@ -296,9 +303,32 @@ namespace SecretMission.Editor.Setup
             SerializedProperty data = serialized.FindProperty("_data");
             if (data.objectReferenceValue == null)
             {
-                data.objectReferenceValue = AssetDatabase.LoadAssetAtPath<EnemyDataSO>(EnemyDataPath);
+                data.objectReferenceValue = AssetDatabase.LoadAssetAtPath<EnemyDataSO>(enemyDataPath);
                 serialized.ApplyModifiedPropertiesWithoutUndo();
             }
+        }
+
+        // ───────────────────────────── Art set ─────────────────────────────
+
+        /// <summary>Đường dẫn asset của một bộ art địch dùng chung FSM/clip layout của Ashigaru.</summary>
+        private sealed class EnemyArtSet
+        {
+            public EnemyArtSet(string name, string prefabPath)
+            {
+                Name = name;
+                PrefabPath = prefabPath;
+            }
+
+            /// <summary>Tên ngắn: thư mục art/animation, tiền tố clip (<c>Name_Idle.anim</c>) và controller.</summary>
+            public string Name { get; }
+            public string PrefabPath { get; }
+            public string PrefabName => "Enemy_" + Name;
+            public string SpriteFolder => $"{ProjectRoot}/Art/Characters/Enemies/{Name}";
+            public string SpritePrefix => $"Enemy_{Name}_";
+            public string ManifestPath => $"{SpriteFolder}/{SpritePrefix}Animations.json";
+            public string AnimationFolder => $"{ProjectRoot}/Animations/Enemies/{Name}";
+            public string ControllerPath => $"{AnimationFolder}/{Name}_AC.controller";
+            public string EnemyDataPath => $"{ProjectRoot}/Data/Enemies/EnemyData_{Name}.asset";
         }
 
         // ───────────────────────────── Manifest ─────────────────────────────

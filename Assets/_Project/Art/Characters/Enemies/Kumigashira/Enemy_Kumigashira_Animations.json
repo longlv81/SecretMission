@@ -1,0 +1,151 @@
+{
+  "frameWidth": 320,
+  "frameHeight": 192,
+  "pixelsPerUnit": 48,
+  "pivot": {
+    "x": 0.5,
+    "y": 0
+  },
+  "animations": [
+    {
+      "name": "Idle",
+      "sheet": "Enemy_Kumigashira_Idle.png",
+      "loop": true,
+      "durationsMs": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400
+      ],
+      "events": []
+    },
+    {
+      "name": "Walk",
+      "sheet": "Enemy_Kumigashira_Walk.png",
+      "loop": true,
+      "durationsMs": [
+        200,
+        160,
+        160,
+        200,
+        200,
+        160,
+        160,
+        200
+      ],
+      "events": []
+    },
+    {
+      "name": "Chase",
+      "sheet": "Enemy_Kumigashira_Chase.png",
+      "loop": true,
+      "durationsMs": [
+        130,
+        110,
+        110,
+        130,
+        130,
+        110,
+        110,
+        130
+      ],
+      "events": []
+    },
+    {
+      "name": "Turn",
+      "sheet": "Enemy_Kumigashira_Turn.png",
+      "loop": false,
+      "durationsMs": [
+        160,
+        160,
+        160
+      ],
+      "events": []
+    },
+    {
+      "name": "Telegraph",
+      "sheet": "Enemy_Kumigashira_Telegraph.png",
+      "loop": false,
+      "durationsMs": [
+        120,
+        140,
+        160,
+        220
+      ],
+      "events": []
+    },
+    {
+      "name": "Thrust",
+      "sheet": "Enemy_Kumigashira_Thrust.png",
+      "loop": false,
+      "durationsMs": [
+        80,
+        80,
+        80,
+        120
+      ],
+      "events": [
+        {
+          "frame": 1,
+          "fn": "HitboxOpen",
+          "intArg": 1
+        },
+        {
+          "frame": 3,
+          "fn": "HitboxClose"
+        }
+      ]
+    },
+    {
+      "name": "Recover",
+      "sheet": "Enemy_Kumigashira_Recover.png",
+      "loop": false,
+      "durationsMs": [
+        160,
+        180,
+        200,
+        260
+      ],
+      "events": []
+    },
+    {
+      "name": "HurtLight",
+      "sheet": "Enemy_Kumigashira_HurtLight.png",
+      "loop": false,
+      "durationsMs": [
+        100,
+        140,
+        210
+      ],
+      "events": []
+    },
+    {
+      "name": "HurtHeavy",
+      "sheet": "Enemy_Kumigashira_HurtHeavy.png",
+      "loop": false,
+      "durationsMs": [
+        120,
+        180,
+        220,
+        280
+      ],
+      "events": []
+    },
+    {
+      "name": "Death",
+      "sheet": "Enemy_Kumigashira_Death.png",
+      "loop": false,
+      "durationsMs": [
+        140,
+        180,
+        220,
+        260,
+        400,
+        600
+      ],
+      "events": []
+    }
+  ]
+}

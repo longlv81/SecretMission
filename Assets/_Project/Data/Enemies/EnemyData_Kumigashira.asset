@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1d82eddf17e4bcea474c79fd4cea2c9, type: 3}
+  m_Name: EnemyData_Kumigashira
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Data.EnemyDataSO
+  _walkSpeed: 1.5
+  _chaseSpeed: 5.2
+  _acceleration: 30
+  _deceleration: 40
+  _patrolDistance: 4
+  _patrolWaitTime: 1.2
+  _eyeOffset: {x: 0.27, y: 1.8}
+  _visionRange: 8.5
+  _visionHalfAngle: 40
+  _loseSightTime: 3
+  _maxChaseDistance: 18
+  _attackRange: 2.6
+  _attackMaxHeightDifference: 1.2
+  _attackCooldown: 0.5
+  _combat:
+    _maxHealth: 150
+    _maxPoise: 60
+    _poiseRegenDelay: 1
+    _poiseRegenRate: 30
+    _hurtInvulnerabilityTime: 0
+  _attack:
+    _damage: 30
+    _poiseDamage: 40
+    _isHeavy: 0
+    _knockbackForce: 8
+    _knockbackLift: 2.5
+    _hitboxOffset: {x: 1.9, y: 1}
+    _hitboxSize: {x: 2.2, y: 0.5}
+  _corpseLingerTime: 3
+  _ledgeProbeAhead: 0.3
+  _ledgeProbeDepth: 0.6
+  _wallProbeDistance: 0.15

@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "animationManifest": "Enemy_Kumigashira_Animations.json",
+  "implementation": "Elite Ashigaru squad leader. Same poses, timings and hit window as Ashigaru; reuses EnemyController unchanged. Stronger numbers live in EnemyData_Kumigashira.",
+  "primaryAttack": {
+    "name": "YariThrust",
+    "sequence": [
+      "Telegraph",
+      "Thrust",
+      "Recover"
+    ],
+    "lockFacingUntil": "Recover completes",
+    "telegraphMs": 640,
+    "attackMs": 360,
+    "recoveryMs": 800,
+    "activeWindowMs": [
+      80,
+      240
+    ],
+    "damageApplicationsPerTargetPerWindow": 1,
+    "hitboxLocalUnits": {
+      "center": {
+        "x": 2.5208333333333335,
+        "y": 1.1875
+      },
+      "size": {
+        "x": 0.75,
+        "y": 0.20833333333333334
+      }
+    },
+    "mirrorHitboxWithFacing": true,
+    "disableHitboxOnInterrupt": true
+  },
+  "movement": {
+    "patrol": "Walk",
+    "pursuit": "Chase",
+    "reorient": "Turn",
+    "turnFlip": "Apply new facing exactly once after Turn completes",
+    "stopAtLedges": true,
+    "requireSameReachableSurface": true,
+    "rootMotion": false
+  },
+  "reactions": {
+    "light": "HurtLight",
+    "heavy": "HurtHeavy",
+    "lethal": "Death",
+    "future": [
+      "Launched",
+      "GroundRecover"
+    ]
+  },
+  "playerComboContract": {
+    "deduplicateBy": "attack instance + hit window + target",
+    "attack3": "Allow both distinct hit windows",
+    "attack5": "Allow pass-through; keep attack direction locked; turn after recovery; support delayed burst"
+  },
+  "balancing": "HP, poise, damage and speeds: Data/Enemies/EnemyData_Kumigashira.asset.",
+  "variantOf": "Ashigaru"
+}
