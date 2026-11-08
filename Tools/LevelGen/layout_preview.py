@@ -126,8 +126,11 @@ def render(layout_path, out_path, scale=1):
 
     draw = ImageDraw.Draw(canvas)
     ninja = first_frame(os.path.join(ART, "Characters", "Player", "Player_Ninja_Idle.png"), 64)
-    ashigaru = first_frame(os.path.join(ART, "Characters", "Enemies", "Ashigaru", "Enemy_Ashigaru_Idle.png"), 192)
+    enemies = os.path.join(ART, "Characters", "Enemies", "Yari")
+    ashigaru = first_frame(os.path.join(enemies, "Ashigaru", "Enemy_Ashigaru_Idle.png"), 192)
     ashigaru = ashigaru.resize((ashigaru.width // 3, ashigaru.height // 3), Image.NEAREST)
+    kumigashira = first_frame(os.path.join(enemies, "Kumigashira", "Enemy_Kumigashira_Idle.png"), 192)
+    kumigashira = kumigashira.resize((kumigashira.width // 3, kumigashira.height // 3), Image.NEAREST)   # PPU 48 → 16
     props = os.path.join(ART, "Environment", "Props")
     hokora = None
     if os.path.exists(os.path.join(props, "Prop_Hokora.png")):     # art từ Tools/ArtGen/edo_props.py
@@ -139,8 +142,9 @@ def render(layout_path, out_path, scale=1):
             px, foot = x * TILE + TILE // 2, (h - y) * TILE     # chân = mép dưới ô
             if c == "P":
                 canvas.alpha_composite(ninja, (px - ninja.width // 2, foot - ninja.height))
-            elif c == "A":
-                canvas.alpha_composite(ashigaru, (px - ashigaru.width // 2, foot - ashigaru.height))
+            elif c in ("A", "C"):
+                sprite = ashigaru if c == "A" else kumigashira
+                canvas.alpha_composite(sprite, (px - sprite.width // 2, foot - sprite.height))
                 draw.line((px - 4 * TILE, foot + 1, px + 4 * TILE, foot + 1), fill=(220, 70, 60, 255))
             elif c == "H" and hokora is not None:     # pivot đáy giữa, khớp StageLayoutBuilder
                 canvas.alpha_composite(hokora, (px - hokora.width // 2, foot - hokora.height))

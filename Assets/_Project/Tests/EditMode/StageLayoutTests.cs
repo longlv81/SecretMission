@@ -118,15 +118,15 @@ namespace SecretMission.Tests.EditMode
         }
 
         [Test]
-        public void Stage01_EveryAshigaruHasRoomToPatrol()
+        public void Stage01_EveryEnemyHasRoomToPatrol()
         {
             StageLayout layout = LoadStage01();
-            foreach ((Vector2Int cell, char _) in layout.NonEmptyCells().Where(c => c.Symbol == StageLayout.Ashigaru))
+            foreach ((Vector2Int cell, char symbol) in layout.NonEmptyCells().Where(c => StageLayout.IsEnemy(c.Symbol)))
             {
                 for (int dx = -MinPatrolHalfWidth; dx <= MinPatrolHalfWidth; dx++)
                 {
                     Assert.IsTrue(StageLayout.IsStandable(layout.GetCell(cell.x + dx, cell.y - 1)),
-                        $"Ashigaru tại {cell}: thiếu nền ở x = {cell.x + dx}.");
+                        $"{symbol} tại {cell}: thiếu nền ở x = {cell.x + dx}.");
                 }
             }
         }

@@ -28,10 +28,11 @@ namespace SecretMission.Gameplay.Level
         public const char Plank = '=';
         public const char PlayerSpawn = 'P';
         public const char Ashigaru = 'A';
+        public const char Kumigashira = 'C';
         public const char Hokora = 'H';
         public const char Exit = 'T';
 
-        private const string ValidSymbols = ".EIK=PAHT";
+        private const string ValidSymbols = ".EIK=PACHT";
 
         // 3. Private fields
         private readonly string[] _rows; // hàng trên cùng trước
@@ -111,7 +112,9 @@ namespace SecretMission.Gameplay.Level
         public static bool IsStandable(char symbol) => IsSolid(symbol) || symbol == Plank;
 
         public static bool IsEntity(char symbol) =>
-            symbol == PlayerSpawn || symbol == Ashigaru || symbol == Hokora || symbol == Exit;
+            IsEnemy(symbol) || symbol == PlayerSpawn || symbol == Hokora || symbol == Exit;
+
+        public static bool IsEnemy(char symbol) => symbol == Ashigaru || symbol == Kumigashira;
 
         /// <exception cref="FormatException">Header sai, lưới không đều hoặc có ký hiệu lạ (kèm số dòng).</exception>
         public static StageLayout Parse(string text)

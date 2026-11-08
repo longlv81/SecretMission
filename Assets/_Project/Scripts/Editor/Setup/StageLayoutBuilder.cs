@@ -14,7 +14,7 @@ namespace SecretMission.Editor.Setup
 {
     /// <summary>
     /// Dựng scene stage từ file layout ký tự (<see cref="StageLayout"/>, sinh bởi <c>Tools/LevelGen/*.py</c>):
-    /// vẽ Tilemap_Ground / Tilemap_OneWayPlatform / Tilemap_Background, đặt PlayerSpawn, Ashigaru, checkpoint Hokora,
+    /// vẽ Tilemap_Ground / Tilemap_OneWayPlatform / Tilemap_Background, đặt PlayerSpawn, Ashigaru, Kumigashira, checkpoint Hokora,
     /// cổng ra, KillZone đáy hố; rồi gắn Player + camera (menu 1.6), nền parallax (menu 5.3)
     /// và <see cref="StageProgress"/> (lưu hokora vào file save, đọc <c>Level_Stage01.asset</c>).
     /// Menu: SecretMission ▸ Level ▸ Build Stage 01 (Castle Gate).
@@ -29,6 +29,7 @@ namespace SecretMission.Editor.Setup
         internal const string Stage01ScenePath = "Assets/_Project/Scenes/Stages/Stage_01_CastleGate.unity";
         internal const string Stage01LevelDataPath = "Assets/_Project/Data/Levels/Level_Stage01.asset";
         private const string AshigaruPrefabPath = "Assets/_Project/Prefabs/Enemies/Yari/Enemy_Ashigaru.prefab";
+        private const string KumigashiraPrefabPath = "Assets/_Project/Prefabs/Enemies/Yari/Enemy_Kumigashira.prefab";
         private const string GreyboxSprite = "UI/Skin/UISprite.psd";
 
         private const string SystemsSeparator = "--- SYSTEMS ---";
@@ -121,10 +122,11 @@ namespace SecretMission.Editor.Setup
 
             StageLayout layout = StageLayout.Parse(layoutAsset.text);
             Dictionary<char, TileBase> tiles = LoadTiles();
-            var ashigaru = AssetDatabase.LoadAssetAtPath<GameObject>(AshigaruPrefabPath);
-            if (tiles == null || ashigaru == null)
+            Dictionary<char, GameObject> enemyPrefabs = LoadEnemyPrefabs();
+            if (tiles == null || enemyPrefabs == null)
             {
-                Debug.LogError($"[SecretMission] Thiếu RuleTile hoặc {AshigaruPrefabPath} — chạy menu 5.2 và Ashigaru Setup trước.");
+                Debug.LogError($"[SecretMission] Thiếu RuleTile, {AshigaruPrefabPath} hoặc {KumigashiraPrefabPath} — " +
+                               "chạy menu 5.2, Build Ashigaru / Kumigashira Animations (5.4) trước.");
                 return false;
             }
 
@@ -139,7 +141,7 @@ namespace SecretMission.Editor.Setup
             spawn.position = CellToFeet(FirstCellOf(layout, StageLayout.PlayerSpawn));
 
             StageRespawner respawner = EnsureRespawner(systems, spawn);
-            PlaceEnemies(layout, ashigaru, entities);
+            PlaceEnemies(layout, enemyPrefabs, entities);
             Checkpoint[] checkpoints = PlaceCheckpoints(layout, entities, respawner);
             PlaceExit(layout, entities);
             EnsureKillZone(layout, environment, respawner);
@@ -167,9 +169,10 @@ namespace SecretMission.Editor.Setup
             EditorSceneManager.SaveScene(scene, scenePath);
             AddToBuildSettings(scenePath);
 
-            int enemyCount = layout.NonEmptyCells().Count(c => c.Symbol == StageLayout.Ashigaru);
+            int ashigaruCount = layout.NonEmptyCells().Count(c => c.Symbol == StageLayout.Ashigaru);
+            int kumigashiraCount = layout.NonEmptyCells().Count(c => c.Symbol == StageLayout.Kumigashira);
             Debug.Log($"[SecretMission] ✔ {layout.Name}: {layout.Width}×{layout.Height} ô, {layout.Acts.Count} hồi, " +
-                      $"{enemyCount} Ashigaru → {scenePath}. Bấm Play để chơi thử.");
+                      $"{ashigaruCount} Ashigaru, {kumigashiraCount} Kumigashira → {scenePath}. Bấm Play để chơi thử.");
             return true;
         }
 
@@ -315,17 +318,35 @@ namespace SecretMission.Editor.Setup
             return respawner;
         }
 
-        private static void PlaceEnemies(StageLayout layout, GameObject prefab, Transform entities)
+        /// <summary>
+        /// Ký hiệu địch → prefab. Mỗi prefab đã mang sẵn <c>EnemyData_*.asset</c> (chỉ số + moveset) trong
+        /// <c>EnemyController._data</c>, nên builder chỉ cần đặt instance.
+        /// </summary>
+        private static Dictionary<char, GameObject> LoadEnemyPrefabs()
+        {
+            var prefabs = new Dictionary<char, GameObject>
+            {
+                [StageLayout.Ashigaru] = AssetDatabase.LoadAssetAtPath<GameObject>(AshigaruPrefabPath),
+                [StageLayout.Kumigashira] = AssetDatabase.LoadAssetAtPath<GameObject>(KumigashiraPrefabPath),
+            };
+            return prefabs.Values.Any(prefab => prefab == null) ? null : prefabs;
+        }
+
+        private static void PlaceEnemies(StageLayout layout, Dictionary<char, GameObject> prefabs, Transform entities)
         {
             Transform enemies = RecreateChild(entities, EnemiesName);
-            int index = 0;
-            foreach (Vector2Int cell in CellsOf(layout, StageLayout.Ashigaru))
+            foreach ((char symbol, GameObject prefab) in prefabs)
             {
-                Transform act = FindOrCreateChild(enemies, layout.ActAt(cell.x).Name ?? "Act");
-                var enemy = (GameObject)PrefabUtility.InstantiatePrefab(prefab, entities.gameObject.scene);
-                enemy.name = $"Enemy_Ashigaru_{++index:00}";
-                enemy.transform.SetParent(act, false);
-                enemy.transform.position = CellToFeet(cell);
+                // Đánh số riêng theo loại (Enemy_Ashigaru_01…, Enemy_Kumigashira_01…), trái → phải.
+                int index = 0;
+                foreach (Vector2Int cell in CellsOf(layout, symbol))
+                {
+                    Transform act = FindOrCreateChild(enemies, layout.ActAt(cell.x).Name ?? "Act");
+                    var enemy = (GameObject)PrefabUtility.InstantiatePrefab(prefab, entities.gameObject.scene);
+                    enemy.name = $"{prefab.name}_{++index:00}";
+                    enemy.transform.SetParent(act, false);
+                    enemy.transform.position = CellToFeet(cell);
+                }
             }
         }
 
