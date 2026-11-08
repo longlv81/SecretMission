@@ -37,6 +37,7 @@ KAWARA = "K"          # mái ngói           → Tilemap_Ground, RuleTile_Kawara
 PLANK = "="           # ván gỗ một chiều   → Tilemap_OneWayPlatform, RuleTile_WoodPlatform
 SPAWN = "P"           # PlayerSpawn (điểm A)
 ASHIGARU = "A"        # Enemy_Ashigaru
+KUMIGASHIRA = "C"     # Enemy_Kumigashira (đội trưởng đội giáo)
 HOKORA = "H"          # Checkpoint_Hokora
 EXIT = "T"            # ExitGate (điểm B)
 
@@ -153,6 +154,7 @@ def act2(g):
     g.fill(KAWARA, 200, 220, 7, 8)
     g.entity(ASHIGARU, 206, 0)
     g.entity(ASHIGARU, 214, 0)
+    g.entity(KUMIGASHIRA, 210, 9)                 # đội trưởng canh trên mái trà thất (207–213)
 
     # Rừng tre: hai trụ đất cao 4, hố 8 ô giữa → nhảy đôi hoặc dash.
     g.entity(HOKORA, 223, 0)
@@ -206,6 +208,7 @@ def act3(g):
     g.entity(ASHIGARU, 268, FLOORS[3])
     g.entity(ASHIGARU, 286, FLOORS[3])
     g.entity(ASHIGARU, 304, FLOORS[3])
+    g.entity(KUMIGASHIRA, 258, FLOORS[3])         # đội trưởng chặn trước mật đạo
     g.entity(EXIT, 252, FLOORS[3])
 
 
@@ -221,7 +224,7 @@ def serialize(g):
     lines = [
         "# Stage_01_CastleGate — sinh bởi Tools/LevelGen/stage01_castle.py (sửa script rồi chạy lại, đừng sửa tay).",
         "# 1 ký tự = 1 ô = 1 unit. Dòng đầu tiên của lưới là hàng trên cùng.",
-        "# E đất · I ishigaki · K ngói · = ván một chiều · P spawn · A ashigaru · H hokora · T cổng ra",
+        "# E đất · I ishigaki · K ngói · = ván một chiều · P spawn · A ashigaru · C kumigashira · H hokora · T cổng ra",
         "# @backwall x0 y0 x1 y1 = vách nền (Tilemap_Background, không va chạm), toạ độ ô world, gồm hai đầu.",
         "@name Stage_01_CastleGate",
         f"@origin 0 {Y_MIN}",
@@ -251,18 +254,18 @@ PATROL_HALF = 4      # EnemyDataSO.PatrolDistance
 
 def validate(g):
     errors = []
-    found = {ch: [(x, y) for (x, y), c in g.cells.items() if c == ch] for ch in (SPAWN, EXIT, ASHIGARU, HOKORA)}
+    found = {ch: [(x, y) for (x, y), c in g.cells.items() if c == ch] for ch in (SPAWN, EXIT, ASHIGARU, KUMIGASHIRA, HOKORA)}
     if len(found[SPAWN]) != 1:
         errors.append("cần đúng 1 P")
     if not found[EXIT]:
         errors.append("cần ít nhất 1 T")
-    for x, y in found[ASHIGARU]:
+    for x, y in found[ASHIGARU] + found[KUMIGASHIRA]:
         # Lính cần nền liền ≥ 3 ô mỗi bên để tuần tra không quay đầu liên tục.
         floor = [g.get(x + dx, y - 1) in STANDABLE for dx in range(-3, 4)]
         if not all(floor):
-            errors.append(f"A({x},{y}) thiếu nền tuần tra")
+            errors.append(f"{g.get(x, y)}({x},{y}) thiếu nền tuần tra")
         if any(g.get(x, y + dy) in SOLID for dy in range(0, 3)):
-            errors.append(f"A({x},{y}) bị kẹt trần")
+            errors.append(f"{g.get(x, y)}({x},{y}) bị kẹt trần")
     for x, y in found[SPAWN] + found[HOKORA] + found[EXIT]:
         if any(g.get(x, y + dy) in SOLID for dy in range(0, 2)):
             errors.append(f"({x},{y}) bị kẹt trần")
@@ -286,7 +289,7 @@ def main():
         f.write(serialize(g))
     write_meta(LAYOUT_PATH)
     print(f"✔ {os.path.relpath(LAYOUT_PATH, ROOT)}  {WIDTH}×{Y_MAX - Y_MIN + 1} ô, "
-          f"{len(found[ASHIGARU])} ashigaru, {len(found[HOKORA])} hokora")
+          f"{len(found[ASHIGARU])} ashigaru, {len(found[KUMIGASHIRA])} kumigashira, {len(found[HOKORA])} hokora")
 
     if args.preview:
         sys.path.insert(0, os.path.dirname(__file__))
