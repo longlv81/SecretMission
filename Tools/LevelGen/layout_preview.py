@@ -128,6 +128,11 @@ def render(layout_path, out_path, scale=1):
     ninja = first_frame(os.path.join(ART, "Characters", "Player", "Player_Ninja_Idle.png"), 64)
     ashigaru = first_frame(os.path.join(ART, "Characters", "Enemies", "Ashigaru", "Enemy_Ashigaru_Idle.png"), 192)
     ashigaru = ashigaru.resize((ashigaru.width // 3, ashigaru.height // 3), Image.NEAREST)
+    props = os.path.join(ART, "Environment", "Props")
+    hokora = None
+    if os.path.exists(os.path.join(props, "Prop_Hokora.png")):     # art từ Tools/ArtGen/edo_props.py
+        hokora = Image.open(os.path.join(props, "Prop_Hokora.png")).convert("RGBA")
+        hokora.alpha_composite(Image.open(os.path.join(props, "Prop_Hokora_Lantern.png")).convert("RGBA"))
     for y in range(h):
         for x in range(w):
             c = ch(x, y)
@@ -137,7 +142,9 @@ def render(layout_path, out_path, scale=1):
             elif c == "A":
                 canvas.alpha_composite(ashigaru, (px - ashigaru.width // 2, foot - ashigaru.height))
                 draw.line((px - 4 * TILE, foot + 1, px + 4 * TILE, foot + 1), fill=(220, 70, 60, 255))
-            elif c == "H":     # hokora tạm: mái + thân
+            elif c == "H" and hokora is not None:     # pivot đáy giữa, khớp StageLayoutBuilder
+                canvas.alpha_composite(hokora, (px - hokora.width // 2, foot - hokora.height))
+            elif c == "H":     # hokora tạm (chưa sinh art): mái + thân
                 draw.rectangle((px - 10, foot - 22, px + 10, foot), fill=(150, 112, 70, 255), outline=(20, 17, 28, 255))
                 draw.polygon([(px - 14, foot - 22), (px, foot - 32), (px + 14, foot - 22)], fill=(60, 70, 90, 255))
             elif c == "T":     # mật đạo tạm: khung gỗ + lối tối (khớp StageLayoutBuilder.PlaceExit)

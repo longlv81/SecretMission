@@ -43,7 +43,20 @@ Vẽ đè thủ công: giữ nguyên vị trí ô 16×16 trong sheet (mỗi ô c
 Hệ số 1 = đi cùng camera (xa vô tận), 0 = đứng yên như địa hình. Lớp núi/thành/tre cao 360 px (90 px dư ở đáy) để không lộ khe
 khi camera đi xuống. `ParallaxLayer` (`Scripts/Gameplay/Level/`) dời lớp từng bước đúng 480 px nên lặp ngang vô hạn.
 
-## 3. Dựng trong Unity
+## 3. Props — hokora (checkpoint)
+
+![Hokora](img/Prop_Hokora_Preview.png)
+
+`python3 Tools/ArtGen/edo_props.py` sinh `Art/Environment/Props/Prop_Hokora.png` (thân đền) và `Prop_Hokora_Lantern.png`
+(2 đèn lồng chōchin giấy trắng), cùng canvas 40×48 px (2.5 × 3 unit), pivot đáy giữa. Dùng lại bảng màu của tileset:
+bệ đá `Ishigaki`, mái ngói `Kawara`, gỗ tối dưới trăng, viền chung với ninja; ánh trăng sáng từ phía phải.
+Trong khoang thờ có gương thần, trước cửa lưới kōshi treo dây shimenawa và giấy shide.
+
+Đèn lồng là sprite riêng vì `Checkpoint` tô màu nó (trái: chưa kích hoạt, phải: đã kích hoạt — màu lấy đúng từ `Checkpoint.cs`).
+**SecretMission ▸ Level ▸ Build Stage 01** tự dùng hai sprite này (con `Shrine` + `Lantern` của mỗi `Checkpoint_Hokora_XX`);
+thiếu PNG thì quay về khối greybox cũ.
+
+## 4. Dựng trong Unity
 
 1. **SecretMission ▸ Setup ▸ Build Edo Tiles + Palette (5.2)** → `Tilesets/Tiles/RuleTile_<Name>.asset` + `Tilesets/Palette_Edo.prefab`.
    Mở **Window ▸ 2D ▸ Tile Palette**, chọn `Palette_Edo`, vẽ lên `Tilemap_Ground` (ván gỗ lên `Tilemap_OneWayPlatform`).

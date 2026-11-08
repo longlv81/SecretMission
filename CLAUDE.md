@@ -784,6 +784,8 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 > 🏯 **Địa hình (5.2):** `python3 Tools/ArtGen/edo_environment.py` sinh `Art/Environment/Tilesets/Tileset_<Name>.png` — `Earth` (đất cỏ rừng tre), `Ishigaki` (tường đá thành), `Kawara` (mái ngói), `WoodPlatform` (ván một chiều) — tile 16×16 cắt sẵn, viền đệm 1 px, kèm manifest `Art/Environment/Environment_Edo.json`. Menu **SecretMission ▸ Setup ▸ Build Edo Tiles + Palette (5.2)** (`Scripts/Editor/Setup/EnvironmentArtSetup.cs`) sinh `Tilesets/Tiles/RuleTile_<Name>.asset` (blob 47 — nối khớp mọi hình, collider Grid) và Tile Palette `Tilesets/Palette_Edo.prefab`. Địa hình vẽ lên `Tilemap_Ground`, ván gỗ lên `Tilemap_OneWayPlatform`. Còn thiếu: Làng, Đền thần đạo, tường gỗ lâu đài.
 >
 > 🌕 **Parallax (5.3):** cùng script sinh `Art/Environment/Backgrounds/BG_*.png` (rộng 480, nối liền ngang): `Sky_Moon`, `Clouds`, `Mountains` (Phú Sĩ), `CastleSilhouette`, `Bamboo`. Menu **SecretMission ▸ Setup ▸ Add Edo Background + Terrain To Scene (5.3)** dựng `--- ENVIRONMENT ---/Parallax/BG_*` với `ParallaxLayer` (`Scripts/Gameplay/Level/ParallaxLayer.cs` — hệ số 1 = dính camera, 0 = đứng yên; lặp ngang vô hạn) và, nếu `Tilemap_Ground` trống, vẽ địa hình mẫu thay `Greybox_Floor`. Chi tiết + preview: `Docs/Environment/Edo_Environment.md`. Còn thiếu: Light2D cho chōchin/tōrō.
+>
+> ⛩ **Props (5.3):** `python3 Tools/ArtGen/edo_props.py` sinh `Art/Environment/Props/Prop_Hokora.png` + `Prop_Hokora_Lantern.png` (40×48, pivot đáy giữa, cùng bảng màu tileset). `StageLayoutBuilder` dùng chúng cho mọi `Checkpoint_Hokora_XX` (con `Shrine` + `Lantern`; `Checkpoint._lantern` tô màu đèn khi kích hoạt). Thiếu PNG → quay về greybox.
 
 ### Phase 6 — UI / UX *(~1–2 tuần)*
 
