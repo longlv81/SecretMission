@@ -60,7 +60,10 @@ namespace SecretMission.Editor.Setup
         private const float KillZoneDepthBelowSurface = 5f;
         private const float KillZoneHeight = 6f;
 
-        // Hình khối tạm (greybox) cho hokora / cổng ra cho tới khi có art Phase 5.
+        private const string HokoraSpritePath = "Assets/_Project/Art/Environment/Props/Prop_Hokora.png";
+        private const string HokoraLanternSpritePath = "Assets/_Project/Art/Environment/Props/Prop_Hokora_Lantern.png";
+
+        // Hình khối tạm (greybox): cổng ra (chờ art Phase 5) và hokora khi thiếu sprite.
         private static readonly Vector2 CheckpointTriggerSize = new(2f, 3f);
         private static readonly Color HokoraWood = new(0.55f, 0.4f, 0.26f);
         private static readonly Color HokoraRoof = new(0.24f, 0.27f, 0.35f);
@@ -317,6 +320,12 @@ namespace SecretMission.Editor.Setup
         private static Checkpoint[] PlaceCheckpoints(StageLayout layout, Transform entities, StageRespawner respawner)
         {
             Transform checkpoints = RecreateChild(entities, CheckpointsName);
+            var shrineSprite = AssetDatabase.LoadAssetAtPath<Sprite>(HokoraSpritePath);
+            var lanternSprite = AssetDatabase.LoadAssetAtPath<Sprite>(HokoraLanternSpritePath);
+            if (shrineSprite == null || lanternSprite == null)
+            {
+                Debug.LogWarning($"[SecretMission] Thiếu {HokoraSpritePath} — hokora dùng greybox. Chạy python3 Tools/ArtGen/edo_props.py.");
+            }
             var placed = new List<Checkpoint>();
             int index = 0;
             foreach (Vector2Int cell in CellsOf(layout, StageLayout.Hokora))
@@ -330,11 +339,7 @@ namespace SecretMission.Editor.Setup
                 trigger.size = CheckpointTriggerSize;
                 trigger.offset = new Vector2(0f, CheckpointTriggerSize.y * 0.5f);
 
-                // Greybox: thân gỗ + mái + đèn lồng (đèn đổi màu khi kích hoạt).
-                CreateBox(hokora, "Body", new Rect(-0.6f, 0f, 1.2f, 1.3f), HokoraWood, GameLayers.Sorting.Props, 0);
-                CreateBox(hokora, "Roof", new Rect(-0.85f, 1.3f, 1.7f, 0.35f), HokoraRoof, GameLayers.Sorting.Props, 1);
-                SpriteRenderer lantern = CreateBox(hokora, "Lantern", new Rect(-0.2f, 0.35f, 0.4f, 0.5f),
-                    Color.white, GameLayers.Sorting.Props, 2);
+                SpriteRenderer lantern = CreateHokoraVisual(hokora, shrineSprite, lanternSprite);
 
                 var checkpoint = hokora.gameObject.AddComponent<Checkpoint>();
                 SetReference(checkpoint, "_respawner", respawner);
@@ -344,6 +349,25 @@ namespace SecretMission.Editor.Setup
                 placed.Add(checkpoint);
             }
             return placed.ToArray();
+        }
+
+        /// <summary>
+        /// Art hokora (Tools/ArtGen/edo_props.py): thân đền + lớp đèn lồng chōchin cùng canvas, cùng pivot đáy giữa
+        /// → đặt chồng tại chân ô. Đèn lồng là sprite giấy trắng riêng để <see cref="Checkpoint"/> tô màu tắt/bật.
+        /// Thiếu PNG thì quay về khối greybox cũ. Trả về SpriteRenderer của đèn lồng.
+        /// </summary>
+        private static SpriteRenderer CreateHokoraVisual(Transform hokora, Sprite shrineSprite, Sprite lanternSprite)
+        {
+            if (shrineSprite == null || lanternSprite == null)
+            {
+                CreateBox(hokora, "Body", new Rect(-0.6f, 0f, 1.2f, 1.3f), HokoraWood, GameLayers.Sorting.Props, 0);
+                CreateBox(hokora, "Roof", new Rect(-0.85f, 1.3f, 1.7f, 0.35f), HokoraRoof, GameLayers.Sorting.Props, 1);
+                return CreateBox(hokora, "Lantern", new Rect(-0.2f, 0.35f, 0.4f, 0.5f),
+                    Color.white, GameLayers.Sorting.Props, 2);
+            }
+
+            CreateSprite(hokora, "Shrine", shrineSprite, GameLayers.Sorting.Props, 0);
+            return CreateSprite(hokora, "Lantern", lanternSprite, GameLayers.Sorting.Props, 1);
         }
 
         private static void EnsureStageProgress(Transform systems, LevelDataSO levelData, StageRespawner respawner,
@@ -446,6 +470,17 @@ namespace SecretMission.Editor.Setup
             Vector2 spriteSize = spriteRenderer.sprite.bounds.size;
             box.localPosition = rect.center;
             box.localScale = new Vector3(rect.width / spriteSize.x, rect.height / spriteSize.y, 1f);
+            return spriteRenderer;
+        }
+
+        private static SpriteRenderer CreateSprite(Transform parent, string name, Sprite sprite, string sortingLayer,
+            int sortingOrder)
+        {
+            Transform child = Phase0ProjectSetup.CreateChild(name, parent);
+            var spriteRenderer = child.gameObject.AddComponent<SpriteRenderer>();
+            spriteRenderer.sprite = sprite;
+            spriteRenderer.sortingLayerName = sortingLayer;
+            spriteRenderer.sortingOrder = sortingOrder;
             return spriteRenderer;
         }
 

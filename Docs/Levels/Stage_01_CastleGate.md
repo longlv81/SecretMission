@@ -27,7 +27,7 @@ Ký hiệu layout: `E` đất · `I` ishigaki · `K` ngói · `=` ván một chi
 `@backwall` = vách nền tối, không va chạm (trong thành, cột cổng).
 
 ## Còn tạm / chưa có
-- Hokora và cửa mật đạo là khối greybox (chờ art props 5.3); chưa có tile nước, ao/hào là hố.
+- Hokora đã có art (`Tools/ArtGen/edo_props.py`, xem `Docs/Environment/Edo_Environment.md` mục 3); cửa mật đạo vẫn là khối greybox; chưa có tile nước, ao/hào là hố.
 - Rơi xuống hố → `KillZone` đưa về hokora gần nhất (`StageRespawner`); chưa trừ máu (chờ 2.5).
 - Chạm lối ra chưa thắng màn (chờ `LevelManager` + `ReachExitCondition`, 4.1–4.2).
 - Lính bị hất xuống hố rơi mãi (Enemy không va chạm layer Trap).
