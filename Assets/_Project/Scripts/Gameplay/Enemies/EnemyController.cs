@@ -293,7 +293,7 @@ namespace SecretMission.Gameplay.Enemies
         private T GetOrAddComponent<T>() where T : Component =>
             TryGetComponent(out T component) ? component : gameObject.AddComponent<T>();
 
-        private void OnHitboxOpened(int attackId) => _hitbox.Open(_data.Attack, FacingDirection);
+        private void OnHitboxOpened(int attackId) => _hitbox.Open(_data.GetAttack(attackId), FacingDirection);
 
         private void OnHitboxClosed() => _hitbox.Close();
 

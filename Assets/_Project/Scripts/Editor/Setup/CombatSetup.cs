@@ -7,7 +7,7 @@ namespace SecretMission.Editor.Setup
 {
     /// <summary>
     /// Công cụ Phase 2.1 (CLAUDE.md – Roadmap): gắn <see cref="Health"/>, <see cref="Hurtbox"/>, <see cref="Hitbox"/>
-    /// lên root của <c>Player.prefab</c> và <c>Enemy_Ashigaru.prefab</c>, đặt layer mục tiêu cho hitbox.
+    /// lên root của <c>Player.prefab</c>, <c>Enemy_Ashigaru.prefab</c> và <c>Enemy_Kumigashira.prefab</c>, đặt layer mục tiêu cho hitbox.
     /// Không bắt buộc — controller tự gắn lúc chạy nếu thiếu — nhưng lưu vào prefab thì gán được Event Channel
     /// (OnPlayerHealthChanged...) trong Inspector. Chạy qua menu: SecretMission ▸ Setup ▸ Setup Combat (2.1). Idempotent.
     /// </summary>
@@ -20,6 +20,7 @@ namespace SecretMission.Editor.Setup
         {
             AddCombatComponents(PlayerArtSetup.PrefabPath, GameLayers.EnemyMask);
             AddCombatComponents(AshigaruArtSetup.PrefabPath, GameLayers.PlayerMask);
+            AddCombatComponents(AshigaruArtSetup.KumigashiraPrefabPath, GameLayers.PlayerMask);
             AssetDatabase.SaveAssets();
         }
 

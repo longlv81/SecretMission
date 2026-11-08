@@ -18,8 +18,8 @@ import ninja_sprites as ninja
 ROOT = Path(__file__).resolve().parents[2]
 W, H, PPU = 320, 192, 48
 PREFIX = 'Enemy_Ashigaru_'
-ART = Path('Assets/_Project/Art/Characters/Enemies/Ashigaru')
-ANIM = Path('Assets/_Project/Animations/Enemies/Ashigaru')
+ART = Path('Assets/_Project/Art/Characters/Enemies/Yari/Ashigaru')
+ANIM = Path('Assets/_Project/Animations/Enemies/Yari/Ashigaru')
 PREVIEW = Path('Docs/Characters/img/Ashigaru')
 SOURCE = Path(__file__).parent / 'Source/Ashigaru'
 

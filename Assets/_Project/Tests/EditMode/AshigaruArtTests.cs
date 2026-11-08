@@ -8,22 +8,26 @@ using UnityEngine;
 
 namespace SecretMission.Tests.EditMode
 {
+    /// <summary>Ashigaru và biến thể tinh nhuệ Kumigashira dùng chung bố cục clip/state, nên chạy cùng bộ kiểm tra.</summary>
     public sealed class AshigaruArtTests
     {
-        private const string ArtRoot = "Assets/_Project/Art/Characters/Enemies/Ashigaru/";
-        private const string AnimationRoot = "Assets/_Project/Animations/Enemies/Ashigaru/";
+        private static string ArtRoot(string enemy) => $"Assets/_Project/Art/Characters/Enemies/Yari/{enemy}/";
+        // Đòn chính mỗi loại có tên art riêng; state chung vẫn là Attack.
+        private static string AttackArtName(string enemy) => enemy == "Kumigashira" ? "Sandanzuki" : "Thrust";
+        private static string AnimationRoot(string enemy) => $"Assets/_Project/Animations/Enemies/Yari/{enemy}/";
 
-        [Test]
-        public void ImportedFramesAndClipTimings_MatchManifest()
+        [TestCase("Ashigaru")]
+        [TestCase("Kumigashira")]
+        public void ImportedFramesAndClipTimings_MatchManifest(string enemy)
         {
-            TextAsset json = AssetDatabase.LoadAssetAtPath<TextAsset>(ArtRoot + "Enemy_Ashigaru_Animations.json");
+            TextAsset json = AssetDatabase.LoadAssetAtPath<TextAsset>(ArtRoot(enemy) + $"Enemy_{enemy}_Animations.json");
             Assert.IsNotNull(json);
             Manifest manifest = JsonUtility.FromJson<Manifest>(json.text);
             Assert.AreEqual(10, manifest.animations.Length);
             Assert.AreEqual(50, manifest.animations.Sum(a => a.durationsMs.Length));
             foreach (Spec spec in manifest.animations)
             {
-                string sheet = ArtRoot + spec.sheet;
+                string sheet = ArtRoot(enemy) + spec.sheet;
                 Sprite[] frames = AssetDatabase.LoadAllAssetsAtPath(sheet).OfType<Sprite>().ToArray();
                 Assert.AreEqual(spec.durationsMs.Length, frames.Length, spec.name);
                 foreach (Sprite frame in frames)
@@ -33,7 +37,7 @@ namespace SecretMission.Tests.EditMode
                     Assert.AreEqual(48f, frame.pixelsPerUnit);
                 }
 
-                AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(AnimationRoot + "Ashigaru_" + spec.name + ".anim");
+                AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(AnimationRoot(enemy) + enemy + "_" + spec.name + ".anim");
                 Assert.IsNotNull(clip, spec.name);
                 var binding = EditorCurveBinding.PPtrCurve(string.Empty, typeof(SpriteRenderer), "m_Sprite");
                 ObjectReferenceKeyframe[] keys = AnimationUtility.GetObjectReferenceCurve(clip, binding);
@@ -58,11 +62,16 @@ namespace SecretMission.Tests.EditMode
             }
         }
 
-        [Test]
-        public void PrefabHasEveryAnimationAndEventReceiver()
+        [TestCase("Ashigaru")]
+        [TestCase("Kumigashira")]
+        public void PrefabHasEveryAnimationAndEventReceiver(string enemy)
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Enemies/Enemy_Ashigaru.prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Prefabs/Enemies/Yari/Enemy_{enemy}.prefab");
             Assert.IsNotNull(prefab);
+            var ai = prefab.GetComponent<EnemyController>();
+            Assert.IsNotNull(ai);
+            Assert.IsNotNull(ai.Data);
+            Assert.AreEqual("EnemyData_" + enemy, ai.Data.name);
             var animator = prefab.GetComponentInChildren<Animator>();
             Assert.IsNotNull(animator);
             Assert.IsFalse(animator.applyRootMotion);
@@ -76,9 +85,8 @@ namespace SecretMission.Tests.EditMode
             {
                 AnimatorState state = states.states.Select(s => s.state).Single(s => s.name == animation.ToString());
                 Assert.IsNotNull(state.motion);
-                // State chung Attack phát clip đâm giáo của Ashigaru (art gọi là Thrust).
-                string artName = animation == EnemyAnimation.Attack ? "Thrust" : animation.ToString();
-                Assert.AreEqual("Ashigaru_" + artName, state.motion.name);
+                                string artName = animation == EnemyAnimation.Attack ? AttackArtName(enemy) : animation.ToString();
+                Assert.AreEqual(enemy + "_" + artName, state.motion.name);
                 Assert.IsEmpty(state.transitions);
             }
         }

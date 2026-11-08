@@ -1,0 +1,184 @@
+{
+  "frameWidth": 320,
+  "frameHeight": 192,
+  "pixelsPerUnit": 48,
+  "pivot": {
+    "x": 0.5,
+    "y": 0
+  },
+  "animations": [
+    {
+      "name": "Idle",
+      "sheet": "Enemy_Kumigashira_Idle.png",
+      "loop": true,
+      "durationsMs": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400
+      ],
+      "events": []
+    },
+    {
+      "name": "Walk",
+      "sheet": "Enemy_Kumigashira_Walk.png",
+      "loop": true,
+      "durationsMs": [
+        200,
+        160,
+        160,
+        200,
+        200,
+        160,
+        160,
+        200
+      ],
+      "events": []
+    },
+    {
+      "name": "Chase",
+      "sheet": "Enemy_Kumigashira_Chase.png",
+      "loop": true,
+      "durationsMs": [
+        130,
+        110,
+        110,
+        130,
+        130,
+        110,
+        110,
+        130
+      ],
+      "events": []
+    },
+    {
+      "name": "Turn",
+      "sheet": "Enemy_Kumigashira_Turn.png",
+      "loop": false,
+      "durationsMs": [
+        120,
+        120,
+        120
+      ],
+      "events": []
+    },
+    {
+      "name": "Telegraph",
+      "sheet": "Enemy_Kumigashira_Telegraph.png",
+      "loop": false,
+      "durationsMs": [
+        100,
+        120,
+        140,
+        200
+      ],
+      "events": []
+    },
+    {
+      "name": "Sandanzuki",
+      "sheet": "Enemy_Kumigashira_Sandanzuki.png",
+      "loop": false,
+      "durationsMs": [
+        80,
+        70,
+        60,
+        70,
+        60,
+        80,
+        70,
+        90,
+        110,
+        150
+      ],
+      "events": [
+        {
+          "frame": 1,
+          "fn": "HitboxOpen",
+          "intArg": 1
+        },
+        {
+          "frame": 2,
+          "fn": "HitboxClose"
+        },
+        {
+          "frame": 3,
+          "fn": "HitboxOpen",
+          "intArg": 1
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose"
+        },
+        {
+          "frame": 5,
+          "fn": "HitboxOpen",
+          "intArg": 1
+        },
+        {
+          "frame": 6,
+          "fn": "HitboxClose"
+        },
+        {
+          "frame": 7,
+          "fn": "HitboxOpen",
+          "intArg": 2
+        },
+        {
+          "frame": 9,
+          "fn": "HitboxClose"
+        }
+      ]
+    },
+    {
+      "name": "Recover",
+      "sheet": "Enemy_Kumigashira_Recover.png",
+      "loop": false,
+      "durationsMs": [
+        110,
+        130,
+        150,
+        200
+      ],
+      "events": []
+    },
+    {
+      "name": "HurtLight",
+      "sheet": "Enemy_Kumigashira_HurtLight.png",
+      "loop": false,
+      "durationsMs": [
+        100,
+        140,
+        210
+      ],
+      "events": []
+    },
+    {
+      "name": "HurtHeavy",
+      "sheet": "Enemy_Kumigashira_HurtHeavy.png",
+      "loop": false,
+      "durationsMs": [
+        120,
+        180,
+        220,
+        280
+      ],
+      "events": []
+    },
+    {
+      "name": "Death",
+      "sheet": "Enemy_Kumigashira_Death.png",
+      "loop": false,
+      "durationsMs": [
+        140,
+        180,
+        220,
+        260,
+        400,
+        600
+      ],
+      "events": []
+    }
+  ]
+}

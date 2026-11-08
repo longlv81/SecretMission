@@ -49,9 +49,9 @@ Art nguồn được vẽ lại bằng công cụ tạo ảnh từ preview đã 
 
 ## File và cách dùng
 
-- Sprite + slicing + manifest: `Assets/_Project/Art/Characters/Enemies/Ashigaru/`.
-- 10 clip và `Ashigaru_AC.controller`: `Assets/_Project/Animations/Enemies/Ashigaru/`.
-- Prefab: `Assets/_Project/Prefabs/Enemies/Enemy_Ashigaru.prefab`.
+- Sprite + slicing + manifest: `Assets/_Project/Art/Characters/Enemies/Yari/Ashigaru/`.
+- 10 clip và `Ashigaru_AC.controller`: `Assets/_Project/Animations/Enemies/Yari/Ashigaru/`.
+- Prefab: `Assets/_Project/Prefabs/Enemies/Yari/Enemy_Ashigaru.prefab`.
 - Runtime (dùng chung mọi kẻ địch): `Scripts/Gameplay/Enemies/EnemyController`, `EnemyAnimation`, `EnemyAnimator`, `EnemyAnimationEvents` + `Enemies/States/Enemy*State` (assembly `SecretMission.Gameplay`).
 - Sheet/clip `Thrust` của Ashigaru được gắn vào state chung **`Attack`** trong `Ashigaru_AC` (`EnemyAnimation.Attack`); `AshigaruArtSetup` và `ashigaru_unity.py` tự map tên này.
 - Menu: **SecretMission → Setup → Build Ashigaru Animations (5.4)**, class `AshigaruArtSetup` (assembly `SecretMission.Editor`).

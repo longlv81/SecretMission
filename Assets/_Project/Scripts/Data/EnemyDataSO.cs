@@ -1,15 +1,20 @@
+using System;
 using UnityEngine;
 
 namespace SecretMission.Data
 {
     /// <summary>
     /// Chỉ số di chuyển, tuần tra, tầm nhìn và truy đuổi của một loại kẻ địch (CLAUDE.md mục 3.1 — không hard-code).
-    /// Asset: <c>Data/Enemies/EnemyData_&lt;Tên&gt;.asset</c>. Designer chỉnh trực tiếp, kể cả trong Play Mode.
+    /// Asset: <c>Data/Enemies/&lt;Đội&gt;/EnemyData_&lt;Tên&gt;.asset</c> (đội theo <see cref="EnemyCorps"/>, vd. <c>Yari/</c>). Designer chỉnh trực tiếp, kể cả trong Play Mode.
     /// Mục Combat (máu, thanh tỉnh táo, đòn đánh) dùng chung giá trị gốc <see cref="CombatDefaults"/> cho mọi loại kẻ địch.
     /// </summary>
     [CreateAssetMenu(menuName = "SecretMission/Data/Enemy Data", fileName = "EnemyData_New")]
     public sealed class EnemyDataSO : ScriptableObject
     {
+        [Header("Unit")]
+        [Tooltip("Đội binh chủng theo vũ khí (Yari = đội giáo: Ashigaru + đội trưởng Kumigashira).")]
+        [SerializeField] private EnemyCorps _corps = EnemyCorps.Unassigned;
+
         [Header("Movement")]
         [Tooltip("Tốc độ đi tuần (unit/s).")]
         [SerializeField, Min(0f)] private float _walkSpeed = 1.5f;
@@ -64,6 +69,10 @@ namespace SecretMission.Data
         [SerializeField] private AttackData _attack =
             new AttackData(20, 25f, false, 6f, 2f, new Vector2(1.9f, 1f), new Vector2(2.2f, 0.5f));
 
+        [Tooltip("Đòn phụ trong cùng clip Attack, chọn bằng tham số HitboxOpen(id): id 1 = Attack ở trên, " +
+                 "id 2 = phần tử 0 của mảng này, id 3 = phần tử 1... (Kumigashira: đòn hất giáo kết thúc combo).")]
+        [SerializeField] private AttackData[] _extraAttacks = Array.Empty<AttackData>();
+
         [Tooltip("Xác nằm lại bấy nhiêu giây sau khi clip Death chạy xong rồi biến mất. Âm = nằm lại mãi.")]
         [SerializeField] private float _corpseLingerTime = 3f;
 
@@ -77,6 +86,7 @@ namespace SecretMission.Data
         [Tooltip("Khoảng dò tường phía trước mép collider (unit).")]
         [SerializeField, Min(0.01f)] private float _wallProbeDistance = 0.15f;
 
+        public EnemyCorps Corps => _corps;
         public float WalkSpeed => _walkSpeed;
         public float ChaseSpeed => _chaseSpeed;
         public float Acceleration => _acceleration;
@@ -93,9 +103,22 @@ namespace SecretMission.Data
         public float AttackCooldown => _attackCooldown;
         public CombatStats Combat => _combat;
         public AttackData Attack => _attack;
+        public int ExtraAttackCount => _extraAttacks?.Length ?? 0;
         public float CorpseLingerTime => _corpseLingerTime;
         public float LedgeProbeAhead => _ledgeProbeAhead;
         public float LedgeProbeDepth => _ledgeProbeDepth;
         public float WallProbeDistance => _wallProbeDistance;
+
+        /// <summary>
+        /// Số liệu đòn cho cửa sổ <c>HitboxOpen(attackId)</c>: 1 (hoặc id không hợp lệ) = <see cref="Attack"/>,
+        /// 2 trở đi = đòn phụ tương ứng — để một clip Attack có nhiều nhát với số liệu khác nhau.
+        /// </summary>
+        public AttackData GetAttack(int attackId)
+        {
+            int index = attackId - 2;
+            return _extraAttacks != null && index >= 0 && index < _extraAttacks.Length && _extraAttacks[index] != null
+                ? _extraAttacks[index]
+                : _attack;
+        }
     }
 }

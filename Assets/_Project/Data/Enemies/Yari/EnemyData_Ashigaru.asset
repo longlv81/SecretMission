@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c1d82eddf17e4bcea474c79fd4cea2c9, type: 3}
   m_Name: EnemyData_Ashigaru
   m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Data.EnemyDataSO
+  _corps: 1
   _walkSpeed: 1.5
   _chaseSpeed: 4.5
   _acceleration: 30
@@ -40,6 +41,7 @@ MonoBehaviour:
     _knockbackLift: 2
     _hitboxOffset: {x: 1.9, y: 1}
     _hitboxSize: {x: 2.2, y: 0.5}
+  _extraAttacks: []
   _corpseLingerTime: 3
   _ledgeProbeAhead: 0.3
   _ledgeProbeDepth: 0.6
