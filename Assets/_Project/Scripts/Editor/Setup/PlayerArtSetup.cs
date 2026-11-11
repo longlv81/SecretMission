@@ -44,8 +44,9 @@ namespace SecretMission.Editor.Setup
         /// <summary>Frame rate lưu trong clip — chỉ ảnh hưởng lưới chỉnh sửa; key đặt theo mili-giây trong manifest.</summary>
         private const float ClipFrameRate = 60f;
 
-        // Thân nhân vật (không tính chỏm tóc) cao ~30 px trong frame 96×64, PPU 16 (CLAUDE.md mục 5.4).
-        private static readonly Vector2 BodySize = new Vector2(12f, 30f) / Phase0ProjectSetup.AssetsPixelsPerUnit;
+        // Thân nhân vật (không tính chỏm tóc) cao ~90 px trong frame HD 256×192, PPU 48 (CLAUDE.md mục 5.4)
+        // = 0.75 × 1.875 unit — đúng bằng bản cũ 12×30 px @ PPU 16, nên đổi art không đổi kích thước gameplay.
+        private static readonly Vector2 BodySize = new Vector2(36f, 90f) / LedgeGeometry.PixelsPerUnit;
 
         [MenuItem(MenuPath, priority = 10)]
         private static void RunAll()

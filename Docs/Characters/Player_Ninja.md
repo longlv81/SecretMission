@@ -1,7 +1,8 @@
 # Ninja tóc trắng — Thiết kế nhân vật & Combo Katana 5 đòn
 
 > Nguồn art: `Tools/ArtGen/ninja_sprites.py` (procedural, chạy lại là build lại toàn bộ frame).
-> Asset: `Assets/_Project/Art/Characters/Player/Player_Ninja_<Anim>.png` — mỗi animation 1 dải ngang, frame 96×64 px, `.meta` cắt sẵn (`Player_Ninja_<Anim>_0…N`) · PPU 16 · pivot Bottom Center `(0.5, 0)`.
+> Asset: `Assets/_Project/Art/Characters/Player/Player_Ninja_<Anim>.png` — mỗi animation 1 dải ngang, frame **256×192 px (HD)**, `.meta` cắt sẵn (`Player_Ninja_<Anim>_0…N`) · **PPU 48** · pivot Bottom Center `(0.5, 0)`.
+> Bản HD (11/2026): vẽ ở ×3 so với bản 96×64 @ PPU 16 nên kích thước trong world **không đổi** (nhân vật ~2 unit, collider 0.75 × 1.875 unit, tay bám mép 2 unit, hitbox giữ nguyên) — chỉ thêm chi tiết.
 
 ## 1. Thiết kế lại nhân vật
 
@@ -9,15 +10,19 @@
 
 | Chi tiết | Mô tả | Màu |
 |---|---|---|
-| Tóc | Trắng, vuốt ngược với 3 chỏm nhọn bay ra sau (đung đưa theo Idle / dạt mạnh khi lướt) | trắng ngà → xám lam |
-| Khăn che mặt + khăn quàng | Khăn đỏ thẫm che từ mũi xuống, 2 đuôi khăn dài bay theo chuyển động — đọc hướng & tốc độ ngay cả khi sprite nhỏ | đỏ thẫm |
-| Shinobi shōzoku | Áo chàm đêm, vạt áo chéo sáng, đai **obi** đỏ sẫm có nút thắt | chàm |
-| **Katana đeo bên hông** | Bao **saya** sơn mài đen, chóp **kojiri** đồng, dây **sageo** đỏ; chuôi quấn dây + **tsuba** vàng chĩa ra trước, tay trái đặt hờ trên chuôi | đen / vàng |
-| Tekko | Giáp bảo vệ cẳng tay bằng kim loại | thép |
+| Tóc | Trắng, vuốt ngược thành từng lọn, 4 chỏm nhọn bay ra sau (đung đưa theo Idle / dạt mạnh khi lướt) | trắng ngà → xám lam |
+| **Băng trán hachimaki + hachigane** | Băng vải chàm buộc trán, tấm thép bảo vệ ở giữa, đuôi băng bay sau đầu | chàm / thép |
+| **Mắt & biểu cảm** | Mắt hổ phách, mày đậm. 7 biểu cảm theo frame: `calm` · `blink` (chớp mắt trong Idle) · `focus` (thủ thế) · `fierce` (khoảnh khắc chém / lướt) · `pain` (trúng đòn) · `strain` (bám/đu mép) · `ko` (gục) | hổ phách |
+| Khăn che mặt + khăn quàng | Khăn đỏ thẫm che từ sống mũi xuống cổ, có nếp gấp; 2 đuôi khăn dày, thon dần, có mặt sáng / tối | đỏ thẫm |
+| Shinobi shōzoku | Áo chàm đêm hai vạt bắt chéo (lộ áo lót **juban** đỏ ở cổ), nếp gấp; quần **tattsuke-bakama** phồng đùi; đai **obi** đỏ sẫm có nút thắt; quai da đeo makimono chéo ngực | chàm |
+| **Katana đeo bên hông** | Bao **saya** sơn mài đen có vệt bóng, chóp **kojiri** đồng, núm **kurikata** + dây **sageo** đỏ buông xuống; chuôi quấn **hishi-maki** (hoa văn thoi), **kashira** vàng, **tsuba** bầu dục, **habaki** vàng; lưỡi có sống tối, lưỡi sắc sáng, đường **hamon** gợn sóng | đen / vàng / thép |
+| Tekko | Giáp cẳng tay: các thanh thép trên nền vải, viền đỏ ở cổ tay, găng che mu bàn tay | thép |
 | **Shuriken** | Giắt trên obi | thép |
-| **Kunai** | Giắt đùi bằng dây da | thép / da |
+| **Kunai** | Bao da trên đùi có dây buộc, cán quấn dây, vòng chuôi | thép / da |
 | **Makimono** | Cuộn mật lệnh đeo chéo sau lưng (nhiệm vụ bí mật) | giấy / dây đỏ |
-| Kyahan + tabi | Quấn ống chân, giày tabi đen | chàm |
+| Kyahan + tabi + waraji | Xà cạp quấn chéo ống chân, tabi đen xẻ ngón, đế dép rơm **waraji** có quai | vải mộc / đen / rơm |
+
+**Dáng 3/4 (`turn`):** pose có tham số `turn` (0 = nghiêng hẳn, 1 = ngực quay ra camera). Thân rộng ra, hai vạt áo & nút obi dời vào giữa ngực, vai/hông tách sang hai bên nên thấy cả tay xa. Từ `turn ≥ 0.45` đầu đổi sang bản **3/4** (`HEAD_34`: thấy cả hai mắt, hachigane giữa trán) nhưng vẫn nhìn về hướng đi. Dùng cho Idle (0.8), thế chūdan giữa các đòn (0.5), Jump/Fall, Hurt, Death, cuối LedgeClimb và cuối Sheathe/Attack5 (về Idle). Các khoảnh khắc chém, lướt, chạy giữ dáng nghiêng để đọc rõ hướng đòn.
 
 Nhìn sang phải ⇒ người chơi thấy **bên trái** của nhân vật, nên katana (đeo hông trái) luôn hiện rõ, kể cả khi đã rút kiếm (bao kiếm rỗng vẫn ở hông).
 
@@ -97,4 +102,4 @@ Rồi trong Unity: **SecretMission ▸ Setup ▸ Build Player Animations (5.1)**
 `Player_AC.controller` (state không transition — FSM gọi `Animator.Play`). Tool cũng gắn `PlayerAnimationEvents`
 cạnh `Animator` trong `Player.prefab` nếu thiếu. GUID sheet & ID frame cố định theo tên nên build lại không mất tham chiếu.
 
-> VFX vệt chém đòn 1–4 vẫn **bake** vào sprite. Vệt chém đòn 5 đã **tách** ra `Art/VFX/VFX_SenkoSlash.png` (cùng canvas 96×64 & pivot chân với nhân vật; ghép lại trùng từng pixel bản bake cũ) → prefab `Prefabs/VFX/VFX_SenkoSlash.prefab` (`SpriteFlipbook` + `SlashBurstDamage`), do cùng menu Build Player Animations (5.1) dựng và gán vào `VfxSpawner` của Player. Preview GIF trong Docs vẫn ghép VFX lên nhân vật.
+> VFX vệt chém đòn 1–4 vẫn **bake** vào sprite. Vệt chém đòn 5 đã **tách** ra `Art/VFX/VFX_SenkoSlash.png` (cùng canvas 256×192 & pivot chân với nhân vật) → prefab `Prefabs/VFX/VFX_SenkoSlash.prefab` (`SpriteFlipbook` + `SlashBurstDamage`), do cùng menu Build Player Animations (5.1) dựng và gán vào `VfxSpawner` của Player. Preview GIF trong Docs vẫn ghép VFX lên nhân vật.

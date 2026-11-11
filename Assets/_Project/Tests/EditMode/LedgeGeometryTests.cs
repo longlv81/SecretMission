@@ -8,7 +8,7 @@ namespace SecretMission.Tests.EditMode
     public sealed class LedgeGeometryTests
     {
         private const float Tolerance = 1e-4f;
-        private const float HalfWidth = 6f / LedgeGeometry.PixelsPerUnit;
+        private const float HalfWidth = 18f / LedgeGeometry.PixelsPerUnit;
 
         [Test]
         public void HangPosition_WallOnRight_PutsBodyLeftOfWallAndHandsAtLedgeTop()

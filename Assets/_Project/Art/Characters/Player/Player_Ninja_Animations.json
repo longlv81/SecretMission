@@ -1,7 +1,7 @@
 {
-  "frameWidth": 96,
-  "frameHeight": 64,
-  "pixelsPerUnit": 16,
+  "frameWidth": 256,
+  "frameHeight": 192,
+  "pixelsPerUnit": 48,
   "animations": [
     {
       "name": "Idle",

@@ -5,19 +5,22 @@ namespace SecretMission.Gameplay.Player
     /// <summary>
     /// Toạ độ bám mép (CLAUDE.md mục 1.2): đặt collider sao cho tay trong sprite LedgeGrab/LedgeHang nằm đúng
     /// góc mép đá, và chỗ đứng sau khi LedgeClimb xong. Số pixel phải khớp <c>Tools/ArtGen/ninja_sprites.py</c>
-    /// (<c>LEDGE_TOP_Y</c>, <c>CLIMB_END_X - LEDGE_FACE_X</c>) — vẽ lại art thì đổi cả ở đây.
+    /// (<c>LEDGE_TOP_Y</c>, <c>CLIMB_END_X - LEDGE_FACE_X</c>, nhân <c>SCALE</c>) — vẽ lại art thì đổi cả ở đây.
     /// Thuần C# để test được trong EditMode. Mọi vị trí là điểm giữa đáy collider (= pivot sprite ở chân).
     /// </summary>
     public static class LedgeGeometry
     {
-        /// <summary>PPU của mọi sprite (CLAUDE.md mục 5.4).</summary>
-        public const float PixelsPerUnit = 16f;
+        /// <summary>PPU của sprite Ninja bản HD (CLAUDE.md mục 5.4) — <c>PPU</c> = 16 × <c>SCALE</c> trong ninja_sprites.py.</summary>
+        public const float PixelsPerUnit = 48f;
 
-        /// <summary>Tay bám cao hơn chân bao nhiêu khi treo (32 px = <c>LEDGE_TOP_Y</c>).</summary>
-        public const float HandHeight = 32f / PixelsPerUnit;
+        /// <summary>Tay bám cao hơn chân bao nhiêu khi treo (96 px = <c>LEDGE_TOP_Y × SCALE</c> = 32 × 3) = 2 unit.</summary>
+        public const float HandHeight = 96f / PixelsPerUnit;
 
-        /// <summary>Chân đứng cách mặt tường bao nhiêu sau khi leo lên (14 − 6 px = <c>CLIMB_END_X - LEDGE_FACE_X</c>).</summary>
-        public const float ClimbForward = 8f / PixelsPerUnit;
+        /// <summary>
+        /// Chân đứng cách mặt tường bao nhiêu sau khi leo lên
+        /// (24 px = <c>(CLIMB_END_X - LEDGE_FACE_X) × SCALE</c> = 8 × 3) = 0.5 unit.
+        /// </summary>
+        public const float ClimbForward = 24f / PixelsPerUnit;
 
         /// <summary>Khe hở giữa collider và tường khi treo — không chồng lấn để solver không đẩy bật ra.</summary>
         public const float WallGap = 0.01f;
