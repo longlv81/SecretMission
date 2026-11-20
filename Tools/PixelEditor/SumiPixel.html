@@ -1,0 +1,1358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sumi Pixel</title>
+<!--
+  Sumi Pixel — a pixel-art sprite editor for SecretMission.
+  Single file, no build step, works offline: double-click to open in Chrome / Edge.
+  Exports PNG sprite sheets + Unity .meta (Sprite Mode Multiple, pre-sliced, Point filter, no compression).
+-->
+<style>
+/* Layout: top bar, left tool rail, centre canvas stage, right panel (preview / colour / layers), bottom timeline. */
+:root {
+  --ink: #15141a;        /* sumi ink — page ground */
+  --panel: #1e1c25;
+  --panel-2: #26232f;
+  --line: #36323f;
+  --washi: #ebe5d6;      /* text */
+  --muted: #9b94a8;
+  --gold: #d4a94e;       /* tsuba gold — accent */
+  --gold-ink: #2a1f08;
+  --shu: #c8463a;        /* vermilion — previous onion / danger */
+  --ai: #5b86d6;         /* indigo — next onion */
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--ink); color: var(--washi); font: 13px/1.4 var(--font-ui); overflow: hidden; user-select: none; }
+button, input, select { font: inherit; color: inherit; }
+button { background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 4px 9px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+button.on { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+button.primary { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); font-weight: 600; }
+button:disabled { opacity: .45; cursor: default; }
+input[type=number], input[type=text], select { background: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; }
+input[type=number] { width: 64px; }
+label { color: var(--muted); }
+
+#app { display: grid; height: 100%; grid-template-columns: 52px 1fr 286px; grid-template-rows: 44px 1fr 132px; grid-template-areas: "top top top" "tools stage side" "time time side"; }
+#top { grid-area: top; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: var(--panel); border-bottom: 1px solid var(--line); overflow-x: auto; }
+#top .brand { font-weight: 700; letter-spacing: .04em; margin-right: 10px; white-space: nowrap; }
+#top .brand b { color: var(--gold); }
+#top .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; flex: none; }
+#top .info { margin-left: auto; color: var(--muted); font: 12px var(--font-mono); white-space: nowrap; }
+
+#tools { grid-area: tools; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; overflow-y: auto; }
+#tools button { width: 38px; height: 34px; padding: 0; display: grid; place-items: center; }
+#tools svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#tools .gap { height: 8px; }
+#tools .size { font: 11px var(--font-mono); color: var(--muted); text-align: center; }
+
+#stage { grid-area: stage; position: relative; overflow: hidden; cursor: crosshair; background: radial-gradient(circle at 50% 40%, #1d1b24, var(--ink)); touch-action: none; }
+#stage.pan { cursor: grab; }
+#view { position: absolute; image-rendering: pixelated; box-shadow: 0 0 0 1px var(--line), 0 10px 40px #0008;
+  background-color: #b9b4c2; background-image: conic-gradient(#d8d4de 25%, transparent 0 50%, #d8d4de 0 75%, transparent 0); background-size: 16px 16px; }
+#stage .hud { position: absolute; left: 10px; bottom: 8px; font: 12px var(--font-mono); color: var(--muted); pointer-events: none; }
+
+#side { grid-area: side; background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; display: flex; flex-direction: column; }
+.sec { padding: 10px 12px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.sec h3 { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.row.tight { gap: 4px; }
+.row button.icon { padding: 2px 7px; }
+
+#preview { display: block; margin: 0 auto; image-rendering: pixelated; max-width: 100%; border-radius: 3px; }
+#previewBox { display: grid; place-items: center; min-height: 120px; border-radius: 4px; overflow: hidden;
+  background-color: #b9b4c2; background-image: conic-gradient(#d8d4de 25%, transparent 0 50%, #d8d4de 0 75%, transparent 0); background-size: 12px 12px; }
+#previewBox.dark { background: #0d0c11; }
+#previewBox.night { background: linear-gradient(#1b2340, #3b3150); }
+
+.colors { position: relative; width: 52px; height: 46px; flex: none; }
+.colors .sw { position: absolute; width: 32px; height: 32px; border: 2px solid var(--washi); border-radius: 4px; cursor: pointer;
+  background-image: conic-gradient(#999 25%, #ddd 0 50%, #999 0 75%, #ddd 0); background-size: 8px 8px; }
+.colors .sw i { position: absolute; inset: 0; border-radius: 2px; }
+.colors #swPrim { left: 0; top: 0; z-index: 2; }
+.colors #swSec { left: 18px; top: 13px; border-color: var(--muted); }
+#palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(20px, 1fr)); gap: 3px; }
+#palette button { height: 20px; padding: 0; border-radius: 3px; border: 1px solid #0006; }
+#palette button.cur { outline: 2px solid var(--washi); outline-offset: 1px; }
+
+#layers { display: flex; flex-direction: column; gap: 3px; max-height: 220px; overflow-y: auto; }
+.layer { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 1px solid transparent; border-radius: 4px; background: var(--panel-2); cursor: pointer; }
+.layer.cur { border-color: var(--gold); }
+.layer .eye { width: 24px; padding: 0; border: 0; background: none; color: var(--muted); }
+.layer .eye.off { opacity: .35; }
+.layer .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.layer input { flex: 1; min-width: 0; }
+.layer canvas { width: 28px; height: 28px; image-rendering: pixelated; background: #b9b4c2; border-radius: 2px; flex: none; object-fit: contain; }
+
+#time { grid-area: time; background: var(--panel); border-top: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; }
+#time .bar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+#frames { display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto; flex: 1; align-items: flex-start; }
+.frame { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel-2); cursor: pointer; }
+.frame.cur { border-color: var(--gold); }
+.frame canvas { height: 48px; image-rendering: pixelated; background-color: #b9b4c2; background-image: conic-gradient(#d8d4de 25%, transparent 0 50%, #d8d4de 0 75%, transparent 0); background-size: 8px 8px; }
+.frame span { font: 11px var(--font-mono); color: var(--muted); }
+
+dialog { background: var(--panel); color: var(--washi); border: 1px solid var(--line); border-radius: 8px; padding: 18px; width: min(460px, calc(100vw - 32px)); }
+dialog::backdrop { background: #000a; }
+dialog h2 { margin: 0 0 12px; font-size: 16px; }
+dialog .grid2 { display: grid; grid-template-columns: 130px 1fr; gap: 8px 10px; align-items: center; }
+dialog .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+dialog p { color: var(--muted); margin: 8px 0 0; }
+dialog code { font-family: var(--font-mono); color: var(--washi); }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; }
+.keys kbd { font: 12px var(--font-mono); background: var(--ink); border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; color: var(--gold); justify-self: start; }
+
+#toast { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); background: var(--washi); color: var(--ink); padding: 8px 14px; border-radius: 6px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10; }
+#toast.show { opacity: 1; }
+#toast.err { background: var(--shu); color: #fff; }
+
+@media (max-width: 820px) {
+  #app { grid-template-columns: 48px 1fr; grid-template-rows: 44px 1fr 132px auto; grid-template-areas: "top top" "tools stage" "time time" "side side"; }
+  body { overflow: auto; }
+  #side { max-height: 50vh; }
+}
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand">墨 <b>Sumi</b> Pixel</div>
+    <button id="bNew" title="New sprite">New</button>
+    <button id="bOpen" title="Open a .sumi.json project (Ctrl+O)">Open</button>
+    <button id="bSave" title="Save project as .sumi.json (Ctrl+S)">Save</button>
+    <button id="bImport" title="Import a PNG (image or sprite sheet)">Import PNG</button>
+    <button id="bExport" class="primary" title="Export PNG sprite sheet + Unity .meta (Ctrl+E)">Export</button>
+    <span class="sep"></span>
+    <button id="bUndo" title="Undo (Ctrl+Z)">Undo</button>
+    <button id="bRedo" title="Redo (Ctrl+Y)">Redo</button>
+    <span class="sep"></span>
+    <button id="bResize" title="Change canvas size">Canvas size</button>
+    <button id="bFlip" title="Flip current cel horizontally">Flip H</button>
+    <button id="bClear" title="Clear current cel (Delete)">Clear</button>
+    <span class="sep"></span>
+    <button id="bGrid" class="on" title="Pixel grid (Ctrl+G)">Grid</button>
+    <button id="bFit" title="Fit canvas to view (0)">Fit</button>
+    <button id="bHelp" title="Keyboard shortcuts (?)">?</button>
+    <span class="info" id="docInfo"></span>
+  </header>
+
+  <nav id="tools" aria-label="Tools">
+    <button data-tool="pencil" title="Pencil (B)"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></button>
+    <button data-tool="eraser" title="Eraser (E)"><svg viewBox="0 0 24 24"><path d="M8 20h12"/><path d="M4 15l9-9 6 6-8 8H8z"/></svg></button>
+    <button data-tool="fill" title="Fill (G) — Shift: replace colour everywhere in layer"><svg viewBox="0 0 24 24"><path d="M5 11l7-7 7 7-7 7z"/><path d="M20 15c0 2-1 3-1.5 4"/><path d="M5 11h14"/></svg></button>
+    <button data-tool="picker" title="Colour picker (I) — or Alt+click"><svg viewBox="0 0 24 24"><path d="M14 4l6 6"/><path d="M17 7L7 17l-3 3"/><path d="M12 9l3 3"/></svg></button>
+    <button data-tool="line" title="Line (L)"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg></button>
+    <button data-tool="rect" title="Rectangle (R) — Shift: filled"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12"/></svg></button>
+    <button data-tool="ellipse" title="Ellipse (O) — Shift: filled"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6"/></svg></button>
+    <button data-tool="move" title="Move layer pixels (M)"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
+    <div class="gap"></div>
+    <button id="bMirror" title="Mirror drawing across vertical centre (H)"><svg viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 7L4 12l5 5zM15 7l5 5-5 5z"/></svg></button>
+    <button id="bFillShapes" title="Filled shapes"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="currentColor"/></svg></button>
+    <div class="gap"></div>
+    <button id="bBrushUp" title="Brush size + (])">+</button>
+    <div class="size" id="brushSize">1px</div>
+    <button id="bBrushDn" title="Brush size − ([)">−</button>
+  </nav>
+
+  <main id="stage">
+    <canvas id="view"></canvas>
+    <div class="hud" id="hud"></div>
+  </main>
+
+  <aside id="side">
+    <section class="sec">
+      <h3>Preview <span class="row tight">
+        <select id="pvScale" title="Preview scale"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>6</option></select>
+        <select id="pvBg" title="Preview background"><option value="">Checker</option><option value="dark">Dark</option><option value="night">Night sky</option></select>
+        <button id="bPlay" class="icon" title="Play / pause (Enter)">❚❚</button>
+      </span></h3>
+      <div id="previewBox"><canvas id="preview"></canvas></div>
+    </section>
+
+    <section class="sec">
+      <h3>Colour</h3>
+      <div class="row">
+        <div class="colors">
+          <div class="sw" id="swPrim" title="Primary (left click) — click to edit"><i></i></div>
+          <div class="sw" id="swSec" title="Secondary (right click) — click to swap (X)"><i></i></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:0">
+          <div class="row tight"><input type="color" id="cPick" title="Primary colour"><input type="text" id="cHex" size="10" spellcheck="false" title="Hex: #RRGGBB or #RRGGBBAA"></div>
+          <div class="row tight"><label for="cAlpha">Alpha</label><input type="range" id="cAlpha" min="0" max="255" style="flex:1;min-width:0"><span id="cAlphaV" style="font:11px var(--font-mono);width:26px">255</span></div>
+        </div>
+      </div>
+      <h3>Palette <span class="row tight">
+        <select id="palPreset" title="Palette preset"></select>
+      </span></h3>
+      <div id="palette"></div>
+      <div class="row tight">
+        <button id="bPalAdd" title="Add primary colour to palette">+ Add</button>
+        <button id="bPalExtract" title="Replace palette with the colours used in this sprite">From sprite</button>
+        <span style="color:var(--muted);font-size:11px">Alt+click a swatch to remove</span>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h3>Layers <span class="row tight">
+        <button id="bLayAdd" class="icon" title="New layer">+</button>
+        <button id="bLayDup" class="icon" title="Duplicate layer">⧉</button>
+        <button id="bLayUp" class="icon" title="Move layer up">↑</button>
+        <button id="bLayDn" class="icon" title="Move layer down">↓</button>
+        <button id="bLayMerge" class="icon" title="Merge down">⤓</button>
+        <button id="bLayDel" class="icon" title="Delete layer">✕</button>
+      </span></h3>
+      <div id="layers"></div>
+      <div class="row tight"><label for="layOpacity">Opacity</label><input type="range" id="layOpacity" min="0" max="100" style="flex:1;min-width:0"><span id="layOpacityV" style="font:11px var(--font-mono);width:32px"></span></div>
+    </section>
+  </aside>
+
+  <section id="time" aria-label="Frames">
+    <div class="bar">
+      <strong style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Frames</strong>
+      <button id="bFrAdd" title="New blank frame">+ Frame</button>
+      <button id="bFrDup" title="Duplicate frame (Alt+N)">Duplicate</button>
+      <button id="bFrLeft" title="Move frame left">←</button>
+      <button id="bFrRight" title="Move frame right">→</button>
+      <button id="bFrDel" title="Delete frame">Delete</button>
+      <span class="sep" style="width:1px;height:20px;background:var(--line)"></span>
+      <label for="frDur">Duration</label><input type="number" id="frDur" min="10" max="5000" step="10"><span style="color:var(--muted)">ms</span>
+      <button id="bDurAll" title="Apply this duration to every frame">All</button>
+      <span class="sep" style="width:1px;height:20px;background:var(--line)"></span>
+      <button id="bOnion" class="on" title="Onion skin (N)">Onion skin</button>
+      <label for="onPrev">prev</label><input type="number" id="onPrev" min="0" max="5" value="1" style="width:44px">
+      <label for="onNext">next</label><input type="number" id="onNext" min="0" max="5" value="1" style="width:44px">
+    </div>
+    <div id="frames"></div>
+  </section>
+</div>
+
+<input type="file" id="fileImg" accept="image/png,image/*" hidden>
+<input type="file" id="fileProj" accept=".json,.sumi.json,application/json" hidden>
+
+<dialog id="dlgNew">
+  <h2>New sprite</h2>
+  <div class="grid2">
+    <label for="newPreset">Preset</label>
+    <select id="newPreset">
+      <option value="16x16">16 × 16 — item / tile</option>
+      <option value="32x32" selected>32 × 32 — prop / small enemy</option>
+      <option value="48x48">48 × 48 — character</option>
+      <option value="64x64">64 × 64</option>
+      <option value="96x64">96 × 64 — character with katana reach</option>
+      <option value="128x128">128 × 128</option>
+      <option value="256x192">256 × 192 — HD player frame</option>
+    </select>
+    <label for="newW">Width</label><input type="number" id="newW" min="1" max="1024" value="32">
+    <label for="newH">Height</label><input type="number" id="newH" min="1" max="1024" value="32">
+    <label for="newName">Name</label><input type="text" id="newName" value="Prop_Sprite">
+  </div>
+  <p>Name it the Unity way: <code>Category_Name_Action</code>, e.g. <code>Player_Ninja_Run</code>, <code>Prop_Chochin</code>.</p>
+  <div class="actions"><button data-close>Cancel</button><button class="primary" id="newOk">Create</button></div>
+</dialog>
+
+<dialog id="dlgResize">
+  <h2>Canvas size</h2>
+  <div class="grid2">
+    <label for="rsW">Width</label><input type="number" id="rsW" min="1" max="1024">
+    <label for="rsH">Height</label><input type="number" id="rsH" min="1" max="1024">
+    <label for="rsAnchor">Keep pixels at</label>
+    <select id="rsAnchor"><option value="bc">Bottom centre (feet stay put)</option><option value="c">Centre</option><option value="tl">Top left</option></select>
+  </div>
+  <div class="actions"><button data-close>Cancel</button><button class="primary" id="rsOk">Apply</button></div>
+</dialog>
+
+<dialog id="dlgImport">
+  <h2>Import PNG</h2>
+  <p id="impInfo" style="margin-top:0"></p>
+  <div class="grid2" style="margin-top:10px">
+    <label for="impFW">Frame width</label><input type="number" id="impFW" min="1">
+    <label for="impFH">Frame height</label><input type="number" id="impFH" min="1">
+  </div>
+  <p>A sprite sheet is read left to right, top to bottom, one frame per cell. Empty trailing cells are skipped.</p>
+  <div class="actions">
+    <button data-close>Cancel</button>
+    <button id="impLayer" title="Uses the current canvas size as the frame size">Add as new layer</button>
+    <button class="primary" id="impNew">Open as new sprite</button>
+  </div>
+</dialog>
+
+<dialog id="dlgExport">
+  <h2>Export for Unity</h2>
+  <div class="grid2">
+    <label for="exName">File name</label><input type="text" id="exName">
+    <label for="exLayout">Layout</label>
+    <select id="exLayout"><option value="strip">Horizontal strip (one row)</option><option value="grid">Grid</option></select>
+    <label for="exCols">Grid columns</label><input type="number" id="exCols" min="1" value="8">
+    <label for="exPPU">Pixels per unit</label><input type="number" id="exPPU" min="1" value="16">
+    <label for="exPivot">Pivot</label>
+    <select id="exPivot"><option value="bc">Bottom centre (characters, props)</option><option value="c">Centre (tiles, VFX, UI)</option><option value="custom">Custom pixel</option></select>
+    <label for="exPX">Pivot pixel x, y</label><span class="row tight"><input type="number" id="exPX" value="0"><input type="number" id="exPY" value="0"><span style="color:var(--muted);font-size:11px">from bottom-left</span></span>
+    <label for="exScale">Scale</label><select id="exScale"><option>1</option><option>2</option><option>4</option><option>8</option></select>
+    <label for="exMeta">Unity .meta</label><span class="row tight"><input type="checkbox" id="exMeta" checked><span style="color:var(--muted)">pre-sliced frames, Point, no compression</span></span>
+    <label for="exJson">Frame timings</label><span class="row tight"><input type="checkbox" id="exJson"><span style="color:var(--muted)">.frames.json with ms per frame</span></span>
+  </div>
+  <p id="exSummary"></p>
+  <p>Downloads are new files with a fresh GUID. To overwrite a sheet that is already in Unity, use <b>Save into Unity folder</b>: it reuses the GUID and sprite IDs from the existing .meta, so prefabs and clips keep their references.</p>
+  <div class="actions">
+    <button data-close>Close</button>
+    <button id="exFrame" title="Current frame only, no .meta">Current frame PNG</button>
+    <button id="exFolder">Save into Unity folder…</button>
+    <button class="primary" id="exGo">Download</button>
+  </div>
+</dialog>
+
+<dialog id="dlgHelp">
+  <h2>Shortcuts</h2>
+  <div class="keys">
+    <kbd>B</kbd><span>Pencil · left click primary, right click secondary</span>
+    <kbd>E</kbd><span>Eraser</span>
+    <kbd>G</kbd><span>Fill (Shift: replace colour in whole layer)</span>
+    <kbd>I</kbd><span>Picker (or hold Alt with any tool)</span>
+    <kbd>L R O</kbd><span>Line, rectangle, ellipse (Shift: filled)</span>
+    <kbd>M</kbd><span>Move layer pixels</span>
+    <kbd>H</kbd><span>Mirror drawing</span>
+    <kbd>X</kbd><span>Swap primary / secondary colour</span>
+    <kbd>[ ]</kbd><span>Brush size</span>
+    <kbd>, .</kbd><span>Previous / next frame</span>
+    <kbd>N</kbd><span>Onion skin on/off</span>
+    <kbd>Enter</kbd><span>Play / pause preview</span>
+    <kbd>Space + drag</kbd><span>Pan (or middle mouse)</span>
+    <kbd>Wheel</kbd><span>Zoom at cursor · <kbd>0</kbd> fit</span>
+    <kbd>Ctrl Z / Y</kbd><span>Undo / redo</span>
+    <kbd>Ctrl S / O / E</kbd><span>Save project / open / export</span>
+    <kbd>Del</kbd><span>Clear current cel</span>
+  </div>
+  <p>Work is autosaved in this browser. Use Save to keep a <code>.sumi.json</code> file you can reopen anywhere.</p>
+  <div class="actions"><button class="primary" data-close>Close</button></div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+// ============================================================ palettes (Edo theme, CLAUDE.md §1.4)
+const PALETTES = {
+  "Edo Ninja": ["#0e0c16","#1e2032","#2e3250","#464c6e","#4e5880","#707ca0","#246","#a42230","#6e1622","#eac098","#c89870","#f4f4f0","#b8c0d2","#606070","#e2e8f0","#cca240","#482c34","#3a1e24","#6e96dc","#ffffff"].map(fixHex),
+  "Castle & Wood": ["#120f12","#2b2024","#4a3328","#6b4a34","#8f6a48","#b48c60","#d8b888","#38404a","#566070","#7a8696","#a8b2bc","#3a2a20","#7a2a22","#b0402e","#d8c8a8","#f0e6cc"],
+  "Shrine & Torii": ["#1a1015","#4a1418","#8a1e1e","#c8463a","#e8704a","#f4a868","#2a2a30","#55555e","#9898a0","#e8e0d0","#2c4a34","#4c7a50","#86b070","#cca240","#ffe6a0","#fffaf0"],
+  "Night & Lanterns": ["#0b0d1a","#141a33","#1f2a4d","#2f3e6b","#4a5d8f","#7e93c0","#c6d2ec","#ffd27a","#ffb04a","#e8742e","#a8402a","#5a1e24","#1e3a2c","#3e6a48","#f0ead8","#ffffff"],
+  "Sumi-e": ["#000000","#141414","#262626","#3a3a3a","#505050","#686868","#828282","#9c9c9c","#b6b6b6","#cfcfcf","#e6e2d8","#f6f2e8","#a42230"],
+};
+function fixHex(h) { if (h.length === 4) h = "#" + h[1]+h[1]+h[2]+h[2]+h[3]+h[3]; return h.toLowerCase(); }
+
+// ============================================================ state
+const $ = id => document.getElementById(id);
+const S = {
+  doc: null, f: 0, l: 0, tool: "pencil",
+  prim: [14,12,22,255], sec: [0,0,0,0],
+  brush: 1, mirror: false, fillShapes: false, grid: true,
+  onion: true, onPrev: 1, onNext: 1,
+  zoom: 8, panX: 0, panY: 0, hover: null,
+  playing: true, undo: [], redo: [], stroke: null, pan: null, spaceDown: false,
+  dirHandle: null,
+};
+const UNDO_LIMIT = 120;
+const blank = (w, h) => new Uint8ClampedArray(w * h * 4);
+const curCel = () => S.doc.frames[S.f].cels[S.l];
+
+function newDoc(w, h, name) {
+  return { name: name || "Sprite", w, h, layers: [{ name: "Layer 1", visible: true, opacity: 1 }],
+    frames: [{ dur: 100, cels: [blank(w, h)] }], palette: PALETTES["Edo Ninja"].slice() };
+}
+function cloneDoc(d) {
+  return { name: d.name, w: d.w, h: d.h, layers: d.layers.map(l => ({ ...l })), palette: d.palette.slice(),
+    frames: d.frames.map(fr => ({ dur: fr.dur, cels: fr.cels.map(c => c.slice()) })) };
+}
+
+// ============================================================ colour helpers
+const toHex2 = n => n.toString(16).padStart(2, "0");
+const rgbaHex = c => "#" + toHex2(c[0]) + toHex2(c[1]) + toHex2(c[2]) + (c[3] === 255 ? "" : toHex2(c[3]));
+function parseHex(s) {
+  s = s.trim().replace(/^#/, "");
+  if (s.length === 3) s = s.split("").map(ch => ch + ch).join("");
+  if (!/^[0-9a-f]{6}([0-9a-f]{2})?$/i.test(s)) return null;
+  return [0, 2, 4, 6].map(i => i < s.length ? parseInt(s.slice(i, i + 2), 16) : 255);
+}
+const css = c => `rgba(${c[0]},${c[1]},${c[2]},${(c[3] / 255).toFixed(3)})`;
+const sameCol = (a, b) => (a[3] === 0 && b[3] === 0) || (a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[3] === b[3]);
+
+// ============================================================ pixel ops
+function setPx(c, x, y, col) {
+  const { w, h } = S.doc;
+  if (x < 0 || y < 0 || x >= w || y >= h) return;
+  const i = (y * w + x) * 4;
+  c[i] = col[0]; c[i + 1] = col[1]; c[i + 2] = col[2]; c[i + 3] = col[3];
+}
+function getPx(c, x, y) { const i = (y * S.doc.w + x) * 4; return [c[i], c[i + 1], c[i + 2], c[i + 3]]; }
+function plot(c, x, y, col) { setPx(c, x, y, col); if (S.mirror) setPx(c, S.doc.w - 1 - x, y, col); }
+function stamp(c, x, y, col) {
+  const b = S.brush, o = Math.floor((b - 1) / 2);
+  for (let dy = 0; dy < b; dy++) for (let dx = 0; dx < b; dx++) plot(c, x - o + dx, y - o + dy, col);
+}
+function line(x0, y0, x1, y1, fn) {
+  const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  for (;;) {
+    fn(x0, y0);
+    if (x0 === x1 && y0 === y1) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+}
+function rectShape(c, x0, y0, x1, y1, col, filled) {
+  const ax = Math.min(x0, x1), bx = Math.max(x0, x1), ay = Math.min(y0, y1), by = Math.max(y0, y1);
+  for (let y = ay; y <= by; y++) for (let x = ax; x <= bx; x++)
+    if (filled || x === ax || x === bx || y === ay || y === by) plot(c, x, y, col);
+}
+function ellipseShape(c, x0, y0, x1, y1, col, filled) {
+  const ax = Math.min(x0, x1), bx = Math.max(x0, x1), ay = Math.min(y0, y1), by = Math.max(y0, y1);
+  const cx = (ax + bx + 1) / 2, cy = (ay + by + 1) / 2, rx = (bx - ax + 1) / 2, ry = (by - ay + 1) / 2;
+  const inside = (x, y) => { const u = (x + .5 - cx) / rx, v = (y + .5 - cy) / ry; return u * u + v * v <= 1.0001; };
+  for (let y = ay; y <= by; y++) for (let x = ax; x <= bx; x++) {
+    if (!inside(x, y)) continue;
+    if (filled || !inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1)) plot(c, x, y, col);
+  }
+}
+function floodFill(c, x, y, col, global) {
+  const { w, h } = S.doc, target = getPx(c, x, y);
+  if (sameCol(target, col) && target[3] === col[3]) return;
+  const match = i => (target[3] === 0 && c[i + 3] === 0) || (c[i] === target[0] && c[i + 1] === target[1] && c[i + 2] === target[2] && c[i + 3] === target[3]);
+  const put = i => { c[i] = col[0]; c[i + 1] = col[1]; c[i + 2] = col[2]; c[i + 3] = col[3]; };
+  if (global) { for (let i = 0; i < c.length; i += 4) if (match(i)) put(i); return; }
+  const seen = new Uint8Array(w * h), stack = [y * w + x];
+  while (stack.length) {
+    const p = stack.pop();
+    if (seen[p]) continue;
+    seen[p] = 1;
+    const i = p * 4;
+    if (!match(i)) continue;
+    put(i);
+    const px = p % w, py = (p / w) | 0;
+    if (px > 0) stack.push(p - 1);
+    if (px < w - 1) stack.push(p + 1);
+    if (py > 0) stack.push(p - w);
+    if (py < h - 1) stack.push(p + w);
+  }
+}
+function shifted(src, dx, dy) {
+  const { w, h } = S.doc, out = blank(w, h);
+  for (let y = 0; y < h; y++) {
+    const sy = y - dy;
+    if (sy < 0 || sy >= h) continue;
+    for (let x = 0; x < w; x++) {
+      const sx = x - dx;
+      if (sx < 0 || sx >= w) continue;
+      const si = (sy * w + sx) * 4, di = (y * w + x) * 4;
+      out[di] = src[si]; out[di + 1] = src[si + 1]; out[di + 2] = src[si + 2]; out[di + 3] = src[si + 3];
+    }
+  }
+  return out;
+}
+
+// ============================================================ undo
+function pushUndo(entry) { S.undo.push(entry); if (S.undo.length > UNDO_LIMIT) S.undo.shift(); S.redo.length = 0; updateUndoButtons(); }
+function snapshotDoc() { pushUndo({ kind: "doc", doc: cloneDoc(S.doc), f: S.f, l: S.l }); }
+function swapEntry(e) {
+  if (e.kind === "cel") {
+    const cur = S.doc.frames[e.f].cels[e.l];
+    S.doc.frames[e.f].cels[e.l] = e.data;
+    return { kind: "cel", f: e.f, l: e.l, data: cur };
+  }
+  const cur = { kind: "doc", doc: S.doc, f: S.f, l: S.l };
+  S.doc = e.doc; S.f = Math.min(e.f, S.doc.frames.length - 1); S.l = Math.min(e.l, S.doc.layers.length - 1);
+  return cur;
+}
+function undo() { const e = S.undo.pop(); if (!e) return; S.redo.push(swapEntry(e)); afterHistory(e); }
+function redo() { const e = S.redo.pop(); if (!e) return; S.undo.push(swapEntry(e)); afterHistory(e); }
+function afterHistory(e) {
+  if (e.kind === "cel") { S.f = e.f; S.l = e.l; refreshAll(false); } else refreshAll(true);
+  updateUndoButtons();
+}
+function updateUndoButtons() { $("bUndo").disabled = !S.undo.length; $("bRedo").disabled = !S.redo.length; }
+
+// ============================================================ rendering
+const view = $("view"), vctx = view.getContext("2d");
+const comp = document.createElement("canvas"), cctx = comp.getContext("2d");
+const tmp = document.createElement("canvas"), tctx = tmp.getContext("2d");
+const onionC = document.createElement("canvas"), octx = onionC.getContext("2d");
+
+function sizeBuffers() {
+  for (const c of [comp, tmp, onionC]) { c.width = S.doc.w; c.height = S.doc.h; }
+}
+function compositeFrame(fi, ctx) {
+  const { w, h } = S.doc, fr = S.doc.frames[fi];
+  ctx.clearRect(0, 0, w, h);
+  S.doc.layers.forEach((L, li) => {
+    if (!L.visible || L.opacity <= 0) return;
+    tctx.putImageData(new ImageData(fr.cels[li], w, h), 0, 0);
+    ctx.globalAlpha = L.opacity;
+    ctx.drawImage(tmp, 0, 0);
+    ctx.globalAlpha = 1;
+  });
+}
+let renderQueued = false;
+function render() { if (!renderQueued) { renderQueued = true; requestAnimationFrame(drawView); } }
+function drawView() {
+  renderQueued = false;
+  const { w, h } = S.doc, z = S.zoom, W = w * z, H = h * z;
+  if (view.width !== W || view.height !== H) { view.width = W; view.height = H; }
+  view.style.left = S.panX + "px"; view.style.top = S.panY + "px";
+  view.style.backgroundSize = `${Math.max(8, z * 2)}px ${Math.max(8, z * 2)}px`;
+  vctx.imageSmoothingEnabled = false;
+  vctx.clearRect(0, 0, W, H);
+  if (S.onion && S.doc.frames.length > 1) {
+    const n = S.doc.frames.length;
+    const ghost = (fi, colour, k) => {
+      compositeFrame(fi, octx);
+      octx.globalCompositeOperation = "source-atop"; octx.globalAlpha = .6; octx.fillStyle = colour; octx.fillRect(0, 0, w, h);
+      octx.globalCompositeOperation = "source-over"; octx.globalAlpha = 1;
+      vctx.globalAlpha = .38 / k; vctx.drawImage(onionC, 0, 0, W, H); vctx.globalAlpha = 1;
+    };
+    for (let k = S.onPrev; k >= 1; k--) ghost((S.f - k + n * 10) % n, "#c8463a", k);
+    for (let k = S.onNext; k >= 1; k--) ghost((S.f + k) % n, "#5b86d6", k);
+  }
+  compositeFrame(S.f, cctx);
+  vctx.drawImage(comp, 0, 0, W, H);
+  if (S.grid && z >= 6) {
+    vctx.strokeStyle = "rgba(20,18,26,.16)"; vctx.lineWidth = 1; vctx.beginPath();
+    for (let x = 1; x < w; x++) { vctx.moveTo(x * z + .5, 0); vctx.lineTo(x * z + .5, H); }
+    for (let y = 1; y < h; y++) { vctx.moveTo(0, y * z + .5); vctx.lineTo(W, y * z + .5); }
+    vctx.stroke();
+    if (w > 16 || h > 16) { // 16 px = 1 Unity unit at PPU 16
+      vctx.strokeStyle = "rgba(20,18,26,.38)"; vctx.beginPath();
+      for (let x = 16; x < w; x += 16) { vctx.moveTo(x * z + .5, 0); vctx.lineTo(x * z + .5, H); }
+      for (let y = h - 16; y > 0; y -= 16) { vctx.moveTo(0, y * z + .5); vctx.lineTo(W, y * z + .5); }
+      vctx.stroke();
+    }
+  }
+  if (S.mirror) {
+    vctx.strokeStyle = "rgba(212,169,78,.8)"; vctx.setLineDash([4, 4]); vctx.beginPath();
+    vctx.moveTo(W / 2 + .5, 0); vctx.lineTo(W / 2 + .5, H); vctx.stroke(); vctx.setLineDash([]);
+  }
+  if (S.hover && !S.pan) {
+    const b = ["pencil", "eraser"].includes(S.tool) ? S.brush : 1, o = Math.floor((b - 1) / 2);
+    vctx.strokeStyle = "#fff"; vctx.lineWidth = 1;
+    vctx.strokeRect((S.hover.x - o) * z + .5, (S.hover.y - o) * z + .5, b * z - 1, b * z - 1);
+    vctx.strokeStyle = "#000";
+    vctx.strokeRect((S.hover.x - o) * z - .5, (S.hover.y - o) * z - .5, b * z + 1, b * z + 1);
+  }
+  const hv = S.hover ? `x ${S.hover.x}  y ${S.doc.h - 1 - S.hover.y} (from bottom)` : "";
+  $("hud").textContent = `${hv}   zoom ${z}×`;
+}
+
+// ============================================================ view / zoom
+const ZOOMS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48, 64];
+const stage = $("stage");
+function fit() {
+  const r = stage.getBoundingClientRect(), { w, h } = S.doc;
+  let z = Math.floor(Math.min((r.width - 40) / w, (r.height - 40) / h));
+  z = ZOOMS.filter(v => v <= Math.max(1, z)).pop() || 1;
+  S.zoom = z; S.panX = Math.round((r.width - w * z) / 2); S.panY = Math.round((r.height - h * z) / 2);
+  render();
+}
+function zoomAt(dir, mx, my) {
+  const i = ZOOMS.indexOf(S.zoom), ni = Math.max(0, Math.min(ZOOMS.length - 1, (i < 0 ? 6 : i) + dir));
+  const nz = ZOOMS[ni]; if (nz === S.zoom) return;
+  const dx = (mx - S.panX) / S.zoom, dy = (my - S.panY) / S.zoom;
+  S.zoom = nz; S.panX = Math.round(mx - dx * nz); S.panY = Math.round(my - dy * nz);
+  render();
+}
+stage.addEventListener("wheel", e => {
+  e.preventDefault();
+  const r = stage.getBoundingClientRect();
+  zoomAt(e.deltaY < 0 ? 1 : -1, e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+
+// ============================================================ pointer / tools
+function docPoint(e) {
+  const r = view.getBoundingClientRect();
+  return { x: Math.floor((e.clientX - r.left) / S.zoom), y: Math.floor((e.clientY - r.top) / S.zoom) };
+}
+const inDoc = p => p.x >= 0 && p.y >= 0 && p.x < S.doc.w && p.y < S.doc.h;
+stage.addEventListener("contextmenu", e => e.preventDefault());
+stage.addEventListener("pointerdown", e => {
+  stage.setPointerCapture(e.pointerId);
+  if (e.button === 1 || S.spaceDown) {
+    S.pan = { x: e.clientX, y: e.clientY, px: S.panX, py: S.panY }; stage.classList.add("pan"); return;
+  }
+  if (e.button !== 0 && e.button !== 2) return;
+  const p = docPoint(e);
+  const tool = e.altKey ? "picker" : S.tool;
+  if (tool === "picker") { pick(p, e.button); S.stroke = { tool, btn: e.button }; return; }
+  if (!S.doc.layers[S.l].visible) { toast("This layer is hidden. Show it to draw on it.", true); return; }
+  const cel = curCel();
+  S.stroke = { tool, btn: e.button, x0: p.x, y0: p.y, lx: p.x, ly: p.y, before: cel.slice(), f: S.f, l: S.l,
+    col: tool === "eraser" ? [0, 0, 0, 0] : (e.button === 2 ? S.sec : S.prim) };
+  if (tool === "pencil" || tool === "eraser") stamp(cel, p.x, p.y, S.stroke.col);
+  else if (tool === "fill") { if (inDoc(p)) floodFill(cel, p.x, p.y, S.stroke.col, e.shiftKey); }
+  render();
+});
+stage.addEventListener("pointermove", e => {
+  if (S.pan) { S.panX = S.pan.px + e.clientX - S.pan.x; S.panY = S.pan.py + e.clientY - S.pan.y; render(); return; }
+  const p = docPoint(e);
+  S.hover = inDoc(p) ? p : null;
+  const st = S.stroke;
+  if (st) {
+    if (st.tool === "picker") pick(p, st.btn);
+    else {
+      const cel = curCel();
+      switch (st.tool) {
+        case "pencil": case "eraser":
+          line(st.lx, st.ly, p.x, p.y, (x, y) => stamp(cel, x, y, st.col)); break;
+        case "line": cel.set(st.before); line(st.x0, st.y0, p.x, p.y, (x, y) => stamp(cel, x, y, st.col)); break;
+        case "rect": cel.set(st.before); rectShape(cel, st.x0, st.y0, p.x, p.y, st.col, S.fillShapes || e.shiftKey); break;
+        case "ellipse": cel.set(st.before); ellipseShape(cel, st.x0, st.y0, p.x, p.y, st.col, S.fillShapes || e.shiftKey); break;
+        case "move": cel.set(shifted(st.before, p.x - st.x0, p.y - st.y0)); break;
+      }
+      st.lx = p.x; st.ly = p.y;
+    }
+  }
+  render();
+});
+function endStroke() {
+  if (S.pan) { S.pan = null; stage.classList.toggle("pan", S.spaceDown); return; }
+  const st = S.stroke; S.stroke = null;
+  if (!st || st.tool === "picker") return;
+  const cel = S.doc.frames[st.f].cels[st.l];
+  let changed = false;
+  for (let i = 0; i < cel.length; i++) if (cel[i] !== st.before[i]) { changed = true; break; }
+  if (!changed) return;
+  pushUndo({ kind: "cel", f: st.f, l: st.l, data: st.before });
+  refreshFrameThumb(st.f); refreshLayers(); scheduleSave();
+}
+stage.addEventListener("pointerup", endStroke);
+stage.addEventListener("pointercancel", endStroke);
+stage.addEventListener("pointerleave", () => { S.hover = null; render(); });
+
+function pick(p, btn) {
+  if (!inDoc(p)) return;
+  compositeFrame(S.f, cctx);
+  const d = cctx.getImageData(p.x, p.y, 1, 1).data;
+  const col = [d[0], d[1], d[2], d[3]];
+  if (btn === 2) S.sec = col; else S.prim = col;
+  refreshColour();
+}
+
+function setTool(t) {
+  S.tool = t;
+  document.querySelectorAll("#tools [data-tool]").forEach(b => b.classList.toggle("on", b.dataset.tool === t));
+}
+document.querySelectorAll("#tools [data-tool]").forEach(b => b.addEventListener("click", () => setTool(b.dataset.tool)));
+function setBrush(n) { S.brush = Math.max(1, Math.min(16, n)); $("brushSize").textContent = S.brush + "px"; render(); }
+$("bBrushUp").onclick = () => setBrush(S.brush + 1);
+$("bBrushDn").onclick = () => setBrush(S.brush - 1);
+$("bMirror").onclick = () => { S.mirror = !S.mirror; $("bMirror").classList.toggle("on", S.mirror); render(); };
+$("bFillShapes").onclick = () => { S.fillShapes = !S.fillShapes; $("bFillShapes").classList.toggle("on", S.fillShapes); };
+$("bGrid").onclick = () => { S.grid = !S.grid; $("bGrid").classList.toggle("on", S.grid); render(); };
+$("bFit").onclick = fit;
+
+// ============================================================ colour UI
+function refreshColour() {
+  $("swPrim").firstElementChild.style.background = css(S.prim);
+  $("swSec").firstElementChild.style.background = css(S.sec);
+  $("cPick").value = "#" + toHex2(S.prim[0]) + toHex2(S.prim[1]) + toHex2(S.prim[2]);
+  $("cHex").value = rgbaHex(S.prim);
+  $("cAlpha").value = S.prim[3]; $("cAlphaV").textContent = S.prim[3];
+  const ph = rgbaHex(S.prim);
+  document.querySelectorAll("#palette button").forEach(b => b.classList.toggle("cur", b.dataset.hex === ph));
+}
+$("cPick").addEventListener("input", e => { const c = parseHex(e.target.value); S.prim = [c[0], c[1], c[2], S.prim[3] || 255]; refreshColour(); });
+$("cHex").addEventListener("change", e => { const c = parseHex(e.target.value); if (c) S.prim = c; refreshColour(); });
+$("cAlpha").addEventListener("input", e => { S.prim = [S.prim[0], S.prim[1], S.prim[2], +e.target.value]; refreshColour(); });
+function swapColours() { [S.prim, S.sec] = [S.sec, S.prim]; refreshColour(); }
+$("swSec").onclick = swapColours;
+$("swPrim").onclick = () => $("cPick").click();
+
+function refreshPalette() {
+  const box = $("palette"); box.innerHTML = "";
+  S.doc.palette.forEach((hex, i) => {
+    const b = document.createElement("button");
+    b.style.background = hex; b.dataset.hex = hex; b.title = hex + " — left: primary, right: secondary, Alt: remove";
+    b.onclick = e => {
+      if (e.altKey) { S.doc.palette.splice(i, 1); refreshPalette(); scheduleSave(); return; }
+      S.prim = parseHex(hex); refreshColour();
+    };
+    b.oncontextmenu = e => { e.preventDefault(); S.sec = parseHex(hex); refreshColour(); };
+    box.appendChild(b);
+  });
+  refreshColour();
+}
+const presetSel = $("palPreset");
+presetSel.innerHTML = `<option value="">Load preset…</option>` + Object.keys(PALETTES).map(k => `<option>${k}</option>`).join("");
+presetSel.onchange = () => { if (!presetSel.value) return; S.doc.palette = PALETTES[presetSel.value].slice(); presetSel.value = ""; refreshPalette(); scheduleSave(); };
+$("bPalAdd").onclick = () => { const h = rgbaHex(S.prim); if (!S.doc.palette.includes(h)) S.doc.palette.push(h); refreshPalette(); scheduleSave(); };
+$("bPalExtract").onclick = () => {
+  const set = new Set();
+  for (const fr of S.doc.frames) for (const c of fr.cels) for (let i = 0; i < c.length; i += 4)
+    if (c[i + 3]) set.add(rgbaHex([c[i], c[i + 1], c[i + 2], c[i + 3]]));
+  if (!set.size) { toast("The sprite has no pixels yet.", true); return; }
+  if (set.size > 128) { toast(`${set.size} colours is too many for a palette. Kept the first 128.`, true); }
+  S.doc.palette = [...set].slice(0, 128); refreshPalette(); scheduleSave();
+};
+
+// ============================================================ layers UI
+function layerThumb(li) {
+  const c = document.createElement("canvas"); c.width = S.doc.w; c.height = S.doc.h;
+  c.getContext("2d").putImageData(new ImageData(S.doc.frames[S.f].cels[li].slice(), S.doc.w, S.doc.h), 0, 0);
+  return c;
+}
+function refreshLayers() {
+  const box = $("layers"); box.innerHTML = "";
+  for (let li = S.doc.layers.length - 1; li >= 0; li--) {
+    const L = S.doc.layers[li], row = document.createElement("div");
+    row.className = "layer" + (li === S.l ? " cur" : "");
+    const eye = document.createElement("button");
+    eye.className = "eye" + (L.visible ? "" : " off"); eye.textContent = "👁"; eye.title = L.visible ? "Hide layer" : "Show layer";
+    eye.onclick = e => { e.stopPropagation(); L.visible = !L.visible; refreshLayers(); render(); refreshAllThumbs(); scheduleSave(); };
+    const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = L.name; nm.title = "Double-click to rename";
+    row.append(eye, layerThumb(li), nm);
+    row.onclick = () => { S.l = li; refreshLayers(); };
+    row.ondblclick = () => {
+      const inp = document.createElement("input"); inp.type = "text"; inp.value = L.name; inp.id = "layerRename";
+      nm.replaceWith(inp); inp.focus(); inp.select();
+      const done = () => { L.name = inp.value.trim() || L.name; refreshLayers(); scheduleSave(); };
+      inp.onblur = done; inp.onkeydown = ev => { ev.stopPropagation(); if (ev.key === "Enter") inp.blur(); if (ev.key === "Escape") { inp.value = L.name; inp.blur(); } };
+    };
+    box.appendChild(row);
+  }
+  const op = Math.round(S.doc.layers[S.l].opacity * 100);
+  $("layOpacity").value = op; $("layOpacityV").textContent = op + "%";
+}
+let opacitySnap = false;
+$("layOpacity").addEventListener("input", e => {
+  if (!opacitySnap) { snapshotDoc(); opacitySnap = true; }
+  S.doc.layers[S.l].opacity = e.target.value / 100; $("layOpacityV").textContent = e.target.value + "%"; render();
+});
+$("layOpacity").addEventListener("change", () => { opacitySnap = false; refreshAllThumbs(); scheduleSave(); });
+function structural(fn) { snapshotDoc(); fn(); refreshAll(true); scheduleSave(); }
+$("bLayAdd").onclick = () => structural(() => {
+  const idx = S.l + 1;
+  S.doc.layers.splice(idx, 0, { name: "Layer " + (S.doc.layers.length + 1), visible: true, opacity: 1 });
+  S.doc.frames.forEach(fr => fr.cels.splice(idx, 0, blank(S.doc.w, S.doc.h)));
+  S.l = idx;
+});
+$("bLayDup").onclick = () => structural(() => {
+  const idx = S.l + 1, src = S.doc.layers[S.l];
+  S.doc.layers.splice(idx, 0, { ...src, name: src.name + " copy" });
+  S.doc.frames.forEach(fr => fr.cels.splice(idx, 0, fr.cels[S.l].slice()));
+  S.l = idx;
+});
+$("bLayDel").onclick = () => {
+  if (S.doc.layers.length < 2) { toast("A sprite needs at least one layer.", true); return; }
+  structural(() => { S.doc.layers.splice(S.l, 1); S.doc.frames.forEach(fr => fr.cels.splice(S.l, 1)); S.l = Math.max(0, S.l - 1); });
+};
+function moveLayer(d) {
+  const a = S.l, b = S.l + d;
+  if (b < 0 || b >= S.doc.layers.length) return;
+  structural(() => {
+    [S.doc.layers[a], S.doc.layers[b]] = [S.doc.layers[b], S.doc.layers[a]];
+    S.doc.frames.forEach(fr => { [fr.cels[a], fr.cels[b]] = [fr.cels[b], fr.cels[a]]; });
+    S.l = b;
+  });
+}
+$("bLayUp").onclick = () => moveLayer(1);
+$("bLayDn").onclick = () => moveLayer(-1);
+$("bLayMerge").onclick = () => {
+  if (S.l === 0) { toast("Nothing below this layer to merge into.", true); return; }
+  structural(() => {
+    const { w, h } = S.doc, top = S.doc.layers[S.l], bot = S.doc.layers[S.l - 1];
+    const a = document.createElement("canvas"); a.width = w; a.height = h; const actx = a.getContext("2d");
+    S.doc.frames.forEach(fr => {
+      actx.clearRect(0, 0, w, h);
+      if (bot.visible) { tctx.putImageData(new ImageData(fr.cels[S.l - 1], w, h), 0, 0); actx.globalAlpha = bot.opacity; actx.drawImage(tmp, 0, 0); }
+      if (top.visible) { tctx.putImageData(new ImageData(fr.cels[S.l], w, h), 0, 0); actx.globalAlpha = top.opacity; actx.drawImage(tmp, 0, 0); }
+      actx.globalAlpha = 1;
+      fr.cels[S.l - 1] = new Uint8ClampedArray(actx.getImageData(0, 0, w, h).data);
+      fr.cels.splice(S.l, 1);
+    });
+    bot.opacity = 1; bot.visible = true;
+    S.doc.layers.splice(S.l, 1); S.l -= 1;
+  });
+};
+
+// ============================================================ frames UI
+function frameThumb(fi) {
+  const c = document.createElement("canvas"); c.width = S.doc.w; c.height = S.doc.h;
+  compositeFrame(fi, c.getContext("2d"));
+  const hgt = 48; c.style.width = Math.max(24, Math.round(hgt * S.doc.w / S.doc.h)) + "px";
+  return c;
+}
+function refreshFrames() {
+  const box = $("frames"); box.innerHTML = "";
+  S.doc.frames.forEach((fr, fi) => {
+    const el = document.createElement("div");
+    el.className = "frame" + (fi === S.f ? " cur" : "");
+    const lab = document.createElement("span"); lab.textContent = `${fi} · ${fr.dur}ms`;
+    el.append(frameThumb(fi), lab);
+    el.onclick = () => gotoFrame(fi);
+    box.appendChild(el);
+  });
+  $("frDur").value = S.doc.frames[S.f].dur;
+  const cur = box.children[S.f]; if (cur) cur.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+function refreshFrameThumb(fi) {
+  const el = $("frames").children[fi]; if (!el) return refreshFrames();
+  el.replaceChild(frameThumb(fi), el.firstChild);
+}
+function refreshAllThumbs() { S.doc.frames.forEach((_, i) => refreshFrameThumb(i)); }
+function gotoFrame(fi) {
+  const n = S.doc.frames.length; S.f = ((fi % n) + n) % n;
+  refreshFrames(); refreshLayers(); render();
+}
+$("bFrAdd").onclick = () => structural(() => {
+  const fr = { dur: S.doc.frames[S.f].dur, cels: S.doc.layers.map(() => blank(S.doc.w, S.doc.h)) };
+  S.doc.frames.splice(S.f + 1, 0, fr); S.f += 1;
+});
+function dupFrame() { structural(() => {
+  const src = S.doc.frames[S.f];
+  S.doc.frames.splice(S.f + 1, 0, { dur: src.dur, cels: src.cels.map(c => c.slice()) }); S.f += 1;
+}); }
+$("bFrDup").onclick = dupFrame;
+$("bFrDel").onclick = () => {
+  if (S.doc.frames.length < 2) { toast("A sprite needs at least one frame.", true); return; }
+  structural(() => { S.doc.frames.splice(S.f, 1); S.f = Math.min(S.f, S.doc.frames.length - 1); });
+};
+function moveFrame(d) {
+  const a = S.f, b = S.f + d; if (b < 0 || b >= S.doc.frames.length) return;
+  structural(() => { [S.doc.frames[a], S.doc.frames[b]] = [S.doc.frames[b], S.doc.frames[a]]; S.f = b; });
+}
+$("bFrLeft").onclick = () => moveFrame(-1);
+$("bFrRight").onclick = () => moveFrame(1);
+$("frDur").addEventListener("change", e => {
+  const v = Math.max(10, Math.min(5000, Math.round(+e.target.value || 100)));
+  snapshotDoc(); S.doc.frames[S.f].dur = v; refreshFrames(); scheduleSave();
+});
+$("bDurAll").onclick = () => structural(() => { const v = S.doc.frames[S.f].dur; S.doc.frames.forEach(fr => fr.dur = v); });
+$("bOnion").onclick = () => { S.onion = !S.onion; $("bOnion").classList.toggle("on", S.onion); render(); };
+$("onPrev").onchange = e => { S.onPrev = Math.max(0, Math.min(5, +e.target.value | 0)); render(); };
+$("onNext").onchange = e => { S.onNext = Math.max(0, Math.min(5, +e.target.value | 0)); render(); };
+
+// ============================================================ cel ops
+$("bClear").onclick = clearCel;
+function clearCel() {
+  const cel = curCel(); pushUndo({ kind: "cel", f: S.f, l: S.l, data: cel.slice() });
+  cel.fill(0); refreshFrameThumb(S.f); refreshLayers(); render(); scheduleSave();
+}
+$("bFlip").onclick = () => {
+  const cel = curCel(), before = cel.slice(), { w, h } = S.doc;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const si = (y * w + (w - 1 - x)) * 4, di = (y * w + x) * 4;
+    cel[di] = before[si]; cel[di + 1] = before[si + 1]; cel[di + 2] = before[si + 2]; cel[di + 3] = before[si + 3];
+  }
+  pushUndo({ kind: "cel", f: S.f, l: S.l, data: before });
+  refreshFrameThumb(S.f); refreshLayers(); render(); scheduleSave();
+};
+
+// ============================================================ preview
+const pv = $("preview"), pctx = pv.getContext("2d");
+let pvFrame = 0, pvAcc = 0, pvLast = performance.now();
+function previewTick(now) {
+  const dt = Math.min(250, now - pvLast); pvLast = now;
+  const n = S.doc.frames.length;
+  if (S.playing && n > 1) {
+    pvAcc += dt;
+    while (pvAcc >= S.doc.frames[pvFrame % n].dur) { pvAcc -= S.doc.frames[pvFrame % n].dur; pvFrame = (pvFrame + 1) % n; }
+  } else pvFrame = S.f;
+  pvFrame %= n;
+  const sc = +$("pvScale").value, { w, h } = S.doc;
+  if (pv.width !== w * sc || pv.height !== h * sc) { pv.width = w * sc; pv.height = h * sc; }
+  compositeFrame(pvFrame, octx);
+  pctx.imageSmoothingEnabled = false; pctx.clearRect(0, 0, pv.width, pv.height);
+  pctx.drawImage(onionC, 0, 0, pv.width, pv.height);
+  requestAnimationFrame(previewTick);
+}
+function togglePlay() { S.playing = !S.playing; $("bPlay").textContent = S.playing ? "❚❚" : "▶"; }
+$("bPlay").onclick = togglePlay;
+$("pvBg").onchange = e => { $("previewBox").className = e.target.value; };
+
+// ============================================================ dialogs
+document.querySelectorAll("dialog [data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+$("bHelp").onclick = () => $("dlgHelp").showModal();
+
+$("bNew").onclick = () => $("dlgNew").showModal();
+$("newPreset").onchange = e => { const [w, h] = e.target.value.split("x"); $("newW").value = w; $("newH").value = h; };
+$("newOk").onclick = () => {
+  const w = clampDim($("newW").value), h = clampDim($("newH").value);
+  snapshotDoc();
+  const pal = S.doc.palette;
+  S.doc = newDoc(w, h, $("newName").value.trim() || "Sprite"); S.doc.palette = pal;
+  S.f = 0; S.l = 0; $("dlgNew").close(); refreshAll(true); fit(); scheduleSave();
+};
+const clampDim = v => Math.max(1, Math.min(1024, Math.round(+v) || 1));
+
+$("bResize").onclick = () => { $("rsW").value = S.doc.w; $("rsH").value = S.doc.h; $("dlgResize").showModal(); };
+$("rsOk").onclick = () => {
+  const W = clampDim($("rsW").value), H = clampDim($("rsH").value), anchor = $("rsAnchor").value;
+  const { w, h } = S.doc;
+  const ox = anchor === "tl" ? 0 : Math.floor((W - w) / 2), oy = anchor === "tl" ? 0 : anchor === "c" ? Math.floor((H - h) / 2) : H - h;
+  structural(() => {
+    S.doc.frames.forEach(fr => {
+      fr.cels = fr.cels.map(c => {
+        const out = new Uint8ClampedArray(W * H * 4);
+        for (let y = 0; y < h; y++) {
+          const ny = y + oy; if (ny < 0 || ny >= H) continue;
+          for (let x = 0; x < w; x++) {
+            const nx = x + ox; if (nx < 0 || nx >= W) continue;
+            const si = (y * w + x) * 4, di = (ny * W + nx) * 4;
+            out[di] = c[si]; out[di + 1] = c[si + 1]; out[di + 2] = c[si + 2]; out[di + 3] = c[si + 3];
+          }
+        }
+        return out;
+      });
+    });
+    S.doc.w = W; S.doc.h = H;
+  });
+  $("dlgResize").close(); fit();
+};
+
+// ============================================================ import PNG
+let impImg = null, impName = "";
+$("bImport").onclick = () => { $("fileImg").value = ""; $("fileImg").click(); };
+$("fileImg").onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    impImg = await loadImage(URL.createObjectURL(file));
+  } catch { toast("That file could not be read as an image.", true); return; }
+  impName = file.name.replace(/\.[^.]+$/, "");
+  const iw = impImg.naturalWidth, ih = impImg.naturalHeight;
+  let fw = iw, fh = ih;
+  if (iw % S.doc.w === 0 && ih % S.doc.h === 0) { fw = S.doc.w; fh = S.doc.h; }
+  else if (iw > ih && iw % ih === 0) { fw = ih; fh = ih; }
+  $("impFW").value = fw; $("impFH").value = fh;
+  $("impInfo").textContent = `${file.name} is ${iw} × ${ih} px.`;
+  $("dlgImport").showModal();
+};
+function loadImage(src) { return new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; }); }
+function sliceImage(img, fw, fh) {
+  const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+  const cols = Math.max(1, Math.floor(c.width / fw)), rows = Math.max(1, Math.floor(c.height / fh)), out = [];
+  for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
+    out.push(new Uint8ClampedArray(x.getImageData(q * fw, r * fh, fw, fh).data));
+  }
+  while (out.length > 1 && !out[out.length - 1].some((v, i) => (i & 3) === 3 && v)) out.pop();
+  return out;
+}
+$("impNew").onclick = () => {
+  const fw = clampDim($("impFW").value), fh = clampDim($("impFH").value);
+  const cels = sliceImage(impImg, fw, fh);
+  snapshotDoc();
+  const pal = S.doc.palette;
+  S.doc = newDoc(fw, fh, impName); S.doc.palette = pal; S.doc.layers[0].name = impName;
+  S.doc.frames = cels.map(c => ({ dur: 100, cels: [c] }));
+  S.f = 0; S.l = 0; $("dlgImport").close(); refreshAll(true); fit(); scheduleSave();
+  toast(`Opened ${cels.length} frame${cels.length > 1 ? "s" : ""} of ${fw} × ${fh}.`);
+};
+$("impLayer").onclick = () => {
+  const { w, h } = S.doc, cels = sliceImage(impImg, w, h);
+  structural(() => {
+    const idx = S.l + 1;
+    S.doc.layers.splice(idx, 0, { name: impName, visible: true, opacity: 1 });
+    S.doc.frames.forEach(fr => fr.cels.splice(idx, 0, blank(w, h)));
+    cels.forEach((c, k) => {
+      const fi = S.f + k;
+      if (fi >= S.doc.frames.length) S.doc.frames.push({ dur: S.doc.frames[S.doc.frames.length - 1].dur, cels: S.doc.layers.map(() => blank(w, h)) });
+      S.doc.frames[fi].cels[idx] = c;
+    });
+    S.l = idx;
+  });
+  $("dlgImport").close();
+  toast(`Added layer "${impName}" across ${cels.length} frame${cels.length > 1 ? "s" : ""}.`);
+};
+
+// ============================================================ export
+function sheetLayout() {
+  const n = S.doc.frames.length, grid = $("exLayout").value === "grid";
+  const cols = grid ? Math.max(1, Math.min(n, +$("exCols").value | 0 || 1)) : n;
+  return { n, cols, rows: Math.ceil(n / cols) };
+}
+function buildSheet(scale) {
+  const { w, h } = S.doc, { n, cols, rows } = sheetLayout();
+  const c = document.createElement("canvas"); c.width = cols * w * scale; c.height = rows * h * scale;
+  const x = c.getContext("2d"); x.imageSmoothingEnabled = false;
+  const rects = [];
+  for (let i = 0; i < n; i++) {
+    const q = i % cols, r = Math.floor(i / cols);
+    compositeFrame(i, cctx);
+    x.drawImage(comp, q * w * scale, r * h * scale, w * scale, h * scale);
+    // Unity sprite rects are measured from the bottom-left of the texture.
+    rects.push({ x: q * w * scale, y: (rows - 1 - r) * h * scale, w: w * scale, h: h * scale });
+  }
+  compositeFrame(S.f, cctx);
+  return { canvas: c, rects };
+}
+function pivotNorm() {
+  const v = $("exPivot").value, { w, h } = S.doc;
+  if (v === "bc") return { x: 0.5, y: 0 };
+  if (v === "c") return { x: 0.5, y: 0.5 };
+  return { x: (+$("exPX").value + 0.5) / w, y: (+$("exPY").value) / h };
+}
+function updateExportSummary() {
+  const { n, cols, rows } = sheetLayout(), sc = +$("exScale").value, { w, h } = S.doc;
+  const name = exportName();
+  $("exCols").disabled = $("exLayout").value !== "grid";
+  $("exPX").disabled = $("exPY").disabled = $("exPivot").value !== "custom";
+  const ppu = +$("exPPU").value || 16;
+  $("exSummary").innerHTML = `<code>${name}.png</code> — ${cols * w * sc} × ${rows * h * sc} px, ${n} frame${n > 1 ? "s" : ""} of ${w * sc} × ${h * sc}` +
+    (n > 1 ? `, sprites <code>${name}_0</code>…<code>${name}_${n - 1}</code>` : "") +
+    `. In game one frame is ${(w * sc / ppu).toFixed(2)} × ${(h * sc / ppu).toFixed(2)} units.`;
+}
+["exLayout", "exCols", "exPivot", "exScale", "exPPU", "exName", "exPX", "exPY"].forEach(id => $(id).addEventListener("input", updateExportSummary));
+const exportName = () => ($("exName").value.trim() || S.doc.name || "Sprite").replace(/[^\w\-]+/g, "_");
+function openExport() {
+  $("exName").value = S.doc.name;
+  $("exFolder").hidden = !("showDirectoryPicker" in window);
+  updateExportSummary(); $("dlgExport").showModal();
+}
+$("bExport").onclick = openExport;
+
+const rndHex = n => Array.from(crypto.getRandomValues(new Uint8Array(n / 2)), b => toHex2(b)).join("");
+function rndId() { const a = crypto.getRandomValues(new BigInt64Array(1))[0]; return (a === 0n ? 1n : a).toString(); }
+function f8(v) { return Number(v).toFixed(8).replace(/0+$/, "").replace(/\.$/, ""); }
+
+/** Builds a Unity 6 TextureImporter .meta: Sprite (2D and UI), Point, uncompressed, no mipmaps, pre-sliced frames. */
+function unityMeta(name, sheetW, sheetH, rects, ppu, pivot, keep) {
+  keep = keep || {};
+  const guid = keep.guid || rndHex(32);
+  const multiple = rects.length > 1;
+  const maxSize = Math.min(16384, Math.max(2048, 2 ** Math.ceil(Math.log2(Math.max(sheetW, sheetH)))));
+  const ids = {};
+  const sprites = multiple ? rects.map((r, i) => {
+    const nm = `${name}_${i}`, k = keep.ids && keep.ids[nm];
+    ids[nm] = (k && k.internalID) || rndId();
+    return `    - serializedVersion: 2
+      name: ${nm}
+      rect:
+        serializedVersion: 2
+        x: ${r.x}
+        y: ${r.y}
+        width: ${r.w}
+        height: ${r.h}
+      alignment: 9
+      pivot: {x: ${f8(pivot.x)}, y: ${f8(pivot.y)}}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ${(k && k.spriteID) || rndHex(32)}
+      internalID: ${ids[nm]}
+      vertices: []
+      indices:
+      edges: []
+      weights: []`;
+  }).join("\n") : "";
+  const platform = target => `  - serializedVersion: 4
+    buildTarget: ${target}
+    maxTextureSize: ${maxSize}
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0`;
+  const table = multiple ? "\n" + Object.entries(ids).map(([k, v]) => `      ${k}: ${v}`).join("\n") : " {}";
+  return `fileFormatVersion: 2
+guid: ${guid}
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: ${maxSize}
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: ${multiple ? 2 : 1}
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 9
+  spritePivot: {x: ${f8(pivot.x)}, y: ${f8(pivot.y)}}
+  spritePixelsToUnits: ${ppu}
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+${platform("DefaultTexturePlatform")}
+${platform("Standalone")}
+  spriteSheet:
+    serializedVersion: 2
+    sprites:${multiple ? "\n" + sprites : " []"}
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: ${keep.sheetSpriteID || rndHex(32)}
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:${table}
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:
+`;
+}
+/** Reads guid + per-sprite IDs from an existing .meta so re-exports keep Unity references intact. */
+function parseMeta(text) {
+  const keep = { ids: {} };
+  const g = text.match(/^guid:\s*([0-9a-f]{32})/m); if (g) keep.guid = g[1];
+  const re = /name:\s*(\S+)[\s\S]*?spriteID:\s*([0-9a-f]+)\s*\n\s*internalID:\s*(-?\d+)/g;
+  let m; while ((m = re.exec(text))) keep.ids[m[1]] = { spriteID: m[2], internalID: m[3] };
+  const t = text.split("nameFileIdTable:")[1];
+  if (t) for (const line of t.split("\n").slice(1)) {
+    const mm = line.match(/^\s{6}(\S+):\s*(-?\d+)\s*$/); if (!mm) break;
+    keep.ids[mm[1]] = keep.ids[mm[1]] || {}; keep.ids[mm[1]].internalID = mm[2];
+  }
+  return keep;
+}
+function exportFiles(keep) {
+  const sc = +$("exScale").value, name = exportName(), ppu = Math.max(1, +$("exPPU").value || 16);
+  const { canvas, rects } = buildSheet(sc);
+  const files = [{ name: name + ".png", blob: () => canvasBlob(canvas) }];
+  if ($("exMeta").checked) files.push({ name: name + ".png.meta", blob: async () => new Blob([unityMeta(name, canvas.width, canvas.height, rects, ppu, pivotNorm(), keep)], { type: "text/plain" }) });
+  if ($("exJson").checked) {
+    const json = { name, frameWidth: S.doc.w * sc, frameHeight: S.doc.h * sc, pixelsPerUnit: ppu,
+      frames: S.doc.frames.map((fr, i) => ({ sprite: rects.length > 1 ? `${name}_${i}` : name, ms: fr.dur })) };
+    files.push({ name: name + ".frames.json", blob: async () => new Blob([JSON.stringify(json, null, 2)], { type: "application/json" }) });
+  }
+  return files;
+}
+const canvasBlob = c => new Promise(ok => c.toBlob(ok, "image/png"));
+function download(name, blob) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$("exGo").onclick = async () => {
+  const files = exportFiles(null);
+  for (const f of files) download(f.name, await f.blob());
+  S.doc.name = exportName(); scheduleSave(); updateInfo();
+  toast(`Downloaded ${files.map(f => f.name).join(", ")}`);
+};
+$("exFrame").onclick = async () => {
+  const sc = +$("exScale").value, { w, h } = S.doc, c = document.createElement("canvas");
+  c.width = w * sc; c.height = h * sc; const x = c.getContext("2d"); x.imageSmoothingEnabled = false;
+  compositeFrame(S.f, cctx); x.drawImage(comp, 0, 0, c.width, c.height);
+  download(`${exportName()}_${S.f}.png`, await canvasBlob(c));
+};
+$("exFolder").onclick = async () => {
+  try {
+    if (!S.dirHandle) S.dirHandle = await window.showDirectoryPicker({ id: "sumi-unity", mode: "readwrite" });
+    const dir = S.dirHandle, name = exportName();
+    let keep = null;
+    try { keep = parseMeta(await (await (await dir.getFileHandle(name + ".png.meta")).getFile()).text()); } catch { /* new asset */ }
+    for (const f of exportFiles(keep)) {
+      const fh = await dir.getFileHandle(f.name, { create: true }), wr = await fh.createWritable();
+      await wr.write(await f.blob()); await wr.close();
+    }
+    S.doc.name = name; scheduleSave(); updateInfo();
+    toast(keep ? `Updated ${name}.png in ${dir.name} (GUID kept)` : `Saved ${name}.png into ${dir.name}`);
+  } catch (err) {
+    if (err && err.name === "AbortError") return;
+    S.dirHandle = null; toast("Could not write to that folder: " + (err && err.message || err), true);
+  }
+};
+
+// ============================================================ project save / open / autosave
+function celToDataURL(c) { tctx.putImageData(new ImageData(c, S.doc.w, S.doc.h), 0, 0); return tmp.toDataURL("image/png"); }
+function serialize() {
+  return { app: "sumi-pixel", version: 1, name: S.doc.name, w: S.doc.w, h: S.doc.h, palette: S.doc.palette, layers: S.doc.layers,
+    frames: S.doc.frames.map(fr => ({ dur: fr.dur, cels: fr.cels.map(celToDataURL) })) };
+}
+async function deserialize(o) {
+  if (!o || o.app !== "sumi-pixel" || !o.w || !o.h) throw new Error("not a Sumi Pixel project");
+  const d = { name: o.name || "Sprite", w: o.w, h: o.h, palette: o.palette || PALETTES["Edo Ninja"].slice(),
+    layers: o.layers.map(L => ({ name: L.name, visible: L.visible !== false, opacity: L.opacity ?? 1 })), frames: [] };
+  const c = document.createElement("canvas"); c.width = o.w; c.height = o.h; const x = c.getContext("2d");
+  for (const fr of o.frames) {
+    const cels = [];
+    for (const url of fr.cels) {
+      const img = await loadImage(url); x.clearRect(0, 0, o.w, o.h); x.drawImage(img, 0, 0);
+      cels.push(new Uint8ClampedArray(x.getImageData(0, 0, o.w, o.h).data));
+    }
+    d.frames.push({ dur: fr.dur || 100, cels });
+  }
+  return d;
+}
+$("bSave").onclick = saveProject;
+function saveProject() {
+  download(`${exportName()}.sumi.json`, new Blob([JSON.stringify(serialize())], { type: "application/json" }));
+  toast("Project saved as " + exportName() + ".sumi.json");
+}
+$("bOpen").onclick = () => { $("fileProj").value = ""; $("fileProj").click(); };
+$("fileProj").onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const d = await deserialize(JSON.parse(await file.text()));
+    snapshotDoc(); S.doc = d; S.f = 0; S.l = 0; refreshAll(true); fit(); scheduleSave();
+    toast("Opened " + file.name);
+  } catch (err) { toast("Could not open " + file.name + ": " + err.message, true); }
+};
+const STORE_KEY = "sumi-pixel.autosave.v1";
+let saveTimer = 0;
+function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(() => {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(serialize())); } catch { /* storage full or blocked: Save still works */ }
+}, 600); }
+
+// ============================================================ misc UI
+function updateInfo() {
+  $("docInfo").textContent = `${S.doc.name}  ·  ${S.doc.w}×${S.doc.h}  ·  ${S.doc.frames.length} frame${S.doc.frames.length > 1 ? "s" : ""}  ·  ${S.doc.layers.length} layer${S.doc.layers.length > 1 ? "s" : ""}`;
+}
+function refreshAll(structuralChange) {
+  if (structuralChange) sizeBuffers();
+  S.f = Math.min(S.f, S.doc.frames.length - 1); S.l = Math.min(S.l, S.doc.layers.length - 1);
+  refreshFrames(); refreshLayers(); refreshPalette(); updateInfo(); render();
+}
+let toastTimer = 0;
+function toast(msg, err) {
+  const t = $("toast"); t.textContent = msg; t.className = "show" + (err ? " err" : "");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = err ? "err" : "", err ? 3600 : 2400);
+}
+$("bUndo").onclick = undo; $("bRedo").onclick = redo;
+
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input[type=text], input[type=number]") || document.querySelector("dialog[open]")) return;
+  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  if (mod) {
+    if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
+    else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
+    else if (k === "s") { e.preventDefault(); saveProject(); }
+    else if (k === "o") { e.preventDefault(); $("bOpen").click(); }
+    else if (k === "e") { e.preventDefault(); openExport(); }
+    else if (k === "g") { e.preventDefault(); $("bGrid").click(); }
+    return;
+  }
+  if (e.altKey && k === "n") { e.preventDefault(); dupFrame(); return; }
+  const tools = { b: "pencil", e: "eraser", g: "fill", i: "picker", l: "line", r: "rect", o: "ellipse", m: "move" };
+  if (tools[k]) setTool(tools[k]);
+  else if (k === "x") swapColours();
+  else if (k === "h") $("bMirror").click();
+  else if (k === "n") $("bOnion").click();
+  else if (k === "[") setBrush(S.brush - 1);
+  else if (k === "]") setBrush(S.brush + 1);
+  else if (k === ",") gotoFrame(S.f - 1);
+  else if (k === ".") gotoFrame(S.f + 1);
+  else if (k === "enter") togglePlay();
+  else if (k === "0") fit();
+  else if (k === "delete" || k === "backspace") clearCel();
+  else if (k === "?") $("dlgHelp").showModal();
+  else if (k === " ") { e.preventDefault(); S.spaceDown = true; stage.classList.add("pan"); }
+});
+document.addEventListener("keyup", e => { if (e.key === " ") { S.spaceDown = false; if (!S.pan) stage.classList.remove("pan"); } });
+window.addEventListener("resize", () => render());
+
+// ============================================================ sample: a chōchin lantern that flickers (3 frames, 2 layers)
+function sampleDoc() {
+  const d = newDoc(32, 32, "Prop_Chochin");
+  d.layers = [{ name: "Body", visible: true, opacity: 1 }, { name: "Glow", visible: true, opacity: 0.85 }];
+  const P = { k: [14, 12, 22, 255], b: [58, 30, 36, 255], g: [204, 162, 64, 255], r: [164, 34, 44, 255], d: [110, 22, 34, 255],
+    o: [232, 116, 46, 255], y: [255, 210, 122, 255], w: [255, 240, 200, 255] };
+  const put = (c, x, y, col) => { if (x < 0 || y < 0 || x >= 32 || y >= 32) return; const i = (y * 32 + x) * 4; c.set(col, i); };
+  const glows = [[0.55, 0.30], [0.62, 0.36], [0.50, 0.27]];
+  d.frames = glows.map(([gr, gc], fi) => {
+    const body = blank(32, 32), glow = blank(32, 32);
+    put(body, 16, 1, P.k); put(body, 16, 2, P.k); put(body, 15, 3, P.k); put(body, 16, 3, P.k);
+    for (let x = 12; x <= 20; x++) { put(body, x, 4, P.k); put(body, x, 5, P.b); put(body, x, 6, P.g); }
+    for (let x = 12; x <= 20; x++) { put(body, x, 27, P.g); put(body, x, 28, P.b); put(body, x, 29, P.k); }
+    for (let y = 7; y <= 26; y++) {
+      const t = (y - 16.5) / 10.5, half = Math.round(8.5 * Math.sqrt(Math.max(0, 1 - t * t * 0.55)));
+      for (let x = 16 - half; x <= 16 + half; x++) {
+        const edge = x === 16 - half || x === 16 + half;
+        const rib = (y - 7) % 3 === 0;
+        put(body, x, y, edge ? P.k : rib ? P.d : P.r);
+      }
+      for (let x = 16 - half + 1; x < 16 + half; x++) {
+        const dx = (x - 16) / half, dy = (y - 16.5) / 10, rr = dx * dx + dy * dy;
+        if ((y - 7) % 3 === 0) continue;
+        if (rr < gc) put(glow, x, y, P.w); else if (rr < gc + 0.18) put(glow, x, y, P.y); else if (rr < gr + 0.3) put(glow, x, y, P.o);
+      }
+    }
+    if (fi === 1) put(body, 16, 30, P.g);
+    return { dur: fi === 1 ? 180 : 140, cels: [body, glow] };
+  });
+  d.palette = PALETTES["Night & Lanterns"].slice();
+  return d;
+}
+
+// ============================================================ boot
+(async function boot() {
+  let d = null;
+  try { const raw = localStorage.getItem(STORE_KEY); if (raw) d = await deserialize(JSON.parse(raw)); } catch { d = null; }
+  S.doc = d || sampleDoc();
+  S.prim = parseHex(S.doc.palette[0] || "#000000");
+  sizeBuffers(); setTool("pencil"); setBrush(1); updateUndoButtons();
+  refreshAll(true); fit();
+  requestAnimationFrame(previewTick);
+  if (!d) toast("Sample loaded: a chōchin lantern. Press New to start your own sprite.");
+})();
+</script>
+</body>
+</html>
