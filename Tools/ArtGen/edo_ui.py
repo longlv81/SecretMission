@@ -9,7 +9,7 @@ Output (chạy từ thư mục gốc repo):
     → Assets/_Project/Art/UI/UI_Bar_Frame.png (+ .meta)     16×8, 9-slice viền 3 px — nền thanh máu / thể lực
     → Assets/_Project/Art/UI/UI_Bar_Fill.png (+ .meta)      4×4 trắng — phần đầy, tô màu bằng Image.color
     → Assets/_Project/Art/UI/UI_Icon_Heart.png (+ .meta)    12×12 trái tim đỏ son — máu
-    → Assets/_Project/Art/UI/UI_Icon_Dash.png (+ .meta)     12×12 chân tabi + vệt gió — thể lực Dash
+    → Assets/_Project/Art/UI/UI_Icon_Dash.png (+ .meta)     14×15 dấu chân + vệt gió — thể lực Dash
     → Assets/_Project/Art/UI/UI_Icon_Ofuda.png (+ .meta)    10×14 bùa ofuda — số địch còn lại (màn Purge)
     → Assets/_Project/Art/UI/UI_Banner_Sumi.png (+ .meta)   160×36 vệt mực + dấu triện đỏ — Stage Clear
     → Docs/UI/img/UI_Preview.png                            preview phóng to
@@ -128,26 +128,40 @@ def build_heart():
     return from_grid(HEART, colors)
 
 
+# Dấu chân phải in mực trắng (nhìn từ dưới: 4 ngón cong dần + gan bàn chân + vòm + gót), lướt sang phải.
 DASH = [
-    "...######...",
-    "...#WWWW#...",
-    "...#wwww#...",
-    "gg.#wwww#...",
-    "...#wwww#...",
-    "ggg#wwwww##.",
-    "...#wwwwwww#",
-    "GG.#wwwww#w#",
-    "...#wwwww#w#",
-    "...#########",
-    ".g..........",
-    "............",
+    "....www.......",
+    "....www.ww....",
+    ".....w..ww.ww.",
+    "............w.",
+    "..............",
+    ".....wwwwww...",
+    "GGG.wwwwwwwW..",
+    "....wwwwwwwW..",
+    "ggg..wwwwwwW..",
+    "......wwwwwW..",
+    "gg.....wwwwW..",
+    "......wwwwwW..",
+    "......wwwwww..",
+    ".......wwww...",
+    "..............",
 ]
 
 
 def build_dash():
-    """Chân đi tabi (tất xẻ ngón của nhẫn giả) lao tới, vệt gió xanh phía sau — thể lực Dash."""
-    colors = {"#": INK, "w": PAPER, "W": PAPER_SHADE, "g": MATCHA, "G": MATCHA_HI}
-    return from_grid(DASH, colors)
+    """Dấu chân trắng có bóng mực, vệt gió xanh phía sau — thể lực Dash."""
+    colors = {"w": PAPER, "W": PAPER_SHADE, "g": MATCHA, "G": MATCHA_HI}
+    img = from_grid(DASH, colors)
+    drop_shadow(img, DASH, {"w", "W"})
+    return img
+
+
+def drop_shadow(img, grid, body):
+    """Bóng mực lệch 1 px xuống-phải: tách hình khỏi nền mà vẫn giữ khe giữa các ngón chân."""
+    for y, row in enumerate(grid):
+        for x, ch in enumerate(row):
+            if ch in body and y + 1 < len(grid) and x + 1 < len(row) and grid[y + 1][x + 1] == ".":
+                put(img, x + 1, y + 1, INK)
 
 
 def from_grid(grid, colors):
