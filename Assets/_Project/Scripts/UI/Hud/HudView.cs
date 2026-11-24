@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace SecretMission.UI.Hud
 {
     /// <summary>
-    /// HUD trong màn (Phase 6.1): thanh máu (mitsu-tomoe), thanh thể lực (chén matcha), tiền mon (koban), số địch còn
+    /// HUD trong màn (Phase 6.1): thanh máu (trái tim), thanh thể lực (chân tabi lướt), tiền mon (koban), số địch còn
     /// lại ở màn Purge (bùa ofuda) và băng mực "Stage Clear" khi qua màn. Chỉ nghe Event Channel (CLAUDE.md 3.1 / 3.4) —
     /// không tham chiếu Player hay LevelManager. Đăng ký muộn vẫn hiện đúng nhờ giá trị nhớ trong kênh.
     /// Prefab <c>Prefabs/UI/HUD_Canvas.prefab</c> dựng bởi menu SecretMission ▸ Setup ▸ Build HUD + Pause Menu (6.1, 6.2).
