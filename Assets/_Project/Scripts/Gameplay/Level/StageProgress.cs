@@ -1,7 +1,6 @@
 using SecretMission.Core;
 using SecretMission.Core.Save;
 using SecretMission.Data;
-using Unity.Cinemachine;
 using UnityEngine;
 
 namespace SecretMission.Gameplay.Level
@@ -102,10 +101,8 @@ namespace SecretMission.Gameplay.Level
 
             if (_player != null)
             {
-                Vector3 before = _player.transform.position;
+                // Respawn tự báo Cinemachine → camera nhảy thẳng tới hokora thay vì lia dọc cả màn.
                 _respawner.Respawn(_player);
-                // Camera nhảy thẳng tới chỗ mới thay vì lia dọc cả màn.
-                CinemachineCore.OnTargetObjectWarped(_player.transform, _player.transform.position - before);
             }
             GameLog.Info($"Save: tiếp tục {StageId} tại {checkpointId}.", this);
         }

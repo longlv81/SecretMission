@@ -88,7 +88,11 @@ namespace SecretMission.Gameplay.Player
         /// Dùng lần bấm đang buffer nếu Dash được (không đang lướt, hết cooldown, còn lượt nếu ở trên không).
         /// Không Dash được thì buffer vẫn giữ tới khi hết hạn — bấm hơi sớm trước khi hết cooldown vẫn Dash.
         /// </summary>
-        public bool TryStart(float deltaTime, bool isGrounded)
+        /// <param name="canAfford">
+        /// Đủ thể lực chưa (Phase 2.4). false thì xử lý như đang cooldown: buffer vẫn đếm lùi, thể lực hồi kịp trong
+        /// thời gian buffer thì vẫn lướt.
+        /// </param>
+        public bool TryStart(float deltaTime, bool isGrounded, bool canAfford = true)
         {
             if (_bufferTimer <= 0f)
             {
@@ -96,7 +100,7 @@ namespace SecretMission.Gameplay.Player
             }
 
             bool hasCharge = isGrounded || AirDashesRemaining > 0;
-            if (IsDashing || _cooldownTimer > 0f || !hasCharge || _duration <= 0f)
+            if (IsDashing || _cooldownTimer > 0f || !hasCharge || !canAfford || _duration <= 0f)
             {
                 _bufferTimer = Mathf.Max(0f, _bufferTimer - deltaTime);
                 return false;

@@ -20,6 +20,8 @@ namespace SecretMission.Gameplay.Player
     /// <see cref="Health"/> nhận đòn — poise gốc 0 nên trúng đòn nào cũng bị ngắt sang Hurt (đẩy lùi, mất điều khiển
     /// HurtStunTime / KnockdownStunTime, rồi i-frames), hết máu thì Death.
     /// Đọc input qua <see cref="InputReaderSO"/> trong Update, áp vật lý trong FixedUpdate.
+    /// Phase 2.3–2.5: Hit-Stop / rung camera ở <see cref="PlayerCombatFeedback"/>, flash trắng ở <see cref="HitFlash"/>;
+    /// Dash tiêu thể lực (<see cref="StaminaMeter"/>); tử trận → <c>StageRespawner</c> gọi <see cref="Revive"/> tại hokora.
     /// Chọn animation Idle/Run/Jump/Fall tạm thời ở đây — sẽ chuyển vào Player FSM ở Phase 1.5.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
@@ -71,6 +73,9 @@ namespace SecretMission.Gameplay.Player
         [Tooltip("Raise khi Ninja tử trận — LevelManager / màn Game Over lắng nghe (Phase 2.5).")]
         [SerializeField] private VoidEventChannelSO _playerDiedChannel;
 
+        [Tooltip("Raise (current, max) khi thể lực đổi — OnPlayerStaminaChanged cho HUD (Phase 2.4 / 6.1).")]
+        [SerializeField] private IntIntEventChannelSO _staminaChangedChannel;
+
         // 3. Private fields
         private Rigidbody2D _rigidbody;
         private Collider2D _collider;
@@ -106,6 +111,13 @@ namespace SecretMission.Gameplay.Player
         private readonly JumpTracker _jumpTracker = new();
         private readonly DashTracker _dashTracker = new();
         private readonly ComboTracker _comboTracker = new();
+        private readonly StaminaMeter _stamina = new();
+
+        /// <summary>Giá trị (làm tròn) đã raise lên kênh thể lực lần gần nhất — chỉ raise khi số nguyên đổi.</summary>
+        private int _lastRaisedStamina = -1;
+
+        /// <summary>Bất tử còn lại sau khi hồi sinh (s).</summary>
+        private float _respawnInvulnerabilityTimer;
 
         /// <summary>Đòn vừa bắt đầu ở Update — FixedUpdate sẽ áp cú lướt tới (vật lý chỉ trong FixedUpdate).</summary>
         private bool _hasPendingAttackStep;
@@ -155,6 +167,7 @@ namespace SecretMission.Gameplay.Player
         /// Hurtbox (Phase 2.1) kiểm tra cờ này trước khi nhận sát thương.
         /// </summary>
         public bool IsInvulnerable => _dashTracker.IsInvulnerable
+            || _respawnInvulnerabilityTimer > 0f
             || (_isLunging && _stats.GetComboStep(ComboStep).IsInvulnerableDuringLunge);
 
         public bool IsAttacking => _comboTracker.IsAttacking;
@@ -168,6 +181,13 @@ namespace SecretMission.Gameplay.Player
         public bool IsDead { get; private set; }
 
         public Health Health => _health;
+
+        public PlayerStatsSO Stats => _stats;
+
+        /// <summary>Thể lực hiện tại (Phase 2.4).</summary>
+        public float CurrentStamina => _stamina.Current;
+
+        public float MaxStamina => _stamina.Max;
 
         // 5. Events
         public event Action Landed;
@@ -198,6 +218,12 @@ namespace SecretMission.Gameplay.Player
 
         public event Action Died;
 
+        /// <summary>Bắn sau khi hồi sinh tại hokora (đầy máu, thể lực).</summary>
+        public event Action Revived;
+
+        /// <summary>(current, max) mỗi khi thể lực đổi — Dash tiêu, hồi dần, vật phẩm.</summary>
+        public event Action<float, float> StaminaChanged;
+
         // 6. Unity lifecycle
         private void Awake()
         {
@@ -224,6 +250,11 @@ namespace SecretMission.Gameplay.Player
             _hitbox = GetOrAddComponent<Hitbox>();
             _hitbox.SetTargetMask(GameLayers.EnemyMask);
             _health.Configure(_stats.Combat, () => IsInvulnerable, refill: true);
+            _stamina.Configure(_stats.MaxStamina, _stats.StaminaRegenDelay, _stats.StaminaRegenRate);
+
+            // Phase 2.3: flash trắng khi trúng đòn + Hit-Stop / rung camera.
+            GetOrAddComponent<HitFlash>();
+            GetOrAddComponent<PlayerCombatFeedback>();
         }
 
         private void OnEnable()
@@ -245,10 +276,14 @@ namespace SecretMission.Gameplay.Player
             _health.Damaged += OnDamaged;
         }
 
+        private void Start() => RaiseStaminaChanged(force: true);
+
         private void Update()
         {
             // Cập nhật trần máu/poise mỗi frame để designer chỉnh PlayerStatsSO trong Play Mode.
             _health.Configure(_stats.Combat);
+            UpdateStamina(Time.deltaTime);
+            _respawnInvulnerabilityTimer = Mathf.Max(0f, _respawnInvulnerabilityTimer - Time.deltaTime);
             if (IsDead || IsHurt)
             {
                 _moveDirection = 0;
@@ -338,6 +373,44 @@ namespace SecretMission.Gameplay.Player
         }
 
         // 7. Public methods
+        /// <summary>
+        /// Hồi sinh sau khi tử trận (Phase 2.5) — <c>StageRespawner</c> gọi sau khi đã dời thân tới hokora: đầy máu, đầy
+        /// thể lực, xóa mọi trạng thái hành động, bất tử <see cref="PlayerStatsSO.RespawnInvulnerabilityTime"/> giây.
+        /// Gọi lúc còn sống cũng được (hồi đầy, vd. debug).
+        /// </summary>
+        public void Revive()
+        {
+            IsDead = false;
+            _hurtTimer = 0f;
+            _hasPendingKnockback = false;
+            _hasPendingHurtAnimation = false;
+            InterruptActions();
+            _hasPendingHurtAnimation = false;
+            EndDropThrough();
+            _rigidbody.linearVelocity = Vector2.zero;
+            _health.Configure(_stats.Combat, refill: true);
+            _stamina.Refill();
+            RaiseStaminaChanged(force: true);
+            _respawnInvulnerabilityTimer = _stats.RespawnInvulnerabilityTime;
+            if (_animator != null)
+            {
+                _animator.Face(_facingDirection);
+                _animator.Play(PlayerAnimation.Idle, restart: true);
+            }
+            Revived?.Invoke();
+        }
+
+        /// <summary>Hồi thể lực ngay (trà xanh, bánh dango — Phase 4.5). Trả lượng thật sự hồi được.</summary>
+        public float RestoreStamina(float amount)
+        {
+            float restored = _stamina.Restore(amount);
+            if (restored > 0f)
+            {
+                RaiseStaminaChanged();
+            }
+            return restored;
+        }
+
         /// <summary>Quy đổi trục input về -1/0/+1 để chạy luôn đạt tốc tối đa (cảm giác "digital" của pixel platformer).</summary>
         public static int QuantizeDirection(float axis)
         {
@@ -936,8 +1009,12 @@ namespace SecretMission.Gameplay.Player
                 EndDash();
             }
 
-            if (_dashTracker.TryStart(deltaTime, IsGrounded))
+            // Phase 2.4: Dash tiêu thể lực. Không đủ thì lần bấm vẫn nằm trong buffer — hồi kịp thì vẫn lướt.
+            float staminaCost = _stats.DashStaminaCost;
+            if (_dashTracker.TryStart(deltaTime, IsGrounded, _stamina.CanSpend(staminaCost)))
             {
+                _stamina.TrySpend(staminaCost);
+                RaiseStaminaChanged();
                 // Không bấm hướng thì lướt theo hướng đang quay mặt.
                 _dashDirection = _moveDirection != 0 ? _moveDirection : _facingDirection;
                 _facingDirection = _dashDirection;
@@ -964,6 +1041,27 @@ namespace SecretMission.Gameplay.Player
             velocity.x = Mathf.Clamp(velocity.x, -exitSpeed, exitSpeed);
             _rigidbody.linearVelocity = velocity;
             DashEnded?.Invoke();
+        }
+
+        private void UpdateStamina(float deltaTime)
+        {
+            _stamina.Configure(_stats.MaxStamina, _stats.StaminaRegenDelay, _stats.StaminaRegenRate);
+            if (!IsDead && _stamina.Tick(deltaTime))
+            {
+                RaiseStaminaChanged();
+            }
+        }
+
+        private void RaiseStaminaChanged(bool force = false)
+        {
+            StaminaChanged?.Invoke(_stamina.Current, _stamina.Max);
+            int current = Mathf.RoundToInt(_stamina.Current);
+            if (_staminaChangedChannel == null || (!force && current == _lastRaisedStamina))
+            {
+                return;
+            }
+            _lastRaisedStamina = current;
+            _staminaChangedChannel.Raise(current, Mathf.RoundToInt(_stamina.Max));
         }
 
         private float GetBaseGravity() => JumpPhysics.GravityFor(_stats.JumpHeight, _stats.JumpTimeToApex);

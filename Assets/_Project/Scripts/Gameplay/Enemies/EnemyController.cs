@@ -154,6 +154,8 @@ namespace SecretMission.Gameplay.Enemies
             _hitbox = GetOrAddComponent<Hitbox>();
             _hitbox.SetTargetMask(GameLayers.PlayerMask);
             _health.Configure(_data.Combat, refill: true);
+            // Phase 2.3: flash trắng mỗi lần trúng đòn (kể cả khi poise "nuốt" đòn — người chơi vẫn thấy đã chém trúng).
+            GetOrAddComponent<HitFlash>();
             _animationEvents = _animator.GetComponent<EnemyAnimationEvents>();
         }
 

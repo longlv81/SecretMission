@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-SecretMission – procedural pixel-art cho props môi trường Edo (hiện có: hokora — checkpoint đền nhỏ).
+SecretMission – procedural pixel-art cho props môi trường Edo: hokora (checkpoint đền nhỏ) và wara-ningyō
+(bù nhìn rơm tập kiếm — hình nộm thử đòn của Phase 2.3).
 
 Dùng chung bảng màu "đêm trăng" với edo_environment.py: đá ishigaki cho bệ, ngói kawara cho mái,
 gỗ tối như cầu ván, viền OUTLINE trùng ninja. Ánh trăng đến từ phía phải (trăng ở BG_Sky_Moon)
@@ -11,6 +12,8 @@ Output (chạy từ thư mục gốc repo):
     → Assets/_Project/Art/Environment/Props/Prop_Hokora.png (+ .meta)          thân đền (không có đèn)
     → Assets/_Project/Art/Environment/Props/Prop_Hokora_Lantern.png (+ .meta)  2 đèn lồng chōchin, giấy trắng
     → Docs/Environment/img/Prop_Hokora_Preview.png                             preview trên nền thật
+    → Assets/_Project/Art/Environment/Props/Prop_WaraNingyo.png (+ .meta)      bù nhìn rơm 24×40 (TrainingDummy.cs)
+    → Docs/Environment/img/Prop_WaraNingyo_Preview.png
 
 Hai sprite cùng kích thước canvas + cùng pivot (đáy giữa) → đặt chồng tại cùng vị trí là khớp.
 Đèn lồng tách riêng vì Checkpoint.cs tô màu SpriteRenderer `_lantern` (tắt = nâu tối, bật = cam ấm):
@@ -46,16 +49,17 @@ PAPER = [(200, 192, 176), (236, 230, 216), (252, 250, 244)]          # giấy đ
 class Canvas:
     """Toạ độ y tính từ đáy (yb = 0 là hàng chạm đất) cho dễ dựng từ dưới lên."""
 
-    def __init__(self):
-        self.img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    def __init__(self, w=W, h=H):
+        self.w, self.h = w, h
+        self.img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
 
     def put(self, x, yb, c):
-        if 0 <= x < W and 0 <= yb < H:
-            self.img.putpixel((x, H - 1 - yb), (*c, 255))
+        if 0 <= x < self.w and 0 <= yb < self.h:
+            self.img.putpixel((x, self.h - 1 - yb), (*c, 255))
 
     def get(self, x, yb):
-        if 0 <= x < W and 0 <= yb < H:
-            return self.img.getpixel((x, H - 1 - yb))
+        if 0 <= x < self.w and 0 <= yb < self.h:
+            return self.img.getpixel((x, self.h - 1 - yb))
         return (0, 0, 0, 0)
 
     def rect(self, x0, x1, y0, y1, c):
@@ -65,7 +69,7 @@ class Canvas:
 
     def outline(self):
         """Viền 1 px quanh mọi pixel đặc (như tile & ninja)."""
-        solid = {(x, y) for y in range(H) for x in range(W) if self.get(x, y)[3]}
+        solid = {(x, y) for y in range(self.h) for x in range(self.w) if self.get(x, y)[3]}
         for x, y in solid:
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 if (x + dx, y + dy) not in solid:
@@ -232,6 +236,101 @@ def build_hokora():
 
 
 # ──────────────────────────────────────────────────────────────────────────────
+# Wara-ningyō — bù nhìn rơm tập kiếm (TrainingDummy.cs)
+# Cọc gỗ cắm đất, tay ngang bằng thanh tre, thân bó rơm buộc 2 vòng dây, đầu bó rơm quấn khăn đỏ.
+# Pivot đáy giữa: TrainingDummy lắc thân quanh chân cọc.
+# ──────────────────────────────────────────────────────────────────────────────
+DW, DH = 24, 40
+STRAW = [(104, 84, 50), (140, 114, 66), (178, 148, 90), (210, 184, 124)]   # rơm dưới trăng: tối → sáng
+BAMBOO = [(70, 82, 52), (104, 120, 72), (140, 156, 96)]
+CLOTH = [(112, 28, 34), (152, 40, 44)]                                       # khăn đỏ (cùng tông khăn che mặt Ninja)
+DUMMY_BODY = (6, 17, 9, 27)          # x0, x1, y0, y1 bó rơm thân
+DUMMY_HEAD = (8, 15, 29, 36)         # bó rơm đầu
+DUMMY_ARMS_Y = 24                    # thanh tre ngang (2 px: y, y + 1)
+
+
+def straw_fill(c, x0, x1, y0, y1, round_corners=True):
+    """Bó rơm: sợi dọc so le 3 sắc, mép phải sáng (trăng), mép trái tối; bo 4 góc 1 px."""
+    for yb in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            corner = (x in (x0, x1)) and (yb in (y0, y1))
+            if round_corners and corner:
+                continue
+            if x == x0:
+                col = STRAW[0]
+            elif x >= x1 - 1:
+                col = STRAW[3] if x == x1 else STRAW[2]
+            else:
+                # sợi rơm: cột chẵn/lẻ lệch nhau, thỉnh thoảng một sợi tối để có vân
+                strand = (x * 7 + (yb // 3) * 3) % 5
+                col = STRAW[1] if strand in (0, 3) else STRAW[2]
+                if strand == 1 and (yb + x) % 4 == 0:
+                    col = STRAW[0]
+            c.put(x, yb, col)
+
+
+def build_wara_ningyo():
+    c = Canvas(DW, DH)
+    # cọc gỗ: từ đất lên tới trong đầu (bị thân che phần giữa)
+    for yb in range(0, 33):
+        c.put(11, yb, WOOD[0])
+        c.put(12, yb, WOOD[2] if yb < 9 else WOOD[1])
+    c.rect(9, 14, 0, 0, WOOD[0])                                  # vết đất quanh chân cọc
+    c.put(14, 0, WOOD[1])
+    # tay ngang bằng tre, đốt tre ở 2 đầu
+    for x in range(1, DW - 1):
+        c.put(x, DUMMY_ARMS_Y, BAMBOO[0])
+        c.put(x, DUMMY_ARMS_Y + 1, BAMBOO[2] if x > 11 else BAMBOO[1])
+    for x in (4, 19):
+        c.put(x, DUMMY_ARMS_Y, OUTLINE)
+        c.put(x, DUMMY_ARMS_Y + 1, BAMBOO[0])
+    # thân + chân rơm xòe
+    x0, x1, y0, y1 = DUMMY_BODY
+    straw_fill(c, x0, x1, y0, y1)
+    for x in range(x0 + 1, x1):
+        tip = 1 + (x * 5) % 3                                     # sợi rơm thò xuống so le
+        for yb in range(y0 - tip, y0):
+            c.put(x, yb, STRAW[1] if x % 2 else STRAW[2])
+    # dây buộc (nawa) 2 vòng
+    for yb in (12, 22):
+        for x in range(x0, x1 + 1):
+            c.put(x, yb, ROPE[0] if x < x1 - 1 else ROPE[1])
+        c.put(x0 + 3, yb - 1, ROPE[0])                            # nút buộc
+    # đầu
+    hx0, hx1, hy0, hy1 = DUMMY_HEAD
+    straw_fill(c, hx0, hx1, hy0, hy1)
+    for x in range(hx0 + 1, hx1):                                 # ngọn rơm dựng trên đỉnh
+        if x % 2 == 0:
+            c.put(x, hy1 + 1, STRAW[2])
+    for x in range(hx0, hx1 + 1):                                 # khăn đỏ hachimaki
+        c.put(x, 33, CLOTH[0] if x < hx1 - 1 else CLOTH[1])
+    c.put(hx0 - 1, 33, CLOTH[0])                                  # đuôi khăn bay về sau (trái)
+    c.put(hx0 - 2, 32, CLOTH[0])
+    # cổ: bó rơm thắt lại giữa đầu và thân
+    c.rect(10, 13, 28, 28, ROPE[0])
+    c.outline()
+    return c.img
+
+
+def preview_dummy(dummy):
+    view_w, view_h = 120, 70
+    bg = Image.new("RGBA", (view_w, view_h), (0, 0, 0, 255))
+    for name in ("BG_Sky_Moon", "BG_Clouds", "BG_Mountains", "BG_CastleSilhouette", "BG_Bamboo"):
+        path = os.path.join(env.BG_DIR, name + ".png")
+        if os.path.exists(path):
+            layer = Image.open(path).convert("RGBA")
+            bg.alpha_composite(layer.crop((300, 170, 300 + view_w, 170 + view_h)))
+    ground_y = view_h - 12
+    for x in range(view_w):
+        for y in range(ground_y, view_h):
+            bg.putpixel((x, y), (*STONES[1], 255) if y > ground_y else (*STONE_CAP[1], 255))
+    bg.alpha_composite(dummy, (30, ground_y - DH))
+    tilted = dummy.rotate(-12, resample=Image.NEAREST, center=(DW // 2, DH - 1), expand=False)
+    bg.alpha_composite(tilted, (70, ground_y - DH))
+    return env.scaled(bg, 4).convert("RGB")
+
+
+# ──────────────────────────────────────────────────────────────────────────────
 # Preview: hokora trên nền + đất thật, đèn tắt và bật (màu tint khớp Checkpoint.cs)
 # ──────────────────────────────────────────────────────────────────────────────
 UNLIT = (0.35, 0.3, 0.28)
@@ -286,6 +385,12 @@ def main():
         env.write(os.path.join(PROPS_DIR, name + ".png.meta"), env.texture_meta(name, 1, (0.5, 0.0)))
         print(f"{name}.png  {img.width}×{img.height}")
     preview(shrine, lantern).save(os.path.join(env.DOC_IMG_DIR, "Prop_Hokora_Preview.png"))
+
+    dummy = build_wara_ningyo()
+    dummy.save(os.path.join(PROPS_DIR, "Prop_WaraNingyo.png"), optimize=True)
+    env.write(os.path.join(PROPS_DIR, "Prop_WaraNingyo.png.meta"), env.texture_meta("Prop_WaraNingyo", 1, (0.5, 0.0)))
+    print(f"Prop_WaraNingyo.png  {dummy.width}×{dummy.height}")
+    preview_dummy(dummy).save(os.path.join(env.DOC_IMG_DIR, "Prop_WaraNingyo_Preview.png"))
 
 
 if __name__ == "__main__":

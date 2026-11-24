@@ -720,18 +720,29 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 | # | Nhiệm vụ | Branch gợi ý | Trạng thái |
 |---|---|---|---|
 | 2.1 | `Health`, `IDamageable`, `Hitbox`/`Hurtbox`, `DamageInfo` | `feature/combat-core` | ✅ |
-| 2.2 | Katana Combo 5 đòn + input buffer + combo window (animation + Animation Event + lướt/i-frames đòn 5 đã có; còn Hitbox ở 2.1) | `feature/katana-combo-system` | 🟨 |
-| 2.3 | Hit-Stop, Knockback, Camera Shake, flash trắng khi trúng đòn | `feature/combat-feel` | ⬜ |
-| 2.4 | Stamina (tiêu hao khi Dash) | `feature/player-stamina` | ⬜ |
-| 2.5 | Player Hurt / Death / Respawn tại Checkpoint | `feature/player-death-respawn` | 🟨 |
+| 2.2 | Katana Combo 5 đòn + input buffer + combo window (animation + Animation Event + lướt/i-frames đòn 5 + Hitbox 2.1) | `feature/katana-combo-system` | ✅ |
+| 2.3 | Hit-Stop, Knockback, Camera Shake, flash trắng khi trúng đòn + bù nhìn rơm tập kiếm | `feature/combat-feel` | ✅ |
+| 2.4 | Stamina (tiêu hao khi Dash) | `feature/player-stamina` | ✅ |
+| 2.5 | Player Hurt / Death / Respawn tại Checkpoint | `feature/player-death-respawn` | ✅ |
 
 > ⚔️ **Combo (2.2):** `Scripts/Gameplay/Player/ComboTracker.cs` (thuần C#, test ở `Tests/EditMode/ComboTrackerTests.cs`) + `PlayerController`. Chuỗi **5 đòn** `Attack1 → Attack5`; số liệu từng đòn ở `PlayerStats_Ninja.asset` ▸ *Combo Steps* (`KatanaAttackStep`: `ComboWindow`, `LungeSpeed`, `IsInvulnerableDuringLunge`; bớt phần tử = combo ngắn hơn). Bấm Attack khi đang chém → nối đòn kế ngay khi clip phát event `ComboWindowOpen` (hoặc khi clip xong); hết clip còn `ComboWindow` (s) của đòn đó để nối (đứng yên thì giữ thế chūdan), quá hạn ⇒ `Sheathe` ⇒ `Idle`; xong Attack5 thì bỏ input bấm dồn. Event `LungeStart → LungeEnd` lướt tới với `LungeSpeed` rồi **dừng hẳn** vận tốc ngang khi hết đoạn lướt (không trượt tiếp); đòn 5 có i-frames trong đoạn đó (`IsInvulnerable`). Trên mặt đất mỗi đòn còn bước tới `AttackStepSpeed` và khóa input ngang. Nhảy / Dash cắt ngang combo. Chưa có Hitbox/sát thương (chờ 2.1).
 
 > ⚔️ **Combat (2.1):** `Scripts/Gameplay/Combat/` — `Health` (bọc `CombatVitals`: máu + **thanh tỉnh táo / poise** + i-frames sau khi bị đánh), `Hurtbox` (trên collider thân), `Hitbox` (quét `OverlapBox` theo `AttackData` của đòn trong lúc HitboxOpen → HitboxClose, mỗi mục tiêu trúng 1 lần / lần mở). Chỉ số: `CombatStats` trong `PlayerStatsSO.Combat` / `EnemyDataSO.Combat`, đòn trong `KatanaAttackStep.Hit`, `PlayerStatsSO.FinisherBurst`, `EnemyDataSO.Attack`; giá trị gốc ở `Data/CombatDefaults.cs` (Ninja **100 HP, poise 0**; địch thường 60 HP, poise 30).
 >
-> **Luật poise:** đòn trúng luôn trừ máu. Còn poise → đối tượng làm tiếp động tác (`HitReaction.Absorbed`). Poise cạn → ngắt động tác: `Staggered` (Hurt/HurtLight) hoặc `Knockdown` nếu đòn `IsHeavy` (HurtHeavy), có đẩy lùi, poise hồi đầy. Poise 0 = đòn nào cũng ngắt (Ninja — bù bằng `HurtInvulnerabilityTime`). Controller tự gắn `Health`/`Hurtbox`/`Hitbox` nếu prefab thiếu; menu **SecretMission ▸ Setup ▸ Setup Combat (2.1)** lưu chúng vào prefab. Respawn tại checkpoint (phần còn lại của 2.5) chưa làm.
+> **Luật poise:** đòn trúng luôn trừ máu. Còn poise → đối tượng làm tiếp động tác (`HitReaction.Absorbed`). Poise cạn → ngắt động tác: `Staggered` (Hurt/HurtLight) hoặc `Knockdown` nếu đòn `IsHeavy` (HurtHeavy), có đẩy lùi, poise hồi đầy. Poise 0 = đòn nào cũng ngắt (Ninja — bù bằng `HurtInvulnerabilityTime`). Controller tự gắn `Health`/`Hurtbox`/`Hitbox` nếu prefab thiếu; menu **SecretMission ▸ Setup ▸ Setup Combat (2.1)** lưu chúng vào prefab.
+>
+> 💥 **Cảm giác đòn (2.3):** số liệu ở `PlayerStats_Ninja.asset` ▸ *Hit Feel*.
+> - **Hit-Stop:** `HitStopManager` (`Scripts/Core/Timing/`, Singleton — bấm Play thẳng từ Stage thì `GetOrCreate()` tự tạo) hạ `Time.timeScale` vài chục ms rồi trả lại; nhiều yêu cầu chồng nhau lấy **thời gian dài nhất**, không cộng dồn (`HitStopTimer`, test EditMode). Mọi nguồn khựng phải đi qua manager này — **không** tự gán `Time.timeScale` ở chỗ khác (Pause Menu sau này gọi `HitStopManager.Cancel()` trước khi dừng game).
+> - **Rung camera:** `PlayerCombatFeedback` (root Player) phát `CinemachineImpulseSource` khi Katana trúng (`Hitbox.Hit`: thường / ngã khuỵu / kết liễu mạnh dần, rung theo hướng chém) và khi Ninja bị đánh (`Health.Damaged`). `CM_FollowPlayer` cần `CinemachineImpulseListener` — menu 1.6 gắn, scene cũ thiếu thì tự gắn lúc chạy. Rung bỏ qua timeScale nên vẫn chạy trong lúc Hit-Stop.
+> - **Flash trắng:** `HitFlash` (root Player / Enemy, tự gắn nếu thiếu) đổi SpriteRenderer sang shader `SecretMission/Sprite Hit Flash` (`Materials/Shaders/Sprite_HitFlash.shader` — vẽ bóng sprite một màu, có lật flipX) trong `_flashTime` giây thời gian thật, mỗi lần nhận đòn kể cả khi poise "nuốt" đòn. Chạy lại **Setup Combat (2.1)** để prefab giữ tham chiếu shader — nếu không, shader có thể bị loại khỏi bản build.
+> - **Knockback:** đã có từ 2.1 (`DamageInfo.KnockbackVelocity`).
+> - **Bù nhìn rơm (wara-ningyō):** menu **SecretMission ▸ Setup ▸ Add Training Dummy To Scene (2.3)** đặt `TrainingDummy_WaraNingyo` cách `PlayerSpawn` 5 unit (layer Enemy, `TrainingDummy` + Health/Hurtbox/HitFlash). Không bao giờ ngã (hết máu hồi đầy), lắc quanh chân cọc khi trúng, in sát thương từng nhát ra Console (`_logHits`). Sprite `Art/Environment/Props/Prop_WaraNingyo.png` (24×40, pivot chân) sinh bởi `python3 Tools/ArtGen/edo_props.py`.
+>
+> 🍵 **Stamina (2.4):** `StaminaMeter` (thuần C#, test EditMode) trong `PlayerController`; số liệu `PlayerStatsSO` ▸ *Stamina* (`MaxStamina`, `DashStaminaCost`, `StaminaRegenDelay`, `StaminaRegenRate`). Dash chỉ bắt đầu khi đủ thể lực (`DashTracker.TryStart(..., canAfford)`) — thiếu thì lần bấm vẫn nằm trong Dash Buffer, hồi kịp thì vẫn lướt. HUD nghe event `PlayerController.StaminaChanged` hoặc gán kênh `OnPlayerStaminaChanged` (`IntIntEventChannelSO`) vào field *Stamina Changed Channel*. Trà xanh / dango (4.5) gọi `PlayerController.RestoreStamina()`.
+>
+> ⛩ **Tử trận & hồi sinh (2.5):** Ninja hết máu → `Died` → `StageRespawner` chờ `PlayerStatsSO.RespawnDelay` (thời gian thật) → dời về hokora gần nhất (hoặc `PlayerSpawn`) → `PlayerController.Revive()`: đầy máu + thể lực, xóa trạng thái, bất tử `RespawnInvulnerabilityTime`. `StageRespawner.Respawn()` tự báo Cinemachine (`OnTargetObjectWarped`) nên camera nhảy thẳng tới chỗ mới — dùng chung cho rơi hố (`KillZone`) và khôi phục save (`StageProgress`). Field `_player` của `StageRespawner` do menu Build Stage 01 gán; để trống thì tự tìm `PlayerController` trong scene. Kẻ địch **chưa** reset khi hồi sinh (để Phase 4 quyết).
 
-**✔ DoD:** Có thể chém hình nộm (training dummy — bù nhìn rơm Edo) với cảm giác lực rõ ràng.
+**✔ DoD:** Có thể chém hình nộm (training dummy — bù nhìn rơm Edo) với cảm giác lực rõ ràng. *(Đủ code + menu đặt bù nhìn; chờ chơi thử trong Unity để chỉnh số Hit Feel.)*
 
 ### Phase 3 — Enemies & AI *(~2–3 tuần)*
 
