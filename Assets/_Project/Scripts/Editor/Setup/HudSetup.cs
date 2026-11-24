@@ -391,7 +391,9 @@ namespace SecretMission.Editor.Setup
             image.sprite = sprite;
             if (sprite != null && size.x < 0f)
             {
-                image.SetNativeSize();
+                // Không dùng SetNativeSize(): trong Editor ảnh chưa nằm dưới Canvas đã scale nên Unity lấy
+                // reference PPU mặc định 100 thay vì 16 → icon to gấp 6.25 lần. 1 pixel sprite = 1 pixel tham chiếu.
+                rect.sizeDelta = sprite.rect.size;
             }
             return image;
         }
