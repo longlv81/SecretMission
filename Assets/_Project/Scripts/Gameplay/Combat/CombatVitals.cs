@@ -43,22 +43,44 @@ namespace SecretMission.Gameplay.Combat
         }
 
         /// <param name="isInvulnerable">i-frames từ bên ngoài (Dash, đòn lướt xuyên) tại thời điểm trúng.</param>
-        public HitReaction TakeDamage(in DamageInfo info, bool isInvulnerable)
+        public HitReaction TakeDamage(in DamageInfo info, bool isInvulnerable) =>
+            TakeDamage(info, isInvulnerable, GuardModifier.None);
+
+        /// <summary>
+        /// Như trên, kèm thế thủ (Phase 3.3): đang đỡ thì sát thương nhân <see cref="GuardModifier.DamageMultiplier"/>,
+        /// poise nhân <see cref="GuardModifier.PoiseMultiplier"/>. Còn poise → <see cref="HitReaction.Blocked"/>;
+        /// cạn poise → vỡ thế thủ, luôn là <see cref="HitReaction.Knockdown"/> (ngã khuỵu) dù đòn không nặng.
+        /// </summary>
+        public HitReaction TakeDamage(in DamageInfo info, bool isInvulnerable, GuardModifier guard)
         {
             if (!IsAlive || isInvulnerable || IsRecovering)
             {
                 return HitReaction.Ignored;
             }
 
-            CurrentHealth = Mathf.Max(0, CurrentHealth - Mathf.Max(0, info.Amount));
+            int damage = Mathf.Max(0, info.Amount);
+            float poiseDamage = info.PoiseDamage;
+            if (guard.IsGuarding)
+            {
+                damage = Mathf.RoundToInt(damage * Mathf.Clamp01(guard.DamageMultiplier));
+                poiseDamage *= Mathf.Max(0f, guard.PoiseMultiplier);
+            }
+
+            CurrentHealth = Mathf.Max(0, CurrentHealth - damage);
             if (!IsAlive)
             {
                 return HitReaction.Killed;
             }
 
-            if (!_poise.Apply(info.PoiseDamage))
+            if (!_poise.Apply(poiseDamage))
             {
-                return HitReaction.Absorbed;
+                return guard.IsGuarding ? HitReaction.Blocked : HitReaction.Absorbed;
+            }
+
+            if (guard.IsGuarding)
+            {
+                _invulnerabilityTimer = _hurtInvulnerabilityTime;
+                return HitReaction.Knockdown;
             }
 
             _invulnerabilityTimer = _hurtInvulnerabilityTime;

@@ -102,7 +102,14 @@ namespace SecretMission.Gameplay.Combat
         }
 
         // 8. Private methods
-        private void OnDamaged(DamageInfo info, HitReaction reaction) => Flash();
+        private void OnDamaged(DamageInfo info, HitReaction reaction)
+        {
+            // Đỡ đòn không phải "trúng" — không nháy trắng, để người chơi đọc được là bị đỡ.
+            if (reaction != HitReaction.Blocked)
+            {
+                Flash();
+            }
+        }
 
         private void Restore()
         {

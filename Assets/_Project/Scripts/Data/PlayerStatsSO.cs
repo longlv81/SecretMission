@@ -170,6 +170,10 @@ namespace SecretMission.Data
         [Tooltip("Thời gian một lần rung (s).")]
         [SerializeField, Min(0.01f)] private float _shakeDuration = 0.18f;
 
+        [Tooltip("Katana chém vào thế thủ của Samurai (bị đỡ) → Ninja bật ngược lại với tốc độ này (unit/s). " +
+                 "Không áp khi đang lướt đòn 5.")]
+        [SerializeField, Min(0f)] private float _blockedRecoilSpeed = 4f;
+
         [Header("Death & Respawn")]
         [Tooltip("Tử trận → chờ khoảng này (s, thời gian thật) rồi hồi sinh tại hokora gần nhất.")]
         [SerializeField, Min(0f)] private float _respawnDelay = 1.6f;
@@ -250,6 +254,7 @@ namespace SecretMission.Data
         public float ShakeKill => _shakeKill;
         public float HurtShake => _hurtShake;
         public float ShakeDuration => _shakeDuration;
+        public float BlockedRecoilSpeed => _blockedRecoilSpeed;
         public float RespawnDelay => _respawnDelay;
         public float RespawnInvulnerabilityTime => _respawnInvulnerabilityTime;
         public float LedgeGrabReach => _ledgeGrabReach;
