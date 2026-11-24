@@ -34,6 +34,7 @@ namespace SecretMission.Editor.Setup
         internal const string Stage01ScenePath = "Assets/_Project/Scenes/Stages/Stage_01_CastleGate.unity";
         internal const string Stage01LevelDataPath = "Assets/_Project/Data/Levels/Level_Stage01.asset";
         private const string Stage02MenuPath = "SecretMission/Level/Build Stage 02 (Bamboo Forest)";
+        private const string AllStagesMenuPath = "SecretMission/Level/Build All Stages";
         internal const string Stage02LayoutPath = "Assets/_Project/Data/Levels/Stage02_BambooForest_Layout.txt";
         internal const string Stage02ScenePath = "Assets/_Project/Scenes/Stages/Stage_02_BambooForest.unity";
         internal const string Stage02LevelDataPath = "Assets/_Project/Data/Levels/Level_Stage02.asset";
@@ -141,6 +142,34 @@ namespace SecretMission.Editor.Setup
 
         [MenuItem(Stage02MenuPath, validate = true)]
         private static bool ValidateBuildStage02() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
+        /// <summary>
+        /// Dựng mọi stage (đưa hết vào Build Profiles, để LevelManager chuyển màn được) rồi mở lại Stage 01.
+        /// Chạy sau mỗi lần pull code mới: scene trong repo có thể đã dựng từ trước khi có LevelManager / cổng ra mới.
+        /// </summary>
+        [MenuItem(AllStagesMenuPath, priority = 39)]
+        private static void BuildAllStagesMenu()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                return;
+            }
+            BuildAll();
+        }
+
+        [MenuItem(AllStagesMenuPath, validate = true)]
+        private static bool ValidateBuildAllStages() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
+        /// <summary>Gọi từ dòng lệnh (-executeMethod); thoát mã 1 nếu lỗi.</summary>
+        public static void BuildAllStages() => ExitBatch(BuildAll());
+
+        private static bool BuildAll()
+        {
+            // Stage 02 trước: lần dựng cuối để lại scene đang mở là Stage 01 — nơi bắt đầu chơi thử.
+            bool ok = Build(Stage02LayoutPath, Stage02ScenePath, Stage02LevelDataPath);
+            ok &= Build(Stage01LayoutPath, Stage01ScenePath, Stage01LevelDataPath);
+            return ok;
+        }
 
         /// <summary>Gọi từ dòng lệnh (-executeMethod); thoát mã 1 nếu lỗi.</summary>
         public static void BuildStage01() => ExitBatch(Build(Stage01LayoutPath, Stage01ScenePath, Stage01LevelDataPath));
