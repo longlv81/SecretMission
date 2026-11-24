@@ -69,6 +69,19 @@ namespace SecretMission.Gameplay.Level
         // 6. Unity lifecycle
         private void Start()
         {
+#if UNITY_EDITOR
+            if (_level == null)
+            {
+                // Scene dựng lúc Level_StageXX.asset còn lỗi (GUID script sai) lưu tham chiếu rỗng; sửa asset không vá
+                // được scene. Trong Editor tự tìm LevelDataSO theo tên scene để chơi thử vẫn qua màn được.
+                _level = FindLevelDataForScene(gameObject.scene.name);
+                if (_level != null)
+                {
+                    GameLog.Warning($"[LevelManager] Field Level trống — tạm dùng {_level.name} (khớp tên scene). " +
+                        "Chạy SecretMission ▸ Level ▸ Build All Stages để lưu tham chiếu vào scene.", this);
+                }
+            }
+#endif
             if (_level == null)
             {
                 GameLog.Warning("[LevelManager] Thiếu LevelDataSO — màn này không có điều kiện thắng.", this);
@@ -183,6 +196,20 @@ namespace SecretMission.Gameplay.Level
         }
 
 #if UNITY_EDITOR
+        private static LevelDataSO FindLevelDataForScene(string sceneName)
+        {
+            foreach (string guid in UnityEditor.AssetDatabase.FindAssets("t:LevelDataSO"))
+            {
+                var data = UnityEditor.AssetDatabase.LoadAssetAtPath<LevelDataSO>(
+                    UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
+                if (data != null && data.SceneName == sceneName)
+                {
+                    return data;
+                }
+            }
+            return null;
+        }
+
         private static string FindSceneAssetPath(string sceneName)
         {
             foreach (string guid in UnityEditor.AssetDatabase.FindAssets($"{sceneName} t:Scene"))
