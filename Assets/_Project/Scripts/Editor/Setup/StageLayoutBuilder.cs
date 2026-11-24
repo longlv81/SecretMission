@@ -356,6 +356,8 @@ namespace SecretMission.Editor.Setup
             Paint(ground, groundCells, groundTiles);
             Paint(oneWay, plankCells, Enumerable.Repeat(tiles[StageLayout.Plank], plankCells.Count).ToList());
             Paint(background, backCells.ToList(), Enumerable.Repeat(tiles[StageLayout.Ishigaki], backCells.Count).ToList());
+            RebuildColliders(ground);
+            RebuildColliders(oneWay);
         }
 
         private static void Paint(Tilemap tilemap, List<Vector3Int> cells, List<TileBase> tiles)
@@ -364,6 +366,25 @@ namespace SecretMission.Editor.Setup
             tilemap.SetTiles(cells.ToArray(), tiles.ToArray());
             tilemap.CompressBounds();
             EditorUtility.SetDirty(tilemap);
+        }
+
+        /// <summary>
+        /// CompositeCollider2D lưu sẵn hình va chạm (m_ColliderPaths) vào scene. TilemapCollider2D chỉ dựng lại hình ở
+        /// frame Editor kế tiếp, mà builder vẽ tile rồi lưu scene ngay trong cùng frame → scene mới (Stage 02 dựng lần đầu)
+        /// bị lưu với composite rỗng, Ninja rơi xuyên đất. Ép dựng hình trước khi lưu.
+        /// </summary>
+        private static void RebuildColliders(Tilemap tilemap)
+        {
+            if (tilemap.TryGetComponent(out TilemapCollider2D tilemapCollider))
+            {
+                tilemapCollider.ProcessTilemapChanges();
+                EditorUtility.SetDirty(tilemapCollider);
+            }
+            if (tilemap.TryGetComponent(out CompositeCollider2D composite))
+            {
+                composite.GenerateGeometry();
+                EditorUtility.SetDirty(composite);
+            }
         }
 
         private static Tilemap EnsureTilemap(Transform grid, string name, string sortingLayer, int sortingOrder)
@@ -729,6 +750,7 @@ namespace SecretMission.Editor.Setup
                 trigger.offset = new Vector2(0f, 1.5f);
                 trigger.size = new Vector2(2f, 3f);
                 gate = exit.gameObject.AddComponent<ExitGate>();
+                SetReference(gate, "_input", AssetDatabase.LoadAssetAtPath<InputReaderSO>(InputReaderPath));
 
                 GameObject seal = sealSprite != null
                     ? CreateSprite(exit, "Seal", sealSprite, GameLayers.Sorting.Props, 2).gameObject

@@ -126,7 +126,7 @@ namespace SecretMission.Gameplay.Level.WinConditions
                 Complete();
                 return;
             }
-            // Unlock tự báo PlayerEntered nếu người chơi đang đứng sẵn trong cổng.
+            // Mở khóa xong người chơi vẫn phải đứng trong cổng bấm Lên (ExitGate) mới qua màn.
             _gate.Unlock();
         }
 
