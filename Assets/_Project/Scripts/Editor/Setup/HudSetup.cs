@@ -205,9 +205,9 @@ namespace SecretMission.Editor.Setup
             Transform root = canvas.transform;
 
             // Góc trái trên: máu + thể lực
-            AddImage(root, "Icon_Health", LoadUiSprite("UI_Icon_Tomoe"), TopLeft(Margin, Margin), NativeSize);
+            AddImage(root, "Icon_Health", LoadUiSprite("UI_Icon_Heart"), TopLeft(Margin, Margin), NativeSize);
             Image healthFill = Bar(root, "HealthBar", TopLeft(Margin + 16f, Margin + 2f), HealthBarWidth, Vermilion);
-            AddImage(root, "Icon_Stamina", LoadUiSprite("UI_Icon_Matcha"), TopLeft(Margin, Margin + 16f), NativeSize);
+            AddImage(root, "Icon_Stamina", LoadUiSprite("UI_Icon_Dash"), TopLeft(Margin, Margin + 16f), NativeSize);
             Image staminaFill = Bar(root, "StaminaBar", TopLeft(Margin + 16f, Margin + 18f), StaminaBarWidth, Matcha);
 
             // Góc phải trên: tiền mon

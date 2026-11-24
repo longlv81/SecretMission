@@ -8,8 +8,8 @@ Output (chạy từ thư mục gốc repo):
     → Assets/_Project/Art/UI/UI_Panel_Washi.png (+ .meta)   24×24, 9-slice viền 6 px — khung Pause Menu
     → Assets/_Project/Art/UI/UI_Bar_Frame.png (+ .meta)     16×8, 9-slice viền 3 px — nền thanh máu / thể lực
     → Assets/_Project/Art/UI/UI_Bar_Fill.png (+ .meta)      4×4 trắng — phần đầy, tô màu bằng Image.color
-    → Assets/_Project/Art/UI/UI_Icon_Tomoe.png (+ .meta)    12×12 mitsu-tomoe đỏ son — máu
-    → Assets/_Project/Art/UI/UI_Icon_Matcha.png (+ .meta)   12×12 chén trà xanh — thể lực
+    → Assets/_Project/Art/UI/UI_Icon_Heart.png (+ .meta)    12×12 trái tim đỏ son — máu
+    → Assets/_Project/Art/UI/UI_Icon_Dash.png (+ .meta)     12×12 chân tabi + vệt gió — thể lực Dash
     → Assets/_Project/Art/UI/UI_Icon_Ofuda.png (+ .meta)    10×14 bùa ofuda — số địch còn lại (màn Purge)
     → Assets/_Project/Art/UI/UI_Banner_Sumi.png (+ .meta)   160×36 vệt mực + dấu triện đỏ — Stage Clear
     → Docs/UI/img/UI_Preview.png                            preview phóng to
@@ -38,10 +38,9 @@ GOLD = (196, 152, 64)
 GOLD_HI = (236, 200, 104)
 VERMILION = (196, 52, 36)
 VERMILION_HI = (232, 96, 60)
+VERMILION_DARK = (140, 32, 28)
 MATCHA = (120, 158, 64)
 MATCHA_HI = (172, 202, 102)
-CUP = (92, 64, 48)
-CUP_HI = (134, 98, 70)
 PAPER = (232, 220, 186)
 PAPER_SHADE = (198, 182, 146)
 
@@ -107,51 +106,57 @@ def build_bar_fill():
 # ──────────────────────────────────────────────────────────────────────────────
 # Biểu tượng
 # ──────────────────────────────────────────────────────────────────────────────
-TOMOE = [
-    "....####....",
-    "..##rrrr##..",
-    ".#rrrRRrrr#.",
-    ".#rRpprrrr#.",
-    "#rrpprrpprr#",
-    "#rrrrrrppRr#",
-    "#rRrrrrrprr#",
-    "#rRprrrrrrr#",
-    ".#rpprrppr#.",
-    ".#rrrrpprr#.",
-    "..##rrrr##..",
-    "....####....",
+HEART = [
+    "............",
+    "..###..###..",
+    ".#RRr##rrr#.",
+    "#RppRrrrrrr#",
+    "#RpRrrrrrrr#",
+    "#Rrrrrrrrrd#",
+    ".#rrrrrrrd#.",
+    "..#rrrrrd#..",
+    "...#rrrd#...",
+    "....#rd#....",
+    ".....##.....",
+    "............",
 ]
 
 
-def build_tomoe():
-    """Mitsu-tomoe (ba dấu phẩy xoáy) — gia huy đỏ son, tượng trưng sinh lực. Vẽ tay theo lưới 12×12."""
-    colors = {"#": INK, "r": VERMILION, "R": VERMILION_HI, "p": PAPER}
-    img = canvas(len(TOMOE[0]), len(TOMOE))
-    for y, row in enumerate(TOMOE):
+def build_heart():
+    """Trái tim đỏ son (dáng inome — họa tiết trái tim trên kiến trúc Nhật) — máu. Vẽ tay theo lưới 12×12."""
+    colors = {"#": INK, "r": VERMILION, "R": VERMILION_HI, "d": VERMILION_DARK, "p": PAPER}
+    return from_grid(HEART, colors)
+
+
+DASH = [
+    "...######...",
+    "...#WWWW#...",
+    "...#wwww#...",
+    "gg.#wwww#...",
+    "...#wwww#...",
+    "ggg#wwwww##.",
+    "...#wwwwwww#",
+    "GG.#wwwww#w#",
+    "...#wwwww#w#",
+    "...#########",
+    ".g..........",
+    "............",
+]
+
+
+def build_dash():
+    """Chân đi tabi (tất xẻ ngón của nhẫn giả) lao tới, vệt gió xanh phía sau — thể lực Dash."""
+    colors = {"#": INK, "w": PAPER, "W": PAPER_SHADE, "g": MATCHA, "G": MATCHA_HI}
+    return from_grid(DASH, colors)
+
+
+def from_grid(grid, colors):
+    w = max(len(row) for row in grid)
+    img = canvas(w, len(grid))
+    for y, row in enumerate(grid):
         for x, ch in enumerate(row):
             if ch in colors:
                 put(img, x, y, colors[ch])
-    return img
-
-
-def build_matcha(size=12):
-    """Chén chawan đựng trà xanh sủi bọt — thể lực (trà xanh hồi stamina, CLAUDE.md 1.4)."""
-    img = canvas(size, size)
-    for y in range(3, size):
-        half = 5 if y < 5 else (5 if y < 8 else 4 if y < 10 else 3)
-        for x in range(6 - half, 6 + half):
-            border = x in (6 - half, 6 + half - 1) or y == size - 1
-            if y == 3:
-                put(img, x, y, INK)
-            elif y == 4:
-                put(img, x, y, INK if border else (MATCHA_HI if (x + y) % 3 else (226, 236, 180)))
-            elif y == 5:
-                put(img, x, y, INK if border else MATCHA)
-            else:
-                put(img, x, y, INK if border else (CUP_HI if x < 6 else CUP))
-    # hơi nóng
-    for x, y in ((4, 1), (5, 0), (7, 1), (8, 2)):
-        put(img, x, y, PAPER, 170)
     return img
 
 
@@ -240,8 +245,8 @@ def main():
         ("UI_Panel_Washi", build_washi_panel(), 6),
         ("UI_Bar_Frame", build_bar_frame(), 3),
         ("UI_Bar_Fill", build_bar_fill(), 0),
-        ("UI_Icon_Tomoe", build_tomoe(), 0),
-        ("UI_Icon_Matcha", build_matcha(), 0),
+        ("UI_Icon_Heart", build_heart(), 0),
+        ("UI_Icon_Dash", build_dash(), 0),
         ("UI_Icon_Ofuda", build_ofuda(), 0),
         ("UI_Banner_Sumi", build_banner(), 0),
     ]
