@@ -160,13 +160,41 @@ namespace SecretMission.Gameplay.Level
         private IEnumerator LoadNextLevel(string sceneName)
         {
             yield return new WaitForSecondsRealtime(_nextLevelDelay);
-            if (!Application.CanStreamedLevelBeLoaded(sceneName))
+            if (Application.CanStreamedLevelBeLoaded(sceneName))
             {
-                GameLog.Warning($"[LevelManager] Scene '{sceneName}' chưa có trong Build Profiles — không chuyển màn.", this);
+                // Scene Loader + màn chuyển cảnh mực sumi-e (4.6 / 8.1) sẽ thay lời gọi trực tiếp này.
+                SceneManager.LoadScene(sceneName);
                 yield break;
             }
-            // Scene Loader + màn chuyển cảnh mực sumi-e (4.6 / 8.1) sẽ thay lời gọi trực tiếp này.
-            SceneManager.LoadScene(sceneName);
+#if UNITY_EDITOR
+            // Trong Editor: scene đã dựng nhưng chưa vào Build Profiles vẫn chuyển được, để chơi thử liền mạch.
+            string scenePath = FindSceneAssetPath(sceneName);
+            if (scenePath != null)
+            {
+                GameLog.Warning($"[LevelManager] '{sceneName}' chưa có trong Build Profiles — Editor vẫn tải từ " +
+                    $"{scenePath}. Bản build sẽ không chuyển màn được.", this);
+                UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scenePath,
+                    new LoadSceneParameters(LoadSceneMode.Single));
+                yield break;
+            }
+#endif
+            GameLog.Error($"[LevelManager] Không tìm thấy scene '{sceneName}' — chưa dựng màn kế? Chạy menu " +
+                "SecretMission ▸ Level ▸ Build All Stages rồi chơi lại.", this);
         }
+
+#if UNITY_EDITOR
+        private static string FindSceneAssetPath(string sceneName)
+        {
+            foreach (string guid in UnityEditor.AssetDatabase.FindAssets($"{sceneName} t:Scene"))
+            {
+                string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
+                if (System.IO.Path.GetFileNameWithoutExtension(path) == sceneName)
+                {
+                    return path;
+                }
+            }
+            return null;
+        }
+#endif
     }
 }

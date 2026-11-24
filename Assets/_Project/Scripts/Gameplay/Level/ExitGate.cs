@@ -48,10 +48,18 @@ namespace SecretMission.Gameplay.Level
                 return;
             }
             _playerInside = body;
-            if (!IsLocked)
+            if (IsLocked)
             {
-                PlayerEntered?.Invoke(body);
+                return;
             }
+            if (PlayerEntered == null)
+            {
+                // Không ai nghe = scene thiếu LevelManager (dựng trước Phase 4) → chạm cổng không có tác dụng gì.
+                GameLog.Warning("[ExitGate] Không có LevelManager trong scene — chạy lại menu SecretMission ▸ Level ▸ " +
+                    "Build All Stages để cổng ra hoạt động.", this);
+                return;
+            }
+            PlayerEntered.Invoke(body);
         }
 
         private void OnTriggerExit2D(Collider2D other)
