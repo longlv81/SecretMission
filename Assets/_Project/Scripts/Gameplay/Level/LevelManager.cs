@@ -95,6 +95,10 @@ namespace SecretMission.Gameplay.Level
             {
                 _stageProgress = FindAnyObjectByType<StageProgress>();
             }
+            if (_exitGate != null)
+            {
+                _exitGate.UseInputIfMissing(_input);
+            }
 
             // Start (không phải Awake) để EnemyController / EnemySpawner đã Awake xong.
             var enemies = new List<EnemyController>(
