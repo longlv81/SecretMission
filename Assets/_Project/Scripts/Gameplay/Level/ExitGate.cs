@@ -54,9 +54,16 @@ namespace SecretMission.Gameplay.Level
             }
             if (PlayerEntered == null)
             {
-                // Không ai nghe = scene thiếu LevelManager (dựng trước Phase 4) → chạm cổng không có tác dụng gì.
-                GameLog.Warning("[ExitGate] Không có LevelManager trong scene — chạy lại menu SecretMission ▸ Level ▸ " +
-                    "Build All Stages để cổng ra hoạt động.", this);
+                // Không ai nghe: scene thiếu LevelManager (dựng trước Phase 4), hoặc LevelManager thiếu LevelDataSO nên
+                // không tạo điều kiện thắng → chạm cổng không có tác dụng gì.
+                LevelManager manager = FindAnyObjectByType<LevelManager>();
+                string cause = manager == null
+                    ? "Không có LevelManager trong scene"
+                    : manager.Level == null
+                        ? "LevelManager thiếu LevelDataSO (field Level trống)"
+                        : $"LevelManager ({manager.Level.LevelType}) không nối với cổng này — cổng khác với field Exit Gate?";
+                GameLog.Warning($"[ExitGate] {cause} — chạy lại menu SecretMission ▸ Level ▸ Build All Stages để cổng " +
+                    "ra hoạt động.", this);
                 return;
             }
             PlayerEntered.Invoke(body);
