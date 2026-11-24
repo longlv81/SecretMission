@@ -68,5 +68,34 @@ namespace SecretMission.Tests.EditMode
             Assert.AreEqual(0, calls);
             Object.DestroyImmediate(channel);
         }
+
+        [Test]
+        public void IntChannel_RemembersLastValue_ForLateSubscribers()
+        {
+            var channel = ScriptableObject.CreateInstance<IntEventChannelSO>();
+
+            Assert.IsFalse(channel.TryGetLast(out _), "Chưa raise → không có giá trị.");
+            channel.Raise(7);
+            channel.Raise(9);
+
+            Assert.IsTrue(channel.TryGetLast(out int last));
+            Assert.AreEqual(9, last);
+            channel.ClearLast();
+            Assert.IsFalse(channel.TryGetLast(out _));
+            Object.DestroyImmediate(channel);
+        }
+
+        [Test]
+        public void IntIntChannel_RemembersLastPair_ForLateSubscribers()
+        {
+            var channel = ScriptableObject.CreateInstance<IntIntEventChannelSO>();
+
+            Assert.IsFalse(channel.TryGetLast(out _, out _));
+            channel.Raise(40, 100);
+
+            Assert.IsTrue(channel.TryGetLast(out int current, out int max));
+            Assert.AreEqual((40, 100), (current, max));
+            Object.DestroyImmediate(channel);
+        }
     }
 }

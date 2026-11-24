@@ -15,7 +15,7 @@ namespace SecretMission.Core.Save
     {
         // 1. Constants
         /// <summary>Tăng khi đổi cấu trúc file; thêm bước nâng cấp trong <see cref="SaveSerializer"/>.</summary>
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
 
         // 2. Serialized fields (JsonUtility đọc/ghi các field này — đổi tên = mất dữ liệu save cũ)
         [SerializeField] private int _version = CurrentVersion;
@@ -24,6 +24,7 @@ namespace SecretMission.Core.Save
         [SerializeField] private List<string> _clearedStages = new List<string>();
         [SerializeField] private List<string> _unlocks = new List<string>();
         [SerializeField] private long _savedAtUnixSeconds;
+        [SerializeField] private int _coins;   // v2: tiền mon / koban đã nhặt (CoinPurse)
 
         // 4. Properties
         public int Version
@@ -43,6 +44,9 @@ namespace SecretMission.Core.Save
         public IReadOnlyList<string> Unlocks => _unlocks;
 
         public bool HasCheckpoint => !string.IsNullOrEmpty(_currentStageId) && !string.IsNullOrEmpty(_checkpointId);
+
+        /// <summary>Tổng tiền mon đã nhặt, mang qua mọi stage (v2).</summary>
+        public int Coins => _coins;
 
         public DateTimeOffset SavedAt => DateTimeOffset.FromUnixTimeSeconds(_savedAtUnixSeconds);
 
@@ -100,6 +104,18 @@ namespace SecretMission.Core.Save
 
         public bool IsUnlocked(string unlockId) => _unlocks.Contains(unlockId);
 
+        /// <returns>true nếu số tiền thay đổi (cần ghi file). Số âm bị kẹp về 0.</returns>
+        public bool SetCoins(int coins)
+        {
+            coins = Math.Max(0, coins);
+            if (_coins == coins)
+            {
+                return false;
+            }
+            _coins = coins;
+            return true;
+        }
+
         // 8. Internal / private methods
 
         internal void StampSaveTime(DateTimeOffset now) => _savedAtUnixSeconds = now.ToUnixTimeSeconds();
@@ -115,6 +131,7 @@ namespace SecretMission.Core.Save
             }
             _clearedStages = Distinct(_clearedStages);
             _unlocks = Distinct(_unlocks);
+            _coins = Math.Max(0, _coins);
         }
 
         private static bool AddUnique(List<string> list, string value)

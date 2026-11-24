@@ -81,6 +81,45 @@ namespace SecretMission.Tests.EditMode
             Assert.IsTrue(loaded.IsUnlocked("stage.Stage02"));
         }
 
+        [Test]
+        public void SetCoins_ReportsChange_AndClampsNegative()
+        {
+            var data = new SaveData();
+
+            Assert.IsTrue(data.SetCoins(30));
+            Assert.IsFalse(data.SetCoins(30), "Cùng số tiền → không cần ghi lại.");
+            Assert.IsTrue(data.SetCoins(-5));
+            Assert.AreEqual(0, data.Coins);
+        }
+
+        [Test]
+        public void Json_RoundTripsCoins()
+        {
+            var data = new SaveData();
+            data.SetCoins(120);
+
+            Assert.IsTrue(SaveSerializer.TryFromJson(SaveSerializer.ToJson(data), out SaveData loaded));
+            Assert.AreEqual(120, loaded.Coins);
+        }
+
+        [Test]
+        public void TryFromJson_MigratesVersion1WithoutCoins()
+        {
+            const string v1 = "{\"_version\":1,\"_currentStageId\":\"Stage01\",\"_checkpointId\":\"Checkpoint_Hokora_02\"}";
+
+            Assert.IsTrue(SaveSerializer.TryFromJson(v1, out SaveData loaded));
+            Assert.AreEqual(SaveData.CurrentVersion, loaded.Version);
+            Assert.AreEqual(0, loaded.Coins);
+            Assert.AreEqual("Checkpoint_Hokora_02", loaded.CheckpointIn("Stage01"), "Bản v1 giữ nguyên tiến trình cũ.");
+        }
+
+        [Test]
+        public void TryFromJson_ClampsNegativeCoins()
+        {
+            Assert.IsTrue(SaveSerializer.TryFromJson("{\"_version\":2,\"_coins\":-40}", out SaveData loaded));
+            Assert.AreEqual(0, loaded.Coins);
+        }
+
         [TestCase(null)]
         [TestCase("")]
         [TestCase("   ")]

@@ -239,7 +239,9 @@ namespace SecretMission.Editor.Setup
             }
             player.position = spawn.position;
             StageProgress progress = EnsureStageProgress(systems, levelData, respawner, player, checkpoints);
-            EnsureLevelManager(systems, levelData, exitGate, progress);
+            LevelManager levelManager = EnsureLevelManager(systems, levelData, exitGate, progress);
+            // Phase 6.1 / 6.2: HUD + Pause Menu + EventSystem, nối kênh OnLevelCompleted / OnObjectiveProgressChanged.
+            HudSetup.AddToScene(scene, levelManager);
             FitCameraConfiner(layout, environment);
 
             // Đặt Main Camera về chỗ camera follow sẽ nhìn lúc bắt đầu.
@@ -694,7 +696,7 @@ namespace SecretMission.Editor.Setup
         }
 
         /// <summary>Phase 4.1: LevelManager chọn điều kiện thắng theo LevelDataSO (Journey / Purge).</summary>
-        private static void EnsureLevelManager(Transform systems, LevelDataSO levelData, ExitGate exitGate,
+        private static LevelManager EnsureLevelManager(Transform systems, LevelDataSO levelData, ExitGate exitGate,
             StageProgress progress)
         {
             LevelManager manager = GetOrAdd<LevelManager>(FindOrCreateChild(systems, LevelManagerName).gameObject);
@@ -702,6 +704,7 @@ namespace SecretMission.Editor.Setup
             SetReference(manager, "_exitGate", exitGate);
             SetReference(manager, "_stageProgress", progress);
             SetReference(manager, "_input", AssetDatabase.LoadAssetAtPath<InputReaderSO>(InputReaderPath));
+            return manager;
         }
 
         /// <summary>

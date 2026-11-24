@@ -1,0 +1,193 @@
+using SecretMission.Core.Events;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace SecretMission.UI.Hud
+{
+    /// <summary>
+    /// HUD trong màn (Phase 6.1): thanh máu (mitsu-tomoe), thanh thể lực (chén matcha), tiền mon (koban), số địch còn
+    /// lại ở màn Purge (bùa ofuda) và băng mực "Stage Clear" khi qua màn. Chỉ nghe Event Channel (CLAUDE.md 3.1 / 3.4) —
+    /// không tham chiếu Player hay LevelManager. Đăng ký muộn vẫn hiện đúng nhờ giá trị nhớ trong kênh.
+    /// Prefab <c>Prefabs/UI/HUD_Canvas.prefab</c> dựng bởi menu SecretMission ▸ Setup ▸ Build HUD + Pause Menu (6.1, 6.2).
+    /// </summary>
+    public sealed class HudView : MonoBehaviour
+    {
+        // 2. Serialized fields
+        [Header("Event Channels")]
+        [SerializeField] private IntIntEventChannelSO _healthChannel;
+        [SerializeField] private IntIntEventChannelSO _staminaChannel;
+        [SerializeField] private IntEventChannelSO _coinsChannel;
+        [Tooltip("(còn lại, tổng) số địch — LevelManager raise (0, 0) ở màn không có mục tiêu đếm.")]
+        [SerializeField] private IntIntEventChannelSO _objectiveChannel;
+        [SerializeField] private VoidEventChannelSO _levelCompletedChannel;
+
+        [Header("Widgets")]
+        [SerializeField] private Image _healthFill;
+        [SerializeField] private Image _staminaFill;
+        [SerializeField] private Text _coinsText;
+        [SerializeField] private GameObject _objectiveGroup;
+        [SerializeField] private Text _objectiveText;
+        [SerializeField] private CanvasGroup _stageClearBanner;
+
+        [Header("Feel")]
+        [Tooltip("Thanh chạy về giá trị mới với tốc độ này (phần thanh / giây, thời gian thật). 0 = nhảy ngay.")]
+        [SerializeField, Min(0f)] private float _barSpeed = 2.5f;
+
+        [Tooltip("Thời gian băng Stage Clear hiện dần (giây, thời gian thật).")]
+        [SerializeField, Min(0.01f)] private float _bannerFadeTime = 0.35f;
+
+        // 3. Private fields
+        private float _healthTarget = 1f;
+        private float _staminaTarget = 1f;
+        private float _healthShown = 1f;
+        private float _staminaShown = 1f;
+        private bool _isBannerShowing;
+
+        // 6. Unity lifecycle
+        private void OnEnable()
+        {
+            if (_healthChannel != null)
+            {
+                _healthChannel.Raised += OnHealthChanged;
+                if (_healthChannel.TryGetLast(out int current, out int max))
+                {
+                    OnHealthChanged(current, max);
+                    _healthShown = _healthTarget;
+                }
+            }
+            if (_staminaChannel != null)
+            {
+                _staminaChannel.Raised += OnStaminaChanged;
+                if (_staminaChannel.TryGetLast(out int current, out int max))
+                {
+                    OnStaminaChanged(current, max);
+                    _staminaShown = _staminaTarget;
+                }
+            }
+            if (_coinsChannel != null)
+            {
+                _coinsChannel.Raised += OnCoinsChanged;
+                OnCoinsChanged(_coinsChannel.TryGetLast(out int coins) ? coins : 0);
+            }
+            if (_objectiveChannel != null)
+            {
+                _objectiveChannel.Raised += OnObjectiveChanged;
+                _objectiveChannel.TryGetLast(out int remaining, out int total);
+                OnObjectiveChanged(remaining, total);
+            }
+            else
+            {
+                OnObjectiveChanged(0, 0);
+            }
+            if (_levelCompletedChannel != null)
+            {
+                _levelCompletedChannel.Raised += OnLevelCompleted;
+            }
+            HideBanner();
+            ApplyBars();
+        }
+
+        private void Update()
+        {
+            float dt = Time.unscaledDeltaTime;
+            _healthShown = HudFormat.Approach(_healthShown, _healthTarget, _barSpeed, dt);
+            _staminaShown = HudFormat.Approach(_staminaShown, _staminaTarget, _barSpeed, dt);
+            ApplyBars();
+
+            if (_isBannerShowing && _stageClearBanner != null && _stageClearBanner.alpha < 1f)
+            {
+                _stageClearBanner.alpha = Mathf.MoveTowards(_stageClearBanner.alpha, 1f, dt / _bannerFadeTime);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_healthChannel != null)
+            {
+                _healthChannel.Raised -= OnHealthChanged;
+            }
+            if (_staminaChannel != null)
+            {
+                _staminaChannel.Raised -= OnStaminaChanged;
+            }
+            if (_coinsChannel != null)
+            {
+                _coinsChannel.Raised -= OnCoinsChanged;
+            }
+            if (_objectiveChannel != null)
+            {
+                _objectiveChannel.Raised -= OnObjectiveChanged;
+            }
+            if (_levelCompletedChannel != null)
+            {
+                _levelCompletedChannel.Raised -= OnLevelCompleted;
+            }
+        }
+
+        // 8. Private methods
+        private void OnHealthChanged(int current, int max)
+        {
+            _healthTarget = HudFormat.Ratio(current, max);
+            if (_healthTarget > _healthShown)
+            {
+                // Hồi máu / hồi sinh: đầy lên ngay cho rõ; bị đánh mới tụt dần.
+                _healthShown = _healthTarget;
+            }
+        }
+
+        private void OnStaminaChanged(int current, int max) => _staminaTarget = HudFormat.Ratio(current, max);
+
+        private void OnCoinsChanged(int coins)
+        {
+            if (_coinsText != null)
+            {
+                _coinsText.text = HudFormat.Coins(coins);
+            }
+        }
+
+        private void OnObjectiveChanged(int remaining, int total)
+        {
+            bool isVisible = HudFormat.ShowsObjective(total);
+            if (_objectiveGroup != null)
+            {
+                _objectiveGroup.SetActive(isVisible);
+            }
+            if (isVisible && _objectiveText != null)
+            {
+                _objectiveText.text = HudFormat.Objective(remaining, total);
+            }
+        }
+
+        private void OnLevelCompleted()
+        {
+            if (_stageClearBanner == null)
+            {
+                return;
+            }
+            _isBannerShowing = true;
+            _stageClearBanner.gameObject.SetActive(true);
+        }
+
+        private void HideBanner()
+        {
+            _isBannerShowing = false;
+            if (_stageClearBanner != null)
+            {
+                _stageClearBanner.alpha = 0f;
+                _stageClearBanner.gameObject.SetActive(false);
+            }
+        }
+
+        private void ApplyBars()
+        {
+            if (_healthFill != null)
+            {
+                _healthFill.fillAmount = _healthShown;
+            }
+            if (_staminaFill != null)
+            {
+                _staminaFill.fillAmount = _staminaShown;
+            }
+        }
+    }
+}

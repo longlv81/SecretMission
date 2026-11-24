@@ -783,7 +783,7 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 >
 > 🪤 **Bẫy (4.4):** `Scripts/Gameplay/Traps/`, số liệu `TrapDataSO` (`Data/Traps/TrapData_<Tên>.asset`). Sát thương bẫy đi qua `TrapDamage.TryHitPlayer` → `Hurtbox` của Ninja (Hurt i-frames chặn trúng liên tục, **Dash i-frames lướt qua an toàn**). **Makibishi** (`MakibishiTrap`, trigger layer Trap) — chạm là bị đâm, hất lên + lùi ra xa. **Cửa sập tre** (`BambooTrapdoor`, sàn rắn layer Ground) — Ninja/địch đứng lên → rung `TrapdoorShakeTime` → sập (tắt collider, ván quay quanh bản lề) → đóng lại sau `TrapdoorOpenTime` khi ô cửa trống; logic `TrapdoorCycle` (test EditMode); tự nó không gây sát thương, đặt trên hố chông / hào. **Khúc gỗ lắc** (`SwingingLog`, Rigidbody2D kinematic ở điểm treo, collider gỗ trigger layer Trap) — con lắc `PendulumMotion` (`SwingAmplitude`, `SwingPeriod`, lệch pha `_phase`), hất Ninja theo hướng đang lắc. Test: `Tests/EditMode/TrapLogicTests.cs`.
 >
-> 🍙 **Vật phẩm (4.5):** `Scripts/Gameplay/Items/Pickup.cs` (trigger layer Interactable) + `ItemDataSO` (`Data/Items/ItemData_<Tên>.asset`: `HealAmount`, `StaminaAmount`, `CoinValue`, `SkipWhenFull`). Onigiri +25 máu, Sake +50 máu, Koban +10 mon. Đồ hồi phục nằm lại nếu Ninja đang đầy. Tiền vào `CoinPurse` (root Player, tự gắn; event `CoinsChanged` / kênh `IntEventChannelSO`; **chưa ghi save**). Trà xanh / dango = `ItemDataSO` mới với `StaminaAmount` (chưa có art).
+> 🍙 **Vật phẩm (4.5):** `Scripts/Gameplay/Items/Pickup.cs` (trigger layer Interactable) + `ItemDataSO` (`Data/Items/ItemData_<Tên>.asset`: `HealAmount`, `StaminaAmount`, `CoinValue`, `SkipWhenFull`). Onigiri +25 máu, Sake +50 máu, Koban +10 mon. Đồ hồi phục nằm lại nếu Ninja đang đầy. Tiền vào `CoinPurse` (root Player; event `CoinsChanged` / kênh `OnCoinsChanged`; **lưu trong `save.json`** — `SaveData.Coins`, v2 — mang qua mọi stage, không mất khi tử trận). Trà xanh / dango = `ItemDataSO` mới với `StaminaAmount` (chưa có art).
 >
 > 🛠 **Prefab bẫy + vật phẩm:** `python3 Tools/ArtGen/edo_level_objects.py` sinh sprite (`Art/Items/Item_*.png`, `Art/Environment/Props/Trap_*.png`, `Prop_GateSeal.png`, preview `Docs/Environment/img/LevelObjects_Preview.png`); menu **SecretMission ▸ Setup ▸ Build Traps + Items (4.4, 4.5)** (`Scripts/Editor/Setup/LevelObjectsSetup.cs`) tạo `ItemData_*` / `TrapData_*` (**chỉ khi chưa có**) và dựng `Prefabs/Items/Item_*.prefab`, `Prefabs/Traps/Trap_*.prefab`. Stage dựng từ layout đặt bẫy / vật phẩm bằng ký hiệu (`^ D L o s $`, xem 5.5) — builder tự chạy menu này nếu thiếu prefab.
 >
@@ -832,13 +832,19 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 
 | # | Nhiệm vụ | Trạng thái |
 |---|---|---|
-| 6.1 | HUD: thanh HP (biểu tượng), Stamina, đếm địch còn lại (màn Purge) | ⬜ |
-| 6.2 | Main Menu, Pause Menu, Settings (âm lượng, phím) | ⬜ |
-| 6.3 | Màn hình Stage Select, Stage Clear / Game Over | ⬜ |
+| 6.1 | HUD: thanh HP (biểu tượng), Stamina, đếm địch còn lại (màn Purge) | ✅ |
+| 6.2 | Main Menu, Pause Menu, Settings (âm lượng, phím) — Pause Menu xong | 🟨 |
+| 6.3 | Màn hình Stage Select, Stage Clear / Game Over — băng Stage Clear xong | 🟨 |
 | 6.4 | Save/Load tiến trình (JSON) | 🟨 |
 | 6.5 | Hỗ trợ Gamepad + rebind phím | ⬜ |
 
-> 💾 **Save (6.4):** lõi đã xong (Mục 3.8): lưu hokora / màn đã qua / mở khóa vào `save.json`, cài đặt vào PlayerPrefs. Menu **SecretMission ▸ Save ▸** *Add SaveManager To Bootstrap*, *Open Save Folder*, *Print Save File*, *Delete Save File*, *Reset Settings*. Còn lại: nút Continue / New Game ở Main Menu (6.2). Qua màn thì `LevelManager` (4.1) tự gọi `StageProgress.CompleteStage()`. Thử nhanh: chuột phải component `StageProgress` ▸ *Debug: Complete Stage*.
+> 🏮 **HUD (6.1):** `Scripts/UI/Hud/HudView.cs` trên `Prefabs/UI/HUD_Canvas.prefab` — chỉ nghe Event Channel (`Data/Events/`): `OnPlayerHealthChanged` (`Health` của Player), `OnPlayerStaminaChanged` (`PlayerController`), `OnCoinsChanged` (`CoinPurse`), `OnObjectiveProgressChanged` + `OnLevelCompleted` (`LevelManager`). Góc trái: mitsu-tomoe + thanh máu đỏ son, chén matcha + thanh thể lực (thanh tụt dần, hồi thì đầy ngay); góc phải: koban + số mon; giữa trên: bùa ofuda + "còn lại / tổng" (chỉ hiện khi tổng > 0 — `LevelManager` raise (0, 0) lúc vào màn); qua màn → băng mực **STAGE CLEAR** hiện dần. Kênh `IntEventChannelSO` / `IntIntEventChannelSO` **nhớ giá trị raise gần nhất** (`TryGetLast`) nên HUD bật sau Player vẫn đúng. Quy đổi số liệu: `HudFormat` (thuần C#, `Tests/EditMode/HudFormatTests.cs`). Art: `python3 Tools/ArtGen/edo_ui.py` → `Art/UI/UI_*.png` (washi / khung sơn mài 9-slice, icon, băng mực; preview `Docs/UI/img/UI_Preview.png`), tiền dùng `Item_Koban.png`. Canvas Screen Space Overlay, Reference Resolution 480×270, Reference PPU 16 (1 pixel art = 1 pixel tham chiếu). Chữ tạm dùng font mặc định `LegacyRuntime.ttf` (chưa có font pixel; TextMeshPro chưa import Essential Resources).
+>
+> ⏸ **Pause Menu (6.2):** `Scripts/UI/Menus/PauseMenu.cs` trên `Prefabs/UI/PauseMenu_Canvas.prefab`. **Pause** (Esc / Start) → `HitStopManager.Cancel()` rồi `Time.timeScale = 0`, input sang map UI, khung giấy washi với *Resume · Restart Stage · Main Menu* (chọn sẵn Resume, điều hướng lên/xuống vòng tròn). **UI Cancel** (Esc / B) hoặc Resume → chơi tiếp. Main Menu tải scene `MainMenu` (cần trong Build Profiles). Ngoài `HitStopManager` chỉ Pause Menu được đặt `Time.timeScale`.
+>
+> 🛠 **Menu SecretMission ▸ Setup ▸ Build HUD + Pause Menu (6.1, 6.2)** (`Scripts/Editor/Setup/HudSetup.cs`): tạo kênh trong `Data/Events/` (chỉ khi chưa có), nối kênh vào `Player.prefab` (`Health`, `PlayerController`, thêm `CoinPurse`), dựng lại 2 prefab UI, đặt vào `--- UI ---` của scene đang mở + `EventSystem` (Input System UI module) dưới `--- SYSTEMS ---`. `StageLayoutBuilder` gọi `HudSetup.AddToScene` mỗi lần dựng stage → **Build All Stages là đủ**. Editor asmdef tham chiếu thêm `SecretMission.UI`, `UnityEngine.UI`, `Unity.InputSystem`.
+>
+> 💾 **Save (6.4):** lõi đã xong (Mục 3.8): lưu hokora / màn đã qua / mở khóa / **tiền mon** (`SaveData` v2, `SaveManager.RecordCoins`) vào `save.json`, cài đặt vào PlayerPrefs. Menu **SecretMission ▸ Save ▸** *Add SaveManager To Bootstrap*, *Open Save Folder*, *Print Save File*, *Delete Save File*, *Reset Settings*. Còn lại: nút Continue / New Game ở Main Menu (6.2). Qua màn thì `LevelManager` (4.1) tự gọi `StageProgress.CompleteStage()`. Thử nhanh: chuột phải component `StageProgress` ▸ *Debug: Complete Stage*.
 
 ### Phase 7 — Audio *(~1 tuần)*
 

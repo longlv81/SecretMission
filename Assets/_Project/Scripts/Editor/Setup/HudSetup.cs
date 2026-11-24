@@ -1,0 +1,508 @@
+using System.Linq;
+using SecretMission.Core;
+using SecretMission.Core.Events;
+using SecretMission.Gameplay.Combat;
+using SecretMission.Gameplay.Items;
+using SecretMission.Gameplay.Level;
+using SecretMission.Gameplay.Player;
+using SecretMission.UI.Hud;
+using SecretMission.UI.Menus;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace SecretMission.Editor.Setup
+{
+    /// <summary>
+    /// Phase 6.1 + 6.2: dựng HUD và Pause Menu.
+    /// <list type="number">
+    /// <item>Tạo kênh sự kiện trong <c>Data/Events/</c> (chỉ khi chưa có): OnPlayerHealthChanged, OnPlayerStaminaChanged,
+    /// OnCoinsChanged, OnObjectiveProgressChanged, OnLevelCompleted.</item>
+    /// <item>Nối kênh vào <c>Player.prefab</c> (<see cref="Health"/>, <see cref="PlayerController"/>, <see cref="CoinPurse"/>).</item>
+    /// <item>Dựng <c>Prefabs/UI/HUD_Canvas.prefab</c> + <c>PauseMenu_Canvas.prefab</c> bằng uGUI, art từ
+    /// <c>Art/UI/</c> (<c>python3 Tools/ArtGen/edo_ui.py</c>).</item>
+    /// <item>Đặt 2 canvas vào <c>--- UI ---</c> của scene, EventSystem (Input System UI module) vào <c>--- SYSTEMS ---</c>,
+    /// nối kênh vào <see cref="LevelManager"/>.</item>
+    /// </list>
+    /// <see cref="StageLayoutBuilder"/> gọi <see cref="AddToScene"/> mỗi lần dựng stage → Build All Stages là đủ.
+    /// </summary>
+    internal static class HudSetup
+    {
+        // ───────────────────────────── Paths ─────────────────────────────
+        private const string MenuPath = "SecretMission/Setup/Build HUD + Pause Menu (6.1, 6.2)";
+        private const string EventsFolder = "Assets/_Project/Data/Events";
+        private const string UiPrefabFolder = "Assets/_Project/Prefabs/UI";
+        private const string HudPrefabPath = UiPrefabFolder + "/HUD_Canvas.prefab";
+        private const string PausePrefabPath = UiPrefabFolder + "/PauseMenu_Canvas.prefab";
+        private const string PlayerPrefabPath = "Assets/_Project/Prefabs/Player/Player.prefab";
+        private const string InputReaderPath = "Assets/_Project/Input/InputReader_Main.asset";
+        private const string UiArtFolder = "Assets/_Project/Art/UI";
+        private const string KobanSpritePath = "Assets/_Project/Art/Items/Item_Koban.png";
+
+        private const string HealthChannelName = "OnPlayerHealthChanged";
+        private const string StaminaChannelName = "OnPlayerStaminaChanged";
+        private const string CoinsChannelName = "OnCoinsChanged";
+        private const string ObjectiveChannelName = "OnObjectiveProgressChanged";
+        private const string LevelCompletedChannelName = "OnLevelCompleted";
+
+        private const string SystemsSeparator = "--- SYSTEMS ---";
+        private const string UiSeparator = "--- UI ---";
+        private const string HudName = "HUD_Canvas";
+        private const string PauseName = "PauseMenu_Canvas";
+        private const string EventSystemName = "EventSystem";
+
+        // ───────────────────────────── Layout (pixel của Reference Resolution 480×270) ─────────────────────────────
+        private static readonly Vector2 ReferenceResolution = new(480f, 270f);
+        private const float ReferencePixelsPerUnit = 16f;   // = PPU sprite UI → 1 pixel art = 1 pixel tham chiếu
+        private const float Margin = 6f;
+        private const float HealthBarWidth = 80f;
+        private const float StaminaBarWidth = 60f;
+        private const float BarHeight = 8f;
+        private const float BarInset = 2f;
+        private const int HudSortingOrder = 10;
+        private const int PauseSortingOrder = 20;
+        private const int SmallFontSize = 8;
+        private const int TitleFontSize = 12;
+        private const int BannerFontSize = 14;
+
+        private static readonly Color Paper = new(0.91f, 0.86f, 0.73f);
+        private static readonly Color Ink = new(0.08f, 0.07f, 0.11f);
+        private static readonly Color Vermilion = new(0.85f, 0.24f, 0.16f);
+        private static readonly Color Matcha = new(0.55f, 0.72f, 0.30f);
+        private static readonly Color Dim = new(0f, 0f, 0f, 0.55f);
+        private static readonly Color ButtonSelected = new(1f, 0.85f, 0.5f);
+
+        internal sealed class Channels
+        {
+            public IntIntEventChannelSO Health;
+            public IntIntEventChannelSO Stamina;
+            public IntEventChannelSO Coins;
+            public IntIntEventChannelSO Objective;
+            public VoidEventChannelSO LevelCompleted;
+        }
+
+        // ───────────────────────────── Entry points ─────────────────────────────
+
+        [MenuItem(MenuPath, priority = 60)]
+        private static void Run()
+        {
+            Channels channels = EnsureChannels();
+            WirePlayerPrefab(channels);
+            BuildPrefabs(channels);
+
+            Scene scene = SceneManager.GetActiveScene();
+            LevelManager manager = Object.FindAnyObjectByType<LevelManager>();
+            AddToScene(scene, manager);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log($"[SecretMission] ✔ Phase 6.1/6.2: HUD + Pause Menu → {scene.name}. Stage khác: chạy " +
+                      "SecretMission ▸ Level ▸ Build All Stages.");
+        }
+
+        [MenuItem(MenuPath, validate = true)]
+        private static bool ValidateRun() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
+        /// <summary>
+        /// Đặt HUD + Pause Menu vào scene (tạo kênh / prefab nếu thiếu, không lưu scene). <paramref name="manager"/> có thể
+        /// null (scene không phải stage).
+        /// </summary>
+        internal static void AddToScene(Scene scene, LevelManager manager)
+        {
+            Channels channels = EnsureChannels();
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(HudPrefabPath) == null ||
+                AssetDatabase.LoadAssetAtPath<GameObject>(PausePrefabPath) == null)
+            {
+                WirePlayerPrefab(channels);
+                BuildPrefabs(channels);
+            }
+
+            Transform uiRoot = FindOrCreateRoot(scene, UiSeparator);
+            ReplaceInstance(scene, uiRoot, HudName, HudPrefabPath);
+            ReplaceInstance(scene, uiRoot, PauseName, PausePrefabPath);
+            EnsureEventSystem(scene);
+
+            if (manager != null)
+            {
+                SetReference(manager, "_levelCompletedChannel", channels.LevelCompleted);
+                SetReference(manager, "_objectiveProgressChannel", channels.Objective);
+            }
+        }
+
+        // ───────────────────────────── Channels + Player ─────────────────────────────
+
+        internal static Channels EnsureChannels()
+        {
+            Phase0ProjectSetup.EnsureFolder(EventsFolder);
+            return new Channels
+            {
+                Health = EnsureChannel<IntIntEventChannelSO>(HealthChannelName),
+                Stamina = EnsureChannel<IntIntEventChannelSO>(StaminaChannelName),
+                Coins = EnsureChannel<IntEventChannelSO>(CoinsChannelName),
+                Objective = EnsureChannel<IntIntEventChannelSO>(ObjectiveChannelName),
+                LevelCompleted = EnsureChannel<VoidEventChannelSO>(LevelCompletedChannelName),
+            };
+        }
+
+        private static T EnsureChannel<T>(string name) where T : ScriptableObject
+        {
+            string path = $"{EventsFolder}/{name}.asset";
+            var channel = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (channel != null)
+            {
+                return channel;
+            }
+            channel = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(channel, path);
+            return channel;
+        }
+
+        private static void WirePlayerPrefab(Channels channels)
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath) == null)
+            {
+                Debug.LogWarning($"[SecretMission] Thiếu {PlayerPrefabPath} — HUD không nhận được máu / thể lực / tiền.");
+                return;
+            }
+            GameObject root = PrefabUtility.LoadPrefabContents(PlayerPrefabPath);
+            try
+            {
+                SetReference(GetOrAdd<Health>(root), "_healthChangedChannel", channels.Health);
+                if (root.TryGetComponent(out PlayerController controller))
+                {
+                    SetReference(controller, "_staminaChangedChannel", channels.Stamina);
+                }
+                SetReference(GetOrAdd<CoinPurse>(root), "_coinsChangedChannel", channels.Coins);
+                PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        // ───────────────────────────── Prefabs ─────────────────────────────
+
+        private static void BuildPrefabs(Channels channels)
+        {
+            Phase0ProjectSetup.EnsureFolder(UiPrefabFolder);
+            SavePrefab(BuildHud(channels), HudPrefabPath);
+            SavePrefab(BuildPauseMenu(), PausePrefabPath);
+        }
+
+        private static void SavePrefab(GameObject root, string path)
+        {
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+        }
+
+        private static GameObject BuildHud(Channels channels)
+        {
+            GameObject canvas = CreateCanvas(HudName, HudSortingOrder, isInteractive: false);
+            Transform root = canvas.transform;
+
+            // Góc trái trên: máu + thể lực
+            AddImage(root, "Icon_Health", LoadUiSprite("UI_Icon_Tomoe"), TopLeft(Margin, Margin), NativeSize);
+            Image healthFill = Bar(root, "HealthBar", TopLeft(Margin + 16f, Margin + 2f), HealthBarWidth, Vermilion);
+            AddImage(root, "Icon_Stamina", LoadUiSprite("UI_Icon_Matcha"), TopLeft(Margin, Margin + 16f), NativeSize);
+            Image staminaFill = Bar(root, "StaminaBar", TopLeft(Margin + 16f, Margin + 18f), StaminaBarWidth, Matcha);
+
+            // Góc phải trên: tiền mon
+            RectTransform coinIcon = AddImage(root, "Icon_Koban", AssetDatabase.LoadAssetAtPath<Sprite>(KobanSpritePath),
+                TopRight(Margin + 34f, Margin), NativeSize).rectTransform;
+            Text coins = Label(root, "CoinsText", "0", TopRight(Margin, Margin), new Vector2(32f, 12f),
+                TextAnchor.MiddleRight, SmallFontSize, Paper);
+            coinIcon.SetAsLastSibling();
+
+            // Giữa trên: số địch còn lại (màn Purge)
+            RectTransform objective = AddRect(root, "Objective", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -Margin), new Vector2(56f, 14f));
+            AddImage(objective, "Icon_Ofuda", LoadUiSprite("UI_Icon_Ofuda"),
+                new Placement(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), Vector2.zero), NativeSize);
+            Text objectiveText = Label(objective, "ObjectiveText", "0 / 0",
+                new Placement(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero), new Vector2(42f, 12f),
+                TextAnchor.MiddleLeft, SmallFontSize, Paper);
+
+            // Giữa màn: băng mực Stage Clear
+            RectTransform banner = AddRect(root, "StageClearBanner", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new Vector2(0f, 24f), Vector2.zero);
+            Image bannerImage = AddImage(banner, "Brush", LoadUiSprite("UI_Banner_Sumi"),
+                new Placement(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero), NativeSize);
+            Label(banner, "Title", "STAGE CLEAR",
+                new Placement(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-8f, 0f)),
+                new Vector2(130f, 24f), TextAnchor.MiddleCenter, BannerFontSize, Paper);
+            CanvasGroup bannerGroup = banner.gameObject.AddComponent<CanvasGroup>();
+            bannerGroup.interactable = false;
+            bannerGroup.blocksRaycasts = false;
+            banner.sizeDelta = bannerImage.rectTransform.sizeDelta;
+            banner.gameObject.SetActive(false);
+
+            HudView view = canvas.AddComponent<HudView>();
+            SetReference(view, "_healthChannel", channels.Health);
+            SetReference(view, "_staminaChannel", channels.Stamina);
+            SetReference(view, "_coinsChannel", channels.Coins);
+            SetReference(view, "_objectiveChannel", channels.Objective);
+            SetReference(view, "_levelCompletedChannel", channels.LevelCompleted);
+            SetReference(view, "_healthFill", healthFill);
+            SetReference(view, "_staminaFill", staminaFill);
+            SetReference(view, "_coinsText", coins);
+            SetReference(view, "_objectiveGroup", objective.gameObject);
+            SetReference(view, "_objectiveText", objectiveText);
+            SetReference(view, "_stageClearBanner", bannerGroup);
+            return canvas;
+        }
+
+        private static GameObject BuildPauseMenu()
+        {
+            GameObject canvas = CreateCanvas(PauseName, PauseSortingOrder, isInteractive: true);
+
+            // Lớp tối phủ màn hình — chặn click xuống game.
+            RectTransform panel = AddRect(canvas.transform, "Panel", Vector2.zero, new Vector2(0.5f, 0.5f), Vector2.zero,
+                Vector2.zero);
+            panel.anchorMax = Vector2.one;
+            panel.gameObject.AddComponent<Image>().color = Dim;
+
+            RectTransform paper = AddRect(panel, "Washi", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(136f, 104f));
+            Image paperImage = paper.gameObject.AddComponent<Image>();
+            paperImage.sprite = LoadUiSprite("UI_Panel_Washi");
+            paperImage.type = UnityEngine.UI.Image.Type.Sliced;
+
+            Label(paper, "Title", "PAUSED", new Placement(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -8f)), new Vector2(120f, 16f), TextAnchor.MiddleCenter, TitleFontSize, Ink);
+
+            Button resume = MenuButton(paper, "Button_Resume", "Resume", -30f);
+            Button restart = MenuButton(paper, "Button_Restart", "Restart Stage", -52f);
+            Button mainMenu = MenuButton(paper, "Button_MainMenu", "Main Menu", -74f);
+            LinkVertical(resume, restart, mainMenu);
+
+            PauseMenu menu = canvas.AddComponent<PauseMenu>();
+            SetReference(menu, "_input", AssetDatabase.LoadAssetAtPath<InputReaderSO>(InputReaderPath));
+            SetReference(menu, "_panel", panel.gameObject);
+            SetReference(menu, "_resumeButton", resume);
+            SetReference(menu, "_restartButton", restart);
+            SetReference(menu, "_mainMenuButton", mainMenu);
+            return canvas;
+        }
+
+        private static Button MenuButton(Transform parent, string name, string text, float y)
+        {
+            RectTransform rect = AddRect(parent, name, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y),
+                new Vector2(104f, 18f));
+            Image background = rect.gameObject.AddComponent<Image>();
+            background.sprite = LoadUiSprite("UI_Bar_Frame");
+            background.type = UnityEngine.UI.Image.Type.Sliced;
+            Button button = rect.gameObject.AddComponent<Button>();
+            ColorBlock colors = button.colors;
+            colors.highlightedColor = ButtonSelected;
+            colors.selectedColor = ButtonSelected;
+            colors.pressedColor = Vermilion;
+            colors.fadeDuration = 0f;   // Time.timeScale = 0 khi dừng; đổi màu tức thì cho gọn
+            button.colors = colors;
+            Label(rect, "Label", text, new Placement(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero),
+                new Vector2(100f, 16f), TextAnchor.MiddleCenter, SmallFontSize, Paper);
+            return button;
+        }
+
+        /// <summary>Điều hướng lên/xuống vòng tròn giữa các nút (bàn phím, D-pad).</summary>
+        private static void LinkVertical(params Button[] buttons)
+        {
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                Navigation navigation = buttons[i].navigation;
+                navigation.mode = Navigation.Mode.Explicit;
+                navigation.selectOnUp = buttons[(i - 1 + buttons.Length) % buttons.Length];
+                navigation.selectOnDown = buttons[(i + 1) % buttons.Length];
+                buttons[i].navigation = navigation;
+            }
+        }
+
+        // ───────────────────────────── Widgets ─────────────────────────────
+
+        private readonly struct Placement
+        {
+            public readonly Vector2 Anchor;
+            public readonly Vector2 Pivot;
+            public readonly Vector2 Position;
+
+            public Placement(Vector2 anchor, Vector2 pivot, Vector2 position)
+            {
+                Anchor = anchor;
+                Pivot = pivot;
+                Position = position;
+            }
+        }
+
+        private static readonly Vector2 NativeSize = new(-1f, -1f);
+
+        private static Placement TopLeft(float x, float y) =>
+            new(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, -y));
+
+        private static Placement TopRight(float x, float y) =>
+            new(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-x, -y));
+
+        private static GameObject CreateCanvas(string name, int sortingOrder, bool isInteractive)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.layer = LayerMask.NameToLayer("UI");
+            Canvas canvas = go.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.pixelPerfect = true;
+            canvas.sortingOrder = sortingOrder;
+
+            CanvasScaler scaler = go.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = ReferenceResolution;
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+            scaler.referencePixelsPerUnit = ReferencePixelsPerUnit;
+
+            if (isInteractive)
+            {
+                go.AddComponent<GraphicRaycaster>();
+            }
+            return go;
+        }
+
+        private static RectTransform AddRect(Transform parent, string name, Vector2 anchor, Vector2 pivot, Vector2 position,
+            Vector2 size)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.layer = parent.gameObject.layer;
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(parent, false);
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
+            rect.pivot = pivot;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            return rect;
+        }
+
+        private static Image AddImage(Transform parent, string name, Sprite sprite, Placement placement, Vector2 size)
+        {
+            RectTransform rect = AddRect(parent, name, placement.Anchor, placement.Pivot, placement.Position,
+                size.x < 0f ? Vector2.one * 12f : size);
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.raycastTarget = false;
+            image.sprite = sprite;
+            if (sprite != null && size.x < 0f)
+            {
+                image.SetNativeSize();
+            }
+            return image;
+        }
+
+        /// <summary>Khung sơn mài (9-slice) + phần đầy kiểu Filled ngang, tô màu.</summary>
+        private static Image Bar(Transform parent, string name, Placement placement, float width, Color fillColor)
+        {
+            Image frame = AddImage(parent, name, LoadUiSprite("UI_Bar_Frame"), placement, new Vector2(width, BarHeight));
+            frame.type = UnityEngine.UI.Image.Type.Sliced;
+
+            RectTransform fillRect = AddRect(frame.transform, "Fill", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+            fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = new Vector2(BarInset, BarInset);
+            fillRect.offsetMax = new Vector2(-BarInset, -BarInset);
+            Image fill = fillRect.gameObject.AddComponent<Image>();
+            fill.raycastTarget = false;
+            fill.sprite = LoadUiSprite("UI_Bar_Fill");
+            fill.color = fillColor;
+            fill.type = UnityEngine.UI.Image.Type.Filled;
+            fill.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
+            fill.fillOrigin = (int)UnityEngine.UI.Image.OriginHorizontal.Left;
+            fill.fillAmount = 1f;
+            return fill;
+        }
+
+        private static Text Label(Transform parent, string name, string text, Placement placement, Vector2 size,
+            TextAnchor alignment, int fontSize, Color color)
+        {
+            RectTransform rect = AddRect(parent, name, placement.Anchor, placement.Pivot, placement.Position, size);
+            Text label = rect.gameObject.AddComponent<Text>();
+            // Font mặc định của Unity — tạm, chờ font pixel (Phase 8.1 / art UI).
+            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.text = text;
+            label.fontSize = fontSize;
+            label.alignment = alignment;
+            label.color = color;
+            label.raycastTarget = false;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.verticalOverflow = VerticalWrapMode.Overflow;
+            Shadow shadow = rect.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = color.grayscale > 0.5f ? Ink : new Color(Paper.r, Paper.g, Paper.b, 0.5f);
+            shadow.effectDistance = new Vector2(1f, -1f);
+            return label;
+        }
+
+        private static Sprite LoadUiSprite(string name)
+        {
+            string path = $"{UiArtFolder}/{name}.png";
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (sprite == null)
+            {
+                Debug.LogWarning($"[SecretMission] Thiếu {path} — chạy python3 Tools/ArtGen/edo_ui.py.");
+            }
+            return sprite;
+        }
+
+        // ───────────────────────────── Scene ─────────────────────────────
+
+        private static void ReplaceInstance(Scene scene, Transform parent, string name, string prefabPath)
+        {
+            foreach (GameObject old in scene.GetRootGameObjects()
+                         .SelectMany(root => root.GetComponentsInChildren<Transform>(true))
+                         .Where(t => t.name == name)
+                         .Select(t => t.gameObject)
+                         .ToList())
+            {
+                Object.DestroyImmediate(old);
+            }
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            if (prefab == null)
+            {
+                Debug.LogError($"[SecretMission] Không dựng được {prefabPath} — xem lỗi phía trên.");
+                return;
+            }
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+            instance.transform.SetParent(parent, false);
+        }
+
+        private static void EnsureEventSystem(Scene scene)
+        {
+            bool hasEventSystem = scene.GetRootGameObjects()
+                .Any(root => root.GetComponentInChildren<EventSystem>(true) != null);
+            if (hasEventSystem)
+            {
+                return;
+            }
+            Transform systems = FindOrCreateRoot(scene, SystemsSeparator);
+            var go = new GameObject(EventSystemName, typeof(EventSystem), typeof(InputSystemUIInputModule));
+            go.transform.SetParent(systems, false);
+        }
+
+        private static Transform FindOrCreateRoot(Scene scene, string name)
+        {
+            GameObject root = scene.GetRootGameObjects().FirstOrDefault(go => go.name == name);
+            return root != null ? root.transform : Phase0ProjectSetup.CreateSeparator(name);
+        }
+
+        private static T GetOrAdd<T>(GameObject target) where T : Component =>
+            target.TryGetComponent(out T component) ? component : target.AddComponent<T>();
+
+        private static void SetReference(Object target, string field, Object value)
+        {
+            var serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(field);
+            if (property == null)
+            {
+                Debug.LogError($"[SecretMission] {target.GetType().Name} không có field {field}.");
+                return;
+            }
+            property.objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+}
