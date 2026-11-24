@@ -45,6 +45,9 @@ namespace SecretMission.Editor.Setup
         private const string ForegroundTilemapName = "Tilemap_Foreground";
         private const string RespawnerName = "StageRespawner";
         private const string StageProgressName = "StageProgress";
+        private const string LevelManagerName = "LevelManager";
+        private const string InputReaderPath = "Assets/_Project/Input/InputReader_Main.asset";
+        private const string GateSealSpritePath = "Assets/_Project/Art/Environment/Props/Prop_GateSeal.png";
         private const string PlayerSpawnName = "PlayerSpawn";
         private const string EnemiesName = "Enemies";
         private const string CheckpointsName = "Checkpoints";
@@ -144,7 +147,7 @@ namespace SecretMission.Editor.Setup
             StageRespawner respawner = EnsureRespawner(systems, spawn);
             PlaceEnemies(layout, enemyPrefabs, entities);
             Checkpoint[] checkpoints = PlaceCheckpoints(layout, entities, respawner);
-            PlaceExit(layout, entities);
+            ExitGate exitGate = PlaceExit(layout, entities);
             EnsureKillZone(layout, environment, respawner);
 
             Transform player = PlayerCameraSetup.AddPlayerAndCamera(scene);
@@ -153,7 +156,8 @@ namespace SecretMission.Editor.Setup
                 return false;
             }
             player.position = spawn.position;
-            EnsureStageProgress(systems, levelData, respawner, player, checkpoints);
+            StageProgress progress = EnsureStageProgress(systems, levelData, respawner, player, checkpoints);
+            EnsureLevelManager(systems, levelData, exitGate, progress);
             FitCameraConfiner(layout, environment);
 
             // Đặt Main Camera về chỗ camera follow sẽ nhìn lúc bắt đầu.
@@ -404,7 +408,7 @@ namespace SecretMission.Editor.Setup
             return CreateSprite(hokora, "Lantern", lanternSprite, GameLayers.Sorting.Props, 1);
         }
 
-        private static void EnsureStageProgress(Transform systems, LevelDataSO levelData, StageRespawner respawner,
+        private static StageProgress EnsureStageProgress(Transform systems, LevelDataSO levelData, StageRespawner respawner,
             Transform player, Checkpoint[] checkpoints)
         {
             StageProgress progress = GetOrAdd<StageProgress>(FindOrCreateChild(systems, StageProgressName).gameObject);
@@ -422,10 +426,25 @@ namespace SecretMission.Editor.Setup
                 array.GetArrayElementAtIndex(i).objectReferenceValue = checkpoints[i];
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            return progress;
         }
 
-        /// <summary>Điểm B — mật đạo. Chưa có logic thắng (roadmap 4.2 sẽ gắn ReachExitCondition vào đây).</summary>
-        private static void PlaceExit(StageLayout layout, Transform entities)
+        /// <summary>Phase 4.1: LevelManager chọn điều kiện thắng theo LevelDataSO (Journey / Purge).</summary>
+        private static void EnsureLevelManager(Transform systems, LevelDataSO levelData, ExitGate exitGate,
+            StageProgress progress)
+        {
+            LevelManager manager = GetOrAdd<LevelManager>(FindOrCreateChild(systems, LevelManagerName).gameObject);
+            SetReference(manager, "_level", levelData);
+            SetReference(manager, "_exitGate", exitGate);
+            SetReference(manager, "_stageProgress", progress);
+            SetReference(manager, "_input", AssetDatabase.LoadAssetAtPath<InputReaderSO>(InputReaderPath));
+        }
+
+        /// <summary>
+        /// Điểm B — mật đạo (Phase 4.2): trigger <see cref="ExitGate"/> trên layer Interactable. Con <c>Seal</c> (bùa niêm
+        /// phong) chỉ hiện khi màn Purge khóa cổng.
+        /// </summary>
+        private static ExitGate PlaceExit(StageLayout layout, Transform entities)
         {
             Transform existing = entities.Find(ExitName);
             if (existing != null)
@@ -433,15 +452,31 @@ namespace SecretMission.Editor.Setup
                 Object.DestroyImmediate(existing.gameObject);
             }
 
+            var sealSprite = AssetDatabase.LoadAssetAtPath<Sprite>(GateSealSpritePath);
+            ExitGate gate = null;
             foreach (Vector2Int cell in CellsOf(layout, StageLayout.Exit))
             {
                 Transform exit = Phase0ProjectSetup.CreateChild(ExitName, entities);
                 exit.position = CellToFeet(cell);
+                exit.gameObject.layer = GameLayers.Interactable;
                 CreateBox(exit, "Opening", new Rect(-1f, 0f, 2f, 3f), DoorDark, GameLayers.Sorting.Props, 0);
                 CreateBox(exit, "Post_L", new Rect(-1.3f, 0f, 0.3f, 3.3f), DoorFrameWood, GameLayers.Sorting.Props, 1);
                 CreateBox(exit, "Post_R", new Rect(1f, 0f, 0.3f, 3.3f), DoorFrameWood, GameLayers.Sorting.Props, 1);
                 CreateBox(exit, "Lintel", new Rect(-1.5f, 3f, 3f, 0.35f), DoorFrameWood, GameLayers.Sorting.Props, 1);
+
+                var trigger = exit.gameObject.AddComponent<BoxCollider2D>();
+                trigger.isTrigger = true;
+                trigger.offset = new Vector2(0f, 1.5f);
+                trigger.size = new Vector2(2f, 3f);
+                gate = exit.gameObject.AddComponent<ExitGate>();
+
+                GameObject seal = sealSprite != null
+                    ? CreateSprite(exit, "Seal", sealSprite, GameLayers.Sorting.Props, 2).gameObject
+                    : CreateBox(exit, "Seal", new Rect(-1f, 0f, 2f, 3f), DoorFrameWood, GameLayers.Sorting.Props, 2).gameObject;
+                seal.SetActive(false);
+                SetReference(gate, "_sealVisual", seal);
             }
+            return gate;
         }
 
         private static void EnsureKillZone(StageLayout layout, Transform environment, StageRespawner respawner)

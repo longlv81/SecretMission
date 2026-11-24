@@ -5,7 +5,7 @@ namespace SecretMission.Data
 {
     /// <summary>
     /// Dữ liệu tĩnh của một stage: id dùng trong file save, tên hiển thị, scene, loại màn và phần thưởng mở khóa.
-    /// Asset: <c>Data/Levels/Level_&lt;Tên&gt;.asset</c>. LevelManager (roadmap 4.1) sẽ đọc thêm từ đây.
+    /// Asset: <c>Data/Levels/Level_&lt;Tên&gt;.asset</c>. <c>LevelManager</c> (4.1) đọc loại màn để chọn điều kiện thắng.
     /// </summary>
     [CreateAssetMenu(menuName = "SecretMission/Data/Level Data", fileName = "Level_New")]
     public sealed class LevelDataSO : ScriptableObject
@@ -28,6 +28,10 @@ namespace SecretMission.Data
         [Tooltip("Id mở khóa ghi vào save khi qua màn (vd. stage.Stage02_BambooForest).")]
         [SerializeField] private string[] _unlocksOnClear = new string[0];
 
+        [Header("Flow")]
+        [Tooltip("Màn kế tiếp — qua màn xong LevelManager tải scene của nó. Để trống = ở lại (chờ màn Stage Clear 6.3).")]
+        [SerializeField] private LevelDataSO _nextLevel;
+
         // 4. Properties
         public string StageId => _stageId;
 
@@ -38,5 +42,7 @@ namespace SecretMission.Data
         public LevelType LevelType => _levelType;
 
         public IReadOnlyList<string> UnlocksOnClear => _unlocksOnClear;
+
+        public LevelDataSO NextLevel => _nextLevel;
     }
 }
