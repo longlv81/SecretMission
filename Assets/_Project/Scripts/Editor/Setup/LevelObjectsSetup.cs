@@ -33,7 +33,14 @@ namespace SecretMission.Editor.Setup
         private static readonly Vector2 TrapdoorSize = new(2f, 0.375f);
 
         [MenuItem(MenuPath, priority = 16)]
-        private static void Run()
+        private static void Run() => BuildAll();
+
+        internal static string ItemPrefabPath(string name) => $"{ItemPrefabFolder}/Item_{name}.prefab";
+
+        internal static string TrapPrefabPath(string name) => $"{TrapPrefabFolder}/Trap_{name}.prefab";
+
+        /// <summary>Dựng mọi số liệu + prefab bẫy / vật phẩm (menu 4.4 + 4.5; StageLayoutBuilder gọi khi thiếu prefab).</summary>
+        internal static void BuildAll()
         {
             foreach (string folder in new[] { ItemDataFolder, TrapDataFolder, ItemPrefabFolder, TrapPrefabFolder })
             {
@@ -74,7 +81,7 @@ namespace SecretMission.Editor.Setup
                 serialized.ApplyModifiedPropertiesWithoutUndo();
             }
 
-            BuildPrefab($"{ItemPrefabFolder}/Item_{name}.prefab", $"Item_{name}", root =>
+            BuildPrefab(ItemPrefabPath(name), $"Item_{name}", root =>
             {
                 root.layer = GameLayers.Interactable;
                 var trigger = GetOrAdd<BoxCollider2D>(root);
@@ -121,7 +128,7 @@ namespace SecretMission.Editor.Setup
 
         private static void BuildMakibishi(TrapDataSO data)
         {
-            BuildPrefab($"{TrapPrefabFolder}/Trap_Makibishi.prefab", "Trap_Makibishi", root =>
+            BuildPrefab(TrapPrefabPath("Makibishi"), "Trap_Makibishi", root =>
             {
                 root.layer = GameLayers.Trap;
                 var trigger = GetOrAdd<BoxCollider2D>(root);
@@ -135,7 +142,7 @@ namespace SecretMission.Editor.Setup
 
         private static void BuildTrapdoor(TrapDataSO data)
         {
-            BuildPrefab($"{TrapPrefabFolder}/Trap_BambooTrapdoor.prefab", "Trap_BambooTrapdoor", root =>
+            BuildPrefab(TrapPrefabPath("BambooTrapdoor"), "Trap_BambooTrapdoor", root =>
             {
                 // Gốc prefab = mép trái mặt ván (bản lề); ván nằm về bên phải, mặt trên ở y = 0.
                 root.layer = GameLayers.Ground;
@@ -153,7 +160,7 @@ namespace SecretMission.Editor.Setup
 
         private static void BuildSwingingLog(TrapDataSO data)
         {
-            BuildPrefab($"{TrapPrefabFolder}/Trap_SwingingLog.prefab", "Trap_SwingingLog", root =>
+            BuildPrefab(TrapPrefabPath("SwingingLog"), "Trap_SwingingLog", root =>
             {
                 // Gốc prefab = điểm treo (đặt dưới xà / mái); khúc gỗ treo dài 3 unit bên dưới.
                 root.layer = GameLayers.Trap;

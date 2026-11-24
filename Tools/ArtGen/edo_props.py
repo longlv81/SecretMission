@@ -14,6 +14,10 @@ Output (chạy từ thư mục gốc repo):
     → Docs/Environment/img/Prop_Hokora_Preview.png                             preview trên nền thật
     → Assets/_Project/Art/Environment/Props/Prop_WaraNingyo.png (+ .meta)      bù nhìn rơm 24×40 (TrainingDummy.cs)
     → Docs/Environment/img/Prop_WaraNingyo_Preview.png
+    → Assets/_Project/Art/Environment/Props/Prop_Chochin.png (+ .meta)         đèn lồng treo 12×22, pivot TRÊN giữa (5.3)
+    → Assets/_Project/Art/Environment/Props/Prop_Toro.png (+ .meta)            đèn đá 18×32, pivot đáy giữa (5.3)
+    → Assets/_Project/Art/Environment/Props/Prop_Torii.png (+ .meta)           cổng torii 72×72, pivot đáy giữa (5.5)
+    → Docs/Environment/img/Prop_Lights_Preview.png
 
 Hai sprite cùng kích thước canvas + cùng pivot (đáy giữa) → đặt chồng tại cùng vị trí là khớp.
 Đèn lồng tách riêng vì Checkpoint.cs tô màu SpriteRenderer `_lantern` (tắt = nâu tối, bật = cam ấm):
@@ -331,6 +335,150 @@ def preview_dummy(dummy):
 
 
 # ──────────────────────────────────────────────────────────────────────────────
+# Đèn (Phase 5.3) — chōchin treo + tōrō đá. Phần sáng vẽ sẵn màu ấm; Light2D (StageLayoutBuilder) tỏa sáng quanh.
+# ──────────────────────────────────────────────────────────────────────────────
+CW, CH = 12, 22                       # chōchin: pivot TRÊN giữa (0.5, 1) → treo ngay dưới đáy ô trần
+GLOW = [(150, 58, 40), (206, 92, 52), (240, 140, 72), (255, 198, 120)]   # giấy đỏ son đang cháy: tối → sáng
+FLAME = [(255, 168, 72), (255, 222, 150), (255, 246, 214)]
+CHOCHIN_LIGHT_Y = 9                   # tâm thân đèn tính từ đỉnh (px) — StageLayoutBuilder đặt Light2D ở đây
+TW, TH = 18, 32                       # tōrō: pivot đáy giữa
+TORO_LIGHT_Y = 20                     # tâm ô lửa tính từ đáy (px)
+
+
+def build_chochin():
+    c = Canvas(CW, CH)
+    top = CH - 1
+    cx = CW // 2                                              # tâm hơi lệch phải → mép phải sáng hơn
+    c.rect(cx - 1, cx - 1, top - 2, top, OUTLINE)             # dây treo
+    c.rect(cx - 3, cx + 2, top - 4, top - 3, OUTLINE)         # nắp gỗ sơn đen
+    c.rect(cx - 2, cx + 1, top - 3, top - 3, WOOD[0])
+    body_top, body_bot = top - 5, 3
+    for yb in range(body_bot, body_top + 1):
+        k = (yb - body_bot) / (body_top - body_bot)
+        half = 4 if 0.15 < k < 0.85 else 3                    # thân phình giữa
+        for x in range(cx - half, cx + half):
+            col = GLOW[2]
+            if (yb - body_bot) % 3 == 0:
+                col = GLOW[1]                                 # gân tre
+            if x == cx - half:
+                col = GLOW[0]
+            elif x >= cx + half - 2 and (yb - body_bot) % 3:
+                col = GLOW[3]
+            c.put(x, yb, col)
+    my = (body_top + body_bot) // 2                           # mon mực đen (vòng tròn) giữa đèn
+    for dx, dy in ((-1, 0), (1, 0), (0, 1), (0, -1)):
+        c.put(cx - 1 + dx, my + dy, OUTLINE)
+    c.rect(cx - 3, cx + 2, body_bot - 2, body_bot - 1, OUTLINE)    # nắp đáy
+    c.put(cx - 1, body_bot - 3, OUTLINE)                      # tua
+    c.outline()
+    return c.img
+
+
+def build_toro():
+    """Tōrō kiểu kasuga: bệ – trụ – đài – ô lửa (cửa sổ sáng) – mái cong – ngọc hōju."""
+    c = Canvas(TW, TH)
+    cx = TW // 2
+
+    def stone(x0, x1, y0, y1):
+        for yb in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                col = STONES[1]
+                if yb == y1:
+                    col = STONE_CAP[1]
+                elif x == x1 or x == x1 - 1 and yb > y0:
+                    col = STONES[2]
+                elif x == x0 or yb == y0:
+                    col = STONES[0]
+                c.put(x, yb, col)
+
+    stone(cx - 6, cx + 5, 0, 2)                               # bệ kiso
+    stone(cx - 2, cx + 1, 3, 12)                              # trụ sao
+    c.put(cx - 1, 7, MORTAR)                                  # vạch đốt trụ
+    c.put(cx, 7, MORTAR)
+    stone(cx - 5, cx + 4, 13, 15)                             # đài chūdai
+    stone(cx - 4, cx + 3, 16, 23)                             # ô lửa hibukuro
+    c.rect(cx - 2, cx + 1, 18, 22, FLAME[0])                  # cửa sổ lửa
+    c.rect(cx - 1, cx + 1, 19, 21, FLAME[1])
+    c.put(cx, 20, FLAME[2])
+    c.rect(cx - 2, cx + 1, 18, 18, GLOW[1])                   # đáy cửa sổ hắt đỏ
+    for yb, half in ((24, 8), (25, 8), (26, 7), (27, 5)):     # mái kasa: rộng, hai đầu vểnh
+        for x in range(cx - half, cx + half):
+            col = STONES[1] if yb < 26 else STONES[2]
+            if yb == 24:
+                col = STONES[0]
+            c.put(x, yb, col)
+    c.put(cx - 9, 25, STONES[1])
+    c.put(cx + 8, 25, STONES[2])
+    c.rect(cx - 1, cx, 28, 30, STONES[2])                     # ngọc hōju
+    c.put(cx - 1, 28, STONES[1])
+    for x, yb in ((cx - 6, 0), (cx - 5, 0), (cx + 4, 0), (cx - 2, 3)):    # rêu
+        c.put(x, yb, MOSS)
+    c.outline()
+    return c.img
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Cổng Torii (Phase 5.5 — cổng ra của màn Stage 02). Son đỏ dưới trăng, pivot đáy giữa.
+# Lòng cổng giữa hai cột rộng 40 px = 2.5 unit ⊇ trigger ExitGate (2 × 3 unit).
+# ──────────────────────────────────────────────────────────────────────────────
+GW, GH = 72, 72
+VERMILION = [(92, 30, 28), (138, 44, 36), (182, 62, 44), (214, 92, 62)]
+PILLARS = (12, 56)                    # x trái của 2 cột, mỗi cột rộng 5 px
+
+
+def build_torii():
+    c = Canvas(GW, GH)
+    for px in PILLARS:
+        c.rect(px - 1, px + 5, 0, 3, OUTLINE)                 # chân kamebara sơn đen
+        c.rect(px, px + 4, 4, 58, VERMILION[1])
+        c.rect(px, px, 4, 58, VERMILION[0])
+        c.rect(px + 4, px + 4, 4, 58, VERMILION[2])
+    # xà dưới nuki: xuyên qua cột, thò ra hai bên
+    c.rect(6, 65, 45, 48, VERMILION[1])
+    c.rect(6, 65, 48, 48, VERMILION[2])
+    c.rect(6, 65, 45, 45, VERMILION[0])
+    # biển gakuzuka giữa
+    c.rect(32, 39, 49, 57, VERMILION[1])
+    c.rect(33, 38, 51, 56, OUTLINE)
+    c.rect(34, 37, 52, 55, (232, 210, 150))                   # biển gỗ chữ vàng
+    c.put(35, 54, OUTLINE)
+    c.put(36, 53, OUTLINE)
+    c.put(35, 52, OUTLINE)
+    # xà trên shimaki + kasagi: cong vểnh lên ở hai đầu, nóc đen
+    for x in range(1, GW - 1):
+        edge = min(x - 1, GW - 2 - x)
+        lift = 3 if edge < 3 else 2 if edge < 7 else 1 if edge < 13 else 0
+        c.rect(x, x, 58 + lift, 61 + lift, VERMILION[2] if x > GW // 2 else VERMILION[1])
+        c.put(x, 58 + lift, VERMILION[0])
+        c.rect(x, x, 62 + lift, 63 + lift, OUTLINE)           # kasagi phủ đen
+        c.put(x, 64 + lift, (54, 50, 60))
+    c.outline()
+    return c.img
+
+
+def preview_lights(chochin, toro, torii):
+    view_w, view_h = 200, 100
+    bg = Image.new("RGBA", (view_w, view_h), (0, 0, 0, 255))
+    for name in ("BG_Sky_Moon", "BG_Clouds", "BG_Mountains", "BG_Bamboo"):
+        path = os.path.join(env.BG_DIR, name + ".png")
+        if os.path.exists(path):
+            bg.alpha_composite(Image.open(path).convert("RGBA").crop((200, 150, 200 + view_w, 150 + view_h)))
+    ground_y = view_h - 12
+    for x in range(view_w):
+        for y in range(ground_y, view_h):
+            bg.putpixel((x, y), (*STONES[1], 255) if y > ground_y else (*STONE_CAP[1], 255))
+    # mái hiên để treo chōchin
+    for x in range(10, 70):
+        for y in range(10, 14):
+            bg.putpixel((x, y), (*KAWA.rib[(x // 2) % 4], 255))
+    for lx in (22, 52):
+        bg.alpha_composite(chochin, (lx - CW // 2, 14))
+    bg.alpha_composite(toro, (84 - TW // 2, ground_y - TH))
+    bg.alpha_composite(torii, (148 - GW // 2, ground_y - GH))
+    return env.scaled(bg, 4).convert("RGB")
+
+
+# ──────────────────────────────────────────────────────────────────────────────
 # Preview: hokora trên nền + đất thật, đèn tắt và bật (màu tint khớp Checkpoint.cs)
 # ──────────────────────────────────────────────────────────────────────────────
 UNLIT = (0.35, 0.3, 0.28)
@@ -391,6 +539,14 @@ def main():
     env.write(os.path.join(PROPS_DIR, "Prop_WaraNingyo.png.meta"), env.texture_meta("Prop_WaraNingyo", 1, (0.5, 0.0)))
     print(f"Prop_WaraNingyo.png  {dummy.width}×{dummy.height}")
     preview_dummy(dummy).save(os.path.join(env.DOC_IMG_DIR, "Prop_WaraNingyo_Preview.png"))
+
+    chochin, toro, torii = build_chochin(), build_toro(), build_torii()
+    for name, img, pivot in (("Prop_Chochin", chochin, (0.5, 1.0)), ("Prop_Toro", toro, (0.5, 0.0)),
+                             ("Prop_Torii", torii, (0.5, 0.0))):
+        img.save(os.path.join(PROPS_DIR, name + ".png"), optimize=True)
+        env.write(os.path.join(PROPS_DIR, name + ".png.meta"), env.texture_meta(name, 1, pivot))
+        print(f"{name}.png  {img.width}×{img.height}")
+    preview_lights(chochin, toro, torii).save(os.path.join(env.DOC_IMG_DIR, "Prop_Lights_Preview.png"))
 
 
 if __name__ == "__main__":

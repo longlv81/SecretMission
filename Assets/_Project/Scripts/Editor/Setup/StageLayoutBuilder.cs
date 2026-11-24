@@ -5,9 +5,11 @@ using SecretMission.Core;
 using SecretMission.Data;
 using SecretMission.Gameplay.Level;
 using SecretMission.Gameplay.Player;
+using SecretMission.Gameplay.Traps;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 
@@ -15,11 +17,13 @@ namespace SecretMission.Editor.Setup
 {
     /// <summary>
     /// Dựng scene stage từ file layout ký tự (<see cref="StageLayout"/>, sinh bởi <c>Tools/LevelGen/*.py</c>):
-    /// vẽ Tilemap_Ground / Tilemap_OneWayPlatform / Tilemap_Background, đặt PlayerSpawn, Ashigaru, Kumigashira, checkpoint Hokora,
-    /// cổng ra, KillZone đáy hố; rồi gắn Player + camera (menu 1.6), nền parallax (menu 5.3)
-    /// và <see cref="StageProgress"/> (lưu hokora vào file save, đọc <c>Level_Stage01.asset</c>).
-    /// Menu: SecretMission ▸ Level ▸ Build Stage 01 (Castle Gate).
+    /// vẽ Tilemap_Ground / Tilemap_OneWayPlatform / Tilemap_Background, đặt PlayerSpawn, địch (Ashigaru, Kumigashira, Samurai),
+    /// checkpoint Hokora, cổng ra (mật đạo / torii), bẫy + vật phẩm (prefab menu 4.4/4.5), đèn chōchin / tōrō có Light2D (5.3),
+    /// KillZone đáy hố; rồi gắn Player + camera (menu 1.6), nền parallax (menu 5.3), <see cref="StageProgress"/>
+    /// (lưu hokora vào file save) và <see cref="LevelManager"/> (điều kiện thắng theo <c>Level_StageXX.asset</c>).
+    /// Menu: SecretMission ▸ Level ▸ Build Stage 01 (Castle Gate) / Build Stage 02 (Bamboo Forest).
     /// Batch:  Unity -batchmode -quit -projectPath . -executeMethod SecretMission.Editor.Setup.StageLayoutBuilder.BuildStage01
+    /// (hoặc .BuildStage02)
     /// Idempotent: chạy lại sẽ vẽ lại tile và tạo lại entity theo layout; chỉnh tay trong scene sẽ bị ghi đè
     /// (sửa ở script Python rồi chạy lại).
     /// </summary>
@@ -29,8 +33,13 @@ namespace SecretMission.Editor.Setup
         internal const string Stage01LayoutPath = "Assets/_Project/Data/Levels/Stage01_CastleGate_Layout.txt";
         internal const string Stage01ScenePath = "Assets/_Project/Scenes/Stages/Stage_01_CastleGate.unity";
         internal const string Stage01LevelDataPath = "Assets/_Project/Data/Levels/Level_Stage01.asset";
+        private const string Stage02MenuPath = "SecretMission/Level/Build Stage 02 (Bamboo Forest)";
+        internal const string Stage02LayoutPath = "Assets/_Project/Data/Levels/Stage02_BambooForest_Layout.txt";
+        internal const string Stage02ScenePath = "Assets/_Project/Scenes/Stages/Stage_02_BambooForest.unity";
+        internal const string Stage02LevelDataPath = "Assets/_Project/Data/Levels/Level_Stage02.asset";
         private const string AshigaruPrefabPath = "Assets/_Project/Prefabs/Enemies/Yari/Enemy_Ashigaru.prefab";
         private const string KumigashiraPrefabPath = "Assets/_Project/Prefabs/Enemies/Yari/Enemy_Kumigashira.prefab";
+        private const string SamuraiPrefabPath = "Assets/_Project/Prefabs/Enemies/Katana/Enemy_Samurai.prefab";
         private const string GreyboxSprite = "UI/Skin/UISprite.psd";
 
         private const string SystemsSeparator = "--- SYSTEMS ---";
@@ -52,13 +61,21 @@ namespace SecretMission.Editor.Setup
         private const string EnemiesName = "Enemies";
         private const string CheckpointsName = "Checkpoints";
         private const string ExitName = "ExitGate_SecretPassage";
+        private const string ToriiExitName = "ExitGate_Torii";
+        private const string ToriiSpritePath = "Assets/_Project/Art/Environment/Props/Prop_Torii.png";
+        private const string TrapsName = "Traps";
+        private const string ItemsName = "Items";
+        private const string PropsName = "Props";
+        private const string LanternsName = "Lanterns";
+        private const string ChochinSpritePath = "Assets/_Project/Art/Environment/Props/Prop_Chochin.png";
+        private const string ToroSpritePath = "Assets/_Project/Art/Environment/Props/Prop_Toro.png";
         private const string BoundsName = "Bounds";
         private const string ConfinerName = "CameraConfiner";
         private const string KillZoneName = "KillZone";
         private const string ParallaxName = "Parallax";
 
         /// <summary>
-        /// Vị trí nền parallax Stage 01 đã căn tay trong scene (nhóm <c>Parallax</c> + offset từng lớp <c>BG_*</c>).
+        /// Vị trí nền parallax đã căn tay trong scene Stage 01 — dùng cho mọi stage (spawn đều ở x ≈ 5, mặt đất y = 0) (nhóm <c>Parallax</c> + offset từng lớp <c>BG_*</c>).
         /// Điểm neo world của mỗi lớp = Root + LayerOffset = (46.1, 12.4); <see cref="ParallaxLayer"/> đọc nó lúc Awake.
         /// Căn lại trong scene thì cập nhật 2 giá trị này để lần build sau không ghi đè.
         /// </summary>
@@ -76,6 +93,19 @@ namespace SecretMission.Editor.Setup
 
         private const string HokoraSpritePath = "Assets/_Project/Art/Environment/Props/Prop_Hokora.png";
         private const string HokoraLanternSpritePath = "Assets/_Project/Art/Environment/Props/Prop_Hokora_Lantern.png";
+
+        // ── Đèn (5.3). Vị trí tâm lửa khớp Tools/ArtGen/edo_props.py (CHOCHIN_LIGHT_Y, TORO_LIGHT_Y, hokora LANTERN_Y). ──
+        private const float PixelsPerUnit = 16f;
+        private static readonly Vector2 ChochinLightOffset = new(0f, -9f / PixelsPerUnit);
+        private static readonly Vector2 ToroLightOffset = new(0f, 20f / PixelsPerUnit);
+        private static readonly Vector2 HokoraLightOffset = new(0f, 17.5f / PixelsPerUnit);
+        private static readonly Color LanternLightColor = new(1f, 0.66f, 0.36f);
+        private const float ChochinLightRadius = 3.5f;
+        private const float ToroLightRadius = 3f;
+        private const float HokoraLightRadius = 3.5f;
+        private const float LanternLightIntensity = 0.9f;
+        private const float LanternLightInnerRadius = 0.3f;
+        private const float LanternLightFalloff = 0.6f;
 
         // Hình khối tạm (greybox): cổng ra (chờ art Phase 5) và hokora khi thiếu sprite.
         private static readonly Vector2 CheckpointTriggerSize = new(2f, 3f);
@@ -99,10 +129,27 @@ namespace SecretMission.Editor.Setup
         [MenuItem(Stage01MenuPath, validate = true)]
         private static bool ValidateBuildStage01() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
-        /// <summary>Gọi từ dòng lệnh (-executeMethod); thoát mã 1 nếu lỗi.</summary>
-        public static void BuildStage01()
+        [MenuItem(Stage02MenuPath, priority = 41)]
+        private static void BuildStage02Menu()
         {
-            bool ok = Build(Stage01LayoutPath, Stage01ScenePath, Stage01LevelDataPath);
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                return;
+            }
+            Build(Stage02LayoutPath, Stage02ScenePath, Stage02LevelDataPath);
+        }
+
+        [MenuItem(Stage02MenuPath, validate = true)]
+        private static bool ValidateBuildStage02() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
+        /// <summary>Gọi từ dòng lệnh (-executeMethod); thoát mã 1 nếu lỗi.</summary>
+        public static void BuildStage01() => ExitBatch(Build(Stage01LayoutPath, Stage01ScenePath, Stage01LevelDataPath));
+
+        /// <summary>Gọi từ dòng lệnh (-executeMethod); thoát mã 1 nếu lỗi.</summary>
+        public static void BuildStage02() => ExitBatch(Build(Stage02LayoutPath, Stage02ScenePath, Stage02LevelDataPath));
+
+        private static void ExitBatch(bool ok)
+        {
             if (Application.isBatchMode)
             {
                 EditorApplication.Exit(ok ? 0 : 1);
@@ -120,17 +167,21 @@ namespace SecretMission.Editor.Setup
             var layoutAsset = AssetDatabase.LoadAssetAtPath<TextAsset>(layoutPath);
             if (layoutAsset == null)
             {
-                Debug.LogError($"[SecretMission] Thiếu {layoutPath} — chạy python3 Tools/LevelGen/stage01_castle.py.");
+                Debug.LogError($"[SecretMission] Thiếu {layoutPath} — chạy python3 Tools/LevelGen/stage0X_*.py.");
                 return false;
             }
 
             StageLayout layout = StageLayout.Parse(layoutAsset.text);
             Dictionary<char, TileBase> tiles = LoadTiles();
-            Dictionary<char, GameObject> enemyPrefabs = LoadEnemyPrefabs();
-            if (tiles == null || enemyPrefabs == null)
+            if (tiles == null)
             {
-                Debug.LogError($"[SecretMission] Thiếu RuleTile, {AshigaruPrefabPath} hoặc {KumigashiraPrefabPath} — " +
-                               "chạy menu 5.2, Build Ashigaru / Kumigashira Animations (5.4) trước.");
+                Debug.LogError("[SecretMission] Thiếu RuleTile — chạy menu Build Edo Tiles + Palette (5.2) trước.");
+                return false;
+            }
+            Dictionary<char, GameObject> enemyPrefabs = LoadEnemyPrefabs(layout);
+            Dictionary<char, GameObject> objectPrefabs = LoadObjectPrefabs(layout);
+            if (enemyPrefabs == null || objectPrefabs == null)
+            {
                 return false;
             }
 
@@ -146,6 +197,8 @@ namespace SecretMission.Editor.Setup
 
             StageRespawner respawner = EnsureRespawner(systems, spawn);
             PlaceEnemies(layout, enemyPrefabs, entities);
+            PlaceTrapsAndItems(layout, objectPrefabs, entities);
+            PlaceLanterns(layout, environment);
             Checkpoint[] checkpoints = PlaceCheckpoints(layout, entities, respawner);
             ExitGate exitGate = PlaceExit(layout, entities);
             EnsureKillZone(layout, environment, respawner);
@@ -174,10 +227,11 @@ namespace SecretMission.Editor.Setup
             EditorSceneManager.SaveScene(scene, scenePath);
             AddToBuildSettings(scenePath);
 
-            int ashigaruCount = layout.NonEmptyCells().Count(c => c.Symbol == StageLayout.Ashigaru);
-            int kumigashiraCount = layout.NonEmptyCells().Count(c => c.Symbol == StageLayout.Kumigashira);
+            var symbols = layout.NonEmptyCells().Select(c => c.Symbol).ToList();
             Debug.Log($"[SecretMission] ✔ {layout.Name}: {layout.Width}×{layout.Height} ô, {layout.Acts.Count} hồi, " +
-                      $"{ashigaruCount} Ashigaru, {kumigashiraCount} Kumigashira → {scenePath}. Bấm Play để chơi thử.");
+                      $"{symbols.Count(StageLayout.IsEnemy)} địch, {symbols.Count(StageLayout.IsTrap)} ô bẫy, " +
+                      $"{symbols.Count(StageLayout.IsItem)} vật phẩm, {symbols.Count(StageLayout.IsLight)} đèn → {scenePath}. " +
+                      "Bấm Play để chơi thử.");
             return true;
         }
 
@@ -327,14 +381,55 @@ namespace SecretMission.Editor.Setup
         /// Ký hiệu địch → prefab. Mỗi prefab đã mang sẵn <c>EnemyData_*.asset</c> (chỉ số + moveset) trong
         /// <c>EnemyController._data</c>, nên builder chỉ cần đặt instance.
         /// </summary>
-        private static Dictionary<char, GameObject> LoadEnemyPrefabs()
-        {
-            var prefabs = new Dictionary<char, GameObject>
+        private static Dictionary<char, GameObject> LoadEnemyPrefabs(StageLayout layout) =>
+            LoadPrefabsFor(layout, new Dictionary<char, string>
             {
-                [StageLayout.Ashigaru] = AssetDatabase.LoadAssetAtPath<GameObject>(AshigaruPrefabPath),
-                [StageLayout.Kumigashira] = AssetDatabase.LoadAssetAtPath<GameObject>(KumigashiraPrefabPath),
+                [StageLayout.Ashigaru] = AshigaruPrefabPath,
+                [StageLayout.Kumigashira] = KumigashiraPrefabPath,
+                [StageLayout.Samurai] = SamuraiPrefabPath,
+            }, "chạy Build Ashigaru / Kumigashira Animations (5.4) hoặc python3 Tools/ArtGen/samurai_sprites.py");
+
+        /// <summary>Prefab bẫy + vật phẩm (menu 4.4/4.5). Thiếu thì tự dựng một lần rồi đọc lại.</summary>
+        private static Dictionary<char, GameObject> LoadObjectPrefabs(StageLayout layout)
+        {
+            var paths = new Dictionary<char, string>
+            {
+                [StageLayout.Makibishi] = LevelObjectsSetup.TrapPrefabPath("Makibishi"),
+                [StageLayout.Trapdoor] = LevelObjectsSetup.TrapPrefabPath("BambooTrapdoor"),
+                [StageLayout.SwingingLog] = LevelObjectsSetup.TrapPrefabPath("SwingingLog"),
+                [StageLayout.Onigiri] = LevelObjectsSetup.ItemPrefabPath("Onigiri"),
+                [StageLayout.Sake] = LevelObjectsSetup.ItemPrefabPath("Sake"),
+                [StageLayout.Koban] = LevelObjectsSetup.ItemPrefabPath("Koban"),
             };
-            return prefabs.Values.Any(prefab => prefab == null) ? null : prefabs;
+            var used = new HashSet<char>(layout.NonEmptyCells().Select(c => c.Symbol));
+            if (paths.Any(pair => used.Contains(pair.Key) && AssetDatabase.LoadAssetAtPath<GameObject>(pair.Value) == null))
+            {
+                Debug.Log("[SecretMission] Chưa có prefab bẫy / vật phẩm → chạy Build Traps + Items (4.4, 4.5).");
+                LevelObjectsSetup.BuildAll();
+            }
+            return LoadPrefabsFor(layout, paths, "chạy menu Build Traps + Items (4.4, 4.5)");
+        }
+
+        /// <summary>Chỉ đòi prefab của những ký hiệu layout thực sự dùng. Thiếu → log lỗi, trả về null.</summary>
+        private static Dictionary<char, GameObject> LoadPrefabsFor(StageLayout layout, Dictionary<char, string> paths, string hint)
+        {
+            var used = new HashSet<char>(layout.NonEmptyCells().Select(c => c.Symbol));
+            var prefabs = new Dictionary<char, GameObject>();
+            foreach ((char symbol, string path) in paths)
+            {
+                if (!used.Contains(symbol))
+                {
+                    continue;
+                }
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (prefab == null)
+                {
+                    Debug.LogError($"[SecretMission] Layout dùng '{symbol}' nhưng thiếu {path} — {hint}.");
+                    return null;
+                }
+                prefabs[symbol] = prefab;
+            }
+            return prefabs;
         }
 
         private static void PlaceEnemies(StageLayout layout, Dictionary<char, GameObject> prefabs, Transform entities)
@@ -353,6 +448,122 @@ namespace SecretMission.Editor.Setup
                     enemy.transform.position = CellToFeet(cell);
                 }
             }
+        }
+
+        /// <summary>
+        /// Bẫy → <c>--- ENTITIES ---/Traps</c>, vật phẩm → <c>/Items</c>. Gốc prefab (LevelObjectsSetup):
+        /// makibishi + vật phẩm = chân ô; cửa sập = bản lề trái ở mặt sàn (đỉnh ô 'D'); khúc gỗ = điểm treo (đỉnh ô 'L').
+        /// </summary>
+        private static void PlaceTrapsAndItems(StageLayout layout, Dictionary<char, GameObject> prefabs, Transform entities)
+        {
+            Transform traps = RecreateChild(entities, TrapsName);
+            Transform items = RecreateChild(entities, ItemsName);
+            foreach ((char symbol, GameObject prefab) in prefabs)
+            {
+                Transform group = StageLayout.IsItem(symbol) ? items : traps;
+                int index = 0;
+                foreach (Vector2Int cell in CellsOf(layout, symbol))
+                {
+                    Vector3 position;
+                    if (symbol == StageLayout.Trapdoor)
+                    {
+                        // Mỗi cửa rộng TrapdoorWidth ô: chỉ đặt ở ô đầu của từng cặp trong dải 'D' liền nhau.
+                        int runStart = cell.x;
+                        while (layout.GetCell(runStart - 1, cell.y) == StageLayout.Trapdoor)
+                        {
+                            runStart--;
+                        }
+                        if ((cell.x - runStart) % StageLayout.TrapdoorWidth != 0)
+                        {
+                            continue;
+                        }
+                        position = new Vector3(cell.x, cell.y + 1, 0f);
+                    }
+                    else if (StageLayout.IsHanging(symbol))
+                    {
+                        position = CellToCeiling(cell);
+                    }
+                    else
+                    {
+                        position = CellToFeet(cell);
+                    }
+
+                    var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, entities.gameObject.scene);
+                    instance.name = $"{prefab.name}_{++index:00}";
+                    instance.transform.SetParent(group, false);
+                    instance.transform.position = position;
+                    if (symbol == StageLayout.SwingingLog && instance.TryGetComponent(out SwingingLog log))
+                    {
+                        // Khúc gỗ kề nhau lắc ngược pha: luôn có một nhịp để đi qua.
+                        SetFloat(log, "_phase", (index - 1) % 2 * 0.5f);
+                    }
+                }
+            }
+        }
+
+        /// <summary>Đèn chōchin (treo) / tōrō (đứng) → <c>--- ENVIRONMENT ---/Props/Lanterns</c>, mỗi đèn một Light2D chập chờn.</summary>
+        private static void PlaceLanterns(StageLayout layout, Transform environment)
+        {
+            Transform lanterns = RecreateChild(FindOrCreateChild(environment, PropsName), LanternsName);
+            var chochin = AssetDatabase.LoadAssetAtPath<Sprite>(ChochinSpritePath);
+            var toro = AssetDatabase.LoadAssetAtPath<Sprite>(ToroSpritePath);
+            if (layout.NonEmptyCells().Any(c => StageLayout.IsLight(c.Symbol)) && (chochin == null || toro == null))
+            {
+                Debug.LogWarning("[SecretMission] Thiếu Prop_Chochin / Prop_Toro — đèn chỉ có Light2D. " +
+                                 "Chạy python3 Tools/ArtGen/edo_props.py.");
+            }
+
+            int chochinIndex = 0;
+            foreach (Vector2Int cell in CellsOf(layout, StageLayout.Chochin))
+            {
+                Transform lantern = Phase0ProjectSetup.CreateChild($"Chochin_{++chochinIndex:00}", lanterns);
+                lantern.position = CellToCeiling(cell);
+                if (chochin != null)
+                {
+                    CreateSprite(lantern, "Sprite", chochin, GameLayers.Sorting.Props, 0);
+                }
+                CreateLanternLight(lantern, ChochinLightOffset, ChochinLightRadius, true);
+            }
+
+            int toroIndex = 0;
+            foreach (Vector2Int cell in CellsOf(layout, StageLayout.Toro))
+            {
+                Transform lantern = Phase0ProjectSetup.CreateChild($"Toro_{++toroIndex:00}", lanterns);
+                lantern.position = CellToFeet(cell);
+                if (toro != null)
+                {
+                    CreateSprite(lantern, "Sprite", toro, GameLayers.Sorting.Props, 0);
+                }
+                CreateLanternLight(lantern, ToroLightOffset, ToroLightRadius, true);
+            }
+        }
+
+        /// <summary>Point Light2D ấm tại tâm lửa, chiếu mọi Sorting Layer; <see cref="LanternFlicker"/> làm chập chờn.</summary>
+        private static Light2D CreateLanternLight(Transform parent, Vector2 offset, float radius, bool enabled)
+        {
+            Transform lightTransform = Phase0ProjectSetup.CreateChild("Light2D", parent);
+            lightTransform.localPosition = offset;
+            var light = lightTransform.gameObject.AddComponent<Light2D>();
+            light.lightType = Light2D.LightType.Point;
+            light.color = LanternLightColor;
+            light.intensity = LanternLightIntensity;
+            light.pointLightInnerRadius = LanternLightInnerRadius;
+            light.pointLightOuterRadius = radius;
+            light.falloffIntensity = LanternLightFalloff;
+            light.enabled = enabled;
+
+            var serializedLight = new SerializedObject(light);
+            SerializedProperty targets = serializedLight.FindProperty("m_ApplyToSortingLayers");
+            int[] allLayerIds = SortingLayer.layers.Select(layer => layer.id).ToArray();
+            targets.arraySize = allLayerIds.Length;
+            for (int i = 0; i < allLayerIds.Length; i++)
+            {
+                targets.GetArrayElementAtIndex(i).intValue = allLayerIds[i];
+            }
+            serializedLight.ApplyModifiedPropertiesWithoutUndo();
+
+            lightTransform.gameObject.AddComponent<LanternFlicker>();
+            return light;
         }
 
         private static Checkpoint[] PlaceCheckpoints(StageLayout layout, Transform entities, StageRespawner respawner)
@@ -378,10 +589,13 @@ namespace SecretMission.Editor.Setup
                 trigger.offset = new Vector2(0f, CheckpointTriggerSize.y * 0.5f);
 
                 SpriteRenderer lantern = CreateHokoraVisual(hokora, shrineSprite, lanternSprite);
+                // Đèn hokora chỉ sáng khi là điểm hồi sinh hiện tại (Checkpoint bật / tắt).
+                Light2D lanternLight = CreateLanternLight(hokora, HokoraLightOffset, HokoraLightRadius, false);
 
                 var checkpoint = hokora.gameObject.AddComponent<Checkpoint>();
                 SetReference(checkpoint, "_respawner", respawner);
                 SetReference(checkpoint, "_lantern", lantern);
+                SetReference(checkpoint, "_lanternLight", lanternLight);
                 // Id cố định theo thứ tự trái → phải trong layout: build lại scene không làm mất save.
                 SetString(checkpoint, "_checkpointId", hokora.name);
                 placed.Add(checkpoint);
@@ -441,28 +655,45 @@ namespace SecretMission.Editor.Setup
         }
 
         /// <summary>
-        /// Điểm B — mật đạo (Phase 4.2): trigger <see cref="ExitGate"/> trên layer Interactable. Con <c>Seal</c> (bùa niêm
-        /// phong) chỉ hiện khi màn Purge khóa cổng.
+        /// Điểm B (Phase 4.2): trigger <see cref="ExitGate"/> trên layer Interactable. Hình: mật đạo (khung gỗ + lối tối,
+        /// mặc định) hoặc cổng torii (<c>@exit torii</c>, sprite Prop_Torii). Con <c>Seal</c> (bùa niêm phong) chỉ hiện
+        /// khi màn Purge khóa cổng.
         /// </summary>
         private static ExitGate PlaceExit(StageLayout layout, Transform entities)
         {
-            Transform existing = entities.Find(ExitName);
-            if (existing != null)
+            foreach (string oldName in new[] { ExitName, ToriiExitName })
             {
-                Object.DestroyImmediate(existing.gameObject);
+                Transform existing = entities.Find(oldName);
+                if (existing != null)
+                {
+                    Object.DestroyImmediate(existing.gameObject);
+                }
             }
 
+            bool isTorii = layout.ExitStyle == StageLayout.ExitStyleTorii;
+            var toriiSprite = AssetDatabase.LoadAssetAtPath<Sprite>(ToriiSpritePath);
+            if (isTorii && toriiSprite == null)
+            {
+                Debug.LogWarning($"[SecretMission] Thiếu {ToriiSpritePath} — cổng ra dùng khung mật đạo. Chạy python3 Tools/ArtGen/edo_props.py.");
+            }
             var sealSprite = AssetDatabase.LoadAssetAtPath<Sprite>(GateSealSpritePath);
             ExitGate gate = null;
             foreach (Vector2Int cell in CellsOf(layout, StageLayout.Exit))
             {
-                Transform exit = Phase0ProjectSetup.CreateChild(ExitName, entities);
+                Transform exit = Phase0ProjectSetup.CreateChild(isTorii ? ToriiExitName : ExitName, entities);
                 exit.position = CellToFeet(cell);
                 exit.gameObject.layer = GameLayers.Interactable;
-                CreateBox(exit, "Opening", new Rect(-1f, 0f, 2f, 3f), DoorDark, GameLayers.Sorting.Props, 0);
-                CreateBox(exit, "Post_L", new Rect(-1.3f, 0f, 0.3f, 3.3f), DoorFrameWood, GameLayers.Sorting.Props, 1);
-                CreateBox(exit, "Post_R", new Rect(1f, 0f, 0.3f, 3.3f), DoorFrameWood, GameLayers.Sorting.Props, 1);
-                CreateBox(exit, "Lintel", new Rect(-1.5f, 3f, 3f, 0.35f), DoorFrameWood, GameLayers.Sorting.Props, 1);
+                if (isTorii && toriiSprite != null)
+                {
+                    CreateSprite(exit, "Torii", toriiSprite, GameLayers.Sorting.Props, 0);
+                }
+                else
+                {
+                    CreateBox(exit, "Opening", new Rect(-1f, 0f, 2f, 3f), DoorDark, GameLayers.Sorting.Props, 0);
+                    CreateBox(exit, "Post_L", new Rect(-1.3f, 0f, 0.3f, 3.3f), DoorFrameWood, GameLayers.Sorting.Props, 1);
+                    CreateBox(exit, "Post_R", new Rect(1f, 0f, 0.3f, 3.3f), DoorFrameWood, GameLayers.Sorting.Props, 1);
+                    CreateBox(exit, "Lintel", new Rect(-1.5f, 3f, 3f, 0.35f), DoorFrameWood, GameLayers.Sorting.Props, 1);
+                }
 
                 var trigger = exit.gameObject.AddComponent<BoxCollider2D>();
                 trigger.isTrigger = true;
@@ -540,6 +771,9 @@ namespace SecretMission.Editor.Setup
         /// <summary>Chân nhân vật / đáy vật thể: giữa ô theo X, mép dưới ô theo Y.</summary>
         private static Vector3 CellToFeet(Vector2Int cell) => new(cell.x + 0.5f, cell.y, 0f);
 
+        /// <summary>Điểm treo của vật treo trần: giữa ô theo X, mép trên ô (= đáy ô trần) theo Y.</summary>
+        private static Vector3 CellToCeiling(Vector2Int cell) => new(cell.x + 0.5f, cell.y + 1, 0f);
+
         private static IEnumerable<Vector2Int> CellsOf(StageLayout layout, char symbol) =>
             layout.NonEmptyCells().Where(c => c.Symbol == symbol).Select(c => c.Cell).OrderBy(c => c.x).ThenBy(c => c.y);
 
@@ -577,6 +811,13 @@ namespace SecretMission.Editor.Setup
         {
             var serialized = new SerializedObject(target);
             serialized.FindProperty(field).objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetFloat(Object target, string field, float value)
+        {
+            var serialized = new SerializedObject(target);
+            serialized.FindProperty(field).floatValue = value;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

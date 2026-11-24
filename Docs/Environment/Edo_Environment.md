@@ -56,6 +56,16 @@ Trong khoang thờ có gương thần, trước cửa lưới kōshi treo dây s
 **SecretMission ▸ Level ▸ Build Stage 01** tự dùng hai sprite này (con `Shrine` + `Lantern` của mỗi `Checkpoint_Hokora_XX`);
 thiếu PNG thì quay về khối greybox cũ.
 
+### Đèn chōchin, đèn đá tōrō, cổng torii (Phase 5.3 / 5.5)
+
+![Đèn + torii](img/Prop_Lights_Preview.png)
+
+Cùng script sinh `Prop_Chochin.png` (12×22, giấy đỏ son đang cháy, mon mực giữa — pivot **trên** giữa để treo dưới mái/sàn),
+`Prop_Toro.png` (18×32, đèn đá kiểu kasuga: bệ – trụ – đài – ô lửa – mái cong – ngọc hōju, pivot đáy) và
+`Prop_Torii.png` (72×72, son đỏ, xà kasagi phủ đen vểnh hai đầu, biển gakuzuka giữa; lòng cổng 40 px ⊇ trigger cổng ra).
+Phần lửa vẽ sẵn màu ấm; ánh sáng thật là **Light2D** do `StageLayoutBuilder` gắn (ký hiệu `c` / `t` trong layout),
+chập chờn bằng `LanternFlicker`. Quầng sáng trong preview layout chỉ là mô phỏng.
+
 ## 4. Dựng trong Unity
 
 1. **SecretMission ▸ Setup ▸ Build Edo Tiles + Palette (5.2)** → `Tilesets/Tiles/RuleTile_<Name>.asset` + `Tilesets/Palette_Edo.prefab`.

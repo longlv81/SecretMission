@@ -24,10 +24,14 @@ Màn đầu tiên: ninja đi từ hào ngoài thành, qua vườn Ninomaru, rồ
    từ `Data/Levels/Stage01_CastleGate_Layout.txt`. Chỉnh tay trong scene sẽ bị ghi đè ở lần build sau.
 
 Ký hiệu layout: `E` đất · `I` ishigaki · `K` ngói · `=` ván một chiều · `P` spawn · `A` Ashigaru · `C` Kumigashira · `H` hokora · `T` lối ra;
+`^` makibishi · `D` cửa sập tre · `L` khúc gỗ lắc · `o` onigiri · `s` sake · `$` koban · `c` chōchin · `t` tōrō (bảng đủ: `Stage_02_BambooForest.md`);
 `@backwall` = vách nền tối, không va chạm (trong thành, cột cổng).
+
+Phase 5: màn có thêm chông (lối vào, trước trụ đá tầng 2), cửa sập trước tường vườn, khúc gỗ lắc ở hành lang tầng 1,
+vật phẩm (2 onigiri, 2 sake, 3 koban — 1 koban trên mái cổng thưởng đường tắt) và 15 đèn chōchin / 3 đèn tōrō có Light2D.
+Qua màn → tải Stage 02.
 
 ## Còn tạm / chưa có
 - Hokora đã có art (`Tools/ArtGen/edo_props.py`, xem `Docs/Environment/Edo_Environment.md` mục 3); cửa mật đạo vẫn là khối greybox; chưa có tile nước, ao/hào là hố.
-- Rơi xuống hố → `KillZone` đưa về hokora gần nhất (`StageRespawner`); chưa trừ máu (chờ 2.5).
-- Chạm lối ra chưa thắng màn (chờ `LevelManager` + `ReachExitCondition`, 4.1–4.2).
+- Rơi xuống hố → `KillZone` đưa về hokora gần nhất (`StageRespawner`).
 - Lính bị hất xuống hố rơi mãi (Enemy không va chạm layer Trap).
