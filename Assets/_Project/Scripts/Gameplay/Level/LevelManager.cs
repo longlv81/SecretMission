@@ -109,6 +109,9 @@ namespace SecretMission.Gameplay.Level
             _condition = WinConditionFactory.Create(_level.LevelType);
             _condition.Completed += OnConditionCompleted;
             _condition.ProgressChanged += OnProgressChanged;
+            // (0, 0) = màn không có mục tiêu đếm → HUD ẩn ô đếm địch; xóa giá trị kênh còn sót từ màn trước.
+            // Purge raise số thật ngay trong Initialize.
+            OnProgressChanged(0, 0);
             _condition.Initialize(new LevelContext(_exitGate, enemies, spawners));
             GameLog.Info($"[LevelManager] {_level.StageId}: {_level.LevelType}, {enemies.Count} địch, " +
                 $"{spawners.Count} spawner.", this);

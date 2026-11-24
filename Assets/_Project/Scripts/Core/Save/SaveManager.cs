@@ -76,6 +76,15 @@ namespace SecretMission.Core.Save
             }
         }
 
+        /// <summary>Lưu tổng tiền mon (gọi mỗi lần nhặt koban — ghi ngay, không chờ thoát game).</summary>
+        public void RecordCoins(int coins)
+        {
+            if (Data.SetCoins(coins))
+            {
+                Service.Save();
+            }
+        }
+
         public void RecordUnlock(string unlockId)
         {
             if (Data.Unlock(unlockId))

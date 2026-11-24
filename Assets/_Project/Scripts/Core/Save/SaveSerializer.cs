@@ -44,10 +44,14 @@ namespace SecretMission.Core.Save
 
         /// <summary>
         /// Nâng cấp từng bước: <c>if (data.Version == 1) { ...; data.Version = 2; }</c>.
-        /// Hiện mới có version 1 nên chưa có bước nào.
         /// </summary>
         private static void Migrate(SaveData data)
         {
+            if (data.Version < 2)
+            {
+                // v1 → v2: thêm _coins. File cũ không có field này → JsonUtility để 0, đúng là "chưa có tiền".
+                data.Version = 2;
+            }
             data.Version = SaveData.CurrentVersion;
         }
     }
