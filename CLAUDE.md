@@ -770,14 +770,24 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 
 | # | Nhiệm vụ | Branch gợi ý | Trạng thái |
 |---|---|---|---|
-| 4.1 | `LevelManager` + `LevelDataSO` + `IWinCondition` | `feature/level-manager` | ⬜ |
-| 4.2 | **Loại 1 — Journey:** `ReachExitCondition` + Cổng Torii | `feature/level-journey-win-condition` | ⬜ |
-| 4.3 | **Loại 2 — Purge:** `KillAllEnemiesCondition` + cổng khóa/mở | `feature/level-purge-win-condition` | ⬜ |
-| 4.4 | Bẫy: Makibishi, cửa sập tre, khúc gỗ lắc | `feature/traps` | ⬜ |
-| 4.5 | Vật phẩm: Onigiri, Sake, Koban | `feature/items-pickups` | ⬜ |
+| 4.1 | `LevelManager` + `LevelDataSO` + `IWinCondition` | `feature/level-manager` | ✅ |
+| 4.2 | **Loại 1 — Journey:** `ReachExitCondition` + Cổng Torii | `feature/level-journey-win-condition` | ✅ |
+| 4.3 | **Loại 2 — Purge:** `KillAllEnemiesCondition` + cổng khóa/mở | `feature/level-purge-win-condition` | ✅ |
+| 4.4 | Bẫy: Makibishi, cửa sập tre, khúc gỗ lắc | `feature/traps` | ✅ |
+| 4.5 | Vật phẩm: Onigiri, Sake, Koban | `feature/items-pickups` | ✅ |
 | 4.6 | Checkpoint (Hokora), Scene Loader + màn hình chuyển cảnh | `feature/checkpoint-scene-loader` | 🟨 |
 
 **✔ DoD:** Chơi trọn vẹn 1 màn Journey + 1 màn Purge từ đầu đến khi qua màn.
+
+> 🏁 **LevelManager + điều kiện thắng (4.1–4.3):** `Scripts/Gameplay/Level/LevelManager.cs` (dưới `--- SYSTEMS ---`, **không** Singleton) đọc `LevelDataSO.LevelType` → `WinConditionFactory` tạo `IWinCondition` (`Level/WinConditions/`) với `LevelContext` (cổng ra + mọi `EnemyController` + `EnemySpawner` trong scene, gom ở `Start`). **Journey** — `ReachExitCondition`: cổng mở sẵn, bước vào là qua màn. **Purge** — `KillAllEnemiesCondition`: khóa cổng (hiện bùa niêm phong), đếm địch đặt sẵn + địch spawner sinh ra (`PurgeTally`, test EditMode; spawner chưa xong đợt cuối vẫn tính là còn địch) → sạch địch thì mở cổng → bước qua là qua màn; tiến độ (còn lại, tổng) qua `LevelManager.ObjectiveProgressChanged` / kênh `IntIntEventChannelSO` cho HUD 6.1. Qua màn: chuyển input sang map UI, `StageProgress.CompleteStage()` (ghi save), event `LevelCompleted` + kênh `VoidEventChannelSO`, rồi nếu `LevelDataSO.NextLevel` có scene thì tải sau `_nextLevelDelay` giây (thời gian thật). Cổng: `ExitGate` (trigger layer Interactable, `Lock()` / `Unlock()`, con `Seal` = `Art/Environment/Props/Prop_GateSeal.png`; đang đứng trong cổng lúc mở khóa thì tính luôn). Menu **Build Stage 01** tự gắn `ExitGate` vào `ExitGate_SecretPassage` và tạo `LevelManager`. Test: `Tests/EditMode/LevelRulesTests.cs`. **Chưa có màn Purge nào** — cần một `Level_*.asset` với `Level Type = Purge` (5.5).
+>
+> 🪤 **Bẫy (4.4):** `Scripts/Gameplay/Traps/`, số liệu `TrapDataSO` (`Data/Traps/TrapData_<Tên>.asset`). Sát thương bẫy đi qua `TrapDamage.TryHitPlayer` → `Hurtbox` của Ninja (Hurt i-frames chặn trúng liên tục, **Dash i-frames lướt qua an toàn**). **Makibishi** (`MakibishiTrap`, trigger layer Trap) — chạm là bị đâm, hất lên + lùi ra xa. **Cửa sập tre** (`BambooTrapdoor`, sàn rắn layer Ground) — Ninja/địch đứng lên → rung `TrapdoorShakeTime` → sập (tắt collider, ván quay quanh bản lề) → đóng lại sau `TrapdoorOpenTime` khi ô cửa trống; logic `TrapdoorCycle` (test EditMode); tự nó không gây sát thương, đặt trên hố chông / hào. **Khúc gỗ lắc** (`SwingingLog`, Rigidbody2D kinematic ở điểm treo, collider gỗ trigger layer Trap) — con lắc `PendulumMotion` (`SwingAmplitude`, `SwingPeriod`, lệch pha `_phase`), hất Ninja theo hướng đang lắc. Test: `Tests/EditMode/TrapLogicTests.cs`.
+>
+> 🍙 **Vật phẩm (4.5):** `Scripts/Gameplay/Items/Pickup.cs` (trigger layer Interactable) + `ItemDataSO` (`Data/Items/ItemData_<Tên>.asset`: `HealAmount`, `StaminaAmount`, `CoinValue`, `SkipWhenFull`). Onigiri +25 máu, Sake +50 máu, Koban +10 mon. Đồ hồi phục nằm lại nếu Ninja đang đầy. Tiền vào `CoinPurse` (root Player, tự gắn; event `CoinsChanged` / kênh `IntEventChannelSO`; **chưa ghi save**). Trà xanh / dango = `ItemDataSO` mới với `StaminaAmount` (chưa có art).
+>
+> 🛠 **Prefab bẫy + vật phẩm:** `python3 Tools/ArtGen/edo_level_objects.py` sinh sprite (`Art/Items/Item_*.png`, `Art/Environment/Props/Trap_*.png`, `Prop_GateSeal.png`, preview `Docs/Environment/img/LevelObjects_Preview.png`); menu **SecretMission ▸ Setup ▸ Build Traps + Items (4.4, 4.5)** (`Scripts/Editor/Setup/LevelObjectsSetup.cs`) tạo `ItemData_*` / `TrapData_*` (**chỉ khi chưa có**) và dựng `Prefabs/Items/Item_*.prefab`, `Prefabs/Traps/Trap_*.prefab`. Layout Stage 01 **chưa** đặt bẫy / vật phẩm — kéo prefab vào scene hoặc thêm ký hiệu vào `StageLayout` sau.
+>
+> ⚠️ Code Phase 4 **chưa compile / chơi thử trong Unity** (xem PR).
 
 ### Phase 5 — Art Integration & Level Production *(~3–4 tuần)*
 
@@ -822,7 +832,7 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 | 6.4 | Save/Load tiến trình (JSON) | 🟨 |
 | 6.5 | Hỗ trợ Gamepad + rebind phím | ⬜ |
 
-> 💾 **Save (6.4):** lõi đã xong (Mục 3.8): lưu hokora / màn đã qua / mở khóa vào `save.json`, cài đặt vào PlayerPrefs. Menu **SecretMission ▸ Save ▸** *Add SaveManager To Bootstrap*, *Open Save Folder*, *Print Save File*, *Delete Save File*, *Reset Settings*. Còn lại: nút Continue / New Game ở Main Menu (6.2) và gọi `StageProgress.CompleteStage()` từ cổng ra (4.2). Thử nhanh: chuột phải component `StageProgress` ▸ *Debug: Complete Stage*.
+> 💾 **Save (6.4):** lõi đã xong (Mục 3.8): lưu hokora / màn đã qua / mở khóa vào `save.json`, cài đặt vào PlayerPrefs. Menu **SecretMission ▸ Save ▸** *Add SaveManager To Bootstrap*, *Open Save Folder*, *Print Save File*, *Delete Save File*, *Reset Settings*. Còn lại: nút Continue / New Game ở Main Menu (6.2). Qua màn thì `LevelManager` (4.1) tự gọi `StageProgress.CompleteStage()`. Thử nhanh: chuột phải component `StageProgress` ▸ *Debug: Complete Stage*.
 
 ### Phase 7 — Audio *(~1 tuần)*
 
