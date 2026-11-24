@@ -1,0 +1,365 @@
+using System.Collections.Generic;
+using SecretMission.Core;
+using SecretMission.Core.Save;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace SecretMission.UI.Menus
+{
+    /// <summary>
+    /// Màn hình chính (Phase 6.2–6.4) trong scene <c>MainMenu</c>: Continue · New Game · Stage Select · Settings · Quit.
+    /// <list type="bullet">
+    /// <item><b>Continue</b> — tải stage đang dở (hokora trong save) hoặc stage đầu tiên chưa qua (<see cref="MenuRules.ContinueIndex"/>);
+    /// tắt khi save trống.</item>
+    /// <item><b>New Game</b> — xóa file save (giữ cài đặt PlayerPrefs) rồi vào stage đầu. Có tiến trình thì phải bấm 2 lần
+    /// trong <see cref="ConfirmWindow"/> giây.</item>
+    /// <item><b>Stage Select</b> — chơi lại stage đã mở (<see cref="MenuRules.IsUnlocked"/>).</item>
+    /// <item><b>Settings</b> — <see cref="SettingsPanel"/>. Esc / nút B (UI Cancel) quay lại từ bảng con.</item>
+    /// </list>
+    /// Prefab <c>Prefabs/UI/MainMenu_Canvas.prefab</c> dựng bởi menu <c>SecretMission ▸ Setup ▸ Build Main Menu (6.2, 6.3)</c>.
+    /// </summary>
+    public sealed class MainMenu : MonoBehaviour
+    {
+        // 1. Constants
+        private const float ConfirmWindow = 3f;
+        private const string NewGameText = "New Game";
+        private const string ConfirmText = "Erase save? Press again";
+
+        // 2. Serialized fields
+        [Header("Data")]
+        [SerializeField] private InputReaderSO _input;
+        [SerializeField] private StageEntry[] _stages = new StageEntry[0];
+
+        [Header("Panels")]
+        [SerializeField] private GameObject _mainPanel;
+        [SerializeField] private GameObject _stageSelectPanel;
+        [SerializeField] private GameObject _settingsPanel;
+
+        [Header("Main")]
+        [SerializeField] private Button _continueButton;
+        [SerializeField] private Button _newGameButton;
+        [SerializeField] private Text _newGameLabel;
+        [SerializeField] private Button _stageSelectButton;
+        [SerializeField] private Button _settingsButton;
+        [SerializeField] private Button _quitButton;
+
+        [Header("Stage Select (cùng thứ tự với Stages)")]
+        [SerializeField] private Button[] _stageButtons = new Button[0];
+        [SerializeField] private Text[] _stageLabels = new Text[0];
+        [SerializeField] private Button _stageBackButton;
+
+        [Header("Settings")]
+        [SerializeField] private SettingsPanel _settings;
+        [SerializeField] private Button _settingsBackButton;
+
+        // 3. Private fields
+        private readonly List<string> _stageIds = new List<string>();
+        private SaveManager _save;
+        private float _confirmUntil = -1f;
+        private bool _isLoading;
+
+        // 6. Unity lifecycle
+        private void OnEnable()
+        {
+            if (_input != null)
+            {
+                _input.CancelPressed += Back;
+            }
+            Listen(_continueButton, Continue);
+            Listen(_newGameButton, NewGame);
+            Listen(_stageSelectButton, ShowStageSelect);
+            Listen(_settingsButton, ShowSettings);
+            Listen(_quitButton, Quit);
+            Listen(_stageBackButton, Back);
+            Listen(_settingsBackButton, Back);
+            for (int i = 0; i < _stageButtons.Length; i++)
+            {
+                int index = i;   // bắt biến riêng cho từng nút
+                Listen(_stageButtons[i], () => LoadStage(index));
+            }
+        }
+
+        private void Start()
+        {
+            Time.timeScale = 1f;   // phòng khi về từ Pause Menu
+            _save = SaveManager.GetOrCreate();
+            if (_input != null)
+            {
+                _input.EnableUIInput();
+            }
+            if (_settings != null)
+            {
+                _settings.ApplySaved();
+            }
+            _stageIds.Clear();
+            foreach (StageEntry stage in _stages)
+            {
+                _stageIds.Add(stage.StageId);
+            }
+            if (_stages.Length == 0)
+            {
+                GameLog.Warning("[MainMenu] Chưa có stage nào — chạy menu SecretMission ▸ Setup ▸ Build Main Menu (6.2, 6.3).",
+                    this);
+            }
+            ShowMain(null);
+        }
+
+        private void Update()
+        {
+            if (_confirmUntil >= 0f && Time.unscaledTime > _confirmUntil)
+            {
+                ResetNewGameConfirm();
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_input != null)
+            {
+                _input.CancelPressed -= Back;
+            }
+            Unlisten(_continueButton);
+            Unlisten(_newGameButton);
+            Unlisten(_stageSelectButton);
+            Unlisten(_settingsButton);
+            Unlisten(_quitButton);
+            Unlisten(_stageBackButton);
+            Unlisten(_settingsBackButton);
+            foreach (Button button in _stageButtons)
+            {
+                Unlisten(button);
+            }
+        }
+
+        // 8. Private methods — điều hướng bảng
+        private void ShowMain(Button focus)
+        {
+            SetPanels(main: true, stages: false, settings: false);
+            ResetNewGameConfirm();
+
+            int continueIndex = ContinueIndex();
+            SetInteractable(_continueButton, continueIndex != MenuRules.NoStage);
+            SetInteractable(_stageSelectButton, _stages.Length > 0);
+            SetInteractable(_newGameButton, _stages.Length > 0);
+            LinkInteractable(_continueButton, _newGameButton, _stageSelectButton, _settingsButton, _quitButton);
+
+            Button first = _continueButton != null && _continueButton.interactable ? _continueButton : _newGameButton;
+            Select(focus != null && focus.interactable ? focus : first);
+        }
+
+        private void ShowStageSelect()
+        {
+            SetPanels(main: false, stages: true, settings: false);
+            var buttons = new List<Button>();
+            Button firstOpen = null;
+            for (int i = 0; i < _stageButtons.Length; i++)
+            {
+                bool hasStage = i < _stages.Length;
+                bool isCleared = hasStage && IsCleared(_stages[i].StageId);
+                bool isUnlocked = hasStage && MenuRules.IsUnlocked(i, _stageIds, IsCleared);
+                SetInteractable(_stageButtons[i], isUnlocked);
+                if (i < _stageLabels.Length && _stageLabels[i] != null && hasStage)
+                {
+                    _stageLabels[i].text = MenuRules.StageLabel(i, _stages[i].DisplayName, isCleared, isUnlocked);
+                }
+                buttons.Add(_stageButtons[i]);
+                if (isUnlocked && firstOpen == null)
+                {
+                    firstOpen = _stageButtons[i];
+                }
+            }
+            buttons.Add(_stageBackButton);
+            LinkInteractable(buttons.ToArray());
+            Select(firstOpen != null ? firstOpen : _stageBackButton);
+        }
+
+        private void ShowSettings()
+        {
+            SetPanels(main: false, stages: false, settings: true);
+            if (_settings != null && _settings.FirstSelectable != null)
+            {
+                Select(_settings.FirstSelectable);
+            }
+            else
+            {
+                Select(_settingsBackButton);
+            }
+        }
+
+        /// <summary>Esc / B / nút Back: từ bảng con về màn chính, focus lại nút đã mở bảng đó.</summary>
+        private void Back()
+        {
+            if (_stageSelectPanel != null && _stageSelectPanel.activeSelf)
+            {
+                ShowMain(_stageSelectButton);
+            }
+            else if (_settingsPanel != null && _settingsPanel.activeSelf)
+            {
+                ShowMain(_settingsButton);   // tắt bảng → SettingsPanel.OnDisable lưu PlayerPrefs
+            }
+            else if (_confirmUntil >= 0f)
+            {
+                ResetNewGameConfirm();
+            }
+        }
+
+        // 8. Private methods — hành động
+        private void Continue()
+        {
+            int index = ContinueIndex();
+            if (index != MenuRules.NoStage)
+            {
+                LoadStage(index);
+            }
+        }
+
+        private void NewGame()
+        {
+            if (_stages.Length == 0)
+            {
+                return;
+            }
+            bool hasProgress = ContinueIndex() != MenuRules.NoStage || _save.Data.Coins > 0;
+            if (hasProgress && _confirmUntil < 0f)
+            {
+                _confirmUntil = Time.unscaledTime + ConfirmWindow;
+                if (_newGameLabel != null)
+                {
+                    _newGameLabel.text = ConfirmText;
+                }
+                return;
+            }
+            ResetNewGameConfirm();
+            _save.Service.DeleteSave();
+            GameLog.Info("[MainMenu] New Game — đã xóa save.", this);
+            LoadStage(0);
+        }
+
+        private void LoadStage(int index)
+        {
+            if (_isLoading || index < 0 || index >= _stages.Length)
+            {
+                return;
+            }
+            string sceneName = _stages[index].SceneName;
+            if (Application.CanStreamedLevelBeLoaded(sceneName))
+            {
+                _isLoading = true;
+                SceneManager.LoadScene(sceneName);
+                return;
+            }
+#if UNITY_EDITOR
+            // Như LevelManager: scene đã dựng nhưng chưa vào Build Profiles vẫn chơi thử được trong Editor.
+            foreach (string guid in UnityEditor.AssetDatabase.FindAssets($"t:Scene {sceneName}"))
+            {
+                string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
+                if (System.IO.Path.GetFileNameWithoutExtension(path) == sceneName)
+                {
+                    GameLog.Warning($"[MainMenu] '{sceneName}' chưa có trong Build Profiles — Editor vẫn tải từ {path}.", this);
+                    _isLoading = true;
+                    UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(path,
+                        new LoadSceneParameters(LoadSceneMode.Single));
+                    return;
+                }
+            }
+#endif
+            GameLog.Error($"[MainMenu] Không tìm thấy scene '{sceneName}' — chạy SecretMission ▸ Level ▸ Build All Stages.",
+                this);
+        }
+
+        private static void Quit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        // 8. Private methods — tiện ích
+        private int ContinueIndex() =>
+            _save == null ? MenuRules.NoStage : MenuRules.ContinueIndex(_stageIds, _save.Data.CurrentStageId, IsCleared);
+
+        private bool IsCleared(string stageId) => _save != null && _save.Data.IsStageCleared(stageId);
+
+        private void ResetNewGameConfirm()
+        {
+            _confirmUntil = -1f;
+            if (_newGameLabel != null)
+            {
+                _newGameLabel.text = NewGameText;
+            }
+        }
+
+        private void SetPanels(bool main, bool stages, bool settings)
+        {
+            // Tắt trước, bật sau: SettingsPanel.OnDisable lưu cài đặt trước khi bảng khác hiện.
+            SetActive(_settingsPanel, settings);
+            SetActive(_stageSelectPanel, stages);
+            SetActive(_mainPanel, main);
+        }
+
+        private static void SetActive(GameObject go, bool active)
+        {
+            if (go != null && go.activeSelf != active)
+            {
+                go.SetActive(active);
+            }
+        }
+
+        private static void SetInteractable(Selectable selectable, bool interactable)
+        {
+            if (selectable != null)
+            {
+                selectable.interactable = interactable;
+            }
+        }
+
+        /// <summary>Lên/xuống vòng tròn qua các nút đang bấm được (bỏ qua nút khóa / Continue khi chưa có save).</summary>
+        private static void LinkInteractable(params Selectable[] selectables)
+        {
+            var active = new List<Selectable>();
+            foreach (Selectable selectable in selectables)
+            {
+                if (selectable != null && selectable.interactable)
+                {
+                    active.Add(selectable);
+                }
+            }
+            for (int i = 0; i < active.Count; i++)
+            {
+                Navigation navigation = active[i].navigation;
+                navigation.mode = Navigation.Mode.Explicit;
+                navigation.selectOnUp = active[(i - 1 + active.Count) % active.Count];
+                navigation.selectOnDown = active[(i + 1) % active.Count];
+                active[i].navigation = navigation;
+            }
+        }
+
+        private static void Select(Selectable selectable)
+        {
+            if (EventSystem.current != null && selectable != null)
+            {
+                EventSystem.current.SetSelectedGameObject(selectable.gameObject);
+            }
+        }
+
+        private static void Listen(Button button, UnityEngine.Events.UnityAction action)
+        {
+            if (button != null)
+            {
+                button.onClick.AddListener(action);
+            }
+        }
+
+        private static void Unlisten(Button button)
+        {
+            if (button != null)
+            {
+                button.onClick.RemoveAllListeners();   // chỉ gỡ listener runtime; prefab không có listener lưu sẵn
+            }
+        }
+    }
+}

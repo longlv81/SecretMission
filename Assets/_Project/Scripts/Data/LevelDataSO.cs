@@ -29,7 +29,7 @@ namespace SecretMission.Data
         [SerializeField] private string[] _unlocksOnClear = new string[0];
 
         [Header("Flow")]
-        [Tooltip("Màn kế tiếp — qua màn xong LevelManager tải scene của nó. Để trống = ở lại (chờ màn Stage Clear 6.3).")]
+        [Tooltip("Màn kế tiếp — qua màn xong LevelManager tải scene của nó. Để trống = màn cuối → LevelManager đưa về Main Menu.")]
         [SerializeField] private LevelDataSO _nextLevel;
 
         // 4. Properties
