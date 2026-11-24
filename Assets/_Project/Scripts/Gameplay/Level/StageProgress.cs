@@ -42,6 +42,7 @@ namespace SecretMission.Gameplay.Level
             if (_respawner != null)
             {
                 _respawner.RespawnPointChanged += OnRespawnPointChanged;
+                _respawner.GameOver += OnGameOver;
             }
         }
 
@@ -61,6 +62,7 @@ namespace SecretMission.Gameplay.Level
             if (_respawner != null)
             {
                 _respawner.RespawnPointChanged -= OnRespawnPointChanged;
+                _respawner.GameOver -= OnGameOver;
             }
         }
 
@@ -117,6 +119,16 @@ namespace SecretMission.Gameplay.Level
                 }
             }
             return null;
+        }
+
+        /// <summary>Hết mạng → xóa hokora đã lưu của màn này: Retry Stage / Continue chơi lại từ đầu màn.</summary>
+        private void OnGameOver()
+        {
+            if (_save != null)
+            {
+                _save.ClearCheckpoint(StageId);
+                GameLog.Info($"Save: Game Over ở {StageId} → xóa hokora đã lưu.", this);
+            }
         }
 
         private void OnRespawnPointChanged(Transform point)

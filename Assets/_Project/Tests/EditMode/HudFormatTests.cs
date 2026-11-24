@@ -39,6 +39,15 @@ namespace SecretMission.Tests.EditMode
             Assert.IsFalse(HudFormat.ShowsObjective(0), "Journey raise (0, 0) → ẩn ô đếm địch.");
         }
 
+        [TestCase(3, 3, "x3")]
+        [TestCase(0, 3, "x0")]
+        [TestCase(-1, 3, "x0")]
+        [TestCase(2, 0, "")]
+        public void Lives_HiddenWhenUnlimited(int remaining, int max, string expected)
+        {
+            Assert.AreEqual(expected, HudFormat.Lives(remaining, max));
+        }
+
         [Test]
         public void Approach_MovesAtSpeed_AndSnapsWhenSpeedIsZero()
         {

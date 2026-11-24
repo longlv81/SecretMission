@@ -85,6 +85,17 @@ namespace SecretMission.Core.Save
             }
         }
 
+        /// <summary>Xóa hokora đã lưu nếu nó thuộc stage này (Game Over → chơi lại từ đầu màn).</summary>
+        public void ClearCheckpoint(string stageId)
+        {
+            if (string.IsNullOrEmpty(stageId) || Data.CurrentStageId != stageId)
+            {
+                return;
+            }
+            Data.ClearCheckpoint();
+            Service.Save();
+        }
+
         public void RecordUnlock(string unlockId)
         {
             if (Data.Unlock(unlockId))
