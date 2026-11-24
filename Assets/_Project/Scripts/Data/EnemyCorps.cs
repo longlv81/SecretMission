@@ -11,5 +11,8 @@ namespace SecretMission.Data
 
         /// <summary>Đội giáo (yari-gumi): lính Ashigaru và đội trưởng Kumigashira.</summary>
         Yari = 1,
+
+        /// <summary>Đội kiếm: Samurai cầm katana hai tay.</summary>
+        Katana = 2,
     }
 }

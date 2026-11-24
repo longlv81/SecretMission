@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "animationManifest": "Enemy_Samurai_Animations.json",
+  "corps": "Katana",
+  "implementation": "Shared EnemyController; HitboxOpen(1) uses EnemyDataSO.Attack.",
+  "primaryAttack": {
+    "name": "Kesa-giri",
+    "sequence": [
+      "Telegraph",
+      "Attack",
+      "Recover"
+    ],
+    "lockFacingUntil": "Recover completes",
+    "telegraphMs": 740,
+    "attackMs": 450,
+    "recoveryMs": 860,
+    "windows": [
+      {
+        "attackId": 1,
+        "openMs": 70,
+        "closeMs": 230
+      }
+    ],
+    "hitboxLocalUnits": {
+      "1": {
+        "center": {
+          "x": 1.3834,
+          "y": 1.6261
+        },
+        "size": {
+          "x": 2.2669,
+          "y": 3.0627
+        }
+      }
+    },
+    "damageApplicationsPerTargetPerWindow": 1,
+    "mirrorHitboxWithFacing": true,
+    "disableHitboxOnInterrupt": true
+  },
+  "movement": {
+    "patrol": "Walk",
+    "pursuit": "Chase",
+    "reorient": "Turn",
+    "rootMotion": false
+  },
+  "reactions": {
+    "light": "HurtLight",
+    "heavy": "HurtHeavy",
+    "lethal": "Death"
+  },
+  "balancing": "HP, poise, damage, speeds: Assets/_Project/Data/Enemies/Katana/EnemyData_Samurai.asset."
+}

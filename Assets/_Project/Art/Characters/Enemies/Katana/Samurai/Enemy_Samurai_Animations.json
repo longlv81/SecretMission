@@ -1,0 +1,151 @@
+{
+  "frameWidth": 96,
+  "frameHeight": 64,
+  "pixelsPerUnit": 16,
+  "pivot": {
+    "x": 0.5,
+    "y": 0
+  },
+  "animations": [
+    {
+      "name": "Idle",
+      "sheet": "Enemy_Samurai_Idle.png",
+      "loop": true,
+      "durationsMs": [
+        400,
+        400,
+        400,
+        400,
+        400,
+        400
+      ],
+      "events": []
+    },
+    {
+      "name": "Walk",
+      "sheet": "Enemy_Samurai_Walk.png",
+      "loop": true,
+      "durationsMs": [
+        200,
+        160,
+        160,
+        200,
+        200,
+        160,
+        160,
+        200
+      ],
+      "events": []
+    },
+    {
+      "name": "Chase",
+      "sheet": "Enemy_Samurai_Chase.png",
+      "loop": true,
+      "durationsMs": [
+        120,
+        100,
+        100,
+        120,
+        120,
+        100,
+        100,
+        120
+      ],
+      "events": []
+    },
+    {
+      "name": "Turn",
+      "sheet": "Enemy_Samurai_Turn.png",
+      "loop": false,
+      "durationsMs": [
+        140,
+        140,
+        160
+      ],
+      "events": []
+    },
+    {
+      "name": "Telegraph",
+      "sheet": "Enemy_Samurai_Telegraph.png",
+      "loop": false,
+      "durationsMs": [
+        140,
+        160,
+        180,
+        260
+      ],
+      "events": []
+    },
+    {
+      "name": "Attack",
+      "sheet": "Enemy_Samurai_Attack.png",
+      "loop": false,
+      "durationsMs": [
+        70,
+        70,
+        90,
+        220
+      ],
+      "events": [
+        {
+          "frame": 1,
+          "fn": "HitboxOpen",
+          "intArg": 1
+        },
+        {
+          "frame": 3,
+          "fn": "HitboxClose"
+        }
+      ]
+    },
+    {
+      "name": "Recover",
+      "sheet": "Enemy_Samurai_Recover.png",
+      "loop": false,
+      "durationsMs": [
+        180,
+        200,
+        220,
+        260
+      ],
+      "events": []
+    },
+    {
+      "name": "HurtLight",
+      "sheet": "Enemy_Samurai_HurtLight.png",
+      "loop": false,
+      "durationsMs": [
+        100,
+        140,
+        210
+      ],
+      "events": []
+    },
+    {
+      "name": "HurtHeavy",
+      "sheet": "Enemy_Samurai_HurtHeavy.png",
+      "loop": false,
+      "durationsMs": [
+        120,
+        180,
+        260,
+        280
+      ],
+      "events": []
+    },
+    {
+      "name": "Death",
+      "sheet": "Enemy_Samurai_Death.png",
+      "loop": false,
+      "durationsMs": [
+        140,
+        200,
+        240,
+        260,
+        400,
+        600
+      ],
+      "events": []
+    }
+  ]
+}
