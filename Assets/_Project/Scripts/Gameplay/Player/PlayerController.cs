@@ -274,6 +274,7 @@ namespace SecretMission.Gameplay.Player
                 _animationEvents.SlashVfxSpawned += OnSlashVfxSpawned;
             }
             _health.Damaged += OnDamaged;
+            _hitbox.Hit += OnHitLanded;
         }
 
         private void Start() => RaiseStaminaChanged(force: true);
@@ -359,6 +360,7 @@ namespace SecretMission.Gameplay.Player
                 _animationEvents.SlashVfxSpawned -= OnSlashVfxSpawned;
             }
             _health.Damaged -= OnDamaged;
+            _hitbox.Hit -= OnHitLanded;
             _hurtTimer = 0f;
             _hasPendingKnockback = false;
             _moveDirection = 0;
@@ -490,6 +492,24 @@ namespace SecretMission.Gameplay.Player
             {
                 burst.Arm(_hitbox, _stats.FinisherBurst, _facingDirection);
             }
+        }
+
+        /// <summary>
+        /// Katana chém vào thế thủ (Samurai — Phase 3.3): kiếm bật lại, Ninja lùi một chút về phía sau để người chơi
+        /// cảm được là bị đỡ. Đòn 5 đang lướt xuyên thì bỏ qua (giữ đà lướt).
+        /// </summary>
+        private void OnHitLanded(Hurtbox target, HitReaction reaction)
+        {
+            if (reaction != HitReaction.Blocked || _isLunging || IsDashing)
+            {
+                return;
+            }
+            float awayFromTarget = target != null
+                ? Mathf.Sign(transform.position.x - target.transform.position.x)
+                : -_facingDirection;
+            Vector2 velocity = _rigidbody.linearVelocity;
+            velocity.x = awayFromTarget * _stats.BlockedRecoilSpeed;
+            _rigidbody.linearVelocity = velocity;
         }
 
         private void OnDamaged(DamageInfo info, HitReaction reaction)

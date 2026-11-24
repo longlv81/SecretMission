@@ -76,6 +76,64 @@ namespace SecretMission.Data
         [Tooltip("Xác nằm lại bấy nhiêu giây sau khi clip Death chạy xong rồi biến mất. Âm = nằm lại mãi.")]
         [SerializeField] private float _corpseLingerTime = 3f;
 
+        [Header("Telegraph")]
+        [Tooltip("Giữ thế báo hiệu thêm bấy nhiêu giây sau khi clip Telegraph chạy xong rồi mới ra đòn (s). " +
+                 "Đòn nặng (Samurai) nên > 0 để người chơi đọc được ý đồ và kịp né.")]
+        [SerializeField, Min(0f)] private float _telegraphHoldTime;
+
+        [Header("Guard (Samurai)")]
+        [Tooltip("Biết thủ thế đỡ đòn: thấy Ninja vung kiếm (hoặc đang chờ hồi đòn) trong tầm thì đứng thủ, " +
+                 "đòn chém vào mặt trước bị đỡ.")]
+        [SerializeField] private bool _canGuard;
+
+        [Tooltip("Ninja trong khoảng ngang này (unit, phía trước) thì mới thủ thế.")]
+        [SerializeField, Min(0f)] private float _guardRange = 3.2f;
+
+        [Tooltip("Giữ thế thủ tối đa bấy nhiêu giây rồi quay lại truy đuổi.")]
+        [SerializeField, Min(0f)] private float _guardHoldTime = 1.2f;
+
+        [Tooltip("Nghỉ bấy nhiêu giây sau khi hạ thế thủ mới thủ lại được (s) — cửa sổ để người chơi tấn công.")]
+        [SerializeField, Min(0f)] private float _guardCooldown = 2.5f;
+
+        [Tooltip("Tỉ lệ sát thương lọt qua khi đỡ (0 = đỡ trọn, 0.2 = mất 20% máu).")]
+        [SerializeField, Range(0f, 1f)] private float _guardDamageMultiplier;
+
+        [Tooltip("Tỉ lệ poise bị trừ khi đỡ. Đỡ quá nhiều đòn → cạn poise → vỡ thế thủ, ngã khuỵu (thưởng cho combo dồn).")]
+        [SerializeField, Range(0f, 2f)] private float _guardPoiseMultiplier = 0.6f;
+
+        [Tooltip("Đỡ được bấy nhiêu đòn thì phản đòn ngay (bỏ qua Telegraph). 0 = không phản đòn.")]
+        [SerializeField, Min(0)] private int _counterAfterBlocks = 2;
+
+        [Header("Ranged (Ninja đối thủ)")]
+        [Tooltip("Prefab đạn có component Projectile (vd. Projectile_Shuriken). Để trống = không có đòn tầm xa.")]
+        [SerializeField] private GameObject _projectilePrefab;
+
+        [Tooltip("Số liệu sát thương của một viên đạn.")]
+        [SerializeField] private AttackData _rangedAttack =
+            new AttackData(10, 10f, false, 3f, 1f, Vector2.zero, Vector2.zero);
+
+        [Tooltip("Chỉ ném khi Ninja xa hơn khoảng này (unit) — gần hơn thì dùng đòn cận chiến.")]
+        [SerializeField, Min(0f)] private float _rangedMinRange = 3f;
+
+        [Tooltip("Tầm ném tối đa (unit).")]
+        [SerializeField, Min(0f)] private float _rangedMaxRange = 8f;
+
+        [Tooltip("Khi truy đuổi, dừng lại ở khoảng cách này (unit) để ném thay vì lao vào cận chiến.")]
+        [SerializeField, Min(0f)] private float _rangedPreferredDistance = 5.5f;
+
+        [Tooltip("Tốc độ bay của đạn (unit/s).")]
+        [SerializeField, Min(0.1f)] private float _projectileSpeed = 12f;
+
+        [Tooltip("Đạn tự biến mất sau bấy nhiêu giây.")]
+        [SerializeField, Min(0.05f)] private float _projectileLifetime = 1.2f;
+
+        [Tooltip("Điểm xuất phát của đạn so với chân khi quay mặt sang phải (unit). Tự lật theo hướng nhìn.")]
+        [SerializeField] private Vector2 _projectileSpawnOffset = new Vector2(0.6f, 1.1f);
+
+        [Header("Spawning")]
+        [Tooltip("Prefab của loại địch này — EnemyFactory / EnemySpawner dùng để tạo địch lúc chạy.")]
+        [SerializeField] private GameObject _prefab;
+
         [Header("Environment Probes")]
         [Tooltip("Điểm dò mép vực nằm trước mép collider bấy nhiêu (unit).")]
         [SerializeField, Min(0f)] private float _ledgeProbeAhead = 0.3f;
@@ -105,6 +163,24 @@ namespace SecretMission.Data
         public AttackData Attack => _attack;
         public int ExtraAttackCount => _extraAttacks?.Length ?? 0;
         public float CorpseLingerTime => _corpseLingerTime;
+        public float TelegraphHoldTime => _telegraphHoldTime;
+        public bool CanGuard => _canGuard;
+        public float GuardRange => _guardRange;
+        public float GuardHoldTime => _guardHoldTime;
+        public float GuardCooldown => _guardCooldown;
+        public float GuardDamageMultiplier => _guardDamageMultiplier;
+        public float GuardPoiseMultiplier => _guardPoiseMultiplier;
+        public int CounterAfterBlocks => _counterAfterBlocks;
+        public GameObject ProjectilePrefab => _projectilePrefab;
+        public bool HasRangedAttack => _projectilePrefab != null;
+        public AttackData RangedAttack => _rangedAttack;
+        public float RangedMinRange => _rangedMinRange;
+        public float RangedMaxRange => _rangedMaxRange;
+        public float RangedPreferredDistance => _rangedPreferredDistance;
+        public float ProjectileSpeed => _projectileSpeed;
+        public float ProjectileLifetime => _projectileLifetime;
+        public Vector2 ProjectileSpawnOffset => _projectileSpawnOffset;
+        public GameObject Prefab => _prefab;
         public float LedgeProbeAhead => _ledgeProbeAhead;
         public float LedgeProbeDepth => _ledgeProbeDepth;
         public float WallProbeDistance => _wallProbeDistance;

@@ -3,17 +3,26 @@ using SecretMission.Core;
 namespace SecretMission.Gameplay.Enemies.States
 {
     /// <summary>
-    /// Ra đòn (Ashigaru: đâm giáo "YariThrust"): Telegraph (báo hiệu) → Attack → Recover, đứng yên và khóa hướng suốt chuỗi
-    /// (<see cref="EnemyAnimator.Face"/> tự bỏ qua lệnh quay cho tới khi Recover xong). Xong → hồi đòn, về Chase.
-    /// Animation Event HitboxOpen/Close đã bắn qua <see cref="EnemyAnimationEvents"/>; chưa gây sát thương (Phase 2.1).
+    /// Ra đòn: Telegraph (báo hiệu) → giữ thế <see cref="Data.EnemyDataSO.TelegraphHoldTime"/> → Attack → Recover, đứng yên
+    /// và khóa hướng suốt chuỗi (<see cref="EnemyAnimator.Face"/> tự bỏ qua lệnh quay cho tới khi Recover xong).
+    /// Xong → hồi đòn, về Chase. Phản đòn sau khi đỡ (<see cref="Prepare"/> với skipTelegraph) vào thẳng Attack.
+    /// Hitbox / đạn do <see cref="EnemyController"/> mở theo event HitboxOpen của clip Attack.
     /// </summary>
     internal sealed class EnemyAttackState : IState
     {
         private readonly EnemyController _owner;
+        private bool _skipTelegraph;
+        private float _telegraphHoldTimer;
 
         public EnemyAttackState(EnemyController owner) => _owner = owner;
 
-        public void Enter() => _owner.Animator.Play(EnemyAnimation.Telegraph, restart: true);
+        public void Prepare(bool skipTelegraph) => _skipTelegraph = skipTelegraph;
+
+        public void Enter()
+        {
+            _telegraphHoldTimer = 0f;
+            _owner.Animator.Play(_skipTelegraph ? EnemyAnimation.Attack : EnemyAnimation.Telegraph, restart: true);
+        }
 
         public void Tick(float deltaTime)
         {
@@ -26,9 +35,15 @@ namespace SecretMission.Gameplay.Enemies.States
             switch (animator.Current)
             {
                 case EnemyAnimation.Telegraph:
-                    animator.Play(EnemyAnimation.Attack);
+                    // Clip Telegraph dừng ở frame cuối — đứng im thêm một nhịp cho đòn nặng dễ đọc.
+                    _telegraphHoldTimer += deltaTime;
+                    if (_telegraphHoldTimer >= _owner.Data.TelegraphHoldTime)
+                    {
+                        animator.Play(EnemyAnimation.Attack);
+                    }
                     break;
                 case EnemyAnimation.Attack:
+                    _owner.CompleteRangedShot();
                     animator.Play(EnemyAnimation.Recover);
                     break;
                 default:
@@ -40,8 +55,6 @@ namespace SecretMission.Gameplay.Enemies.States
 
         public void FixedTick(float deltaTime) => _owner.Move(0, 0f, deltaTime);
 
-        public void Exit()
-        {
-        }
+        public void Exit() => _skipTelegraph = false;
     }
 }
