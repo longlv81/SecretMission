@@ -16,4 +16,6 @@ MonoBehaviour:
   _displayName: Castle Gate
   _sceneName: Stage_01_CastleGate
   _levelType: 0
-  _unlocksOnClear: []
+  _unlocksOnClear:
+  - stage.Stage02_BambooForest
+  _nextLevel: {fileID: 11400000, guid: 610e3c0312c14e2ca3b92da2b7897a6b, type: 2}

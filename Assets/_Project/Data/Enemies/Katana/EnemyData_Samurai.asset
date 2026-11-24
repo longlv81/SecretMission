@@ -43,6 +43,7 @@ MonoBehaviour:
     _hitboxSize: {x: 2.2669, y: 3.0627}
   _extraAttacks: []
   _corpseLingerTime: 3
+  _canGuard: 1
   _ledgeProbeAhead: 0.3
   _ledgeProbeDepth: 0.6
   _wallProbeDistance: 0.15

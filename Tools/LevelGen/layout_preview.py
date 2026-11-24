@@ -87,6 +87,12 @@ def first_frame(path, frame_w):
     return img.crop((0, 0, frame_w, img.height))
 
 
+def _run_start(ch, x, y):
+    while ch(x - 1, y) == "D":
+        x -= 1
+    return x
+
+
 def render(layout_path, out_path, scale=1):
     meta, rows = parse(layout_path)
     h, w = len(rows), len(rows[0])
@@ -136,11 +142,52 @@ def render(layout_path, out_path, scale=1):
     if os.path.exists(os.path.join(props, "Prop_Hokora.png")):     # art từ Tools/ArtGen/edo_props.py
         hokora = Image.open(os.path.join(props, "Prop_Hokora.png")).convert("RGBA")
         hokora.alpha_composite(Image.open(os.path.join(props, "Prop_Hokora_Lantern.png")).convert("RGBA"))
+    samurai = first_frame(os.path.join(ART, "Characters", "Enemies", "Katana", "Samurai", "Enemy_Samurai_Idle.png"), 96)
+
+    def prop(path):
+        return Image.open(path).convert("RGBA") if os.path.exists(path) else None
+
+    items = os.path.join(ART, "Items")
+    # Ký hiệu → (sprite, pivot) — pivot khớp .meta: "bottom" = đáy giữa tại chân ô, "top" = đỉnh giữa ở trần,
+    # "hinge" = góc trên-trái ở mặt sàn (cửa sập).
+    objects = {
+        "^": (prop(os.path.join(props, "Trap_Makibishi.png")), "bottom"),
+        "D": (prop(os.path.join(props, "Trap_BambooTrapdoor.png")), "hinge"),
+        "L": (prop(os.path.join(props, "Trap_SwingingLog.png")), "top"),
+        "o": (prop(os.path.join(items, "Item_Onigiri.png")), "bottom"),
+        "s": (prop(os.path.join(items, "Item_Sake.png")), "bottom"),
+        "$": (prop(os.path.join(items, "Item_Koban.png")), "bottom"),
+        "c": (prop(os.path.join(props, "Prop_Chochin.png")), "top"),
+        "t": (prop(os.path.join(props, "Prop_Toro.png")), "bottom"),
+    }
+    torii = prop(os.path.join(props, "Prop_Torii.png")) if meta.get("exit", ["passage"])[0] == "torii" else None
+    glow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    glow_draw = ImageDraw.Draw(glow)
+
     for y in range(h):
         for x in range(w):
             c = ch(x, y)
             px, foot = x * TILE + TILE // 2, (h - y) * TILE     # chân = mép dưới ô
-            if c == "P":
+            if c in objects and objects[c][0] is not None:
+                sprite, pivot = objects[c]
+                if c == "D" and ch(x - 1, y) == "D" and (x - _run_start(ch, x, y)) % 2:
+                    continue                                    # ô thứ 2 của cửa sập
+                if pivot == "bottom":
+                    canvas.alpha_composite(sprite, (px - sprite.width // 2, foot - sprite.height))
+                elif pivot == "top":
+                    canvas.alpha_composite(sprite, (px - sprite.width // 2, foot - TILE))
+                else:
+                    canvas.alpha_composite(sprite, (x * TILE, foot - TILE))
+                if c in ("c", "t"):                            # quầng Light2D (bán kính ~3 unit)
+                    gy = foot - TILE + 9 if c == "c" else foot - 20
+                    for r, a in ((48, 22), (32, 26), (18, 34)):
+                        glow_draw.ellipse((px - r, gy - r, px + r, gy + r), fill=(255, 170, 90, a))
+            elif c == "S":
+                canvas.alpha_composite(samurai, (px - samurai.width // 2, foot - samurai.height))
+                draw.line((px - 4 * TILE, foot + 1, px + 4 * TILE, foot + 1), fill=(220, 70, 60, 255))
+            elif c == "T" and torii is not None:
+                canvas.alpha_composite(torii, (px - torii.width // 2, foot - torii.height))
+            elif c == "P":
                 canvas.alpha_composite(ninja, (px - ninja.width // 2, foot - ninja.height))
             elif c in ("A", "C"):
                 sprite = ashigaru if c == "A" else kumigashira
@@ -158,6 +205,7 @@ def render(layout_path, out_path, scale=1):
                 draw.rectangle((px + 16, foot - 53, px + 21, foot), fill=wood)
                 draw.rectangle((px - 24, foot - 54, px + 24, foot - 48), fill=wood)
 
+    canvas.alpha_composite(glow)
     for n, name, x in meta["act"]:
         draw.line((x * TILE, 0, x * TILE, canvas.height), fill=(255, 230, 150, 140), width=2)
         draw.text((x * TILE + 6, 6), f"ACT {n}  {name}", fill=(255, 230, 150, 255))

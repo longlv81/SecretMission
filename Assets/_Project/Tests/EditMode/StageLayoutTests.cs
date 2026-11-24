@@ -8,13 +8,14 @@ using UnityEngine;
 namespace SecretMission.Tests.EditMode
 {
     /// <summary>
-    /// <see cref="StageLayout"/>: đọc đúng định dạng, và layout Stage 01 giữ các quy tắc thiết kế
-    /// (1 spawn, có cổng ra, lính có chỗ tuần tra, không ai kẹt trong tường).
-    /// Fail ở nhóm Stage01 → sửa Tools/LevelGen/stage01_castle.py rồi chạy lại.
+    /// <see cref="StageLayout"/>: đọc đúng định dạng, và layout Stage 01 / 02 giữ các quy tắc thiết kế
+    /// (1 spawn, có cổng ra, lính có chỗ tuần tra, không ai kẹt trong tường, bẫy / đèn có chỗ bám).
+    /// Fail ở nhóm Stage → sửa Tools/LevelGen/stage0X_*.py rồi chạy lại.
     /// </summary>
     public sealed class StageLayoutTests
     {
         private const string Stage01Path = "Assets/_Project/Data/Levels/Stage01_CastleGate_Layout.txt";
+        private const string Stage02Path = "Assets/_Project/Data/Levels/Stage02_BambooForest_Layout.txt";
 
         /// <summary>Nửa quãng tuần tra tối thiểu (ô) — EnemyDataSO.PatrolDistance mặc định là 4.</summary>
         private const int MinPatrolHalfWidth = 3;
@@ -87,12 +88,34 @@ namespace SecretMission.Tests.EditMode
             Assert.Throws<FormatException>(() => StageLayout.Parse("@grid\nEX\n"));
         }
 
-        // ───────────────────────────── Stage 01 ─────────────────────────────
+        [Test]
+        public void Parse_ExitStyle_DefaultsToPassageAndReadsTorii()
+        {
+            Assert.AreEqual(StageLayout.ExitStylePassage, StageLayout.Parse(Sample).ExitStyle);
+            Assert.AreEqual(StageLayout.ExitStyleTorii, StageLayout.Parse("@exit torii\n@grid\nT\nE\n").ExitStyle);
+            Assert.Throws<FormatException>(() => StageLayout.Parse("@exit gate\n@grid\nE\n"));
+        }
+
+        [Test]
+        public void Parse_AcceptsTrapItemAndLightSymbols()
+        {
+            StageLayout layout = StageLayout.Parse("@grid\nc..L..\n^os$tS\nEEDDEE\n");
+
+            Assert.AreEqual(StageLayout.Trapdoor, layout.GetCell(2, 0));
+            Assert.IsTrue(StageLayout.IsItem(layout.GetCell(1, 1)));
+            Assert.IsTrue(StageLayout.IsTrap(layout.GetCell(0, 1)));
+            Assert.IsTrue(StageLayout.IsLight(layout.GetCell(4, 1)));
+            Assert.IsTrue(StageLayout.IsEnemy(layout.GetCell(5, 1)));
+            Assert.IsTrue(StageLayout.IsHanging(layout.GetCell(0, 2)));
+            Assert.IsTrue(StageLayout.IsHanging(layout.GetCell(3, 2)));
+        }
+
+        // ───────────────────────────── Stage 01 / 02 ─────────────────────────────
 
         [Test]
         public void Stage01_HasOneSpawnAnExitAndThreeActs()
         {
-            StageLayout layout = LoadStage01();
+            StageLayout layout = Load(Stage01Path);
             var symbols = layout.NonEmptyCells().Select(c => c.Symbol).ToList();
 
             Assert.AreEqual(1, symbols.Count(s => s == StageLayout.PlayerSpawn));
@@ -102,9 +125,23 @@ namespace SecretMission.Tests.EditMode
         }
 
         [Test]
-        public void Stage01_EveryEntityStandsOnGroundWithHeadroom()
+        public void Stage02_IsPurgeArenaWithToriiExit()
         {
-            StageLayout layout = LoadStage01();
+            StageLayout layout = Load(Stage02Path);
+            var symbols = layout.NonEmptyCells().Select(c => c.Symbol).ToList();
+
+            Assert.AreEqual(1, symbols.Count(s => s == StageLayout.PlayerSpawn));
+            Assert.AreEqual(1, symbols.Count(s => s == StageLayout.Exit));
+            Assert.AreEqual(StageLayout.ExitStyleTorii, layout.ExitStyle);
+            Assert.GreaterOrEqual(symbols.Count(StageLayout.IsEnemy), 8, "Màn Purge cần đủ địch để thanh trừng.");
+            Assert.GreaterOrEqual(symbols.Count(s => s == StageLayout.Samurai), 1, "Stage 02 giới thiệu Samurai.");
+        }
+
+        [TestCase(Stage01Path)]
+        [TestCase(Stage02Path)]
+        public void Stage_EveryEntityStandsOnGroundWithHeadroom(string path)
+        {
+            StageLayout layout = Load(path);
             foreach ((Vector2Int cell, char symbol) in layout.NonEmptyCells().Where(c => StageLayout.IsEntity(c.Symbol)))
             {
                 Assert.IsTrue(StageLayout.IsStandable(layout.GetCell(cell.x, cell.y - 1)),
@@ -117,10 +154,11 @@ namespace SecretMission.Tests.EditMode
             }
         }
 
-        [Test]
-        public void Stage01_EveryEnemyHasRoomToPatrol()
+        [TestCase(Stage01Path)]
+        [TestCase(Stage02Path)]
+        public void Stage_EveryEnemyHasRoomToPatrol(string path)
         {
-            StageLayout layout = LoadStage01();
+            StageLayout layout = Load(path);
             foreach ((Vector2Int cell, char symbol) in layout.NonEmptyCells().Where(c => StageLayout.IsEnemy(c.Symbol)))
             {
                 for (int dx = -MinPatrolHalfWidth; dx <= MinPatrolHalfWidth; dx++)
@@ -131,9 +169,45 @@ namespace SecretMission.Tests.EditMode
             }
         }
 
-        private static StageLayout LoadStage01()
+        [TestCase(Stage01Path)]
+        [TestCase(Stage02Path)]
+        public void Stage_PropsSitOnGroundOrHangFromCeiling(string path)
         {
-            string path = Path.Combine(Path.GetDirectoryName(Application.dataPath) ?? string.Empty, Stage01Path);
+            StageLayout layout = Load(path);
+            foreach ((Vector2Int cell, char symbol) in layout.NonEmptyCells()
+                         .Where(c => StageLayout.IsItem(c.Symbol) || StageLayout.IsLight(c.Symbol) ||
+                                     c.Symbol == StageLayout.Makibishi || c.Symbol == StageLayout.SwingingLog))
+            {
+                int supportY = StageLayout.IsHanging(symbol) ? cell.y + 1 : cell.y - 1;
+                Assert.IsTrue(StageLayout.IsStandable(layout.GetCell(cell.x, supportY)),
+                    $"{symbol} tại {cell}: không có {(StageLayout.IsHanging(symbol) ? "trần để treo" : "nền")}.");
+            }
+        }
+
+        [TestCase(Stage01Path)]
+        [TestCase(Stage02Path)]
+        public void Stage_TrapdoorsComeInPairsOverPits(string path)
+        {
+            StageLayout layout = Load(path);
+            foreach ((Vector2Int cell, char _) in layout.NonEmptyCells().Where(c => c.Symbol == StageLayout.Trapdoor))
+            {
+                Assert.AreEqual(StageLayout.Empty, layout.GetCell(cell.x, cell.y - 1), $"Cửa sập tại {cell} không nằm trên hố.");
+                if (layout.GetCell(cell.x - 1, cell.y) == StageLayout.Trapdoor)
+                {
+                    continue;
+                }
+                int run = 0;
+                while (layout.GetCell(cell.x + run, cell.y) == StageLayout.Trapdoor)
+                {
+                    run++;
+                }
+                Assert.AreEqual(0, run % StageLayout.TrapdoorWidth, $"Dải cửa sập tại {cell} dài {run} ô.");
+            }
+        }
+
+        private static StageLayout Load(string assetPath)
+        {
+            string path = Path.Combine(Path.GetDirectoryName(Application.dataPath) ?? string.Empty, assetPath);
             return StageLayout.Parse(File.ReadAllText(path));
         }
     }

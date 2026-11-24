@@ -14,13 +14,14 @@ namespace SecretMission.Gameplay.Level
     /// @origin 0 -8                 ← ô world của ký tự dưới-trái
     /// @act 1 Act1_OutsideCastle 0  ← số hồi, tên, x bắt đầu
     /// @backwall x0 y0 x1 y1        ← vách nền không va chạm (gồm hai đầu)
+    /// @exit torii                  ← kiểu cổng ra (tùy chọn): passage (mật đạo, mặc định) | torii
     /// @grid
     /// ...........                  ← hàng trên cùng trước
     /// </code>
     /// </summary>
     public sealed class StageLayout
     {
-        // 1. Constants — ký hiệu ô (khớp Tools/LevelGen/stage01_castle.py)
+        // 1. Constants — ký hiệu ô (khớp Tools/LevelGen/stage_grid.py)
         public const char Empty = '.';
         public const char Earth = 'E';
         public const char Ishigaki = 'I';
@@ -29,20 +30,49 @@ namespace SecretMission.Gameplay.Level
         public const char PlayerSpawn = 'P';
         public const char Ashigaru = 'A';
         public const char Kumigashira = 'C';
+        public const char Samurai = 'S';
         public const char Hokora = 'H';
         public const char Exit = 'T';
 
-        private const string ValidSymbols = ".EIK=PACHT";
+        // Bẫy (4.4) — đặt prefab Trap_*.
+        public const char Makibishi = '^';
+
+        /// <summary>Cửa sập tre: nằm ở HÀNG SÀN (mặt trên = đỉnh ô), mỗi cửa rộng <see cref="TrapdoorWidth"/> ô, bản lề trái.</summary>
+        public const char Trapdoor = 'D';
+
+        /// <summary>Khúc gỗ lắc: treo từ đáy ô trần ngay phía trên.</summary>
+        public const char SwingingLog = 'L';
+
+        // Vật phẩm (4.5) — đặt prefab Item_*.
+        public const char Onigiri = 'o';
+        public const char Sake = 's';
+        public const char Koban = '$';
+
+        // Đèn (5.3) — sprite + Light2D.
+        /// <summary>Đèn lồng giấy chōchin: treo từ đáy ô trần ngay phía trên.</summary>
+        public const char Chochin = 'c';
+
+        /// <summary>Đèn đá tōrō: đứng trên mặt đất.</summary>
+        public const char Toro = 't';
+
+        public const int TrapdoorWidth = 2;
+
+        public const string ExitStylePassage = "passage";
+        public const string ExitStyleTorii = "torii";
+
+        private const string ValidSymbols = ".EIK=PACSHT^DLos$ct";
 
         // 3. Private fields
         private readonly string[] _rows; // hàng trên cùng trước
         private readonly List<ActInfo> _acts;
         private readonly List<RectInt> _backwalls;
 
-        private StageLayout(string name, Vector2Int origin, string[] rows, List<ActInfo> acts, List<RectInt> backwalls)
+        private StageLayout(string name, Vector2Int origin, string[] rows, List<ActInfo> acts, List<RectInt> backwalls,
+            string exitStyle)
         {
             Name = name;
             Origin = origin;
+            ExitStyle = exitStyle;
             _rows = rows;
             _acts = acts;
             _backwalls = backwalls;
@@ -50,6 +80,9 @@ namespace SecretMission.Gameplay.Level
 
         // 4. Properties
         public string Name { get; }
+
+        /// <summary>Kiểu cổng ra: <see cref="ExitStylePassage"/> (mật đạo, mặc định) hoặc <see cref="ExitStyleTorii"/>.</summary>
+        public string ExitStyle { get; }
 
         /// <summary>Ô world của ký tự dưới-trái lưới.</summary>
         public Vector2Int Origin { get; }
@@ -111,10 +144,20 @@ namespace SecretMission.Gameplay.Level
 
         public static bool IsStandable(char symbol) => IsSolid(symbol) || symbol == Plank;
 
+        /// <summary>Nhân vật & mốc đứng trên mặt đất cần khoảng trống trên đầu (địch, spawn, hokora, cổng).</summary>
         public static bool IsEntity(char symbol) =>
             IsEnemy(symbol) || symbol == PlayerSpawn || symbol == Hokora || symbol == Exit;
 
-        public static bool IsEnemy(char symbol) => symbol == Ashigaru || symbol == Kumigashira;
+        public static bool IsEnemy(char symbol) => symbol == Ashigaru || symbol == Kumigashira || symbol == Samurai;
+
+        public static bool IsItem(char symbol) => symbol == Onigiri || symbol == Sake || symbol == Koban;
+
+        public static bool IsTrap(char symbol) => symbol == Makibishi || symbol == Trapdoor || symbol == SwingingLog;
+
+        public static bool IsLight(char symbol) => symbol == Chochin || symbol == Toro;
+
+        /// <summary>Vật treo từ trần (gốc ở mép trên ô) thay vì đứng trên nền.</summary>
+        public static bool IsHanging(char symbol) => symbol == SwingingLog || symbol == Chochin;
 
         /// <exception cref="FormatException">Header sai, lưới không đều hoặc có ký hiệu lạ (kèm số dòng).</exception>
         public static StageLayout Parse(string text)
@@ -125,6 +168,7 @@ namespace SecretMission.Gameplay.Level
             }
 
             string name = string.Empty;
+            string exitStyle = ExitStylePassage;
             Vector2Int origin = Vector2Int.zero;
             var acts = new List<ActInfo>();
             var backwalls = new List<RectInt>();
@@ -183,6 +227,13 @@ namespace SecretMission.Gameplay.Level
                         backwalls.Add(new RectInt(Mathf.Min(x0, x1), Mathf.Min(y0, y1),
                             Mathf.Abs(x1 - x0) + 1, Mathf.Abs(y1 - y0) + 1));
                         break;
+                    case "@exit":
+                        exitStyle = RequireArgs(parts, 1, lineNumber)[1];
+                        if (exitStyle != ExitStylePassage && exitStyle != ExitStyleTorii)
+                        {
+                            throw new FormatException($"Dòng {lineNumber}: kiểu cổng lạ '{exitStyle}'.");
+                        }
+                        break;
                     case "@grid":
                         inGrid = true;
                         break;
@@ -195,7 +246,7 @@ namespace SecretMission.Gameplay.Level
             {
                 throw new FormatException("Layout không có lưới (@grid).");
             }
-            return new StageLayout(name, origin, rows.ToArray(), acts, backwalls);
+            return new StageLayout(name, origin, rows.ToArray(), acts, backwalls, exitStyle);
         }
 
         // 8. Private methods

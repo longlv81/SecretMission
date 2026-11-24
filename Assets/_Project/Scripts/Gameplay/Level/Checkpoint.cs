@@ -22,6 +22,9 @@ namespace SecretMission.Gameplay.Level
         [Tooltip("Đèn lồng đổi màu khi checkpoint được kích hoạt (để trống nếu chưa có art).")]
         [SerializeField] private SpriteRenderer _lantern;
 
+        [Tooltip("Đèn (vd. Light2D) chỉ bật khi checkpoint đang là điểm hồi sinh (để trống nếu không cần).")]
+        [SerializeField] private Behaviour _lanternLight;
+
         [Header("Visual")]
         [SerializeField] private Color _unlitColor = new Color(0.35f, 0.3f, 0.28f);
         [SerializeField] private Color _litColor = new Color(1f, 0.72f, 0.3f);
@@ -67,6 +70,10 @@ namespace SecretMission.Gameplay.Level
             if (_lantern != null)
             {
                 _lantern.color = IsActive ? _litColor : _unlitColor;
+            }
+            if (_lanternLight != null)
+            {
+                _lanternLight.enabled = IsActive;
             }
         }
     }
