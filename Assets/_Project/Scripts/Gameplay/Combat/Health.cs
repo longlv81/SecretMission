@@ -24,6 +24,9 @@ namespace SecretMission.Gameplay.Combat
         // 3. Private fields
         private readonly CombatVitals _vitals = new();
         private Func<bool> _isInvulnerable;
+        private Func<DamageInfo, bool> _isGuarding;
+        private float _guardDamageMultiplier;
+        private float _guardPoiseMultiplier;
         private bool _isConfigured;
 
         // 4. Properties
@@ -69,10 +72,24 @@ namespace SecretMission.Gameplay.Combat
             }
         }
 
+        /// <summary>
+        /// Thế thủ (Phase 3.3): <paramref name="isGuarding"/> nhận đòn sắp trúng, trả true nếu đỡ được (đang thủ + đòn vào
+        /// mặt trước). Gọi lại mỗi frame được — designer chỉnh tỉ lệ trong Play Mode. null = không bao giờ đỡ.
+        /// </summary>
+        public void SetGuard(Func<DamageInfo, bool> isGuarding, float damageMultiplier, float poiseMultiplier)
+        {
+            _isGuarding = isGuarding;
+            _guardDamageMultiplier = damageMultiplier;
+            _guardPoiseMultiplier = poiseMultiplier;
+        }
+
         public HitReaction TakeDamage(in DamageInfo info)
         {
             bool isInvulnerable = _isInvulnerable != null && _isInvulnerable();
-            HitReaction reaction = _vitals.TakeDamage(info, isInvulnerable);
+            GuardModifier guard = _isGuarding != null && _isGuarding(info)
+                ? new GuardModifier(_guardDamageMultiplier, _guardPoiseMultiplier)
+                : GuardModifier.None;
+            HitReaction reaction = _vitals.TakeDamage(info, isInvulnerable, guard);
             if (reaction == HitReaction.Ignored)
             {
                 return reaction;

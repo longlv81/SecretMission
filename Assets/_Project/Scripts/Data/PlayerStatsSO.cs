@@ -3,7 +3,7 @@ using UnityEngine;
 namespace SecretMission.Data
 {
     /// <summary>
-    /// Chỉ số di chuyển, nhảy, Dash, bám mép, thả xuống ván, combo Katana & combat (máu, poise) của Ninja tóc trắng (CLAUDE.md mục 3.1 — không hard-code trong code gameplay).
+    /// Chỉ số di chuyển, nhảy, Dash, bám mép, thả xuống ván, combo Katana, combat (máu, poise), thể lực, cảm giác đòn (Hit-Stop, rung camera) & hồi sinh của Ninja tóc trắng (CLAUDE.md mục 3.1 — không hard-code trong code gameplay).
     /// Designer chỉnh trực tiếp trên asset <c>Data/Player/PlayerStats_Ninja.asset</c>, kể cả trong Play Mode.
     /// </summary>
     [CreateAssetMenu(menuName = "SecretMission/Data/Player Stats", fileName = "PlayerStats_Ninja")]
@@ -126,6 +126,61 @@ namespace SecretMission.Data
         [Tooltip("Giảm tốc ngang khi đang bị đẩy lùi (unit/s²).")]
         [SerializeField, Min(0f)] private float _knockbackDeceleration = 20f;
 
+        [Header("Stamina")]
+        [Tooltip("Thể lực tối đa. Dash tiêu thể lực; không đủ thì không lướt được.")]
+        [SerializeField, Min(0f)] private float _maxStamina = 100f;
+
+        [Tooltip("Thể lực tiêu mỗi lần Dash. 30 / 100 = lướt liền tối đa 3 lần rồi phải chờ hồi.")]
+        [SerializeField, Min(0f)] private float _dashStaminaCost = 30f;
+
+        [Tooltip("Sau lần tiêu thể lực cuối, chờ khoảng này (s) mới bắt đầu hồi.")]
+        [SerializeField, Min(0f)] private float _staminaRegenDelay = 0.5f;
+
+        [Tooltip("Tốc độ hồi thể lực (điểm/s).")]
+        [SerializeField, Min(0f)] private float _staminaRegenRate = 45f;
+
+        [Header("Hit Feel")]
+        [Tooltip("Hit-Stop khi chém trúng mà địch chỉ mất máu / khựng nhẹ (s, thời gian thật). 0 = tắt.")]
+        [SerializeField, Range(0f, 0.3f)] private float _hitStopLight = 0.05f;
+
+        [Tooltip("Hit-Stop khi đòn làm địch ngã khuỵu (s).")]
+        [SerializeField, Range(0f, 0.3f)] private float _hitStopHeavy = 0.09f;
+
+        [Tooltip("Hit-Stop khi đòn kết liễu địch (s).")]
+        [SerializeField, Range(0f, 0.3f)] private float _hitStopKill = 0.12f;
+
+        [Tooltip("Hit-Stop khi Ninja bị đánh trúng (s).")]
+        [SerializeField, Range(0f, 0.3f)] private float _hurtHitStop = 0.08f;
+
+        [Tooltip("timeScale trong lúc khựng. 0 = đứng hẳn; 0.05 = gần đứng nhưng vẫn \"trôi\" nhẹ.")]
+        [SerializeField, Range(0f, 1f)] private float _hitStopTimeScale = 0f;
+
+        [Tooltip("Lực rung camera khi chém trúng thường (Cinemachine Impulse, unit). 0 = tắt.")]
+        [SerializeField, Min(0f)] private float _shakeLight = 0.08f;
+
+        [Tooltip("Lực rung camera khi đòn làm địch ngã khuỵu.")]
+        [SerializeField, Min(0f)] private float _shakeHeavy = 0.2f;
+
+        [Tooltip("Lực rung camera khi kết liễu địch.")]
+        [SerializeField, Min(0f)] private float _shakeKill = 0.28f;
+
+        [Tooltip("Lực rung camera khi Ninja bị đánh trúng.")]
+        [SerializeField, Min(0f)] private float _hurtShake = 0.25f;
+
+        [Tooltip("Thời gian một lần rung (s).")]
+        [SerializeField, Min(0.01f)] private float _shakeDuration = 0.18f;
+
+        [Tooltip("Katana chém vào thế thủ của Samurai (bị đỡ) → Ninja bật ngược lại với tốc độ này (unit/s). " +
+                 "Không áp khi đang lướt đòn 5.")]
+        [SerializeField, Min(0f)] private float _blockedRecoilSpeed = 4f;
+
+        [Header("Death & Respawn")]
+        [Tooltip("Tử trận → chờ khoảng này (s, thời gian thật) rồi hồi sinh tại hokora gần nhất.")]
+        [SerializeField, Min(0f)] private float _respawnDelay = 1.6f;
+
+        [Tooltip("Bất tử ngay sau khi hồi sinh (s) — tránh vừa hiện ra đã bị địch đứng cạnh đánh.")]
+        [SerializeField, Min(0f)] private float _respawnInvulnerabilityTime = 1.5f;
+
         [Header("Ledge Grab")]
         [Tooltip("Khoảng tối đa (unit) từ mép collider tới tường mà vẫn chộp được mép đá khi đang rơi.")]
         [SerializeField, Min(0f)] private float _ledgeGrabReach = 0.2f;
@@ -185,6 +240,23 @@ namespace SecretMission.Data
         public float HurtStunTime => _hurtStunTime;
         public float KnockdownStunTime => _knockdownStunTime;
         public float KnockbackDeceleration => _knockbackDeceleration;
+        public float MaxStamina => _maxStamina;
+        public float DashStaminaCost => _dashStaminaCost;
+        public float StaminaRegenDelay => _staminaRegenDelay;
+        public float StaminaRegenRate => _staminaRegenRate;
+        public float HitStopLight => _hitStopLight;
+        public float HitStopHeavy => _hitStopHeavy;
+        public float HitStopKill => _hitStopKill;
+        public float HurtHitStop => _hurtHitStop;
+        public float HitStopTimeScale => _hitStopTimeScale;
+        public float ShakeLight => _shakeLight;
+        public float ShakeHeavy => _shakeHeavy;
+        public float ShakeKill => _shakeKill;
+        public float HurtShake => _hurtShake;
+        public float ShakeDuration => _shakeDuration;
+        public float BlockedRecoilSpeed => _blockedRecoilSpeed;
+        public float RespawnDelay => _respawnDelay;
+        public float RespawnInvulnerabilityTime => _respawnInvulnerabilityTime;
         public float LedgeGrabReach => _ledgeGrabReach;
         public float LedgeGrabWindow => _ledgeGrabWindow;
         public float LedgeRegrabCooldown => _ledgeRegrabCooldown;
