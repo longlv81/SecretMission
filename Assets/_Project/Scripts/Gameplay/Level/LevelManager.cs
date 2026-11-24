@@ -22,6 +22,9 @@ namespace SecretMission.Gameplay.Level
     /// </summary>
     public sealed class LevelManager : MonoBehaviour
     {
+        // 1. Constants
+        private const string MainMenuSceneName = "MainMenu";
+
         // 2. Serialized fields
         [Header("Data")]
         [SerializeField] private LevelDataSO _level;
@@ -39,6 +42,9 @@ namespace SecretMission.Gameplay.Level
         [Header("Flow")]
         [Tooltip("Chờ bấy nhiêu giây (thời gian thật) sau khi qua màn rồi mới tải màn kế.")]
         [SerializeField, Min(0f)] private float _nextLevelDelay = 2.5f;
+
+        [Tooltip("Màn không có Next Level: qua màn xong về scene MainMenu.")]
+        [SerializeField] private bool _returnToMainMenuAfterLastStage = true;
 
         [Header("Event Channels (tùy chọn)")]
         [Tooltip("OnLevelCompleted — Stage Clear UI, nhạc thắng.")]
@@ -174,6 +180,11 @@ namespace SecretMission.Gameplay.Level
             if (next != null && !string.IsNullOrEmpty(next.SceneName))
             {
                 StartCoroutine(LoadNextLevel(next.SceneName));
+            }
+            else if (_returnToMainMenuAfterLastStage)
+            {
+                // Màn cuối: về màn hình chính (6.2) — Continue / Stage Select ở đó.
+                StartCoroutine(LoadNextLevel(MainMenuSceneName));
             }
         }
 

@@ -1,0 +1,343 @@
+using System.Collections.Generic;
+using System.Linq;
+using SecretMission.Core;
+using SecretMission.Data;
+using SecretMission.UI.Menus;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace SecretMission.Editor.Setup
+{
+    /// <summary>
+    /// Phase 6.2–6.4: dựng màn hình chính trong scene <c>Scenes/MainMenu.unity</c>.
+    /// <list type="number">
+    /// <item>Đọc mọi <see cref="LevelDataSO"/> trong <c>Data/Levels/</c>, xếp theo chuỗi <c>Next Level</c> → danh sách stage.</item>
+    /// <item>Dựng <c>Prefabs/UI/MainMenu_Canvas.prefab</c> (<see cref="MainMenu"/> + <see cref="SettingsPanel"/>): nền trời trăng,
+    /// băng mực tên game, khung washi Continue · New Game · Stage Select · Settings · Quit, bảng chọn stage, bảng âm lượng.</item>
+    /// <item>Đặt vào <c>--- UI ---</c> của scene MainMenu + EventSystem, đảm bảo Build Profiles có Bootstrap → MainMenu.</item>
+    /// </list>
+    /// <see cref="StageLayoutBuilder"/> (Build All Stages) gọi <see cref="Build"/> trước khi dựng stage.
+    /// </summary>
+    internal static class MainMenuSetup
+    {
+        // ───────────────────────────── Paths ─────────────────────────────
+        private const string MenuPath = "SecretMission/Setup/Build Main Menu (6.2, 6.3)";
+        private const string LevelsFolder = "Assets/_Project/Data/Levels";
+        private const string PrefabPath = HudSetup.UiPrefabFolder + "/MainMenu_Canvas.prefab";
+        private const string BackgroundPath = "Assets/_Project/Art/Environment/Backgrounds/BG_Sky_Moon.png";
+        private const string CanvasName = "MainMenu_Canvas";
+        private const string GameTitle = "SECRET MISSION";
+
+        // ───────────────────────────── Layout (pixel tham chiếu 480×270) ─────────────────────────────
+        private const int CanvasSortingOrder = 0;
+        private const float RowStep = 22f;
+        private const float FirstRowY = -12f;
+        private const float WideButtonWidth = 180f;
+        private const float SliderWidth = 90f;
+
+        // ───────────────────────────── Entry points ─────────────────────────────
+
+        [MenuItem(MenuPath, priority = 61)]
+        private static void Run()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                return;
+            }
+            Build();
+        }
+
+        [MenuItem(MenuPath, validate = true)]
+        private static bool ValidateRun() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
+        /// <summary>Dựng prefab + scene MainMenu và lưu. Scene MainMenu được để mở.</summary>
+        internal static bool Build()
+        {
+            List<LevelDataSO> levels = OrderedLevels();
+            if (levels.Count == 0)
+            {
+                Debug.LogWarning($"[SecretMission] Không có LevelDataSO trong {LevelsFolder} — Main Menu sẽ không có stage.");
+            }
+
+            Phase0ProjectSetup.EnsureFolder(HudSetup.UiPrefabFolder);
+            HudSetup.SavePrefab(BuildCanvas(levels), PrefabPath);
+
+            Scene scene = OpenOrCreateScene();
+            Transform uiRoot = HudSetup.FindOrCreateRoot(scene, HudSetup.UiSeparator);
+            HudSetup.ReplaceInstance(scene, uiRoot, CanvasName, PrefabPath);
+            HudSetup.EnsureEventSystem(scene);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            EnsureBuildScenes();
+
+            Debug.Log($"[SecretMission] ✔ Phase 6.2: Main Menu với {levels.Count} stage → {Phase0CoreSetup.MainMenuScenePath}. " +
+                      "Bấm Play từ scene Bootstrap để chơi từ đầu.");
+            return true;
+        }
+
+        // ───────────────────────────── Stage list ─────────────────────────────
+
+        /// <summary>Stage không là Next Level của stage nào → đầu chuỗi; đi theo Next Level; stage lạc thêm vào cuối.</summary>
+        internal static List<LevelDataSO> OrderedLevels()
+        {
+            List<LevelDataSO> all = AssetDatabase.FindAssets("t:LevelDataSO", new[] { LevelsFolder })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<LevelDataSO>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(level => level != null && !string.IsNullOrEmpty(level.StageId))
+                .OrderBy(level => level.name)
+                .ToList();
+            var ordered = new List<LevelDataSO>();
+            foreach (LevelDataSO head in all.Where(level => all.All(other => other.NextLevel != level)))
+            {
+                for (LevelDataSO level = head; level != null && !ordered.Contains(level); level = level.NextLevel)
+                {
+                    ordered.Add(level);
+                }
+            }
+            ordered.AddRange(all.Where(level => !ordered.Contains(level)));   // vòng lặp Next Level
+            return ordered;
+        }
+
+        // ───────────────────────────── Canvas ─────────────────────────────
+
+        private static GameObject BuildCanvas(List<LevelDataSO> levels)
+        {
+            GameObject canvas = HudSetup.CreateCanvas(CanvasName, CanvasSortingOrder, isInteractive: true);
+            Transform root = canvas.transform;
+
+            // Nền: trời đêm + trăng (đúng 480×270 = khung tham chiếu)
+            RectTransform background = Stretch(HudSetup.AddRect(root, "Background", Vector2.zero, Vector2.zero,
+                Vector2.zero, Vector2.zero));
+            Image backgroundImage = background.gameObject.AddComponent<Image>();
+            backgroundImage.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(BackgroundPath);
+            backgroundImage.color = backgroundImage.sprite != null ? Color.white : HudSetup.Ink;
+            backgroundImage.raycastTarget = false;
+
+            // Tên game trên băng mực sumi
+            var center = new Vector2(0.5f, 1f);
+            Image banner = HudSetup.AddImage(root, "TitleBanner", HudSetup.LoadUiSprite("UI_Banner_Sumi"),
+                new HudSetup.Placement(center, center, new Vector2(0f, -24f)), HudSetup.NativeSize);
+            HudSetup.Label(banner.transform, "Title", GameTitle,
+                new HudSetup.Placement(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-8f, 0f)),
+                new Vector2(140f, 24f), TextAnchor.MiddleCenter, HudSetup.BannerFontSize, HudSetup.Paper);
+
+            // Bảng chính
+            RectTransform mainPanel = Washi(root, "MainPanel", new Vector2(136f, 124f), -26f);
+            Button continueButton = HudSetup.MenuButton(mainPanel, "Button_Continue", "Continue", Row(0));
+            Button newGame = HudSetup.MenuButton(mainPanel, "Button_NewGame", "New Game", Row(1));
+            Button stageSelect = HudSetup.MenuButton(mainPanel, "Button_StageSelect", "Stage Select", Row(2));
+            Button settingsButton = HudSetup.MenuButton(mainPanel, "Button_Settings", "Settings", Row(3));
+            Button quit = HudSetup.MenuButton(mainPanel, "Button_Quit", "Quit", Row(4));
+            HudSetup.LinkVertical(continueButton, newGame, stageSelect, settingsButton, quit);
+
+            // Bảng chọn stage
+            float stageHeight = 58f + Mathf.Max(1, levels.Count) * RowStep;
+            RectTransform stagePanel = Washi(root, "StageSelectPanel", new Vector2(WideButtonWidth + 24f, stageHeight), -26f);
+            PanelTitle(stagePanel, "Stage Select");
+            var stageButtons = new List<Button>();
+            var stageLabels = new List<Text>();
+            for (int i = 0; i < levels.Count; i++)
+            {
+                Button button = Widen(HudSetup.MenuButton(stagePanel, $"Button_Stage{i + 1:00}",
+                    $"{i + 1}. {levels[i].DisplayName}", Row(i) - 18f));
+                stageButtons.Add(button);
+                stageLabels.Add(button.GetComponentInChildren<Text>());
+            }
+            Button stageBack = HudSetup.MenuButton(stagePanel, "Button_Back", "Back", Row(levels.Count) - 22f);
+            stagePanel.gameObject.SetActive(false);
+
+            // Bảng cài đặt
+            RectTransform settingsPanel = Washi(root, "SettingsPanel", new Vector2(WideButtonWidth + 24f, 148f), -26f);
+            PanelTitle(settingsPanel, "Settings");
+            SettingsPanel settings = settingsPanel.gameObject.AddComponent<SettingsPanel>();
+            (Slider master, Text masterValue) = VolumeRow(settingsPanel, "Master", Row(0) - 18f);
+            (Slider bgm, Text bgmValue) = VolumeRow(settingsPanel, "Music", Row(1) - 18f);
+            (Slider sfx, Text sfxValue) = VolumeRow(settingsPanel, "Effects", Row(2) - 18f);
+            (Slider ambience, Text ambienceValue) = VolumeRow(settingsPanel, "Ambience", Row(3) - 18f);
+            Button settingsBack = HudSetup.MenuButton(settingsPanel, "Button_Back", "Back", Row(4) - 22f);
+            HudSetup.LinkVertical(new Selectable[] { master, bgm, sfx, ambience, settingsBack });
+            HudSetup.SetReference(settings, "_masterSlider", master);
+            HudSetup.SetReference(settings, "_bgmSlider", bgm);
+            HudSetup.SetReference(settings, "_sfxSlider", sfx);
+            HudSetup.SetReference(settings, "_ambienceSlider", ambience);
+            HudSetup.SetReference(settings, "_masterValue", masterValue);
+            HudSetup.SetReference(settings, "_bgmValue", bgmValue);
+            HudSetup.SetReference(settings, "_sfxValue", sfxValue);
+            HudSetup.SetReference(settings, "_ambienceValue", ambienceValue);
+            settingsPanel.gameObject.SetActive(false);
+
+            MainMenu menu = canvas.AddComponent<MainMenu>();
+            HudSetup.SetReference(menu, "_input", AssetDatabase.LoadAssetAtPath<InputReaderSO>(HudSetup.InputReaderPath));
+            SetStages(menu, levels);
+            HudSetup.SetReference(menu, "_mainPanel", mainPanel.gameObject);
+            HudSetup.SetReference(menu, "_stageSelectPanel", stagePanel.gameObject);
+            HudSetup.SetReference(menu, "_settingsPanel", settingsPanel.gameObject);
+            HudSetup.SetReference(menu, "_continueButton", continueButton);
+            HudSetup.SetReference(menu, "_newGameButton", newGame);
+            HudSetup.SetReference(menu, "_newGameLabel", newGame.GetComponentInChildren<Text>());
+            HudSetup.SetReference(menu, "_stageSelectButton", stageSelect);
+            HudSetup.SetReference(menu, "_settingsButton", settingsButton);
+            HudSetup.SetReference(menu, "_quitButton", quit);
+            SetArray(menu, "_stageButtons", stageButtons.Cast<Object>().ToArray());
+            SetArray(menu, "_stageLabels", stageLabels.Cast<Object>().ToArray());
+            HudSetup.SetReference(menu, "_stageBackButton", stageBack);
+            HudSetup.SetReference(menu, "_settings", settings);
+            HudSetup.SetReference(menu, "_settingsBackButton", settingsBack);
+            return canvas;
+        }
+
+        private static float Row(int index) => FirstRowY - index * RowStep;
+
+        private static RectTransform Washi(Transform parent, string name, Vector2 size, float y)
+        {
+            var middle = new Vector2(0.5f, 0.5f);
+            RectTransform panel = HudSetup.AddRect(parent, name, middle, middle, new Vector2(0f, y), size);
+            Image image = panel.gameObject.AddComponent<Image>();
+            image.sprite = HudSetup.LoadUiSprite("UI_Panel_Washi");
+            image.type = Image.Type.Sliced;
+            return panel;
+        }
+
+        private static void PanelTitle(Transform panel, string text)
+        {
+            var top = new Vector2(0.5f, 1f);
+            HudSetup.Label(panel, "Title", text, new HudSetup.Placement(top, top, new Vector2(0f, -8f)),
+                new Vector2(160f, 16f), TextAnchor.MiddleCenter, HudSetup.TitleFontSize, HudSetup.Ink);
+        }
+
+        private static Button Widen(Button button)
+        {
+            ((RectTransform)button.transform).sizeDelta = new Vector2(WideButtonWidth, 18f);
+            ((RectTransform)button.GetComponentInChildren<Text>().transform).sizeDelta = new Vector2(WideButtonWidth - 4f, 16f);
+            return button;
+        }
+
+        /// <summary>"Master   [=====|---]  80%": nhãn trái, thanh trượt (←/→ chỉnh), phần trăm phải.</summary>
+        private static (Slider, Text) VolumeRow(Transform panel, string label, float y)
+        {
+            var topLeft = new Vector2(0f, 1f);
+            var topRight = new Vector2(1f, 1f);
+            var top = new Vector2(0.5f, 1f);
+            HudSetup.Label(panel, $"Label_{label}", label, new HudSetup.Placement(topLeft, topLeft, new Vector2(12f, y)),
+                new Vector2(48f, 12f), TextAnchor.MiddleLeft, HudSetup.SmallFontSize, HudSetup.Ink);
+            Text value = HudSetup.Label(panel, $"Value_{label}", "100%",
+                new HudSetup.Placement(topRight, topRight, new Vector2(-12f, y)), new Vector2(28f, 12f),
+                TextAnchor.MiddleRight, HudSetup.SmallFontSize, HudSetup.Ink);
+
+            RectTransform root = HudSetup.AddRect(panel, $"Slider_{label}", top, top, new Vector2(4f, y - 2f),
+                new Vector2(SliderWidth, HudSetup.BarHeight));
+            Image frame = root.gameObject.AddComponent<Image>();
+            frame.sprite = HudSetup.LoadUiSprite("UI_Bar_Frame");
+            frame.type = Image.Type.Sliced;
+
+            RectTransform fillArea = Inset(HudSetup.AddRect(root, "Fill Area", Vector2.zero, Vector2.zero, Vector2.zero,
+                Vector2.zero), HudSetup.BarInset);
+            RectTransform fill = Stretch(HudSetup.AddRect(fillArea, "Fill", Vector2.zero, Vector2.zero, Vector2.zero,
+                Vector2.zero));
+            Image fillImage = fill.gameObject.AddComponent<Image>();
+            fillImage.sprite = HudSetup.LoadUiSprite("UI_Bar_Fill");
+            fillImage.color = HudSetup.Matcha;
+            fillImage.raycastTarget = false;
+
+            RectTransform handleArea = Inset(HudSetup.AddRect(root, "Handle Slide Area", Vector2.zero, Vector2.zero,
+                Vector2.zero, Vector2.zero), HudSetup.BarInset);
+            RectTransform handle = HudSetup.AddRect(handleArea, "Handle", Vector2.zero, new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(4f, 6f));
+            Image handleImage = handle.gameObject.AddComponent<Image>();
+            handleImage.sprite = HudSetup.LoadUiSprite("UI_Bar_Fill");
+            handleImage.color = HudSetup.Paper;
+
+            Slider slider = root.gameObject.AddComponent<Slider>();
+            slider.fillRect = fill;
+            slider.handleRect = handle;
+            slider.targetGraphic = handleImage;
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.value = 1f;
+            ColorBlock colors = slider.colors;
+            colors.highlightedColor = HudSetup.ButtonSelected;
+            colors.selectedColor = HudSetup.ButtonSelected;
+            colors.fadeDuration = 0f;
+            slider.colors = colors;
+            return (slider, value);
+        }
+
+        private static RectTransform Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+            return rect;
+        }
+
+        private static RectTransform Inset(RectTransform rect, float inset)
+        {
+            Stretch(rect);
+            rect.offsetMin = new Vector2(inset, inset);
+            rect.offsetMax = new Vector2(-inset, -inset);
+            return rect;
+        }
+
+        private static void SetStages(MainMenu menu, List<LevelDataSO> levels)
+        {
+            var serialized = new SerializedObject(menu);
+            SerializedProperty stages = serialized.FindProperty("_stages");
+            stages.arraySize = levels.Count;
+            for (int i = 0; i < levels.Count; i++)
+            {
+                SerializedProperty entry = stages.GetArrayElementAtIndex(i);
+                entry.FindPropertyRelative("_stageId").stringValue = levels[i].StageId;
+                entry.FindPropertyRelative("_displayName").stringValue = levels[i].DisplayName;
+                entry.FindPropertyRelative("_sceneName").stringValue = levels[i].SceneName;
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetArray(Object target, string field, Object[] values)
+        {
+            var serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(field);
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+            {
+                property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // ───────────────────────────── Scene + Build Profiles ─────────────────────────────
+
+        private static Scene OpenOrCreateScene()
+        {
+            string path = Phase0CoreSetup.MainMenuScenePath;
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null)
+            {
+                return EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+            }
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            Transform systems = Phase0ProjectSetup.CreateSeparator(HudSetup.SystemsSeparator);
+            Phase0ProjectSetup.CreateMainCamera(Phase0ProjectSetup.CreateChild("CameraRig", systems));
+            Phase0ProjectSetup.CreateGlobalLight(systems);
+            Phase0ProjectSetup.CreateSeparator(HudSetup.UiSeparator);
+            Phase0ProjectSetup.CreateSeparator("--- AUDIO ---");
+            EditorSceneManager.SaveScene(scene, path);
+            return scene;
+        }
+
+        /// <summary>Build Profiles: [0] Bootstrap, [1] MainMenu, rồi các stage (giữ thứ tự cũ của chúng).</summary>
+        private static void EnsureBuildScenes()
+        {
+            string[] head = { Phase0CoreSetup.BootstrapScenePath, Phase0CoreSetup.MainMenuScenePath };
+            List<EditorBuildSettingsScene> scenes = head
+                .Where(path => AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null)
+                .Select(path => new EditorBuildSettingsScene(path, true))
+                .ToList();
+            scenes.AddRange(EditorBuildSettings.scenes.Where(scene => !head.Contains(scene.path)));
+            EditorBuildSettings.scenes = scenes.ToArray();
+        }
+    }
+}

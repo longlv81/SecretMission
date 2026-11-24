@@ -35,11 +35,11 @@ namespace SecretMission.Editor.Setup
         // ───────────────────────────── Paths ─────────────────────────────
         private const string MenuPath = "SecretMission/Setup/Build HUD + Pause Menu (6.1, 6.2)";
         private const string EventsFolder = "Assets/_Project/Data/Events";
-        private const string UiPrefabFolder = "Assets/_Project/Prefabs/UI";
+        internal const string UiPrefabFolder = "Assets/_Project/Prefabs/UI";
         private const string HudPrefabPath = UiPrefabFolder + "/HUD_Canvas.prefab";
         private const string PausePrefabPath = UiPrefabFolder + "/PauseMenu_Canvas.prefab";
         private const string PlayerPrefabPath = "Assets/_Project/Prefabs/Player/Player.prefab";
-        private const string InputReaderPath = "Assets/_Project/Input/InputReader_Main.asset";
+        internal const string InputReaderPath = "Assets/_Project/Input/InputReader_Main.asset";
         private const string UiArtFolder = "Assets/_Project/Art/UI";
         private const string KobanSpritePath = "Assets/_Project/Art/Items/Item_Koban.png";
 
@@ -49,8 +49,8 @@ namespace SecretMission.Editor.Setup
         private const string ObjectiveChannelName = "OnObjectiveProgressChanged";
         private const string LevelCompletedChannelName = "OnLevelCompleted";
 
-        private const string SystemsSeparator = "--- SYSTEMS ---";
-        private const string UiSeparator = "--- UI ---";
+        internal const string SystemsSeparator = "--- SYSTEMS ---";
+        internal const string UiSeparator = "--- UI ---";
         private const string HudName = "HUD_Canvas";
         private const string PauseName = "PauseMenu_Canvas";
         private const string EventSystemName = "EventSystem";
@@ -61,20 +61,20 @@ namespace SecretMission.Editor.Setup
         private const float Margin = 6f;
         private const float HealthBarWidth = 80f;
         private const float StaminaBarWidth = 60f;
-        private const float BarHeight = 8f;
-        private const float BarInset = 2f;
+        internal const float BarHeight = 8f;
+        internal const float BarInset = 2f;
         private const int HudSortingOrder = 10;
         private const int PauseSortingOrder = 20;
-        private const int SmallFontSize = 8;
-        private const int TitleFontSize = 12;
-        private const int BannerFontSize = 14;
+        internal const int SmallFontSize = 8;
+        internal const int TitleFontSize = 12;
+        internal const int BannerFontSize = 14;
 
-        private static readonly Color Paper = new(0.91f, 0.86f, 0.73f);
-        private static readonly Color Ink = new(0.08f, 0.07f, 0.11f);
-        private static readonly Color Vermilion = new(0.85f, 0.24f, 0.16f);
-        private static readonly Color Matcha = new(0.55f, 0.72f, 0.30f);
-        private static readonly Color Dim = new(0f, 0f, 0f, 0.55f);
-        private static readonly Color ButtonSelected = new(1f, 0.85f, 0.5f);
+        internal static readonly Color Paper = new(0.91f, 0.86f, 0.73f);
+        internal static readonly Color Ink = new(0.08f, 0.07f, 0.11f);
+        internal static readonly Color Vermilion = new(0.85f, 0.24f, 0.16f);
+        internal static readonly Color Matcha = new(0.55f, 0.72f, 0.30f);
+        internal static readonly Color Dim = new(0f, 0f, 0f, 0.55f);
+        internal static readonly Color ButtonSelected = new(1f, 0.85f, 0.5f);
 
         internal sealed class Channels
         {
@@ -193,7 +193,7 @@ namespace SecretMission.Editor.Setup
             SavePrefab(BuildPauseMenu(), PausePrefabPath);
         }
 
-        private static void SavePrefab(GameObject root, string path)
+        internal static void SavePrefab(GameObject root, string path)
         {
             PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
@@ -288,7 +288,7 @@ namespace SecretMission.Editor.Setup
             return canvas;
         }
 
-        private static Button MenuButton(Transform parent, string name, string text, float y)
+        internal static Button MenuButton(Transform parent, string name, string text, float y)
         {
             RectTransform rect = AddRect(parent, name, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, y),
                 new Vector2(104f, 18f));
@@ -308,7 +308,7 @@ namespace SecretMission.Editor.Setup
         }
 
         /// <summary>Điều hướng lên/xuống vòng tròn giữa các nút (bàn phím, D-pad).</summary>
-        private static void LinkVertical(params Button[] buttons)
+        internal static void LinkVertical(params Selectable[] buttons)
         {
             for (int i = 0; i < buttons.Length; i++)
             {
@@ -322,7 +322,7 @@ namespace SecretMission.Editor.Setup
 
         // ───────────────────────────── Widgets ─────────────────────────────
 
-        private readonly struct Placement
+        internal readonly struct Placement
         {
             public readonly Vector2 Anchor;
             public readonly Vector2 Pivot;
@@ -336,15 +336,15 @@ namespace SecretMission.Editor.Setup
             }
         }
 
-        private static readonly Vector2 NativeSize = new(-1f, -1f);
+        internal static readonly Vector2 NativeSize = new(-1f, -1f);
 
-        private static Placement TopLeft(float x, float y) =>
+        internal static Placement TopLeft(float x, float y) =>
             new(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(x, -y));
 
-        private static Placement TopRight(float x, float y) =>
+        internal static Placement TopRight(float x, float y) =>
             new(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-x, -y));
 
-        private static GameObject CreateCanvas(string name, int sortingOrder, bool isInteractive)
+        internal static GameObject CreateCanvas(string name, int sortingOrder, bool isInteractive)
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.layer = LayerMask.NameToLayer("UI");
@@ -367,7 +367,7 @@ namespace SecretMission.Editor.Setup
             return go;
         }
 
-        private static RectTransform AddRect(Transform parent, string name, Vector2 anchor, Vector2 pivot, Vector2 position,
+        internal static RectTransform AddRect(Transform parent, string name, Vector2 anchor, Vector2 pivot, Vector2 position,
             Vector2 size)
         {
             var go = new GameObject(name, typeof(RectTransform));
@@ -382,7 +382,7 @@ namespace SecretMission.Editor.Setup
             return rect;
         }
 
-        private static Image AddImage(Transform parent, string name, Sprite sprite, Placement placement, Vector2 size)
+        internal static Image AddImage(Transform parent, string name, Sprite sprite, Placement placement, Vector2 size)
         {
             RectTransform rect = AddRect(parent, name, placement.Anchor, placement.Pivot, placement.Position,
                 size.x < 0f ? Vector2.one * 12f : size);
@@ -419,7 +419,7 @@ namespace SecretMission.Editor.Setup
             return fill;
         }
 
-        private static Text Label(Transform parent, string name, string text, Placement placement, Vector2 size,
+        internal static Text Label(Transform parent, string name, string text, Placement placement, Vector2 size,
             TextAnchor alignment, int fontSize, Color color)
         {
             RectTransform rect = AddRect(parent, name, placement.Anchor, placement.Pivot, placement.Position, size);
@@ -439,7 +439,7 @@ namespace SecretMission.Editor.Setup
             return label;
         }
 
-        private static Sprite LoadUiSprite(string name)
+        internal static Sprite LoadUiSprite(string name)
         {
             string path = $"{UiArtFolder}/{name}.png";
             var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
@@ -452,7 +452,7 @@ namespace SecretMission.Editor.Setup
 
         // ───────────────────────────── Scene ─────────────────────────────
 
-        private static void ReplaceInstance(Scene scene, Transform parent, string name, string prefabPath)
+        internal static void ReplaceInstance(Scene scene, Transform parent, string name, string prefabPath)
         {
             foreach (GameObject old in scene.GetRootGameObjects()
                          .SelectMany(root => root.GetComponentsInChildren<Transform>(true))
@@ -472,7 +472,7 @@ namespace SecretMission.Editor.Setup
             instance.transform.SetParent(parent, false);
         }
 
-        private static void EnsureEventSystem(Scene scene)
+        internal static void EnsureEventSystem(Scene scene)
         {
             bool hasEventSystem = scene.GetRootGameObjects()
                 .Any(root => root.GetComponentInChildren<EventSystem>(true) != null);
@@ -485,7 +485,7 @@ namespace SecretMission.Editor.Setup
             go.transform.SetParent(systems, false);
         }
 
-        private static Transform FindOrCreateRoot(Scene scene, string name)
+        internal static Transform FindOrCreateRoot(Scene scene, string name)
         {
             GameObject root = scene.GetRootGameObjects().FirstOrDefault(go => go.name == name);
             return root != null ? root.transform : Phase0ProjectSetup.CreateSeparator(name);
@@ -494,7 +494,7 @@ namespace SecretMission.Editor.Setup
         private static T GetOrAdd<T>(GameObject target) where T : Component =>
             target.TryGetComponent(out T component) ? component : target.AddComponent<T>();
 
-        private static void SetReference(Object target, string field, Object value)
+        internal static void SetReference(Object target, string field, Object value)
         {
             var serialized = new SerializedObject(target);
             SerializedProperty property = serialized.FindProperty(field);
