@@ -4,6 +4,7 @@ using System.Linq;
 using SecretMission.Core;
 using SecretMission.Data;
 using SecretMission.Gameplay.Level;
+using SecretMission.Gameplay.Player;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -410,6 +411,8 @@ namespace SecretMission.Editor.Setup
             SetReference(progress, "_level", levelData);
             SetReference(progress, "_respawner", respawner);
             SetReference(progress, "_player", player.GetComponent<Rigidbody2D>());
+            // Phase 2.5: Ninja tử trận → StageRespawner hồi sinh tại hokora gần nhất.
+            SetReference(respawner, "_player", player.GetComponent<PlayerController>());
 
             var serialized = new SerializedObject(progress);
             SerializedProperty array = serialized.FindProperty("_checkpoints");

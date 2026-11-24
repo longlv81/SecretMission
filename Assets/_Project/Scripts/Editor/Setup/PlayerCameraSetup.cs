@@ -253,6 +253,8 @@ namespace SecretMission.Editor.Setup
 
             // Giữ chuyển động camera bám lưới pixel, tránh rung sprite (cần PixelPerfectCamera trên Main Camera).
             GetOrAdd<CinemachinePixelPerfect>(follow);
+            // Phase 2.3: nhận rung camera (Cinemachine Impulse) từ PlayerCombatFeedback khi chém trúng / bị đánh.
+            GetOrAdd<CinemachineImpulseListener>(follow);
 
             EditorUtility.SetDirty(follow);
         }

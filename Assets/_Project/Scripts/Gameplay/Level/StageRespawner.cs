@@ -1,4 +1,7 @@
 using System;
+using System.Collections;
+using SecretMission.Gameplay.Player;
+using Unity.Cinemachine;
 using UnityEngine;
 
 namespace SecretMission.Gameplay.Level
@@ -6,8 +9,9 @@ namespace SecretMission.Gameplay.Level
     /// <summary>
     /// Giữ điểm hồi sinh hiện tại của màn: ban đầu là PlayerSpawn, đổi khi người chơi chạm <see cref="Checkpoint"/>.
     /// <see cref="KillZone"/> gọi <see cref="Respawn"/> khi người chơi rơi xuống hố/hào.
+    /// Phase 2.5: Ninja tử trận (<see cref="PlayerController.Died"/>) → chờ <c>PlayerStatsSO.RespawnDelay</c> giây
+    /// (thời gian thật) → dời về điểm hồi sinh → <see cref="PlayerController.Revive"/> (đầy máu, thể lực).
     /// Không phải Singleton (CLAUDE.md 3.2) — Checkpoint/KillZone tham chiếu qua Inspector.
-    /// Chết & hồi sinh đầy đủ (roadmap 2.5) sẽ dùng chung điểm này.
     /// </summary>
     public sealed class StageRespawner : MonoBehaviour
     {
@@ -16,8 +20,12 @@ namespace SecretMission.Gameplay.Level
         [Tooltip("Điểm hồi sinh khi chưa chạm checkpoint nào (thường là PlayerSpawn).")]
         [SerializeField] private Transform _initialPoint;
 
+        [Tooltip("Ninja của màn — tử trận thì hồi sinh tại đây. Để trống sẽ tự tìm trong scene.")]
+        [SerializeField] private PlayerController _player;
+
         // 3. Private fields
         private Transform _currentPoint;
+        private Coroutine _deathRespawn;
 
         // 4. Properties
         public Transform CurrentPoint => _currentPoint != null ? _currentPoint : _initialPoint;
@@ -30,6 +38,36 @@ namespace SecretMission.Gameplay.Level
 
         /// <summary>Bắn sau khi đưa người chơi về điểm hồi sinh.</summary>
         public event Action Respawned;
+
+        // 6. Unity lifecycle
+        private void Awake()
+        {
+            if (_player == null)
+            {
+                _player = FindAnyObjectByType<PlayerController>();
+            }
+        }
+
+        private void OnEnable()
+        {
+            if (_player != null)
+            {
+                _player.Died += OnPlayerDied;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (_player != null)
+            {
+                _player.Died -= OnPlayerDied;
+            }
+            if (_deathRespawn != null)
+            {
+                StopCoroutine(_deathRespawn);
+                _deathRespawn = null;
+            }
+        }
 
         // 7. Public methods
 
@@ -45,18 +83,46 @@ namespace SecretMission.Gameplay.Level
             return true;
         }
 
-        /// <summary>Dịch chuyển thân người chơi về điểm hồi sinh và triệt tiêu vận tốc rơi.</summary>
+        /// <summary>
+        /// Dịch chuyển thân người chơi về điểm hồi sinh, triệt tiêu vận tốc rơi và báo Cinemachine để camera nhảy thẳng
+        /// tới chỗ mới thay vì lia dọc cả màn.
+        /// </summary>
         public void Respawn(Rigidbody2D body)
         {
             if (body == null)
             {
                 return;
             }
+            Vector3 before = body.transform.position;
             Vector2 position = RespawnPosition;
             body.linearVelocity = Vector2.zero;
             body.position = position;
             body.transform.position = position;
+            CinemachineCore.OnTargetObjectWarped(body.transform, body.transform.position - before);
             Respawned?.Invoke();
+        }
+
+        // 8. Private methods
+        private void OnPlayerDied()
+        {
+            if (_deathRespawn != null)
+            {
+                StopCoroutine(_deathRespawn);
+            }
+            _deathRespawn = StartCoroutine(RespawnAfterDeath());
+        }
+
+        private IEnumerator RespawnAfterDeath()
+        {
+            // Thời gian thật: Hit-Stop của đòn kết liễu không làm chậm màn hồi sinh.
+            yield return new WaitForSecondsRealtime(_player.Stats.RespawnDelay);
+            _deathRespawn = null;
+            if (_player == null || !_player.IsDead)
+            {
+                yield break;
+            }
+            Respawn(_player.GetComponent<Rigidbody2D>());
+            _player.Revive();
         }
     }
 }

@@ -40,6 +40,32 @@ namespace SecretMission.Tests.EditMode
         }
 
         [Test]
+        public void TryStart_CannotAfford_KeepsBufferUntilStaminaReturns()
+        {
+            _tracker.BufferDash();
+
+            Assert.IsFalse(_tracker.TryStart(Step, isGrounded: true, canAfford: false));
+            Assert.IsFalse(_tracker.IsDashing);
+            Assert.IsTrue(_tracker.HasBufferedDash);
+
+            Assert.IsTrue(_tracker.TryStart(Step, isGrounded: true, canAfford: true));
+            Assert.IsTrue(_tracker.IsDashing);
+        }
+
+        [Test]
+        public void TryStart_CannotAffordPastBuffer_DropsPress()
+        {
+            _tracker.BufferDash();
+            for (float t = 0f; t <= BufferTime + Step; t += Step)
+            {
+                _tracker.TryStart(Step, isGrounded: true, canAfford: false);
+            }
+
+            Assert.IsFalse(_tracker.HasBufferedDash);
+            Assert.IsFalse(_tracker.TryStart(Step, isGrounded: true, canAfford: true));
+        }
+
+        [Test]
         public void Tick_AfterDuration_EndsDashOnceAndStartsCooldown()
         {
             StartDash(isGrounded: true);
