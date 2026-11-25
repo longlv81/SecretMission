@@ -27,7 +27,7 @@ namespace SecretMission.UI.Menus
         // 1. Constants
         private const float ConfirmWindow = 3f;
         private const string NewGameText = "New Game";
-        private const string ConfirmText = "Erase save? Press again";
+        private const string ConfirmText = "Press again to erase";
 
         // 2. Serialized fields
         [Header("Data")]

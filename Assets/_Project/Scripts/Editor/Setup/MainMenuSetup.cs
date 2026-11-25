@@ -38,9 +38,9 @@ namespace SecretMission.Editor.Setup
         private const float FirstRowY = -12f;
         private const float WideButtonWidth = 180f;
         private const float SliderWidth = 90f;
-        private const float BindingButtonWidth = 64f;
-        private const float KeyboardColumnX = -14f;   // tâm cột, tính từ giữa bảng (cột nhãn action bên trái)
-        private const float GamepadColumnX = 58f;
+        private const float BindingButtonWidth = 70f;
+        private const float KeyboardColumnX = -12f;   // tâm cột, tính từ giữa bảng (cột nhãn action bên trái)
+        private const float GamepadColumnX = 62f;
         private const float BindingRowStep = 20f;
 
         /// <summary>Action đổi được phím (tên trong map Player của InputSystem_Actions) và nhãn hiển thị.</summary>

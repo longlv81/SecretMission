@@ -43,6 +43,9 @@ namespace SecretMission.Editor.Setup
         internal const string InputReaderPath = "Assets/_Project/Input/InputReader_Main.asset";
         private const string UiArtFolder = "Assets/_Project/Art/UI";
         private const string KobanSpritePath = "Assets/_Project/Art/Items/Item_Koban.png";
+        /// <summary>Font pixel dự án — sinh bởi <c>python3 Tools/ArtGen/edo_font.py</c> (1 em = 8 px).</summary>
+        private const string PixelFontPath = UiArtFolder + "/Font_EdoPixel.ttf";
+        private const string FallbackFontName = "LegacyRuntime.ttf";
 
         private const string HealthChannelName = "OnPlayerHealthChanged";
         private const string StaminaChannelName = "OnPlayerStaminaChanged";
@@ -70,9 +73,11 @@ namespace SecretMission.Editor.Setup
         private const int HudSortingOrder = 10;
         private const int PauseSortingOrder = 20;
         private const int GameOverSortingOrder = 25;
+        // Cỡ chữ là bội của lưới font pixel (1 em = 8 px): 8 = 1 pixel font / pixel tham chiếu, 12 = 1.5
+        // (6 px màn hình ở 1080p — vẫn nguyên ô). Cỡ lẻ khác làm ô pixel to nhỏ không đều.
         internal const int SmallFontSize = 8;
         internal const int TitleFontSize = 12;
-        internal const int BannerFontSize = 14;
+        internal const int BannerFontSize = 12;
 
         internal static readonly Color Paper = new(0.91f, 0.86f, 0.73f);
         internal static readonly Color Ink = new(0.08f, 0.07f, 0.11f);
@@ -80,6 +85,8 @@ namespace SecretMission.Editor.Setup
         internal static readonly Color Matcha = new(0.55f, 0.72f, 0.30f);
         internal static readonly Color Dim = new(0f, 0f, 0f, 0.55f);
         internal static readonly Color ButtonSelected = new(1f, 0.85f, 0.5f);
+
+        private static bool _warnedMissingFont;
 
         internal sealed class Channels
         {
@@ -112,6 +119,14 @@ namespace SecretMission.Editor.Setup
 
         [MenuItem(MenuPath, validate = true)]
         private static bool ValidateRun() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
+        /// <summary>Dựng lại HUD / Pause / Game Over từ code hiện tại (font, bố cục mới). Build All Stages gọi trước khi dựng stage.</summary>
+        internal static void RebuildPrefabs()
+        {
+            Channels channels = EnsureChannels();
+            WirePlayerPrefab(channels);
+            BuildPrefabs(channels);
+        }
 
         /// <summary>
         /// Đặt HUD + Pause Menu + Game Over vào scene (tạo kênh / prefab nếu thiếu, không lưu scene).
@@ -481,8 +496,7 @@ namespace SecretMission.Editor.Setup
         {
             RectTransform rect = AddRect(parent, name, placement.Anchor, placement.Pivot, placement.Position, size);
             Text label = rect.gameObject.AddComponent<Text>();
-            // Font mặc định của Unity — tạm, chờ font pixel (Phase 8.1 / art UI).
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.font = LoadFont();
             label.text = text;
             label.fontSize = fontSize;
             label.alignment = alignment;
@@ -494,6 +508,22 @@ namespace SecretMission.Editor.Setup
             shadow.effectColor = color.grayscale > 0.5f ? Ink : new Color(Paper.r, Paper.g, Paper.b, 0.5f);
             shadow.effectDistance = new Vector2(1f, -1f);
             return label;
+        }
+
+        /// <summary>Font pixel Edo; thiếu file (chưa chạy edo_font.py) thì dùng font mặc định của Unity.</summary>
+        internal static Font LoadFont()
+        {
+            var font = AssetDatabase.LoadAssetAtPath<Font>(PixelFontPath);
+            if (font != null)
+            {
+                return font;
+            }
+            if (!_warnedMissingFont)
+            {
+                _warnedMissingFont = true;
+                Debug.LogWarning($"[SecretMission] Thiếu {PixelFontPath} — chạy python3 Tools/ArtGen/edo_font.py. Tạm dùng {FallbackFontName}.");
+            }
+            return Resources.GetBuiltinResource<Font>(FallbackFontName);
         }
 
         internal static Sprite LoadUiSprite(string name)
