@@ -24,7 +24,7 @@ AnimationClip:
       value: {fileID: -6278165470050449308, guid: da1e00cca83808aa7a22e225b506388f, type: 3}
     - time: 0.08
       value: {fileID: 4096114445781654629, guid: da1e00cca83808aa7a22e225b506388f, type: 3}
-    - time: 0.15
+    - time: 0.14999999
       value: {fileID: -8893495008799407201, guid: da1e00cca83808aa7a22e225b506388f, type: 3}
     - time: 0.21
       value: {fileID: -3189467270786419107, guid: da1e00cca83808aa7a22e225b506388f, type: 3}
@@ -32,7 +32,7 @@ AnimationClip:
       value: {fileID: 5599845556859692082, guid: da1e00cca83808aa7a22e225b506388f, type: 3}
     - time: 0.34
       value: {fileID: -7679863847056362205, guid: da1e00cca83808aa7a22e225b506388f, type: 3}
-    - time: 0.42
+    - time: 0.42000002
       value: {fileID: -8300170688442330429, guid: da1e00cca83808aa7a22e225b506388f, type: 3}
     - time: 0.49
       value: {fileID: -6271710076932488923, guid: da1e00cca83808aa7a22e225b506388f, type: 3}
@@ -43,7 +43,7 @@ AnimationClip:
     - time: 0.84
       value: {fileID: -5449478717313579889, guid: da1e00cca83808aa7a22e225b506388f, type: 3}
     attribute: m_Sprite
-    path:
+    path: 
     classID: 212
     script: {fileID: 0}
     flags: 2
@@ -81,7 +81,7 @@ AnimationClip:
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.84
+    m_StopTime: 0.8566666
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
@@ -103,58 +103,57 @@ AnimationClip:
   m_Events:
   - time: 0.08
     functionName: HitboxOpen
-    data:
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 1
     messageOptions: 0
-  - time: 0.15
+  - time: 0.14999999
     functionName: HitboxClose
-    data:
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.21
     functionName: HitboxOpen
-    data:
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 1
     messageOptions: 0
   - time: 0.28
     functionName: HitboxClose
-    data:
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.34
     functionName: HitboxOpen
-    data:
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 1
     messageOptions: 0
-  - time: 0.42
+  - time: 0.42000002
     functionName: HitboxClose
-    data:
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.49
     functionName: HitboxOpen
-    data:
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 2
     messageOptions: 0
   - time: 0.69
     functionName: HitboxClose
-    data:
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-

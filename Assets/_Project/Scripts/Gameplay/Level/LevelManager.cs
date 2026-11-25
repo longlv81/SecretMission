@@ -108,9 +108,9 @@ namespace SecretMission.Gameplay.Level
 
             // Start (không phải Awake) để EnemyController / EnemySpawner đã Awake xong.
             var enemies = new List<EnemyController>(
-                FindObjectsByType<EnemyController>(FindObjectsInactive.Exclude, FindObjectsSortMode.None));
+                FindObjectsByType<EnemyController>(FindObjectsInactive.Exclude));
             var spawners = new List<EnemySpawner>(
-                FindObjectsByType<EnemySpawner>(FindObjectsInactive.Exclude, FindObjectsSortMode.None));
+                FindObjectsByType<EnemySpawner>(FindObjectsInactive.Exclude));
 
             _condition = WinConditionFactory.Create(_level.LevelType);
             _condition.Completed += OnConditionCompleted;

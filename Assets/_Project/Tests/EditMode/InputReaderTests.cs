@@ -84,7 +84,7 @@ namespace SecretMission.Tests.EditMode
         }
 
         [TestCase(Key.LeftShift)]
-        [TestCase(Key.K)]
+        [TestCase(Key.L)]
         public void Dash_Keys_RaiseDashPressed(Key key)
         {
             int calls = 0;

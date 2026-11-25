@@ -698,7 +698,7 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 > | Move | WASD / Mũi tên | Left Stick / D-pad |
 > | Jump | Space | South (A) |
 > | Attack | J / Chuột trái | West (X) |
-> | Dash | Left Shift / K | East (B) / RB |
+> | Dash | Left Shift / L | East (B) / RB |
 > | Interact (giữ) | E | North (Y) |
 > | Pause | Esc | Start |
 > | UI Cancel | Esc | East (B) |

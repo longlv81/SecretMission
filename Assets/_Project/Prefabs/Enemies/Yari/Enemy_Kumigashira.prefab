@@ -12,6 +12,10 @@ GameObject:
   - component: {fileID: 4039631145329295771}
   - component: {fileID: 3282456090000322532}
   - component: {fileID: 7203519846612093517}
+  - component: {fileID: 4913061801177562281}
+  - component: {fileID: 2011304962622745333}
+  - component: {fileID: 4150493119901151214}
+  - component: {fileID: 4750824995493860515}
   m_Layer: 7
   m_Name: Enemy_Kumigashira
   m_TagString: Untagged
@@ -109,10 +113,66 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dcb4739817e547ec87efb16399e94cae, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Enemies.EnemyController
   _data: {fileID: 11400000, guid: 3e23d2ebd6a57d86f6b9c198f7bb87ea, type: 2}
   _animator: {fileID: 4502167292505204387}
+--- !u!114 &4913061801177562281
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6607061624935703382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89c77d0109c04235a13d41d560e7075a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Combat.Health
+  _healthChangedChannel: {fileID: 0}
+  _diedChannel: {fileID: 0}
+--- !u!114 &2011304962622745333
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6607061624935703382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c40413c6933740b28a97390528e23fce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Combat.Hurtbox
+--- !u!114 &4150493119901151214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6607061624935703382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 070979e4183c4d29b3925243a4da72dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Combat.Hitbox
+  _targetMask:
+    serializedVersion: 2
+    m_Bits: 64
+--- !u!114 &4750824995493860515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6607061624935703382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcf785ae80a0461b918b76eb2cabb1f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Combat.HitFlash
+  _flashShader: {fileID: 4800000, guid: 2aa2479bb3fd49aa8150cd5db4e05a28, type: 3}
+  _flashTime: 0.08
+  _flashColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &8519405101941141320
 GameObject:
   m_ObjectHideFlags: 0
@@ -194,7 +254,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -1019712533
-  m_SortingLayer: 4
+  m_SortingLayer: 2
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: -1332825111000250177, guid: 5aeddb0c04752d76dab619fb7f03ac5c, type: 3}
@@ -225,7 +285,7 @@ Animator:
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
-  m_WarningMessage:
+  m_WarningMessage: 
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
@@ -240,7 +300,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 52e591d6e1d7944966e83ee8a1e28387, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Enemies.EnemyAnimator
   _previewAnimation: 0
 --- !u!114 &6203845591187243315
@@ -253,5 +313,5 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c94bc6e6c65af5f90f7f5a20f3cfd667, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Enemies.EnemyAnimationEvents

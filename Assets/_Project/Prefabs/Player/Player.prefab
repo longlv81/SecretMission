@@ -13,6 +13,13 @@ GameObject:
   - component: {fileID: 3282456090000322532}
   - component: {fileID: 5515558409981187353}
   - component: {fileID: 3681871512305347239}
+  - component: {fileID: 5680091644848616450}
+  - component: {fileID: 1358859232794654921}
+  - component: {fileID: 2096053935208425462}
+  - component: {fileID: 1235735609066389088}
+  - component: {fileID: 1649088743298596740}
+  - component: {fileID: 3159593765215701551}
+  - component: {fileID: 6441005276069854302}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -118,6 +125,7 @@ MonoBehaviour:
   _animationEvents: {fileID: 0}
   _finisherSlashSpawner: {fileID: 0}
   _playerDiedChannel: {fileID: 0}
+  _staminaChangedChannel: {fileID: 11400000, guid: 8271a31d81307734c8c6f97f650cb4e9, type: 2}
 --- !u!114 &3681871512305347239
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -131,6 +139,141 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Vfx.VfxSpawner
   _prefab: {fileID: 9002255994691916418, guid: b76ed92f644b3dc43945866a7bd3efe3, type: 3}
+--- !u!114 &5680091644848616450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6607061624935703382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89c77d0109c04235a13d41d560e7075a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Combat.Health
+  _healthChangedChannel: {fileID: 11400000, guid: b1d59c60e87590e4ab21826ca654eec4, type: 2}
+  _diedChannel: {fileID: 0}
+--- !u!114 &1358859232794654921
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6607061624935703382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c40413c6933740b28a97390528e23fce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Combat.Hurtbox
+--- !u!114 &2096053935208425462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6607061624935703382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 070979e4183c4d29b3925243a4da72dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Combat.Hitbox
+  _targetMask:
+    serializedVersion: 2
+    m_Bits: 128
+--- !u!114 &1235735609066389088
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6607061624935703382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcf785ae80a0461b918b76eb2cabb1f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Combat.HitFlash
+  _flashShader: {fileID: 4800000, guid: 2aa2479bb3fd49aa8150cd5db4e05a28, type: 3}
+  _flashTime: 0.08
+  _flashColor: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &1649088743298596740
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6607061624935703382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 180ecf9b41d478f468eb3e9083753217, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineImpulseSource
+  ImpulseDefinition:
+    ImpulseChannel: 1
+    ImpulseShape: 1
+    CustomImpulseShape:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    ImpulseDuration: 0.2
+    ImpulseType: 0
+    DissipationRate: 0.25
+    RawSignal: {fileID: 0}
+    AmplitudeGain: 1
+    FrequencyGain: 1
+    RepeatMode: 0
+    Randomize: 1
+    TimeEnvelope:
+      AttackShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      DecayShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      AttackTime: 0
+      SustainTime: 0.2
+      DecayTime: 0.7
+      ScaleWithImpact: 1
+      HoldForever: 0
+    ImpactRadius: 100
+    DirectionMode: 0
+    DissipationMode: 2
+    DissipationDistance: 100
+    PropagationSpeed: 343
+  DefaultVelocity: {x: 0, y: -1, z: 0}
+--- !u!114 &3159593765215701551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6607061624935703382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0eaa758da0e548a8bec7cb24dc130d4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Player.PlayerCombatFeedback
+--- !u!114 &6441005276069854302
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6607061624935703382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86a193b482b54da590f49590698a288c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Items.CoinPurse
+  _coinsChangedChannel: {fileID: 11400000, guid: 2ded36e3c6bffa045bec363753af85a0, type: 2}
+  _persistToSave: 1
 --- !u!1 &8519405101941141320
 GameObject:
   m_ObjectHideFlags: 0
