@@ -28,10 +28,10 @@ AnimationClip:
       value: {fileID: -7091498382809241348, guid: d890b2af0e14906ac5a1fe57d30f0782, type: 3}
     - time: 0.24
       value: {fileID: -4685032987775148066, guid: d890b2af0e14906ac5a1fe57d30f0782, type: 3}
-    - time: 0.36
+    - time: 0.35999998
       value: {fileID: -4685032987775148066, guid: d890b2af0e14906ac5a1fe57d30f0782, type: 3}
     attribute: m_Sprite
-    path:
+    path: 
     classID: 212
     script: {fileID: 0}
     flags: 2
@@ -63,7 +63,7 @@ AnimationClip:
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.36
+    m_StopTime: 0.37666667
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
@@ -85,14 +85,14 @@ AnimationClip:
   m_Events:
   - time: 0.08
     functionName: HitboxOpen
-    data:
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 1
     messageOptions: 0
   - time: 0.24
     functionName: HitboxClose
-    data:
+    data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0

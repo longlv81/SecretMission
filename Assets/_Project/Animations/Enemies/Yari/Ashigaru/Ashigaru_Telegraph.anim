@@ -31,7 +31,7 @@ AnimationClip:
     - time: 0.64
       value: {fileID: 1221252035944086619, guid: ccae225d1fd4ac88e21cb213cda010eb, type: 3}
     attribute: m_Sprite
-    path:
+    path: 
     classID: 212
     script: {fileID: 0}
     flags: 2
@@ -63,7 +63,7 @@ AnimationClip:
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.64
+    m_StopTime: 0.65666664
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
