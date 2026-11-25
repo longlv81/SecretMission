@@ -165,9 +165,10 @@ namespace SecretMission.Editor.Setup
 
         private static bool BuildAll()
         {
-            // Main Menu trước (danh sách stage + Build Profiles [Bootstrap, MainMenu]), rồi Stage 02, cuối cùng Stage 01:
+            // Main Menu + prefab UI trước (danh sách stage + Build Profiles [Bootstrap, MainMenu]), rồi Stage 02, cuối cùng Stage 01:
             // lần dựng cuối để lại scene đang mở là Stage 01 — nơi bắt đầu chơi thử.
             bool ok = MainMenuSetup.Build();
+            HudSetup.RebuildPrefabs();   // HUD / Pause / Game Over theo font + bố cục mới nhất
             ok &= Build(Stage02LayoutPath, Stage02ScenePath, Stage02LevelDataPath);
             ok &= Build(Stage01LayoutPath, Stage01ScenePath, Stage01LevelDataPath);
             return ok;
