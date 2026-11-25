@@ -20,6 +20,7 @@ namespace SecretMission.UI.Hud
         [Tooltip("(còn lại, tổng) số địch — LevelManager raise (0, 0) ở màn không có mục tiêu đếm.")]
         [SerializeField] private IntIntEventChannelSO _objectiveChannel;
         [SerializeField] private VoidEventChannelSO _levelCompletedChannel;
+        [SerializeField] private IntIntEventChannelSO _livesChannel;
 
         [Header("Widgets")]
         [SerializeField] private Image _healthFill;
@@ -28,6 +29,7 @@ namespace SecretMission.UI.Hud
         [SerializeField] private GameObject _objectiveGroup;
         [SerializeField] private Text _objectiveText;
         [SerializeField] private CanvasGroup _stageClearBanner;
+        [SerializeField] private Text _livesText;
 
         [Header("Feel")]
         [Tooltip("Thanh chạy về giá trị mới với tốc độ này (phần thanh / giây, thời gian thật). 0 = nhảy ngay.")]
@@ -83,6 +85,16 @@ namespace SecretMission.UI.Hud
             {
                 _levelCompletedChannel.Raised += OnLevelCompleted;
             }
+            if (_livesChannel != null)
+            {
+                _livesChannel.Raised += OnLivesChanged;
+                _livesChannel.TryGetLast(out int lives, out int maxLives);
+                OnLivesChanged(lives, maxLives);
+            }
+            else
+            {
+                OnLivesChanged(0, 0);
+            }
             HideBanner();
             ApplyBars();
         }
@@ -122,6 +134,10 @@ namespace SecretMission.UI.Hud
             {
                 _levelCompletedChannel.Raised -= OnLevelCompleted;
             }
+            if (_livesChannel != null)
+            {
+                _livesChannel.Raised -= OnLivesChanged;
+            }
         }
 
         // 8. Private methods
@@ -155,6 +171,14 @@ namespace SecretMission.UI.Hud
             if (isVisible && _objectiveText != null)
             {
                 _objectiveText.text = HudFormat.Objective(remaining, total);
+            }
+        }
+
+        private void OnLivesChanged(int remaining, int max)
+        {
+            if (_livesText != null)
+            {
+                _livesText.text = HudFormat.Lives(remaining, max);
             }
         }
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using SecretMission.Core.Events;
 using SecretMission.Gameplay.Player;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -23,9 +24,17 @@ namespace SecretMission.Gameplay.Level
         [Tooltip("Ninja của màn — tử trận thì hồi sinh tại đây. Để trống sẽ tự tìm trong scene.")]
         [SerializeField] private PlayerController _player;
 
+        [Header("Event Channels (tùy chọn)")]
+        [Tooltip("(còn lại, tối đa) số mạng — HUD 6.1. Tối đa 0 = vô hạn.")]
+        [SerializeField] private IntIntEventChannelSO _livesChangedChannel;
+
+        [Tooltip("Hết mạng — màn Game Over 6.3.")]
+        [SerializeField] private VoidEventChannelSO _gameOverChannel;
+
         // 3. Private fields
         private Transform _currentPoint;
         private Coroutine _deathRespawn;
+        private LifeCounter _lives = new LifeCounter(0);
 
         // 4. Properties
         public Transform CurrentPoint => _currentPoint != null ? _currentPoint : _initialPoint;
@@ -39,6 +48,16 @@ namespace SecretMission.Gameplay.Level
         /// <summary>Bắn sau khi đưa người chơi về điểm hồi sinh.</summary>
         public event Action Respawned;
 
+        /// <summary>(còn lại, tối đa) — bắn lúc vào màn và mỗi lần mất mạng.</summary>
+        public event Action<int, int> LivesChanged;
+
+        /// <summary>Tử trận khi đã hết mạng — không hồi sinh nữa.</summary>
+        public event Action GameOver;
+
+        public int LivesRemaining => _lives.Remaining;
+
+        public bool IsGameOver { get; private set; }
+
         // 6. Unity lifecycle
         private void Awake()
         {
@@ -46,6 +65,12 @@ namespace SecretMission.Gameplay.Level
             {
                 _player = FindAnyObjectByType<PlayerController>();
             }
+        }
+
+        private void Start()
+        {
+            _lives = new LifeCounter(_player != null && _player.Stats != null ? _player.Stats.LivesPerStage : 0);
+            RaiseLivesChanged();
         }
 
         private void OnEnable()
@@ -105,11 +130,32 @@ namespace SecretMission.Gameplay.Level
         // 8. Private methods
         private void OnPlayerDied()
         {
+            bool canRespawn = _lives.LoseLife();
+            RaiseLivesChanged();
+            if (!canRespawn)
+            {
+                IsGameOver = true;
+                GameOver?.Invoke();
+                if (_gameOverChannel != null)
+                {
+                    _gameOverChannel.Raise();
+                }
+                return;
+            }
             if (_deathRespawn != null)
             {
                 StopCoroutine(_deathRespawn);
             }
             _deathRespawn = StartCoroutine(RespawnAfterDeath());
+        }
+
+        private void RaiseLivesChanged()
+        {
+            LivesChanged?.Invoke(_lives.Remaining, _lives.Max);
+            if (_livesChangedChannel != null)
+            {
+                _livesChangedChannel.Raise(_lives.Remaining, _lives.Max);
+            }
         }
 
         private IEnumerator RespawnAfterDeath()

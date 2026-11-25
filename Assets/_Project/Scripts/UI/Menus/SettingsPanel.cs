@@ -47,6 +47,8 @@ namespace SecretMission.UI.Menus
             Unbind(_bgmSlider, OnBgmChanged);
             Unbind(_sfxSlider, OnSfxChanged);
             Unbind(_ambienceSlider, OnAmbienceChanged);
+            // Phím đã đổi do ControlsPanel ghi riêng — lấy bản mới nhất để không ghi đè bằng bản cũ.
+            _settings.BindingOverridesJson = Store.Load().BindingOverridesJson;
             Store.Save(_settings);
         }
 

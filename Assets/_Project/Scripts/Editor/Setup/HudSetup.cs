@@ -18,15 +18,15 @@ using UnityEngine.UI;
 namespace SecretMission.Editor.Setup
 {
     /// <summary>
-    /// Phase 6.1 + 6.2: dựng HUD và Pause Menu.
+    /// Phase 6.1 + 6.2 + 6.3: dựng HUD, Pause Menu và màn Game Over.
     /// <list type="number">
     /// <item>Tạo kênh sự kiện trong <c>Data/Events/</c> (chỉ khi chưa có): OnPlayerHealthChanged, OnPlayerStaminaChanged,
-    /// OnCoinsChanged, OnObjectiveProgressChanged, OnLevelCompleted.</item>
+    /// OnCoinsChanged, OnObjectiveProgressChanged, OnLevelCompleted, OnPlayerLivesChanged, OnGameOver.</item>
     /// <item>Nối kênh vào <c>Player.prefab</c> (<see cref="Health"/>, <see cref="PlayerController"/>, <see cref="CoinPurse"/>).</item>
-    /// <item>Dựng <c>Prefabs/UI/HUD_Canvas.prefab</c> + <c>PauseMenu_Canvas.prefab</c> bằng uGUI, art từ
+    /// <item>Dựng <c>Prefabs/UI/HUD_Canvas.prefab</c> + <c>PauseMenu_Canvas.prefab</c> + <c>GameOver_Canvas.prefab</c> bằng uGUI, art từ
     /// <c>Art/UI/</c> (<c>python3 Tools/ArtGen/edo_ui.py</c>).</item>
-    /// <item>Đặt 2 canvas vào <c>--- UI ---</c> của scene, EventSystem (Input System UI module) vào <c>--- SYSTEMS ---</c>,
-    /// nối kênh vào <see cref="LevelManager"/>.</item>
+    /// <item>Đặt 3 canvas vào <c>--- UI ---</c> của scene, EventSystem (Input System UI module) vào <c>--- SYSTEMS ---</c>,
+    /// nối kênh vào <see cref="LevelManager"/> và <see cref="StageRespawner"/>.</item>
     /// </list>
     /// <see cref="StageLayoutBuilder"/> gọi <see cref="AddToScene"/> mỗi lần dựng stage → Build All Stages là đủ.
     /// </summary>
@@ -38,6 +38,7 @@ namespace SecretMission.Editor.Setup
         internal const string UiPrefabFolder = "Assets/_Project/Prefabs/UI";
         private const string HudPrefabPath = UiPrefabFolder + "/HUD_Canvas.prefab";
         private const string PausePrefabPath = UiPrefabFolder + "/PauseMenu_Canvas.prefab";
+        private const string GameOverPrefabPath = UiPrefabFolder + "/GameOver_Canvas.prefab";
         private const string PlayerPrefabPath = "Assets/_Project/Prefabs/Player/Player.prefab";
         internal const string InputReaderPath = "Assets/_Project/Input/InputReader_Main.asset";
         private const string UiArtFolder = "Assets/_Project/Art/UI";
@@ -48,11 +49,14 @@ namespace SecretMission.Editor.Setup
         private const string CoinsChannelName = "OnCoinsChanged";
         private const string ObjectiveChannelName = "OnObjectiveProgressChanged";
         private const string LevelCompletedChannelName = "OnLevelCompleted";
+        private const string LivesChannelName = "OnPlayerLivesChanged";
+        private const string GameOverChannelName = "OnGameOver";
 
         internal const string SystemsSeparator = "--- SYSTEMS ---";
         internal const string UiSeparator = "--- UI ---";
         private const string HudName = "HUD_Canvas";
         private const string PauseName = "PauseMenu_Canvas";
+        private const string GameOverName = "GameOver_Canvas";
         private const string EventSystemName = "EventSystem";
 
         // ───────────────────────────── Layout (pixel của Reference Resolution 480×270) ─────────────────────────────
@@ -65,6 +69,7 @@ namespace SecretMission.Editor.Setup
         internal const float BarInset = 2f;
         private const int HudSortingOrder = 10;
         private const int PauseSortingOrder = 20;
+        private const int GameOverSortingOrder = 25;
         internal const int SmallFontSize = 8;
         internal const int TitleFontSize = 12;
         internal const int BannerFontSize = 14;
@@ -83,6 +88,8 @@ namespace SecretMission.Editor.Setup
             public IntEventChannelSO Coins;
             public IntIntEventChannelSO Objective;
             public VoidEventChannelSO LevelCompleted;
+            public IntIntEventChannelSO Lives;
+            public VoidEventChannelSO GameOver;
         }
 
         // ───────────────────────────── Entry points ─────────────────────────────
@@ -99,7 +106,7 @@ namespace SecretMission.Editor.Setup
             AddToScene(scene, manager);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log($"[SecretMission] ✔ Phase 6.1/6.2: HUD + Pause Menu → {scene.name}. Stage khác: chạy " +
+            Debug.Log($"[SecretMission] ✔ Phase 6.1–6.3: HUD + Pause Menu + Game Over → {scene.name}. Stage khác: chạy " +
                       "SecretMission ▸ Level ▸ Build All Stages.");
         }
 
@@ -107,14 +114,17 @@ namespace SecretMission.Editor.Setup
         private static bool ValidateRun() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
         /// <summary>
-        /// Đặt HUD + Pause Menu vào scene (tạo kênh / prefab nếu thiếu, không lưu scene). <paramref name="manager"/> có thể
-        /// null (scene không phải stage).
+        /// Đặt HUD + Pause Menu + Game Over vào scene (tạo kênh / prefab nếu thiếu, không lưu scene).
+        /// <paramref name="manager"/> có thể null (scene không phải stage). <see cref="StageRespawner"/> trong scene (nếu có)
+        /// được nối kênh số mạng + Game Over.
         /// </summary>
         internal static void AddToScene(Scene scene, LevelManager manager)
         {
             Channels channels = EnsureChannels();
+            // Thiếu prefab Game Over = prefab HUD cũ (trước 6.3, chưa có số mạng) → dựng lại cả bộ.
             if (AssetDatabase.LoadAssetAtPath<GameObject>(HudPrefabPath) == null ||
-                AssetDatabase.LoadAssetAtPath<GameObject>(PausePrefabPath) == null)
+                AssetDatabase.LoadAssetAtPath<GameObject>(PausePrefabPath) == null ||
+                AssetDatabase.LoadAssetAtPath<GameObject>(GameOverPrefabPath) == null)
             {
                 WirePlayerPrefab(channels);
                 BuildPrefabs(channels);
@@ -123,12 +133,21 @@ namespace SecretMission.Editor.Setup
             Transform uiRoot = FindOrCreateRoot(scene, UiSeparator);
             ReplaceInstance(scene, uiRoot, HudName, HudPrefabPath);
             ReplaceInstance(scene, uiRoot, PauseName, PausePrefabPath);
+            ReplaceInstance(scene, uiRoot, GameOverName, GameOverPrefabPath);
             EnsureEventSystem(scene);
 
             if (manager != null)
             {
                 SetReference(manager, "_levelCompletedChannel", channels.LevelCompleted);
                 SetReference(manager, "_objectiveProgressChannel", channels.Objective);
+            }
+            StageRespawner respawner = scene.GetRootGameObjects()
+                .Select(root => root.GetComponentInChildren<StageRespawner>(true))
+                .FirstOrDefault(found => found != null);
+            if (respawner != null)
+            {
+                SetReference(respawner, "_livesChangedChannel", channels.Lives);
+                SetReference(respawner, "_gameOverChannel", channels.GameOver);
             }
         }
 
@@ -144,6 +163,8 @@ namespace SecretMission.Editor.Setup
                 Coins = EnsureChannel<IntEventChannelSO>(CoinsChannelName),
                 Objective = EnsureChannel<IntIntEventChannelSO>(ObjectiveChannelName),
                 LevelCompleted = EnsureChannel<VoidEventChannelSO>(LevelCompletedChannelName),
+                Lives = EnsureChannel<IntIntEventChannelSO>(LivesChannelName),
+                GameOver = EnsureChannel<VoidEventChannelSO>(GameOverChannelName),
             };
         }
 
@@ -191,6 +212,7 @@ namespace SecretMission.Editor.Setup
             Phase0ProjectSetup.EnsureFolder(UiPrefabFolder);
             SavePrefab(BuildHud(channels), HudPrefabPath);
             SavePrefab(BuildPauseMenu(), PausePrefabPath);
+            SavePrefab(BuildGameOver(channels), GameOverPrefabPath);
         }
 
         internal static void SavePrefab(GameObject root, string path)
@@ -207,6 +229,8 @@ namespace SecretMission.Editor.Setup
             // Góc trái trên: máu + thể lực
             AddImage(root, "Icon_Health", LoadUiSprite("UI_Icon_Heart"), TopLeft(Margin, Margin), NativeSize);
             Image healthFill = Bar(root, "HealthBar", TopLeft(Margin + 16f, Margin + 2f), HealthBarWidth, Vermilion);
+            Text lives = Label(root, "LivesText", "", TopLeft(Margin + 16f + HealthBarWidth + 4f, Margin),
+                new Vector2(24f, 12f), TextAnchor.MiddleLeft, SmallFontSize, Paper);
             AddImage(root, "Icon_Stamina", LoadUiSprite("UI_Icon_Dash"), TopLeft(Margin, Margin + 16f), NativeSize);
             Image staminaFill = Bar(root, "StaminaBar", TopLeft(Margin + 16f, Margin + 18f), StaminaBarWidth, Matcha);
 
@@ -246,6 +270,8 @@ namespace SecretMission.Editor.Setup
             SetReference(view, "_coinsChannel", channels.Coins);
             SetReference(view, "_objectiveChannel", channels.Objective);
             SetReference(view, "_levelCompletedChannel", channels.LevelCompleted);
+            SetReference(view, "_livesChannel", channels.Lives);
+            SetReference(view, "_livesText", lives);
             SetReference(view, "_healthFill", healthFill);
             SetReference(view, "_staminaFill", staminaFill);
             SetReference(view, "_coinsText", coins);
@@ -284,6 +310,37 @@ namespace SecretMission.Editor.Setup
             SetReference(menu, "_panel", panel.gameObject);
             SetReference(menu, "_resumeButton", resume);
             SetReference(menu, "_restartButton", restart);
+            SetReference(menu, "_mainMenuButton", mainMenu);
+            return canvas;
+        }
+
+        private static GameObject BuildGameOver(Channels channels)
+        {
+            GameObject canvas = CreateCanvas(GameOverName, GameOverSortingOrder, isInteractive: true);
+
+            RectTransform panel = AddRect(canvas.transform, "Panel", Vector2.zero, new Vector2(0.5f, 0.5f), Vector2.zero,
+                Vector2.zero);
+            panel.anchorMax = Vector2.one;
+            panel.gameObject.AddComponent<Image>().color = Dim;
+
+            RectTransform paper = AddRect(panel, "Washi", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero,
+                new Vector2(136f, 82f));
+            Image paperImage = paper.gameObject.AddComponent<Image>();
+            paperImage.sprite = LoadUiSprite("UI_Panel_Washi");
+            paperImage.type = UnityEngine.UI.Image.Type.Sliced;
+
+            Label(paper, "Title", "GAME OVER", new Placement(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -8f)), new Vector2(120f, 16f), TextAnchor.MiddleCenter, TitleFontSize, Vermilion);
+
+            Button retry = MenuButton(paper, "Button_Retry", "Retry Stage", -30f);
+            Button mainMenu = MenuButton(paper, "Button_MainMenu", "Main Menu", -52f);
+            LinkVertical(retry, mainMenu);
+
+            GameOverMenu menu = canvas.AddComponent<GameOverMenu>();
+            SetReference(menu, "_input", AssetDatabase.LoadAssetAtPath<InputReaderSO>(InputReaderPath));
+            SetReference(menu, "_gameOverChannel", channels.GameOver);
+            SetReference(menu, "_panel", panel.gameObject);
+            SetReference(menu, "_retryButton", retry);
             SetReference(menu, "_mainMenuButton", mainMenu);
             return canvas;
         }

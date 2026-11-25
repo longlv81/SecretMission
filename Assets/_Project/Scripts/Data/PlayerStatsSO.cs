@@ -181,6 +181,10 @@ namespace SecretMission.Data
         [Tooltip("Bất tử ngay sau khi hồi sinh (s) — tránh vừa hiện ra đã bị địch đứng cạnh đánh.")]
         [SerializeField, Min(0f)] private float _respawnInvulnerabilityTime = 1.5f;
 
+        [Tooltip("Số mạng mỗi lần vào màn (6.3). Tử trận lần thứ N → Game Over (Retry Stage / Main Menu). " +
+                 "0 = vô hạn. Rơi hố (KillZone) không mất mạng.")]
+        [SerializeField, Min(0)] private int _livesPerStage = 3;
+
         [Header("Ledge Grab")]
         [Tooltip("Khoảng tối đa (unit) từ mép collider tới tường mà vẫn chộp được mép đá khi đang rơi.")]
         [SerializeField, Min(0f)] private float _ledgeGrabReach = 0.2f;
@@ -257,6 +261,7 @@ namespace SecretMission.Data
         public float BlockedRecoilSpeed => _blockedRecoilSpeed;
         public float RespawnDelay => _respawnDelay;
         public float RespawnInvulnerabilityTime => _respawnInvulnerabilityTime;
+        public int LivesPerStage => _livesPerStage;
         public float LedgeGrabReach => _ledgeGrabReach;
         public float LedgeGrabWindow => _ledgeGrabWindow;
         public float LedgeRegrabCooldown => _ledgeRegrabCooldown;

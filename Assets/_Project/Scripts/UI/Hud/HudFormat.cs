@@ -23,6 +23,10 @@ namespace SecretMission.UI.Hud
         /// <summary>Tổng 0 = màn không có mục tiêu đếm (Journey) → ẩn ô đếm địch.</summary>
         public static bool ShowsObjective(int total) => total > 0;
 
+        /// <summary>Số mạng "x3"; tối đa ≤ 0 (vô hạn) → chuỗi rỗng, HUD ẩn ô mạng.</summary>
+        public static string Lives(int remaining, int max) =>
+            max <= 0 ? string.Empty : "x" + Mathf.Max(0, remaining).ToString(CultureInfo.InvariantCulture);
+
         /// <summary>Tiến dần <paramref name="shown"/> về <paramref name="target"/> với tốc độ <paramref name="speed"/>/giây.</summary>
         public static float Approach(float shown, float target, float speed, float deltaTime) =>
             speed <= 0f ? target : Mathf.MoveTowards(shown, target, speed * deltaTime);

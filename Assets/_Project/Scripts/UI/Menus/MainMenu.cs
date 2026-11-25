@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace SecretMission.UI.Menus
 {
     /// <summary>
-    /// Màn hình chính (Phase 6.2–6.4) trong scene <c>MainMenu</c>: Continue · New Game · Stage Select · Settings · Quit.
+    /// Màn hình chính (Phase 6.2–6.4) trong scene <c>MainMenu</c>: Continue · New Game · Stage Select · Settings · Controls · Quit.
     /// <list type="bullet">
     /// <item><b>Continue</b> — tải stage đang dở (hokora trong save) hoặc stage đầu tiên chưa qua (<see cref="MenuRules.ContinueIndex"/>);
     /// tắt khi save trống.</item>
@@ -17,6 +17,8 @@ namespace SecretMission.UI.Menus
     /// trong <see cref="ConfirmWindow"/> giây.</item>
     /// <item><b>Stage Select</b> — chơi lại stage đã mở (<see cref="MenuRules.IsUnlocked"/>).</item>
     /// <item><b>Settings</b> — <see cref="SettingsPanel"/>. Esc / nút B (UI Cancel) quay lại từ bảng con.</item>
+    /// <item><b>Controls</b> — <see cref="ControlsPanel"/> (6.5): đổi phím bàn phím / gamepad. Đang chờ phím thì Esc
+    /// chỉ hủy lần đổi, không đóng bảng.</item>
     /// </list>
     /// Prefab <c>Prefabs/UI/MainMenu_Canvas.prefab</c> dựng bởi menu <c>SecretMission ▸ Setup ▸ Build Main Menu (6.2, 6.3)</c>.
     /// </summary>
@@ -36,6 +38,7 @@ namespace SecretMission.UI.Menus
         [SerializeField] private GameObject _mainPanel;
         [SerializeField] private GameObject _stageSelectPanel;
         [SerializeField] private GameObject _settingsPanel;
+        [SerializeField] private GameObject _controlsPanel;
 
         [Header("Main")]
         [SerializeField] private Button _continueButton;
@@ -43,6 +46,7 @@ namespace SecretMission.UI.Menus
         [SerializeField] private Text _newGameLabel;
         [SerializeField] private Button _stageSelectButton;
         [SerializeField] private Button _settingsButton;
+        [SerializeField] private Button _controlsButton;
         [SerializeField] private Button _quitButton;
 
         [Header("Stage Select (cùng thứ tự với Stages)")]
@@ -53,6 +57,10 @@ namespace SecretMission.UI.Menus
         [Header("Settings")]
         [SerializeField] private SettingsPanel _settings;
         [SerializeField] private Button _settingsBackButton;
+
+        [Header("Controls")]
+        [SerializeField] private ControlsPanel _controls;
+        [SerializeField] private Button _controlsBackButton;
 
         // 3. Private fields
         private readonly List<string> _stageIds = new List<string>();
@@ -71,9 +79,11 @@ namespace SecretMission.UI.Menus
             Listen(_newGameButton, NewGame);
             Listen(_stageSelectButton, ShowStageSelect);
             Listen(_settingsButton, ShowSettings);
+            Listen(_controlsButton, ShowControls);
             Listen(_quitButton, Quit);
             Listen(_stageBackButton, Back);
             Listen(_settingsBackButton, Back);
+            Listen(_controlsBackButton, Back);
             for (int i = 0; i < _stageButtons.Length; i++)
             {
                 int index = i;   // bắt biến riêng cho từng nút
@@ -124,9 +134,11 @@ namespace SecretMission.UI.Menus
             Unlisten(_newGameButton);
             Unlisten(_stageSelectButton);
             Unlisten(_settingsButton);
+            Unlisten(_controlsButton);
             Unlisten(_quitButton);
             Unlisten(_stageBackButton);
             Unlisten(_settingsBackButton);
+            Unlisten(_controlsBackButton);
             foreach (Button button in _stageButtons)
             {
                 Unlisten(button);
@@ -136,14 +148,14 @@ namespace SecretMission.UI.Menus
         // 8. Private methods — điều hướng bảng
         private void ShowMain(Button focus)
         {
-            SetPanels(main: true, stages: false, settings: false);
+            SetPanels(main: true, stages: false, settings: false, controls: false);
             ResetNewGameConfirm();
 
             int continueIndex = ContinueIndex();
             SetInteractable(_continueButton, continueIndex != MenuRules.NoStage);
             SetInteractable(_stageSelectButton, _stages.Length > 0);
             SetInteractable(_newGameButton, _stages.Length > 0);
-            LinkInteractable(_continueButton, _newGameButton, _stageSelectButton, _settingsButton, _quitButton);
+            LinkInteractable(_continueButton, _newGameButton, _stageSelectButton, _settingsButton, _controlsButton, _quitButton);
 
             Button first = _continueButton != null && _continueButton.interactable ? _continueButton : _newGameButton;
             Select(focus != null && focus.interactable ? focus : first);
@@ -151,7 +163,7 @@ namespace SecretMission.UI.Menus
 
         private void ShowStageSelect()
         {
-            SetPanels(main: false, stages: true, settings: false);
+            SetPanels(main: false, stages: true, settings: false, controls: false);
             var buttons = new List<Button>();
             Button firstOpen = null;
             for (int i = 0; i < _stageButtons.Length; i++)
@@ -177,7 +189,7 @@ namespace SecretMission.UI.Menus
 
         private void ShowSettings()
         {
-            SetPanels(main: false, stages: false, settings: true);
+            SetPanels(main: false, stages: false, settings: true, controls: false);
             if (_settings != null && _settings.FirstSelectable != null)
             {
                 Select(_settings.FirstSelectable);
@@ -188,10 +200,24 @@ namespace SecretMission.UI.Menus
             }
         }
 
+        private void ShowControls()
+        {
+            SetPanels(main: false, stages: false, settings: false, controls: true);
+            Select(_controls != null && _controls.FirstSelectable != null ? _controls.FirstSelectable : _controlsBackButton);
+        }
+
         /// <summary>Esc / B / nút Back: từ bảng con về màn chính, focus lại nút đã mở bảng đó.</summary>
         private void Back()
         {
-            if (_stageSelectPanel != null && _stageSelectPanel.activeSelf)
+            if (_controls != null && _controls.IsBusy)
+            {
+                return;   // Esc đang dùng để hủy lần đổi phím — không đóng bảng
+            }
+            if (_controlsPanel != null && _controlsPanel.activeSelf)
+            {
+                ShowMain(_controlsButton);
+            }
+            else if (_stageSelectPanel != null && _stageSelectPanel.activeSelf)
             {
                 ShowMain(_stageSelectButton);
             }
@@ -293,9 +319,10 @@ namespace SecretMission.UI.Menus
             }
         }
 
-        private void SetPanels(bool main, bool stages, bool settings)
+        private void SetPanels(bool main, bool stages, bool settings, bool controls)
         {
             // Tắt trước, bật sau: SettingsPanel.OnDisable lưu cài đặt trước khi bảng khác hiện.
+            SetActive(_controlsPanel, controls);
             SetActive(_settingsPanel, settings);
             SetActive(_stageSelectPanel, stages);
             SetActive(_mainPanel, main);

@@ -1,4 +1,5 @@
 using System;
+using SecretMission.Core.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -107,6 +108,31 @@ namespace SecretMission.Core
             ResetGameplayState();
         }
 
+        /// <summary>Action của map Player theo tên (màn đổi phím 6.5). Null nếu không có.</summary>
+        public InputAction FindPlayerAction(string actionName)
+        {
+            Initialize();
+            return _playerMap.FindAction(actionName);
+        }
+
+        /// <summary>Lưu mọi phím đã đổi vào PlayerPrefs (<see cref="GameSettings.BindingOverridesJson"/>).</summary>
+        public void SaveBindingOverrides()
+        {
+            Initialize();
+            var store = new SettingsStore();
+            GameSettings settings = store.Load();
+            settings.BindingOverridesJson = _runtimeActions.SaveBindingOverridesAsJson();
+            store.Save(settings);
+        }
+
+        /// <summary>Trả mọi phím về mặc định của file .inputactions và lưu lại.</summary>
+        public void ResetBindingOverrides()
+        {
+            Initialize();
+            _runtimeActions.RemoveAllBindingOverrides();
+            SaveBindingOverrides();
+        }
+
         // Khởi tạo lười thay vì trong OnEnable: OnEnable của ScriptableObject chạy cả lúc
         // Editor load asset (chưa Play), khi đó không nên đụng tới InputAction.
         private void Initialize()
@@ -123,6 +149,7 @@ namespace SecretMission.Core
 
             _runtimeActions = Instantiate(_actions);
             _runtimeActions.name = $"{_actions.name} ({name})";
+            ApplySavedBindingOverrides();
             _playerMap = _runtimeActions.FindActionMap(PlayerMapName, throwIfNotFound: true);
             _uiMap = _runtimeActions.FindActionMap(UIMapName, throwIfNotFound: true);
 
@@ -145,6 +172,27 @@ namespace SecretMission.Core
             _cancel.performed += OnCancelPerformed;
 
             _isInitialized = true;
+        }
+
+        /// <summary>
+        /// Áp phím người chơi đã đổi (6.5) lên bản sao runtime. Bản sao bị hủy khi thoát Play Mode nên mỗi lần
+        /// <see cref="Initialize"/> đều nạp lại từ PlayerPrefs.
+        /// </summary>
+        private void ApplySavedBindingOverrides()
+        {
+            string json = new SettingsStore().Load().BindingOverridesJson;
+            if (string.IsNullOrEmpty(json))
+            {
+                return;
+            }
+            try
+            {
+                _runtimeActions.LoadBindingOverridesFromJson(json);
+            }
+            catch (Exception exception)
+            {
+                GameLog.Warning($"{name}: không đọc được phím đã đổi ({exception.Message}) → dùng phím mặc định.");
+            }
         }
 
         private void Teardown()

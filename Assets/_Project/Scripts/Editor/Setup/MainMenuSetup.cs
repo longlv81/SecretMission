@@ -15,8 +15,9 @@ namespace SecretMission.Editor.Setup
     /// Phase 6.2–6.4: dựng màn hình chính trong scene <c>Scenes/MainMenu.unity</c>.
     /// <list type="number">
     /// <item>Đọc mọi <see cref="LevelDataSO"/> trong <c>Data/Levels/</c>, xếp theo chuỗi <c>Next Level</c> → danh sách stage.</item>
-    /// <item>Dựng <c>Prefabs/UI/MainMenu_Canvas.prefab</c> (<see cref="MainMenu"/> + <see cref="SettingsPanel"/>): nền trời trăng,
-    /// băng mực tên game, khung washi Continue · New Game · Stage Select · Settings · Quit, bảng chọn stage, bảng âm lượng.</item>
+    /// <item>Dựng <c>Prefabs/UI/MainMenu_Canvas.prefab</c> (<see cref="MainMenu"/> + <see cref="SettingsPanel"/> +
+    /// <see cref="ControlsPanel"/>): nền trời trăng, băng mực tên game, khung washi Continue · New Game · Stage Select ·
+    /// Settings · Controls · Quit, bảng chọn stage, bảng âm lượng, bảng đổi phím.</item>
     /// <item>Đặt vào <c>--- UI ---</c> của scene MainMenu + EventSystem, đảm bảo Build Profiles có Bootstrap → MainMenu.</item>
     /// </list>
     /// <see cref="StageLayoutBuilder"/> (Build All Stages) gọi <see cref="Build"/> trước khi dựng stage.
@@ -37,6 +38,19 @@ namespace SecretMission.Editor.Setup
         private const float FirstRowY = -12f;
         private const float WideButtonWidth = 180f;
         private const float SliderWidth = 90f;
+        private const float BindingButtonWidth = 64f;
+        private const float KeyboardColumnX = -14f;   // tâm cột, tính từ giữa bảng (cột nhãn action bên trái)
+        private const float GamepadColumnX = 58f;
+        private const float BindingRowStep = 20f;
+
+        /// <summary>Action đổi được phím (tên trong map Player của InputSystem_Actions) và nhãn hiển thị.</summary>
+        private static readonly (string Action, string Label)[] RebindableActions =
+        {
+            ("Jump", "Jump"),
+            ("Attack", "Attack"),
+            ("Dash", "Dash"),
+            ("Interact", "Interact"),
+        };
 
         // ───────────────────────────── Entry points ─────────────────────────────
 
@@ -124,13 +138,14 @@ namespace SecretMission.Editor.Setup
                 new Vector2(140f, 24f), TextAnchor.MiddleCenter, HudSetup.BannerFontSize, HudSetup.Paper);
 
             // Bảng chính
-            RectTransform mainPanel = Washi(root, "MainPanel", new Vector2(136f, 124f), -26f);
+            RectTransform mainPanel = Washi(root, "MainPanel", new Vector2(136f, 146f), -26f);
             Button continueButton = HudSetup.MenuButton(mainPanel, "Button_Continue", "Continue", Row(0));
             Button newGame = HudSetup.MenuButton(mainPanel, "Button_NewGame", "New Game", Row(1));
             Button stageSelect = HudSetup.MenuButton(mainPanel, "Button_StageSelect", "Stage Select", Row(2));
             Button settingsButton = HudSetup.MenuButton(mainPanel, "Button_Settings", "Settings", Row(3));
-            Button quit = HudSetup.MenuButton(mainPanel, "Button_Quit", "Quit", Row(4));
-            HudSetup.LinkVertical(continueButton, newGame, stageSelect, settingsButton, quit);
+            Button controlsButton = HudSetup.MenuButton(mainPanel, "Button_Controls", "Controls", Row(4));
+            Button quit = HudSetup.MenuButton(mainPanel, "Button_Quit", "Quit", Row(5));
+            HudSetup.LinkVertical(continueButton, newGame, stageSelect, settingsButton, controlsButton, quit);
 
             // Bảng chọn stage
             float stageHeight = 58f + Mathf.Max(1, levels.Count) * RowStep;
@@ -168,24 +183,131 @@ namespace SecretMission.Editor.Setup
             HudSetup.SetReference(settings, "_ambienceValue", ambienceValue);
             settingsPanel.gameObject.SetActive(false);
 
+            // Bảng đổi phím
+            (RectTransform controlsPanel, ControlsPanel controls, Button controlsBack) = BuildControlsPanel(root);
+            controlsPanel.gameObject.SetActive(false);
+
             MainMenu menu = canvas.AddComponent<MainMenu>();
             HudSetup.SetReference(menu, "_input", AssetDatabase.LoadAssetAtPath<InputReaderSO>(HudSetup.InputReaderPath));
             SetStages(menu, levels);
             HudSetup.SetReference(menu, "_mainPanel", mainPanel.gameObject);
             HudSetup.SetReference(menu, "_stageSelectPanel", stagePanel.gameObject);
             HudSetup.SetReference(menu, "_settingsPanel", settingsPanel.gameObject);
+            HudSetup.SetReference(menu, "_controlsPanel", controlsPanel.gameObject);
             HudSetup.SetReference(menu, "_continueButton", continueButton);
             HudSetup.SetReference(menu, "_newGameButton", newGame);
             HudSetup.SetReference(menu, "_newGameLabel", newGame.GetComponentInChildren<Text>());
             HudSetup.SetReference(menu, "_stageSelectButton", stageSelect);
             HudSetup.SetReference(menu, "_settingsButton", settingsButton);
+            HudSetup.SetReference(menu, "_controlsButton", controlsButton);
             HudSetup.SetReference(menu, "_quitButton", quit);
             SetArray(menu, "_stageButtons", stageButtons.Cast<Object>().ToArray());
             SetArray(menu, "_stageLabels", stageLabels.Cast<Object>().ToArray());
             HudSetup.SetReference(menu, "_stageBackButton", stageBack);
             HudSetup.SetReference(menu, "_settings", settings);
             HudSetup.SetReference(menu, "_settingsBackButton", settingsBack);
+            HudSetup.SetReference(menu, "_controls", controls);
+            HudSetup.SetReference(menu, "_controlsBackButton", controlsBack);
             return canvas;
+        }
+
+        /// <summary>
+        /// "Jump   [Space]   [Button South]" — mỗi action một hàng, cột bàn phím + cột gamepad; dưới cùng gợi ý,
+        /// Reset và Back. Điều hướng lưới: lên/xuống trong cột, trái/phải đổi cột.
+        /// </summary>
+        private static (RectTransform, ControlsPanel, Button) BuildControlsPanel(Transform root)
+        {
+            int rows = RebindableActions.Length;
+            float firstRow = -42f;
+            float hintY = firstRow - rows * BindingRowStep - 2f;
+            float footerY = hintY - 16f;
+            RectTransform panel = Washi(root, "ControlsPanel", new Vector2(WideButtonWidth + 44f, -footerY + 28f), -26f);
+            PanelTitle(panel, "Controls");
+
+            var topLeft = new Vector2(0f, 1f);
+            var top = new Vector2(0.5f, 1f);
+            HudSetup.Label(panel, "Header_Keyboard", "Keyboard",
+                new HudSetup.Placement(top, top, new Vector2(KeyboardColumnX, -26f)), new Vector2(BindingButtonWidth, 12f),
+                TextAnchor.MiddleCenter, HudSetup.SmallFontSize, HudSetup.Ink);
+            HudSetup.Label(panel, "Header_Gamepad", "Gamepad",
+                new HudSetup.Placement(top, top, new Vector2(GamepadColumnX, -26f)), new Vector2(BindingButtonWidth, 12f),
+                TextAnchor.MiddleCenter, HudSetup.SmallFontSize, HudSetup.Ink);
+
+            var keyboardButtons = new Button[rows];
+            var keyboardLabels = new Text[rows];
+            var gamepadButtons = new Button[rows];
+            var gamepadLabels = new Text[rows];
+            for (int i = 0; i < rows; i++)
+            {
+                float y = firstRow - i * BindingRowStep;
+                string action = RebindableActions[i].Action;
+                HudSetup.Label(panel, $"Label_{action}", RebindableActions[i].Label,
+                    new HudSetup.Placement(topLeft, topLeft, new Vector2(12f, y - 2f)), new Vector2(48f, 12f),
+                    TextAnchor.MiddleLeft, HudSetup.SmallFontSize, HudSetup.Ink);
+                keyboardButtons[i] = BindingButton(panel, $"Button_{action}_Keyboard", KeyboardColumnX, y);
+                keyboardLabels[i] = keyboardButtons[i].GetComponentInChildren<Text>();
+                gamepadButtons[i] = BindingButton(panel, $"Button_{action}_Gamepad", GamepadColumnX, y);
+                gamepadLabels[i] = gamepadButtons[i].GetComponentInChildren<Text>();
+            }
+
+            Text hint = HudSetup.Label(panel, "Hint", "Select a key to change it",
+                new HudSetup.Placement(top, top, new Vector2(0f, hintY)), new Vector2(WideButtonWidth, 12f),
+                TextAnchor.MiddleCenter, HudSetup.SmallFontSize, HudSetup.Vermilion);
+            Button reset = BindingButton(panel, "Button_Reset", -40f, footerY);
+            reset.GetComponentInChildren<Text>().text = "Reset";
+            Button back = BindingButton(panel, "Button_Back", 40f, footerY);
+            back.GetComponentInChildren<Text>().text = "Back";
+
+            var grid = new Selectable[rows + 1][];
+            for (int i = 0; i < rows; i++)
+            {
+                grid[i] = new Selectable[] { keyboardButtons[i], gamepadButtons[i] };
+            }
+            grid[rows] = new Selectable[] { reset, back };
+            LinkGrid(grid);
+
+            ControlsPanel controls = panel.gameObject.AddComponent<ControlsPanel>();
+            HudSetup.SetReference(controls, "_input", AssetDatabase.LoadAssetAtPath<InputReaderSO>(HudSetup.InputReaderPath));
+            SetStrings(controls, "_actionNames", RebindableActions.Select(entry => entry.Action).ToArray());
+            SetArray(controls, "_keyboardButtons", keyboardButtons.Cast<Object>().ToArray());
+            SetArray(controls, "_keyboardLabels", keyboardLabels.Cast<Object>().ToArray());
+            SetArray(controls, "_gamepadButtons", gamepadButtons.Cast<Object>().ToArray());
+            SetArray(controls, "_gamepadLabels", gamepadLabels.Cast<Object>().ToArray());
+            HudSetup.SetReference(controls, "_resetButton", reset);
+            HudSetup.SetReference(controls, "_hint", hint);
+            return (panel, controls, back);
+        }
+
+        private static Button BindingButton(Transform panel, string name, float x, float y)
+        {
+            Button button = HudSetup.MenuButton(panel, name, "-", y);
+            var rect = (RectTransform)button.transform;
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(BindingButtonWidth, 16f);
+            ((RectTransform)button.GetComponentInChildren<Text>().transform).sizeDelta =
+                new Vector2(BindingButtonWidth - 4f, 14f);
+            return button;
+        }
+
+        /// <summary>Lưới nút: lên/xuống vòng trong cột (hàng ngắn hơn thì lấy nút cuối), trái/phải vòng trong hàng.</summary>
+        private static void LinkGrid(Selectable[][] grid)
+        {
+            for (int row = 0; row < grid.Length; row++)
+            {
+                for (int column = 0; column < grid[row].Length; column++)
+                {
+                    Selectable[] up = grid[(row - 1 + grid.Length) % grid.Length];
+                    Selectable[] down = grid[(row + 1) % grid.Length];
+                    Selectable[] line = grid[row];
+                    Navigation navigation = line[column].navigation;
+                    navigation.mode = Navigation.Mode.Explicit;
+                    navigation.selectOnUp = up[Mathf.Min(column, up.Length - 1)];
+                    navigation.selectOnDown = down[Mathf.Min(column, down.Length - 1)];
+                    navigation.selectOnLeft = line[(column - 1 + line.Length) % line.Length];
+                    navigation.selectOnRight = line[(column + 1) % line.Length];
+                    line[column].navigation = navigation;
+                }
+            }
         }
 
         private static float Row(int index) => FirstRowY - index * RowStep;
@@ -293,6 +415,18 @@ namespace SecretMission.Editor.Setup
                 entry.FindPropertyRelative("_stageId").stringValue = levels[i].StageId;
                 entry.FindPropertyRelative("_displayName").stringValue = levels[i].DisplayName;
                 entry.FindPropertyRelative("_sceneName").stringValue = levels[i].SceneName;
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetStrings(Object target, string field, string[] values)
+        {
+            var serialized = new SerializedObject(target);
+            SerializedProperty property = serialized.FindProperty(field);
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+            {
+                property.GetArrayElementAtIndex(i).stringValue = values[i];
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
