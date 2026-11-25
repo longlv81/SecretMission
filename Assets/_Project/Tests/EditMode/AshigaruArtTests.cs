@@ -16,15 +16,16 @@ namespace SecretMission.Tests.EditMode
         private static string AttackArtName(string enemy) => enemy == "Kumigashira" ? "Sandanzuki" : "Thrust";
         private static string AnimationRoot(string enemy) => $"Assets/_Project/Animations/Enemies/Yari/{enemy}/";
 
-        [TestCase("Ashigaru")]
-        [TestCase("Kumigashira")]
-        public void ImportedFramesAndClipTimings_MatchManifest(string enemy)
+        // Kumigashira có Sandanzuki dài hơn Thrust (3 nhát đâm + hất giáo) nên nhiều frame hơn.
+        [TestCase("Ashigaru", 50)]
+        [TestCase("Kumigashira", 56)]
+        public void ImportedFramesAndClipTimings_MatchManifest(string enemy, int totalFrames)
         {
             TextAsset json = AssetDatabase.LoadAssetAtPath<TextAsset>(ArtRoot(enemy) + $"Enemy_{enemy}_Animations.json");
             Assert.IsNotNull(json);
             Manifest manifest = JsonUtility.FromJson<Manifest>(json.text);
             Assert.AreEqual(10, manifest.animations.Length);
-            Assert.AreEqual(50, manifest.animations.Sum(a => a.durationsMs.Length));
+            Assert.AreEqual(totalFrames, manifest.animations.Sum(a => a.durationsMs.Length));
             foreach (Spec spec in manifest.animations)
             {
                 string sheet = ArtRoot(enemy) + spec.sheet;

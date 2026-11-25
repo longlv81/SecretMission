@@ -190,6 +190,11 @@ namespace SecretMission.Editor.Setup
 
         internal static bool Build(string layoutPath, string scenePath, string levelDataPath)
         {
+            // Mở scene TRƯỚC khi load asset: OpenScene (Single) dỡ các asset không còn ai tham chiếu, nên LevelDataSO /
+            // tile / prefab load trước đó thành object đã hủy → SetReference ghi null vào scene (LevelManager /
+            // StageProgress mất Level, không lưu tiến trình). Scene đã lưu null thì lần build sau lại mất tiếp.
+            Scene scene = OpenOrCreateScene(scenePath);
+
             var levelData = AssetDatabase.LoadAssetAtPath<LevelDataSO>(levelDataPath);
             if (levelData == null)
             {
@@ -217,7 +222,6 @@ namespace SecretMission.Editor.Setup
                 return false;
             }
 
-            Scene scene = OpenOrCreateScene(scenePath);
             Transform systems = FindOrCreateRoot(scene, SystemsSeparator);
             Transform environment = FindOrCreateRoot(scene, EnvironmentSeparator);
             Transform entities = FindOrCreateRoot(scene, EntitiesSeparator);
