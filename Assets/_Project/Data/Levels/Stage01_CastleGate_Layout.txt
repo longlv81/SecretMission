@@ -4,7 +4,7 @@
 # ^ makibishi · D cửa sập tre (hàng sàn, 2 ô) · L khúc gỗ lắc (treo) · o onigiri · s sake · $ koban · c chōchin (treo) · t tōrō
 # B boss Kagemusha · ! đèn lồng nguy hiểm (treo dây, rơi lửa phase 3)
 # @backwall x0 y0 x1 y1 = vách nền (Tilemap_Background, không va chạm), toạ độ ô world, gồm hai đầu.
-# @arena x0 x1 = cột đấu trường boss · @refuge x0 y0 x1 y1 = chỗ trú nhát iai (chỉ màn boss).
+# @arena x0 x1 = cột đấu trường boss · @refuge x0 y0 x1 y1 = chỗ trú Bão kiếm gió (chỉ màn boss).
 @name Stage_01_CastleGate
 @origin 0 -8
 @act 1 Act1_OutsideCastle 0

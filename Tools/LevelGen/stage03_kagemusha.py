@@ -9,7 +9,7 @@ chờ giữa sân. Hạ hắn thì bùa niêm phong trên cổng torii phía bê
 Bố cục (x tăng sang phải, mặt sân y = 0):
     • Thềm trái (mặt 5): PlayerSpawn, hokora (hồi sinh ngay trước trận), cổng chắn kekkai ở x 12 đóng khi vào trận.
     • Sân đá (mặt 0, x 17–45): đấu trường. Boss đứng ở x 38.
-    • 3 chỗ trú nhát iai thứ hai (phase 3, attack 302 — làn chém dâng lên toàn sân, cao 7 ô):
+    • 3 chỗ trú Bão kiếm gió (phase 3, attack 301–303 + 3 kiếm gió bay ngang sát sân, cao ~3.4 ô):
         – mép thềm trái (bám mép đá ở mặt tường x 17), – ván gỗ giữa sân (mặt 5, x 29–33, nhảy đôi lên),
         – mép thềm phải (bám mép ở mặt tường x 46). Mọi điểm trên sân cách chỗ trú ≤ 6 ô (chạy 8 u/s → < 1 s, còn
         ~0.7 s để leo trong 1.7 s báo đòn).
@@ -79,7 +79,7 @@ def build():
     g.entity(EXIT, 53, TERRACE)
     g.entity(TORO, 56, TERRACE)
 
-    # Chỗ trú nhát iai (tâm thân người chơi phải nằm trong): mép thềm + chỗ treo mép, ván giữa sân.
+    # Chỗ trú Bão kiếm gió (tâm thân người chơi phải nằm trong): mép thềm + chỗ treo mép, ván giữa sân.
     g.refuge(13, 17, 3, REFUGE_TOP)
     g.refuge(CENTER_PLANK[0] - 1, CENTER_PLANK[1] + 1, 4, REFUGE_TOP)
     g.refuge(45, 49, 3, REFUGE_TOP)

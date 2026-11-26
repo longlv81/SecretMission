@@ -33,12 +33,17 @@ namespace SecretMission.Gameplay.Enemies.Bosses
         SmokeTeleportIn,
     }
 
-    /// <summary>State của <c>Effects/KagemushaFX_AC</c> — hiệu ứng riêng (khói, bóng sàn, bụi dậm).</summary>
+    /// <summary>
+    /// State của <c>Effects/KagemushaFX_AC</c> — hiệu ứng riêng (khói, bóng sàn, bụi dậm, kiếm gió). Aura và vệt lam của
+    /// Tempest do curve trong clip thân điều khiển (con <c>PowerAura</c> / <c>SlashTrace</c>), không spawn qua pool.
+    /// </summary>
     public enum KagemushaFxAnimation
     {
         SmokePuff,
         FloorShadow,
         StompDust,
         TeleportSmoke,
+        WindSlash,
+        WindImpact,
     }
 }

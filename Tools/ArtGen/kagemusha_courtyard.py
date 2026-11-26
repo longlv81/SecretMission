@@ -13,7 +13,7 @@ Manifest riêng `Art/Environment/Backgrounds/Courtyard/Background_KagemushaCourt
 Đạo cụ / VFX của đấu trường (PPU 16, Point, không nén, GUID cố định theo tên):
     Props/Prop_KekkaiGate.png        cổng chắn gỗ có dây shimenawa — đóng sau lưng người chơi khi vào trận (32×64)
     Props/Prop_LanternRope.png       đoạn dây treo đèn lồng, lặp ngang (16×6, Tiled)
-    VFX/VFX_Kagemusha_IaiWave.png    làn chém iai dâng lên (attack 302), lặp ngang + dọc (16×16, Tiled)
+    VFX/VFX_Kagemusha_DangerZone.png vùng cảnh báo đỏ lúc boss tụ lực Tempest (tầm chém + đường kiếm gió), lặp (16×16, Tiled)
     VFX/VFX_Kagemusha_Marker.png     vạch cảnh báo trên nền (điểm giậm đất, lửa đèn lồng rơi, điểm dịch chuyển) (48×8)
 
 Chạy từ thư mục gốc repo (cần pillow):  python3 Tools/ArtGen/kagemusha_courtyard.py
@@ -296,20 +296,18 @@ def prop_lantern_rope():
     return img
 
 
-def vfx_iai_wave():
-    """Ô 16×16 lặp (Tiled) của làn chém dâng lên: vệt ngà dọc + vệt chéo, nền trong suốt một phần."""
+def vfx_danger_zone():
+    """Ô 16×16 lặp (Tiled) của vùng cảnh báo Tempest: sọc chéo trắng trên nền mờ; tô đỏ lúc chạy (SpriteRenderer.color)."""
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for y in range(16):
         for x in range(16):
-            streak = (x + y // 2) % 8
-            if streak == 0:
-                img.putpixel((x, y), (255, 246, 214, 230))
-            elif streak == 1:
-                img.putpixel((x, y), (232, 210, 160, 170))
-            elif (x * 3 + y) % 11 == 0:
-                img.putpixel((x, y), (200, 180, 140, 110))
+            stripe = (x + y) % 8
+            if stripe in (0, 1):
+                img.putpixel((x, y), (255, 255, 255, 200))
+            elif stripe == 2:
+                img.putpixel((x, y), (255, 255, 255, 120))
             else:
-                img.putpixel((x, y), (180, 150, 110, 46))
+                img.putpixel((x, y), (255, 255, 255, 60))
     return img
 
 
@@ -330,7 +328,7 @@ PROPS = [
     # (thư mục, tên, hàm, pivot)
     (PROPS_DIR, "Prop_KekkaiGate", prop_kekkai_gate, (0.5, 0.0)),
     (PROPS_DIR, "Prop_LanternRope", prop_lantern_rope, (0.5, 0.5)),
-    (VFX_DIR, "VFX_Kagemusha_IaiWave", vfx_iai_wave, (0.5, 0.0)),
+    (VFX_DIR, "VFX_Kagemusha_DangerZone", vfx_danger_zone, (0.5, 0.0)),
     (VFX_DIR, "VFX_Kagemusha_Marker", vfx_marker, (0.5, 0.5)),
 ]
 

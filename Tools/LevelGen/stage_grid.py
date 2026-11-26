@@ -65,7 +65,7 @@ class Grid:
         self.width, self.y_min, self.y_max = width, y_min, y_max
         self.cells = {}
         self.backwalls = []   # (x0, y0, x1, y1) — vách nền không va chạm, nằm sau mọi ô khác
-        self.refuges = []     # (x0, y0, x1, y1) — chỗ trú nhát iai thứ 2 của boss (làn chém không tới)
+        self.refuges = []     # (x0, y0, x1, y1) — chỗ trú Bão kiếm gió của boss (chém + kiếm gió không tới)
         self.arena = None     # (x0, x1) — cột đấu trường boss (gồm hai đầu)
 
     def backwall(self, x0, x1, y0, y1):
@@ -73,7 +73,7 @@ class Grid:
         self.backwalls.append((x0, y0, x1, y1))
 
     def refuge(self, x0, x1, y0, y1):
-        """Vùng trú (ô world, gồm hai đầu) — làn chém iai thứ hai (attack 302) bỏ qua người chơi có tâm thân ở đây."""
+        """Vùng trú (ô world, gồm hai đầu) — Bão kiếm gió (attack 301–303 + kiếm gió) bỏ qua người chơi có tâm thân ở đây."""
         self.refuges.append((x0, y0, x1, y1))
 
     def put(self, ch, x, y):
@@ -129,7 +129,7 @@ def serialize(g, name, header, acts):
     lines += LEGEND.split("\n")
     lines += [
         "# @backwall x0 y0 x1 y1 = vách nền (Tilemap_Background, không va chạm), toạ độ ô world, gồm hai đầu.",
-        "# @arena x0 x1 = cột đấu trường boss · @refuge x0 y0 x1 y1 = chỗ trú nhát iai (chỉ màn boss).",
+        "# @arena x0 x1 = cột đấu trường boss · @refuge x0 y0 x1 y1 = chỗ trú Bão kiếm gió (chỉ màn boss).",
         f"@name {name}",
         f"@origin 0 {g.y_min}",
     ]
@@ -195,7 +195,7 @@ def validate(g):
     for x, y in find(g, HAZARD_LANTERN):
         for x0, y0, x1, y1 in g.refuges:
             if x0 - 2 <= x <= x1 + 2:
-                errors.append(f"!({x},{y}) treo trên / sát chỗ trú iai ({x0}..{x1}) — lửa phải chừa lối trú")
+                errors.append(f"!({x},{y}) treo trên / sát chỗ trú Tempest ({x0}..{x1}) — lửa phải chừa lối trú")
     for x, y in find(g, LOG):
         if any(g.get(x, y - dy) in STANDABLE for dy in range(0, LOG_LENGTH)):
             errors.append(f"L({x},{y}) khúc gỗ chạm sàn — cần {LOG_LENGTH} ô trống bên dưới")
