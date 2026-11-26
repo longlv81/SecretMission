@@ -243,7 +243,7 @@ def render(layout_path, out_path, scale=1):
         ry = ropes[0][1]
         draw.line((min(p[0] for p in ropes) - 3 * TILE, ry, max(p[0] for p in ropes) + 3 * TILE, ry),
                   fill=(60, 40, 30, 255), width=2)
-    if "arena" in meta:   # đấu trường boss (đỏ) + chỗ trú làn chém iai (xanh)
+    if "arena" in meta:   # đấu trường boss (đỏ) + chỗ trú Bão kiếm gió (xanh)
         ax0, ax1 = map(int, meta["arena"])
         for x in (ax0, ax1 + 1):
             draw.line((x * TILE, 0, x * TILE, canvas.height), fill=(230, 80, 70, 160), width=1)

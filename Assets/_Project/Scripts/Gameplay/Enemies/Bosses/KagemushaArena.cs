@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using SecretMission.Core;
 using SecretMission.Data;
-using SecretMission.Gameplay.Combat;
 using SecretMission.Gameplay.Level;
 using SecretMission.Gameplay.Player;
 using UnityEngine;
@@ -9,17 +8,17 @@ using UnityEngine;
 namespace SecretMission.Gameplay.Enemies.Bosses
 {
     /// <summary>
-    /// Đấu trường sân chùa của Kagemusha (Stage 03): biên sân, cổng chắn kekkai, chỗ trú iai, đèn lồng rơi lửa.
+    /// Đấu trường sân chùa của Kagemusha (Stage 03): biên sân, cổng chắn kekkai, chỗ trú Tempest, đèn lồng rơi lửa.
     /// <list type="bullet">
     /// <item><b>Vào trận</b>: Ninja bước qua <see cref="_encounterStartX"/> → bật cổng chắn (không lùi về thềm trái được)
     /// + <see cref="KagemushaBoss.Engage"/>.</item>
     /// <item><b>Ninja tử trận</b>: boss đứng yên; hồi sinh ở hokora (<see cref="StageRespawner.Respawned"/>) → tắt cổng
     /// chắn, tắt lửa, boss về đầy máu phase 1. Bước vào lại là đánh lại từ đầu.</item>
-    /// <item><b>Làn chém iai</b> (đòn 302): quét mặt sân cao <c>IaiWaveHeight</c>, trừ người có tâm thân nằm trong
-    /// chỗ trú (layout <c>@refuge</c>: mép thềm hai bên — bám mép tường —, ván giữa sân). Mỗi lần mở trúng tối đa 1 lần,
-    /// tôn trọng i-frames.</item>
+    /// <item><b>Bão kiếm gió</b> (Tempest, phase 3): lúc boss tụ lực, sân hiện <b>vùng cảnh báo đỏ</b> nhấp nháy đúng tầm
+    /// với của 3 nhát chém + đường bay kiếm gió (<see cref="ShowDangerZone"/>), khoét chỗ trú. Chém / gió không trúng
+    /// người có tâm thân nằm trong chỗ trú (layout <c>@refuge</c>: mép thềm hai bên — bám mép tường —, ván giữa sân).</item>
     /// <item><b>Đèn lồng</b> (phase 3): mỗi <c>LanternCycle</c> giây thả đèn đang treo gần Ninja nhất; chỉ một đèn báo hiệu
-    /// cùng lúc, tối đa <c>MaxFires</c> đám lửa; tạm ngưng trong lúc iai.</item>
+    /// cùng lúc, tối đa <c>MaxFires</c> đám lửa; tạm ngưng trong lúc Tempest.</item>
     /// <item><b>Boss chết</b>: tắt lửa, tắt cổng chắn (cổng ra do <c>DefeatBossCondition</c> mở).</item>
     /// </list>
     /// Builder (StageLayoutBuilder ▸ Build Stage 03) đặt component này dưới <c>--- ENTITIES ---</c> và gán biên từ layout.
@@ -27,13 +26,13 @@ namespace SecretMission.Gameplay.Enemies.Bosses
     public sealed class KagemushaArena : MonoBehaviour
     {
         // 1. Constants
-        /// <summary>Id đòn trong clip RisingIai cho làn chém toàn sân.</summary>
-        public const int IaiWaveAttackId = 302;
-
-        /// <summary>Làn chém hiện tối thiểu chừng này (s) dù cửa sổ sát thương chỉ 120 ms — đủ để mắt kịp thấy.</summary>
-        private const float WaveVisibleTime = 0.3f;
-
         private const float MarkerLift = 0.02f;
+
+        /// <summary>Chu kỳ nhấp nháy vùng cảnh báo (s) — đủ nhanh để thấy là nguy hiểm, không gây chói.</summary>
+        private const float DangerPulsePeriod = 0.35f;
+
+        /// <summary>Alpha thấp nhất khi nhấp nháy (tỉ lệ alpha của <c>_dangerColor</c>).</summary>
+        private const float DangerPulseMin = 0.45f;
 
         // 2. Serialized fields
         [Header("References")]
@@ -55,14 +54,14 @@ namespace SecretMission.Gameplay.Enemies.Bosses
         [SerializeField] private float _floorMaxX = 46f;
         [SerializeField] private float _floorY;
 
-        [Tooltip("Chỗ trú làn chém iai (world rect) — tâm collider Ninja nằm trong là an toàn.")]
+        [Tooltip("Chỗ trú Bão kiếm gió (world rect) — tâm collider Ninja nằm trong là an toàn.")]
         [SerializeField] private Rect[] _refuges = new Rect[0];
 
         [Header("Visuals")]
-        [Tooltip("VFX_Kagemusha_IaiWave.png (Tiled).")]
-        [SerializeField] private Sprite _waveSprite;
+        [Tooltip("VFX_Kagemusha_DangerZone.png (Tiled) — vùng cảnh báo lúc tụ lực Tempest, tô màu _dangerColor.")]
+        [SerializeField] private Sprite _dangerSprite;
 
-        [SerializeField] private Color _waveColor = new Color(1f, 0.93f, 0.75f, 0.85f);
+        [SerializeField] private Color _dangerColor = new Color(0.95f, 0.1f, 0.08f, 0.55f);
 
         [Tooltip("VFX_Kagemusha_Marker.png — dấu chỗ đáp / chỗ hiện ra.")]
         [SerializeField] private Sprite _markerSprite;
@@ -72,15 +71,12 @@ namespace SecretMission.Gameplay.Enemies.Bosses
         // 3. Private fields
         private KagemushaDataSO _data;
         private PlayerController _player;
-        private Collider2D _playerCollider;
-        private Hurtbox _playerHurtbox;
+        private readonly List<SpriteRenderer> _dangerSegments = new();
+        private readonly List<float> _dangerCuts = new();
         private SpriteRenderer _marker;
-        private Transform _waveRoot;
-        private AttackData _waveAttack;
-        private GameObject _waveSource;
-        private bool _isWaveOpen;
-        private bool _hasWaveHit;
-        private float _waveVisibleTimer;
+        private Transform _dangerRoot;
+        private bool _isDangerVisible;
+        private float _dangerTimer;
         private bool _isLanternPhase;
         private float _lanternTimer;
 
@@ -92,8 +88,8 @@ namespace SecretMission.Gameplay.Enemies.Bosses
         public bool IsEncounterActive { get; private set; }
         public bool IsFinished { get; private set; }
 
-        /// <summary>Đang trong clip iai — chỗ trú được giữ, không thả đèn.</summary>
-        public bool IsIaiActive { get; private set; }
+        /// <summary>Đang trong Bão kiếm gió — chỗ trú được giữ, không thả đèn.</summary>
+        public bool IsTempestActive { get; private set; }
 
         // 6. Unity lifecycle
         private void Awake()
@@ -121,7 +117,6 @@ namespace SecretMission.Gameplay.Enemies.Bosses
             {
                 _barrier.SetActive(false);
             }
-            BuildWave();
             BuildMarker();
         }
 
@@ -146,16 +141,8 @@ namespace SecretMission.Gameplay.Enemies.Bosses
             {
                 StartEncounter();
             }
-            UpdateWaveVisual(Time.deltaTime);
+            UpdateDangerPulse(Time.deltaTime);
             UpdateLanterns(Time.deltaTime);
-        }
-
-        private void FixedUpdate()
-        {
-            if (_isWaveOpen && !_hasWaveHit)
-            {
-                SweepWave();
-            }
         }
 
         private void OnDisable()
@@ -209,21 +196,83 @@ namespace SecretMission.Gameplay.Enemies.Bosses
             _lanternTimer = _data.LanternStartDelay;
         }
 
-        public void SetIaiActive(bool isActive) => IsIaiActive = isActive;
+        public void SetTempestActive(bool isActive) => IsTempestActive = isActive;
 
-        /// <summary>Mở làn chém dâng lên toàn sân (đòn 302) — <paramref name="facing"/> = hướng boss, chỉ để đẩy lùi.</summary>
-        public void OpenIaiWave(AttackData attack, GameObject source, int facing)
+        /// <summary>
+        /// Hiện vùng cảnh báo đỏ trên mặt sân từ <paramref name="minX"/> tới <paramref name="maxX"/>, cao
+        /// <paramref name="height"/> (unit, tính từ mặt sân) — kẹp vào biên sân; phần nằm dưới chỗ trú chỉ cao tới đáy chỗ
+        /// trú, nên người chơi thấy rõ chỗ nào an toàn. Gọi lại thì vẽ lại theo vùng mới.
+        /// </summary>
+        public void ShowDangerZone(float minX, float maxX, float height)
         {
-            _waveAttack = attack;
-            _waveSource = source;
-            _isWaveOpen = true;
-            _hasWaveHit = false;
-            _waveVisibleTimer = WaveVisibleTime;
-            SetWaveVisible(true);
-            SweepWave();
+            if (_dangerSprite == null)
+            {
+                return;
+            }
+            EnsureDangerRoot();
+            minX = Mathf.Max(minX, _floorMinX);
+            maxX = Mathf.Min(maxX, _floorMaxX);
+            _dangerCuts.Clear();
+            _dangerCuts.Add(minX);
+            _dangerCuts.Add(maxX);
+            foreach (Rect refuge in _refuges)
+            {
+                if (refuge.xMin > minX && refuge.xMin < maxX)
+                {
+                    _dangerCuts.Add(refuge.xMin);
+                }
+                if (refuge.xMax > minX && refuge.xMax < maxX)
+                {
+                    _dangerCuts.Add(refuge.xMax);
+                }
+            }
+            _dangerCuts.Sort();
+
+            int used = 0;
+            for (int i = 0; i < _dangerCuts.Count - 1; i++)
+            {
+                float x0 = _dangerCuts[i];
+                float x1 = _dangerCuts[i + 1];
+                if (x1 - x0 <= Mathf.Epsilon)
+                {
+                    continue;
+                }
+                float midX = (x0 + x1) * 0.5f;
+                float segmentHeight = height;
+                foreach (Rect refuge in _refuges)
+                {
+                    if (midX >= refuge.xMin && midX <= refuge.xMax)
+                    {
+                        segmentHeight = Mathf.Min(segmentHeight, Mathf.Max(0f, refuge.yMin - _floorY));
+                    }
+                }
+                if (segmentHeight <= 0f)
+                {
+                    continue;
+                }
+                SpriteRenderer segment = GetDangerSegment(used++);
+                segment.transform.position = new Vector3(midX, _floorY, 0f);
+                segment.size = new Vector2(x1 - x0, segmentHeight);
+                segment.gameObject.SetActive(true);
+            }
+            for (int i = used; i < _dangerSegments.Count; i++)
+            {
+                _dangerSegments[i].gameObject.SetActive(false);
+            }
+            _isDangerVisible = used > 0;
+            _dangerTimer = 0f;
+            _dangerRoot.gameObject.SetActive(_isDangerVisible);
+            ApplyDangerAlpha(1f);
         }
 
-        public void CloseIaiWave() => _isWaveOpen = false;
+        public void HideDangerZone()
+        {
+            _isDangerVisible = false;
+            if (_dangerRoot != null)
+            {
+                _dangerRoot.gameObject.SetActive(false);
+            }
+        }
 
         public void ShowMarker(float x)
         {
@@ -243,7 +292,7 @@ namespace SecretMission.Gameplay.Enemies.Bosses
             }
         }
 
-        /// <summary>Điểm <paramref name="point"/> (tâm thân) có nằm trong chỗ trú iai nào không.</summary>
+        /// <summary>Điểm <paramref name="point"/> (tâm thân) có nằm trong chỗ trú Tempest nào không.</summary>
         public bool IsInRefuge(Vector2 point)
         {
             foreach (Rect refuge in _refuges)
@@ -286,8 +335,6 @@ namespace SecretMission.Gameplay.Enemies.Bosses
             {
                 return;
             }
-            _playerCollider = _player.GetComponent<Collider2D>();
-            _playerHurtbox = _player.GetComponent<Hurtbox>();
             _player.Died += OnPlayerDied;
         }
 
@@ -298,7 +345,7 @@ namespace SecretMission.Gameplay.Enemies.Bosses
                 return;
             }
             _isLanternPhase = false;
-            CloseIaiWave();
+            HideDangerZone();
             HideMarker();
             if (_boss != null)
             {
@@ -313,7 +360,7 @@ namespace SecretMission.Gameplay.Enemies.Bosses
                 return;
             }
             IsEncounterActive = false;
-            IsIaiActive = false;
+            IsTempestActive = false;
             StopHazards();
             foreach (KagemushaLanternHazard lantern in _lanterns)
             {
@@ -335,7 +382,7 @@ namespace SecretMission.Gameplay.Enemies.Bosses
         private void StopHazards()
         {
             _isLanternPhase = false;
-            CloseIaiWave();
+            HideDangerZone();
             HideMarker();
             foreach (KagemushaLanternHazard lantern in _lanterns)
             {
@@ -348,7 +395,7 @@ namespace SecretMission.Gameplay.Enemies.Bosses
 
         private void UpdateLanterns(float deltaTime)
         {
-            if (!_isLanternPhase || IsIaiActive || _data == null || _lanterns.Length == 0)
+            if (!_isLanternPhase || IsTempestActive || _data == null || _lanterns.Length == 0)
             {
                 return;
             }
@@ -407,105 +454,52 @@ namespace SecretMission.Gameplay.Enemies.Bosses
             }
         }
 
-        private void SweepWave()
+        private void UpdateDangerPulse(float deltaTime)
         {
-            if (_waveAttack == null || _playerCollider == null || _playerHurtbox == null)
+            if (!_isDangerVisible)
             {
                 return;
             }
-            Vector2 center = _playerCollider.bounds.center;
-            float height = _data != null ? _data.IaiWaveHeight : 0f;
-            bool isInWave = center.x >= _floorMinX && center.x <= _floorMaxX
-                && center.y >= _floorY && center.y <= _floorY + height;
-            if (!isInWave || IsInRefuge(center))
+            _dangerTimer += deltaTime;
+            float wave = Mathf.PingPong(_dangerTimer / DangerPulsePeriod, 1f);
+            ApplyDangerAlpha(Mathf.Lerp(DangerPulseMin, 1f, wave));
+        }
+
+        private void ApplyDangerAlpha(float scale)
+        {
+            Color color = _dangerColor;
+            color.a *= scale;
+            foreach (SpriteRenderer segment in _dangerSegments)
             {
-                return;
-            }
-            float sourceX = _waveSource != null ? _waveSource.transform.position.x : center.x;
-            int direction = center.x >= sourceX ? 1 : -1;
-            var info = DamageInfo.FromAttack(_waveAttack, direction, _waveSource != null ? _waveSource : gameObject);
-            if (_playerHurtbox.ReceiveHit(info) != HitReaction.Ignored)
-            {
-                _hasWaveHit = true;
+                segment.color = color;
             }
         }
 
-        private void UpdateWaveVisual(float deltaTime)
+        private void EnsureDangerRoot()
         {
-            if (_waveVisibleTimer <= 0f)
+            if (_dangerRoot != null)
             {
                 return;
             }
-            _waveVisibleTimer -= deltaTime;
-            if (_waveVisibleTimer <= 0f && !_isWaveOpen)
-            {
-                SetWaveVisible(false);
-            }
-            else if (_waveVisibleTimer <= 0f)
-            {
-                _waveVisibleTimer = deltaTime; // còn mở thì giữ tới khi đóng
-            }
+            _dangerRoot = new GameObject("TempestDangerZone").transform;
+            _dangerRoot.SetParent(transform, false);
         }
 
-        private void SetWaveVisible(bool isVisible)
+        private SpriteRenderer GetDangerSegment(int index)
         {
-            if (_waveRoot != null)
+            while (_dangerSegments.Count <= index)
             {
-                _waveRoot.gameObject.SetActive(isVisible);
-            }
-        }
-
-        /// <summary>
-        /// Làn chém = các dải Tiled phủ mặt sân; trên phần sân nằm dưới chỗ trú, dải chỉ cao tới đáy chỗ trú (người chơi
-        /// thấy rõ chỗ nào an toàn).
-        /// </summary>
-        private void BuildWave()
-        {
-            if (_waveSprite == null || _data == null)
-            {
-                return;
-            }
-            _waveRoot = new GameObject("IaiWave").transform;
-            _waveRoot.SetParent(transform, false);
-            var cuts = new List<float> { _floorMinX, _floorMaxX };
-            foreach (Rect refuge in _refuges)
-            {
-                cuts.Add(Mathf.Clamp(refuge.xMin, _floorMinX, _floorMaxX));
-                cuts.Add(Mathf.Clamp(refuge.xMax, _floorMinX, _floorMaxX));
-            }
-            cuts.Sort();
-            for (int i = 0; i < cuts.Count - 1; i++)
-            {
-                float x0 = cuts[i];
-                float x1 = cuts[i + 1];
-                if (x1 - x0 <= Mathf.Epsilon)
-                {
-                    continue;
-                }
-                float height = _data.IaiWaveHeight;
-                float midX = (x0 + x1) * 0.5f;
-                foreach (Rect refuge in _refuges)
-                {
-                    if (midX >= refuge.xMin && midX <= refuge.xMax)
-                    {
-                        height = Mathf.Min(height, Mathf.Max(0f, refuge.yMin - _floorY));
-                    }
-                }
-                if (height <= 0f)
-                {
-                    continue;
-                }
-                var segment = new GameObject("IaiWave_Segment");
-                segment.transform.SetParent(_waveRoot, false);
-                segment.transform.position = new Vector3(midX, _floorY, 0f);
+                var segment = new GameObject("DangerZone_Segment");
+                segment.transform.SetParent(_dangerRoot, false);
                 var renderer = segment.AddComponent<SpriteRenderer>();
-                renderer.sprite = _waveSprite;
+                renderer.sprite = _dangerSprite;
                 renderer.drawMode = SpriteDrawMode.Tiled;
-                renderer.size = new Vector2(x1 - x0, height);
-                renderer.color = _waveColor;
-                renderer.sortingLayerName = GameLayers.Sorting.Vfx;
+                renderer.color = _dangerColor;
+                // Dưới nhân vật (Props) — vùng cảnh báo là vạch trên sân, không che boss / Ninja.
+                renderer.sortingLayerName = GameLayers.Sorting.Props;
+                _dangerSegments.Add(renderer);
             }
-            SetWaveVisible(false);
+            return _dangerSegments[index];
         }
 
         private void BuildMarker()
@@ -532,9 +526,7 @@ namespace SecretMission.Gameplay.Enemies.Bosses
                 Gizmos.DrawWireCube(refuge.center, refuge.size);
             }
             Gizmos.color = new Color(1f, 0.85f, 0.3f, 0.9f);
-            float height = _data != null ? _data.IaiWaveHeight : 7f;
-            Gizmos.DrawWireCube(new Vector3((_floorMinX + _floorMaxX) * 0.5f, _floorY + height * 0.5f, 0f),
-                new Vector3(_floorMaxX - _floorMinX, height, 0f));
+            Gizmos.DrawLine(new Vector3(_floorMinX, _floorY, 0f), new Vector3(_floorMaxX, _floorY, 0f));
             Gizmos.color = new Color(1f, 0.3f, 0.2f, 0.9f);
             Gizmos.DrawLine(new Vector3(_encounterStartX, _floorY - 2f, 0f), new Vector3(_encounterStartX, _floorY + 12f, 0f));
         }

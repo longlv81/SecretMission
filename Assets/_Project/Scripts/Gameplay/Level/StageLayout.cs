@@ -17,7 +17,7 @@ namespace SecretMission.Gameplay.Level
     /// @exit torii                  ← kiểu cổng ra (tùy chọn): passage (mật đạo, mặc định) | torii
     /// @background courtyard        ← bộ nền parallax (tùy chọn): edo (mặc định) | courtyard (sân chùa đêm — màn boss)
     /// @arena x0 x1                 ← cột đấu trường boss (gồm hai đầu, chỉ màn boss)
-    /// @refuge x0 y0 x1 y1          ← chỗ trú nhát iai thứ hai của boss (gồm hai đầu, chỉ màn boss)
+    /// @refuge x0 y0 x1 y1          ← chỗ trú Bão kiếm gió của boss (gồm hai đầu, chỉ màn boss)
     /// @grid
     /// ...........                  ← hàng trên cùng trước
     /// </code>
@@ -121,7 +121,7 @@ namespace SecretMission.Gameplay.Level
         public IReadOnlyList<ActInfo> Acts => _acts;
         public IReadOnlyList<RectInt> Backwalls => _backwalls;
 
-        /// <summary>Chỗ trú nhát iai thứ hai của boss (ô world; RectInt xMax/yMax là mép ngoài).</summary>
+        /// <summary>Chỗ trú Bão kiếm gió (Tempest) của boss (ô world; RectInt xMax/yMax là mép ngoài).</summary>
         public IReadOnlyList<RectInt> Refuges => _refuges;
 
         // 7. Public methods

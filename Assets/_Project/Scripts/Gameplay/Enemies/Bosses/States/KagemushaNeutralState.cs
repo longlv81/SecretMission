@@ -62,9 +62,9 @@ namespace SecretMission.Gameplay.Enemies.Bosses.States
 
             if (!Boss.IsArmored)
             {
-                if (Boss.IsReady(KagemushaMove.Iai))
+                if (Boss.IsReady(KagemushaMove.Tempest))
                 {
-                    Boss.ChangeToIai();
+                    Boss.ChangeToTempest();
                     return true;
                 }
                 if (canStrike && distance <= Data.ComboRange)

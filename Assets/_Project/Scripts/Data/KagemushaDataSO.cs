@@ -5,9 +5,9 @@ namespace SecretMission.Data
     /// <summary>
     /// Số liệu trận boss Kagemusha (Phase 5.6 — <c>Docs/Characters/Kagemusha_Moveset.md</c>). Mặc định chép từ
     /// <c>Boss_Kagemusha_Moveset.json</c>; designer chỉnh ở <c>Data/Enemies/Katana/BossData_Kagemusha.asset</c>.
-    /// Đọc bởi <c>Gameplay.Enemies.Bosses.KagemushaBoss</c> (AI) và <c>KagemushaArena</c> (sóng iai, đèn lồng rơi lửa).
+    /// Đọc bởi <c>Gameplay.Enemies.Bosses.KagemushaBoss</c> (AI) và <c>KagemushaArena</c> (chỗ trú, đèn lồng rơi lửa).
     /// Id đòn khớp tham số Animation Event <c>HitboxOpen(id)</c> trong clip: 101–105 có giáp, 201–203 sau khi vỡ giáp,
-    /// 301 nhát iai thứ nhất, 302 làn chém dâng lên toàn sân (đấu trường xử lý, có chỗ trú).
+    /// 301–303 ba nhát chém rộng của Bão kiếm gió (Tempest Barrage, v6) — mỗi nhát kèm một kiếm gió bay (<c>WindSlash</c>).
     /// </summary>
     [CreateAssetMenu(menuName = "SecretMission/Data/Boss Kagemusha Data", fileName = "BossData_Kagemusha")]
     public sealed class KagemushaDataSO : ScriptableObject
@@ -24,7 +24,7 @@ namespace SecretMission.Data
         [Tooltip("Máu dưới tỉ lệ này (không tính bằng) → Phase 2: bom khói + bóng thế thân.")]
         [SerializeField, Range(0f, 1f)] private float _phase2Threshold = 0.5f;
 
-        [Tooltip("Máu dưới tỉ lệ này → Phase 3: vỡ giáp, đòn nhanh, iai hai nhịp, đèn lồng rơi lửa.")]
+        [Tooltip("Máu dưới tỉ lệ này → Phase 3: vỡ giáp, đòn nhanh, Bão kiếm gió, đèn lồng rơi lửa.")]
         [SerializeField, Range(0f, 1f)] private float _phase3Threshold = 0.2f;
 
         // ── Di chuyển ──
@@ -105,10 +105,11 @@ namespace SecretMission.Data
 
         // ── Phase 3 ──
         [Header("Phase 3 — Unarmored")]
-        [SerializeField, Min(0f)] private float _iaiCooldown = 6.5f;
+        [Tooltip("Hồi chiêu Bão kiếm gió (s), tính từ lúc chiêu kết thúc.")]
+        [SerializeField, Min(0f)] private float _tempestCooldown = 8f;
 
-        [Tooltip("Lần iai đầu tiên sau khi vỡ giáp chờ bấy nhiêu giây.")]
-        [SerializeField, Min(0f)] private float _iaiFirstDelay = 2.5f;
+        [Tooltip("Lần Bão kiếm gió đầu tiên sau khi vỡ giáp chờ bấy nhiêu giây.")]
+        [SerializeField, Min(0f)] private float _tempestFirstDelay = 2.5f;
 
         [SerializeField, Min(0f)] private float _teleportCooldown = 5.5f;
 
@@ -154,14 +155,32 @@ namespace SecretMission.Data
         [SerializeField] private AttackData _fastCut2 = new AttackData(18, 30f, false, 4f, 2f, new Vector2(1.4f, 1.5f), new Vector2(2.6f, 2.8f));
         [SerializeField] private AttackData _fastSweep = new AttackData(24, 50f, true, 6f, 3f, new Vector2(0f, 1.25f), new Vector2(6.4f, 2.4f));
 
-        [Header("Attacks — rising iai (301–302)")]
-        [SerializeField] private AttackData _iaiFirst = new AttackData(36, 60f, true, 6f, 4f, new Vector2(1.6f, 2.1f), new Vector2(3f, 4.2f));
+        [Header("Attacks — Tempest Barrage (301–303)")]
+        [Tooltip("Nhát 1 — chém xuống rộng (1700–1820 ms).")]
+        [SerializeField] private AttackData _tempestCut1 = new AttackData(24, 50f, true, 6f, 3f, new Vector2(0.8f, 1.7f), new Vector2(7.2f, 3.4f));
 
-        [Tooltip("Làn chém dâng lên: kích thước hitbox bỏ qua — đấu trường quét cả sân, cao IaiWaveHeight, trừ chỗ trú.")]
-        [SerializeField] private AttackData _iaiWave = new AttackData(36, 60f, true, 6f, 6f, Vector2.zero, Vector2.zero);
+        [Tooltip("Nhát 2 — chém ngược lên rộng (2160–2280 ms).")]
+        [SerializeField] private AttackData _tempestCut2 = new AttackData(24, 50f, true, 6f, 3f, new Vector2(0.8f, 1.7f), new Vector2(7.2f, 3.4f));
 
-        [Tooltip("Chiều cao làn chém tính từ mặt sân (unit).")]
-        [SerializeField, Min(0f)] private float _iaiWaveHeight = 7f;
+        [Tooltip("Nhát 3 — quét ngang rộng (2620–2740 ms).")]
+        [SerializeField] private AttackData _tempestCut3 = new AttackData(24, 50f, true, 6f, 3f, new Vector2(0.8f, 1.7f), new Vector2(7.2f, 3.4f));
+
+        [Header("Wind Slash (projectile của Tempest)")]
+        [Tooltip("Sát thương kiếm gió; Hitbox Offset = tâm va chạm so với gốc kiếm gió (Y bằng chân boss), Size = khung va chạm.")]
+        [SerializeField] private AttackData _windSlash = new AttackData(22, 40f, false, 6f, 2f, new Vector2(0f, 1.725f), new Vector2(2.4f, 3f));
+
+        [Tooltip("Chỗ sinh kiếm gió so với chân boss khi quay phải (unit) — tự lật theo hướng.")]
+        [SerializeField] private Vector2 _windSpawnOffset = new Vector2(1.4f, 0f);
+
+        [SerializeField, Min(0f)] private float _windSpeed = 14f;
+
+        [Tooltip("Sống tối đa (s) — hết thì tan (WindImpact), không gây sát thương nữa.")]
+        [SerializeField, Min(0.05f)] private float _windLifetime = 1.1f;
+
+        [SerializeField, Min(0f)] private float _windMaxDistance = 15.4f;
+
+        [Tooltip("Số kiếm gió bay cùng lúc tối đa (một chiêu phóng 3).")]
+        [SerializeField, Min(1)] private int _windMaxActive = 3;
 
         // ── Properties ──
         public string DisplayName => _displayName;
@@ -206,8 +225,8 @@ namespace SecretMission.Data
         public Color DecoyTint => _decoyTint;
         public float ShadowOffsetY => _shadowOffsetY;
 
-        public float IaiCooldown => _iaiCooldown;
-        public float IaiFirstDelay => _iaiFirstDelay;
+        public float TempestCooldown => _tempestCooldown;
+        public float TempestFirstDelay => _tempestFirstDelay;
         public float TeleportCooldown => _teleportCooldown;
         public float TeleportMinRange => _teleportMinRange;
         public float TeleportMaxDistance => _teleportMaxDistance;
@@ -226,8 +245,12 @@ namespace SecretMission.Data
 
         public float DeathFadeTime => _deathFadeTime;
 
-        public AttackData IaiWave => _iaiWave;
-        public float IaiWaveHeight => _iaiWaveHeight;
+        public AttackData WindSlash => _windSlash;
+        public Vector2 WindSpawnOffset => _windSpawnOffset;
+        public float WindSpeed => _windSpeed;
+        public float WindLifetime => _windLifetime;
+        public float WindMaxDistance => _windMaxDistance;
+        public int WindMaxActive => _windMaxActive;
 
         /// <summary>Số liệu đòn theo id của Animation Event <c>HitboxOpen(id)</c>; id lạ → null (bỏ qua).</summary>
         public AttackData GetAttack(int attackId) => attackId switch
@@ -240,8 +263,9 @@ namespace SecretMission.Data
             201 => _fastCut1,
             202 => _fastCut2,
             203 => _fastSweep,
-            301 => _iaiFirst,
-            302 => _iaiWave,
+            301 => _tempestCut1,
+            302 => _tempestCut2,
+            303 => _tempestCut3,
             _ => null,
         };
     }

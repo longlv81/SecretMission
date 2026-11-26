@@ -33,7 +33,7 @@ namespace SecretMission.Editor.Setup
         private const string RopeName = "LanternRope";
         private const string KekkaiSpritePath = "Assets/_Project/Art/Environment/Props/Prop_KekkaiGate.png";
         private const string RopeSpritePath = "Assets/_Project/Art/Environment/Props/Prop_LanternRope.png";
-        private const string IaiWaveSpritePath = "Assets/_Project/Art/VFX/VFX_Kagemusha_IaiWave.png";
+        private const string DangerZoneSpritePath = "Assets/_Project/Art/VFX/VFX_Kagemusha_DangerZone.png";
         private const string MarkerSpritePath = "Assets/_Project/Art/VFX/VFX_Kagemusha_Marker.png";
         private const string ArenaControllerPath =
             "Assets/_Project/Animations/Environment/KagemushaArena/KagemushaArena_AC.controller";
@@ -126,7 +126,7 @@ namespace SecretMission.Editor.Setup
             serialized.FindProperty("_floorMinX").floatValue = floorMinX;
             serialized.FindProperty("_floorMaxX").floatValue = floorMaxX;
             serialized.FindProperty("_floorY").floatValue = bossCell.y;
-            serialized.FindProperty("_waveSprite").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(IaiWaveSpritePath);
+            serialized.FindProperty("_dangerSprite").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(DangerZoneSpritePath);
             serialized.FindProperty("_markerSprite").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>(MarkerSpritePath);
 
             SerializedProperty refuges = serialized.FindProperty("_refuges");

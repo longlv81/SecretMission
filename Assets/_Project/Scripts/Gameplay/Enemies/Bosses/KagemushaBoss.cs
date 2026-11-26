@@ -16,7 +16,7 @@ namespace SecretMission.Gameplay.Enemies.Bosses
         Lunge,
         Stomp,
         SmokeBomb,
-        Iai,
+        Tempest,
         Teleport,
     }
 
@@ -28,8 +28,11 @@ namespace SecretMission.Gameplay.Enemies.Bosses
     /// (hụt thì đứng thở dốc — LungeWhiff — cửa phạt đòn), nhảy dậm có dấu báo chỗ đáp.</item>
     /// <item><b>Phase 2</b> (máu dưới 50%): bom khói → 2 rồi 3 bóng thế thân diễn y hệt; chỉ bản thật có bóng sàn,
     /// chém trúng bóng thì bóng vỡ.</item>
-    /// <item><b>Phase 3</b> (dưới 20%): vỡ giáp, đòn nhanh, độn khói áp sát, iai hai nhịp — nhịp hai là làn chém dâng lên
-    /// toàn sân (<see cref="KagemushaArena"/> xử lý, phải trú ở mép thềm / ván giữa sân), đèn lồng rơi lửa.</item>
+    /// <item><b>Phase 3</b> (dưới 20%): vỡ giáp, đòn nhanh, độn khói áp sát, <b>Bão kiếm gió</b> (Tempest Barrage):
+    /// tụ lực 1.7 s (aura + vùng cảnh báo đỏ trên sân) rồi chuỗi cố định 3 nhát chém rộng (301 chém xuống → 302 chém
+    /// ngược lên → 303 quét ngang), mỗi nhát phóng một kiếm gió (<see cref="KagemushaWindSlash"/>) bay ngang tới tường.
+    /// Chém gần + gió cùng nhát chỉ trừ máu một lần (<see cref="KagemushaTempestLedger"/>); trú trên mép thềm / ván giữa
+    /// sân thì an toàn. Đèn lồng rơi lửa.</item>
     /// </list>
     /// Đổi phase chỉ diễn ra khi đã xong đòn đang cam kết (state Neutral áp dụng); tử trận thắng mọi thứ.
     /// Poise rất lớn: đòn của Ninja không ngắt động tác boss. Mọi số liệu ở <see cref="KagemushaDataSO"/>.
@@ -53,6 +56,7 @@ namespace SecretMission.Gameplay.Enemies.Bosses
         private const float TeleportGapPadding = 0.5f;
         private const int ShadowSortingOffset = -1;
         private const int FxSortingOffset = 2;
+        private const string WindSlashName = "Kagemusha_WindSlash";
         private static readonly int MoveCount = Enum.GetValues(typeof(KagemushaMove)).Length;
 
         // 2. Serialized fields
@@ -63,7 +67,7 @@ namespace SecretMission.Gameplay.Enemies.Bosses
         [Tooltip("Để trống sẽ tự tìm trong con (Visual).")]
         [SerializeField] private KagemushaAnimator _animator;
 
-        [Tooltip("Đấu trường (biên sân, sóng iai, đèn lồng). Builder gán; để trống sẽ tự tìm trong scene.")]
+        [Tooltip("Đấu trường (biên sân, chỗ trú, vùng cảnh báo Tempest, đèn lồng). Builder gán; để trống sẽ tự tìm trong scene.")]
         [SerializeField] private KagemushaArena _arena;
 
         [Tooltip("Effects/KagemushaFX_AC — khói, bóng sàn, bụi dậm.")]
@@ -83,6 +87,8 @@ namespace SecretMission.Gameplay.Enemies.Bosses
         private readonly float[] _cooldowns = new float[MoveCount];
         private readonly List<KagemushaDecoy> _decoys = new();
         private readonly List<float> _slotBuffer = new();
+        private readonly List<KagemushaWindSlash> _winds = new();
+        private readonly KagemushaTempestLedger _tempest = new();
         private Rigidbody2D _rigidbody;
         private CapsuleCollider2D _collider;
         private Health _health;
@@ -97,7 +103,7 @@ namespace SecretMission.Gameplay.Enemies.Bosses
         private KagemushaStompState _stompState;
         private KagemushaSmokeBombState _smokeBombState;
         private KagemushaArmorBreakState _armorBreakState;
-        private KagemushaIaiState _iaiState;
+        private KagemushaTempestState _tempestState;
         private KagemushaTeleportState _teleportState;
         private KagemushaDeathState _deathState;
         private Vector2 _homePosition;
@@ -105,6 +111,9 @@ namespace SecretMission.Gameplay.Enemies.Bosses
         private float _baseGravityScale;
         private PlayerController _targetPlayer;
         private Collider2D _targetCollider;
+        private Hurtbox _targetHurtbox;
+        private AttackData _tempestMelee;
+        private int _tempestMeleeStrike;
         private bool _hasUsedSmokeBomb;
         private bool _isShadowVisible = true;
 
@@ -225,7 +234,7 @@ namespace SecretMission.Gameplay.Enemies.Bosses
                 _arena = FindAnyObjectByType<KagemushaArena>();
             }
 
-            // Boss không bao giờ đứng trên ván một chiều (ván giữa sân là chỗ trú iai của người chơi).
+            // Boss không bao giờ đứng trên ván một chiều (ván giữa sân là chỗ trú Tempest của người chơi).
             _collider.excludeLayers = 1 << GameLayers.OneWayPlatform;
             _baseGravityScale = _rigidbody.gravityScale;
             _homePosition = transform.position;
@@ -246,7 +255,7 @@ namespace SecretMission.Gameplay.Enemies.Bosses
             _stompState = new KagemushaStompState(this);
             _smokeBombState = new KagemushaSmokeBombState(this);
             _armorBreakState = new KagemushaArmorBreakState(this);
-            _iaiState = new KagemushaIaiState(this);
+            _tempestState = new KagemushaTempestState(this);
             _teleportState = new KagemushaTeleportState(this);
             _deathState = new KagemushaDeathState(this);
 
@@ -314,6 +323,10 @@ namespace SecretMission.Gameplay.Enemies.Bosses
             {
                 _stateMachine.FixedTick(Time.fixedDeltaTime);
             }
+            if (_tempestMelee != null)
+            {
+                SweepTempestMelee();
+            }
         }
 
         private void LateUpdate() => UpdateShadow();
@@ -331,6 +344,8 @@ namespace SecretMission.Gameplay.Enemies.Bosses
             _animator.Events.HitboxClosed -= OnHitboxClosed;
             _animator.Events.CueRaised -= OnCueRaised;
             _hitbox.Close();
+            _tempestMelee = null;
+            DespawnWinds();
         }
 
         private void OnDestroy()
@@ -344,6 +359,14 @@ namespace SecretMission.Gameplay.Enemies.Bosses
                 }
             }
             _decoys.Clear();
+            foreach (KagemushaWindSlash wind in _winds)
+            {
+                if (wind != null)
+                {
+                    Destroy(wind.gameObject);
+                }
+            }
+            _winds.Clear();
         }
 
         // 7. Public methods
@@ -574,7 +597,10 @@ namespace SecretMission.Gameplay.Enemies.Bosses
 
         // ── Hiệu ứng ──
         public void SpawnFx(KagemushaFxAnimation fx, Vector2 feetPosition) =>
-            _fx?.Spawn(fx, feetPosition, _animator.FacingDirection < 0);
+            SpawnFx(fx, feetPosition, _animator.FacingDirection < 0);
+
+        public void SpawnFx(KagemushaFxAnimation fx, Vector2 feetPosition, bool flipX) =>
+            _fx?.Spawn(fx, feetPosition, flipX);
 
         public void SetShadowVisible(bool isVisible) => _isShadowVisible = isVisible;
 
@@ -583,10 +609,105 @@ namespace SecretMission.Gameplay.Enemies.Bosses
         {
             _animator.Events.CancelAttack();
             _hitbox.Close();
+            _tempestMelee = null;
+        }
+
+        // ── Bão kiếm gió (Tempest) ──
+        /// <summary>Bắt đầu một lần ra chiêu: khóa trúng đòn mới; kiếm gió của lần trước (nếu còn) không gây sát thương nữa.</summary>
+        public void BeginTempest() => _tempest.Begin();
+
+        /// <summary>Hết / hủy chiêu: đóng nhát chém, gió còn bay biến mất, tắt vùng cảnh báo.</summary>
+        public void EndTempest()
+        {
+            CloseAttack();
+            DespawnWinds();
+            HideTempestWarning();
+        }
+
+        /// <summary>
+        /// Vùng cảnh báo đỏ lúc tụ lực: phủ mọi chỗ 3 nhát chém (hộp 301–303) và kiếm gió (từ chỗ sinh tới hết tầm bay)
+        /// có thể với tới, theo hướng đã khóa. Đấu trường kẹp vào biên sân và khoét chỗ trú.
+        /// </summary>
+        public void ShowTempestWarning()
+        {
+            if (_arena == null)
+            {
+                return;
+            }
+            float facing = FacingDirection;
+            float rootX = Position.x;
+            float minX = float.PositiveInfinity;
+            float maxX = float.NegativeInfinity;
+            float height = 0f;
+            for (int strike = 1; strike <= KagemushaTempestLedger.StrikeCount; strike++)
+            {
+                AttackData cut = _data.GetAttack(KagemushaTempestLedger.FirstAttackId + strike - 1);
+                if (cut == null)
+                {
+                    continue;
+                }
+                float centerX = rootX + cut.HitboxOffset.x * facing;
+                minX = Mathf.Min(minX, centerX - cut.HitboxSize.x * 0.5f);
+                maxX = Mathf.Max(maxX, centerX + cut.HitboxSize.x * 0.5f);
+                height = Mathf.Max(height, cut.HitboxOffset.y + cut.HitboxSize.y * 0.5f);
+            }
+            AttackData wind = _data.WindSlash;
+            float spawnX = rootX + _data.WindSpawnOffset.x * facing + wind.HitboxOffset.x * facing;
+            float reach = Mathf.Min(_data.WindMaxDistance, _data.WindSpeed * _data.WindLifetime);
+            float laneStart = spawnX - wind.HitboxSize.x * 0.5f * facing;
+            float laneEnd = spawnX + (reach + wind.HitboxSize.x * 0.5f) * facing;
+            minX = Mathf.Min(minX, Mathf.Min(laneStart, laneEnd));
+            maxX = Mathf.Max(maxX, Mathf.Max(laneStart, laneEnd));
+            height = Mathf.Max(height, _data.WindSpawnOffset.y + wind.HitboxOffset.y + wind.HitboxSize.y * 0.5f);
+            _arena.ShowDangerZone(minX, maxX, height);
+        }
+
+        public void HideTempestWarning()
+        {
             if (_arena != null)
             {
-                _arena.CloseIaiWave();
+                _arena.HideDangerZone();
             }
+        }
+
+        /// <summary>Phóng kiếm gió của nhát <paramref name="strike"/> (cue ReleaseWindSlashOne/Two/Three).</summary>
+        public void LaunchWindSlash(int strike)
+        {
+            KagemushaWindSlash wind = RentWind();
+            if (wind == null)
+            {
+                return;
+            }
+            int facing = FacingDirection;
+            var root = new Vector2(Position.x + _data.WindSpawnOffset.x * facing, Position.y + _data.WindSpawnOffset.y);
+            wind.Launch(this, root, facing, _tempest.CastId, strike);
+        }
+
+        /// <summary>
+        /// Một lần trúng của Tempest (nhát chém gần hoặc kiếm gió) lên Ninja trong hộp <paramref name="center"/> ×
+        /// <paramref name="size"/>: bỏ qua nếu nhát này đã trừ máu, Ninja đang ở chỗ trú hoặc i-frames từ chối. Trả true
+        /// khi Health nhận sát thương.
+        /// </summary>
+        public bool TryTempestHit(AttackData attack, Vector2 center, Vector2 size, int castId, int strike, int direction)
+        {
+            if (attack == null || !HasTarget || _targetHurtbox == null || !_tempest.CanHit(castId, strike))
+            {
+                return false;
+            }
+            Bounds target = _targetCollider.bounds;
+            var box = new Bounds(center, size);
+            if (!box.Intersects(target) || (_arena != null && _arena.IsInRefuge(target.center)))
+            {
+                return false;
+            }
+            var info = DamageInfo.FromAttack(attack, direction >= 0 ? 1 : -1, gameObject);
+            if (_targetHurtbox.ReceiveHit(info) == HitReaction.Ignored)
+            {
+                return false;
+            }
+            _tempest.MarkLanded(castId, strike);
+            AttackLanded = true;
+            return true;
         }
 
         // ── Chuyển state ──
@@ -613,7 +734,7 @@ namespace SecretMission.Gameplay.Enemies.Bosses
 
         public void ChangeToSmokeBomb() => _stateMachine.ChangeState(_smokeBombState);
 
-        public void ChangeToIai() => _stateMachine.ChangeState(_iaiState);
+        public void ChangeToTempest() => _stateMachine.ChangeState(_tempestState);
 
         /// <summary>Độn khói tới <paramref name="destinationX"/> (đã kiểm tra bằng <see cref="TryFindTeleportDestination"/>).</summary>
         public void ChangeToTeleport(float destinationX)
@@ -691,6 +812,7 @@ namespace SecretMission.Gameplay.Enemies.Bosses
             if (_targetPlayer != null && _targetCollider == null)
             {
                 _targetCollider = _targetPlayer.GetComponent<Collider2D>();
+                _targetHurtbox = _targetPlayer.GetComponent<Hurtbox>();
             }
         }
 
@@ -734,12 +856,13 @@ namespace SecretMission.Gameplay.Enemies.Bosses
             {
                 return;
             }
-            if (attackId == KagemushaArena.IaiWaveAttackId)
+            int strike = KagemushaTempestLedger.StrikeFromAttackId(attackId);
+            if (strike > 0)
             {
-                if (_arena != null)
-                {
-                    _arena.OpenIaiWave(attack, gameObject, FacingDirection);
-                }
+                // Nhát chém Tempest: quét riêng để chung khóa trúng với kiếm gió và trừ chỗ trú.
+                _tempestMelee = attack;
+                _tempestMeleeStrike = strike;
+                SweepTempestMelee();
                 return;
             }
             _hitbox.Open(attack, FacingDirection);
@@ -748,10 +871,7 @@ namespace SecretMission.Gameplay.Enemies.Bosses
         private void OnHitboxClosed()
         {
             _hitbox.Close();
-            if (_arena != null)
-            {
-                _arena.CloseIaiWave();
-            }
+            _tempestMelee = null;
         }
 
         private void OnHitboxHit(Hurtbox target, HitReaction reaction) => AttackLanded = true;
@@ -761,6 +881,65 @@ namespace SecretMission.Gameplay.Enemies.Bosses
             if (_stateMachine.CurrentState is KagemushaState state)
             {
                 state.OnCue(cue);
+            }
+        }
+
+        private void SweepTempestMelee()
+        {
+            int facing = FacingDirection;
+            Vector2 center = Position + new Vector2(_tempestMelee.HitboxOffset.x * facing, _tempestMelee.HitboxOffset.y);
+            TryTempestHit(_tempestMelee, center, _tempestMelee.HitboxSize, _tempest.CastId, _tempestMeleeStrike, facing);
+        }
+
+        private KagemushaWindSlash RentWind()
+        {
+            int active = 0;
+            KagemushaWindSlash free = null;
+            foreach (KagemushaWindSlash wind in _winds)
+            {
+                if (wind.IsFlying)
+                {
+                    active++;
+                }
+                else if (free == null)
+                {
+                    free = wind;
+                }
+            }
+            if (active >= _data.WindMaxActive)
+            {
+                return null;
+            }
+            return free != null ? free : CreateWind();
+        }
+
+        private KagemushaWindSlash CreateWind()
+        {
+            if (_fxController == null)
+            {
+                return null;
+            }
+            // Ở gốc scene (không đi theo boss) — như mọi FX của Kagemusha.
+            var go = new GameObject(WindSlashName);
+            go.SetActive(false);
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sortingLayerName = _animator.Renderer.sortingLayerName;
+            renderer.sortingOrder = _animator.Renderer.sortingOrder + FxSortingOffset;
+            var animator = go.AddComponent<Animator>();
+            animator.runtimeAnimatorController = _fxController;
+            KagemushaWindSlash wind = go.AddComponent<KagemushaWindSlash>();
+            _winds.Add(wind);
+            return wind;
+        }
+
+        private void DespawnWinds()
+        {
+            foreach (KagemushaWindSlash wind in _winds)
+            {
+                if (wind != null && wind.IsFlying)
+                {
+                    wind.Despawn();
+                }
             }
         }
 

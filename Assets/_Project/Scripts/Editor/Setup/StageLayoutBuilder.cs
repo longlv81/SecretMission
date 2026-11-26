@@ -239,7 +239,7 @@ namespace SecretMission.Editor.Setup
             PlaceLanterns(layout, environment);
             Checkpoint[] checkpoints = PlaceCheckpoints(layout, entities, respawner);
             ExitGate exitGate = PlaceExit(layout, entities);
-            // Màn boss (@arena): Kagemusha + đấu trường (cổng chắn, chỗ trú iai, đèn lồng rơi lửa).
+            // Màn boss (@arena): Kagemusha + đấu trường (cổng chắn, chỗ trú Tempest, đèn lồng rơi lửa).
             PlaceBossArena(scene, layout, entities, respawner, spawn.position);
             EnsureKillZone(layout, environment, respawner);
 
