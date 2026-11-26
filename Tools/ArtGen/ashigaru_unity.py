@@ -43,7 +43,8 @@ def write_native(root, manifest, guid, stable_id, meta_file, sheet_prefix='Enemy
         mapping=''.join('    - '+r+'\n' for r in refs)
         events='  m_Events: []\n' if not anim['events'] else '  m_Events:\n'
         for e in anim['events']:
-            events+=f'''  - time: {starts[e['frame']]/1000:g}
+            # Optional absolute time permits events inside a held sprite frame.
+            events+=f'''  - time: {e.get('timeMs', starts[e['frame']])/1000:g}
     functionName: {e['fn']}
     data:
     objectReferenceParameter: {{fileID: 0}}

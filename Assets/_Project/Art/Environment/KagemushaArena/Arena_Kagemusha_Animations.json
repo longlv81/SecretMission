@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "frameWidth": 416,
+  "frameHeight": 272,
+  "pixelsPerUnit": 48,
+  "pivot": {
+    "x": 0.5,
+    "y": 0.058823529411764705
+  },
+  "rootMotion": false,
+  "cues": {
+    "ReleaseSmokeBomb": 1,
+    "RevealDecoys": 2,
+    "ClearDecoys": 3,
+    "ArmorRemoved": 4,
+    "ReserveIaiEscape": 6,
+    "LanternWarning": 8,
+    "LanternRelease": 9,
+    "FireImpact": 10,
+    "FireExtinguished": 11,
+    "DecoyBurstStarted": 12,
+    "LungeStart": 13,
+    "LungeStop": 14,
+    "UnarmoredPoseReady": 5,
+    "LockStompTarget": 15,
+    "StompTakeoff": 16,
+    "StompImpact": 17,
+    "TeleportWarning": 18,
+    "TeleportVanish": 19,
+    "TeleportRelocate": 20,
+    "TeleportReveal": 21
+  },
+  "animations": [
+    {
+      "name": "LanternWarning",
+      "kind": "arenaEffect",
+      "loop": false,
+      "durationsMs": [
+        600,
+        600
+      ],
+      "events": [
+        {
+          "frame": 0,
+          "fn": "BossCue",
+          "intArg": 8,
+          "cue": "LanternWarning",
+          "timeMs": 0
+        }
+      ],
+      "sheet": "Arena_Kagemusha_LanternWarning.png"
+    },
+    {
+      "name": "LanternDrop",
+      "kind": "arenaEffect",
+      "loop": false,
+      "durationsMs": [
+        380,
+        160
+      ],
+      "events": [
+        {
+          "frame": 0,
+          "fn": "BossCue",
+          "intArg": 9,
+          "cue": "LanternRelease",
+          "timeMs": 0
+        },
+        {
+          "frame": 1,
+          "fn": "BossCue",
+          "intArg": 10,
+          "cue": "FireImpact",
+          "timeMs": 380
+        }
+      ],
+      "sheet": "Arena_Kagemusha_LanternDrop.png"
+    },
+    {
+      "name": "FireIgnite",
+      "kind": "arenaEffect",
+      "loop": false,
+      "durationsMs": [
+        180,
+        180
+      ],
+      "events": [],
+      "sheet": "Arena_Kagemusha_FireIgnite.png"
+    },
+    {
+      "name": "FireLoop",
+      "kind": "arenaEffect",
+      "loop": true,
+      "durationsMs": [
+        200,
+        200
+      ],
+      "events": [],
+      "sheet": "Arena_Kagemusha_FireLoop.png"
+    },
+    {
+      "name": "FireOut",
+      "kind": "arenaEffect",
+      "loop": false,
+      "durationsMs": [
+        150,
+        450
+      ],
+      "events": [
+        {
+          "frame": 0,
+          "fn": "BossCue",
+          "intArg": 11,
+          "cue": "FireExtinguished",
+          "timeMs": 0
+        }
+      ],
+      "sheet": "Arena_Kagemusha_FireOut.png"
+    }
+  ]
+}

@@ -1,0 +1,2615 @@
+{
+  "frameWidth": 416,
+  "frameHeight": 272,
+  "pixelsPerUnit": 48,
+  "sources": {
+    "Armored.png": [
+      {
+        "rect": [
+          0,
+          0,
+          404,
+          256
+        ],
+        "anchor": [
+          171.0,
+          250
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          368,
+          0,
+          788,
+          256
+        ],
+        "anchor": [
+          544.0,
+          250
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          752,
+          0,
+          1172,
+          256
+        ],
+        "anchor": [
+          898.0,
+          250
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1136,
+          0,
+          1536,
+          256
+        ],
+        "anchor": [
+          1262.0,
+          250
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          256,
+          404,
+          512
+        ],
+        "anchor": [
+          168.0,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          368,
+          256,
+          788,
+          512
+        ],
+        "anchor": [
+          535.0,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          752,
+          256,
+          1172,
+          512
+        ],
+        "anchor": [
+          912.0,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1136,
+          256,
+          1536,
+          512
+        ],
+        "anchor": [
+          1289.0,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          512,
+          404,
+          768
+        ],
+        "anchor": [
+          140.0,
+          755
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          368,
+          512,
+          788,
+          768
+        ],
+        "anchor": [
+          522.0,
+          755
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          752,
+          512,
+          1172,
+          768
+        ],
+        "anchor": [
+          926.0,
+          755
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1136,
+          512,
+          1536,
+          768
+        ],
+        "anchor": [
+          1256.0,
+          755
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          768,
+          404,
+          1024
+        ],
+        "anchor": [
+          106.0,
+          1000
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          368,
+          768,
+          788,
+          1024
+        ],
+        "anchor": [
+          501.0,
+          1002
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          752,
+          768,
+          1172,
+          1024
+        ],
+        "anchor": [
+          865.0,
+          1005
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1136,
+          768,
+          1536,
+          1024
+        ],
+        "anchor": [
+          1305.0,
+          1005
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      }
+    ],
+    "Unarmored.png": [
+      {
+        "rect": [
+          0,
+          0,
+          404,
+          256
+        ],
+        "anchor": [
+          168.0,
+          245
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          368,
+          0,
+          788,
+          256
+        ],
+        "anchor": [
+          548.0,
+          245
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          752,
+          0,
+          1172,
+          256
+        ],
+        "anchor": [
+          897.0,
+          243
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1136,
+          0,
+          1536,
+          256
+        ],
+        "anchor": [
+          1269.0,
+          245
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          256,
+          404,
+          512
+        ],
+        "anchor": [
+          172.0,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          368,
+          256,
+          788,
+          512
+        ],
+        "anchor": [
+          530.0,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          752,
+          256,
+          1172,
+          512
+        ],
+        "anchor": [
+          906.0,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1136,
+          256,
+          1536,
+          512
+        ],
+        "anchor": [
+          1314.0,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          512,
+          404,
+          768
+        ],
+        "anchor": [
+          116.0,
+          751
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          368,
+          512,
+          788,
+          768
+        ],
+        "anchor": [
+          666.0,
+          768
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          752,
+          512,
+          1172,
+          768
+        ],
+        "anchor": [
+          921.0,
+          751
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1136,
+          512,
+          1536,
+          768
+        ],
+        "anchor": [
+          1307.0,
+          751
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          768,
+          404,
+          1024
+        ],
+        "anchor": [
+          144.0,
+          1013
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          368,
+          768,
+          788,
+          1024
+        ],
+        "anchor": [
+          550.0,
+          1013
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          752,
+          768,
+          1172,
+          1024
+        ],
+        "anchor": [
+          872.0,
+          1014
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1136,
+          768,
+          1536,
+          1024
+        ],
+        "anchor": [
+          1309.0,
+          1014
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      }
+    ],
+    "Transitions.png": [
+      {
+        "rect": [
+          0,
+          0,
+          384,
+          341
+        ],
+        "anchor": [
+          148.4193548387097,
+          319
+        ],
+        "scale": 0.465,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          0,
+          768,
+          341
+        ],
+        "anchor": [
+          521.4193548387096,
+          319
+        ],
+        "scale": 0.465,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          0,
+          1152,
+          341
+        ],
+        "anchor": [
+          876.4193548387096,
+          319
+        ],
+        "scale": 0.465,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          0,
+          1536,
+          341
+        ],
+        "anchor": [
+          1235.4193548387098,
+          319
+        ],
+        "scale": 0.465,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          0,
+          341,
+          384,
+          683
+        ],
+        "anchor": [
+          138.4193548387097,
+          659
+        ],
+        "scale": 0.465,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          341,
+          768,
+          683
+        ],
+        "anchor": [
+          539,
+          659
+        ],
+        "scale": 0.465,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          341,
+          1152,
+          683
+        ],
+        "anchor": [
+          923,
+          659
+        ],
+        "scale": 0.465,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          341,
+          1536,
+          683
+        ],
+        "anchor": [
+          1307,
+          659
+        ],
+        "scale": 0.465,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          0,
+          683,
+          384,
+          1024
+        ],
+        "anchor": [
+          131.4193548387097,
+          1010
+        ],
+        "scale": 0.465,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          683,
+          768,
+          1024
+        ],
+        "anchor": [
+          512.4193548387096,
+          1010
+        ],
+        "scale": 0.465,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          683,
+          1152,
+          1024
+        ],
+        "anchor": [
+          889.4193548387096,
+          1010
+        ],
+        "scale": 0.465,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          683,
+          1536,
+          1024
+        ],
+        "anchor": [
+          1269.4193548387098,
+          1011
+        ],
+        "scale": 0.465,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      }
+    ],
+    "Effects.png": [
+      {
+        "rect": [
+          0,
+          0,
+          384,
+          275
+        ],
+        "anchor": [
+          205.5,
+          229
+        ],
+        "scale": 0.5,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          0,
+          768,
+          275
+        ],
+        "anchor": [
+          569.5,
+          238
+        ],
+        "scale": 0.5,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          0,
+          1152,
+          275
+        ],
+        "anchor": [
+          955.0,
+          235
+        ],
+        "scale": 0.5,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          0,
+          1536,
+          275
+        ],
+        "anchor": [
+          1344.5,
+          239
+        ],
+        "scale": 0.5,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          0,
+          275,
+          384,
+          600
+        ],
+        "anchor": [
+          192.0,
+          568
+        ],
+        "scale": 0.2,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          275,
+          768,
+          600
+        ],
+        "anchor": [
+          574.0,
+          564
+        ],
+        "scale": 0.2,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          275,
+          1152,
+          600
+        ],
+        "anchor": [
+          970.0,
+          579
+        ],
+        "scale": 0.2,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          275,
+          1536,
+          600
+        ],
+        "anchor": [
+          1345.0,
+          575
+        ],
+        "scale": 0.2,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          0,
+          600,
+          384,
+          880
+        ],
+        "anchor": [
+          185.5,
+          829
+        ],
+        "scale": 0.18,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          600,
+          768,
+          880
+        ],
+        "anchor": [
+          569.0,
+          828
+        ],
+        "scale": 0.18,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          600,
+          1152,
+          880
+        ],
+        "anchor": [
+          946.0,
+          829
+        ],
+        "scale": 0.18,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          600,
+          1536,
+          880
+        ],
+        "anchor": [
+          1340.0,
+          829
+        ],
+        "scale": 0.18,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          0,
+          880,
+          384,
+          1024
+        ],
+        "anchor": [
+          192.5,
+          976
+        ],
+        "scale": 0.35,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          880,
+          768,
+          1024
+        ],
+        "anchor": [
+          576.5,
+          976
+        ],
+        "scale": 0.35,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          880,
+          1152,
+          1024
+        ],
+        "anchor": [
+          960.5,
+          976
+        ],
+        "scale": 0.35,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          880,
+          1536,
+          1024
+        ],
+        "anchor": [
+          1344.5,
+          976
+        ],
+        "scale": 0.35,
+        "alphaThreshold": 24,
+        "largestComponent": false
+      }
+    ],
+    "ArcArmoredCuts.png": [
+      {
+        "rect": [
+          0,
+          0,
+          512,
+          256
+        ],
+        "anchor": [
+          224,
+          249
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          512,
+          0,
+          1024,
+          256
+        ],
+        "anchor": [
+          731,
+          250
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1024,
+          0,
+          1536,
+          256
+        ],
+        "anchor": [
+          1234,
+          249
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          240,
+          512,
+          512
+        ],
+        "anchor": [
+          198,
+          504
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          512,
+          240,
+          1024,
+          512
+        ],
+        "anchor": [
+          700,
+          504
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1024,
+          240,
+          1536,
+          512
+        ],
+        "anchor": [
+          1204,
+          504
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          496,
+          512,
+          768
+        ],
+        "anchor": [
+          183,
+          756
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          512,
+          496,
+          1024,
+          768
+        ],
+        "anchor": [
+          697,
+          756
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1024,
+          496,
+          1536,
+          768
+        ],
+        "anchor": [
+          1200,
+          756
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          752,
+          512,
+          1024
+        ],
+        "anchor": [
+          191,
+          1015
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          512,
+          752,
+          1024,
+          1024
+        ],
+        "anchor": [
+          707,
+          1015
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1024,
+          752,
+          1536,
+          1024
+        ],
+        "anchor": [
+          1223,
+          1015
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      }
+    ],
+    "ArcArmoredSweepLunge.png": [
+      {
+        "rect": [
+          0,
+          0,
+          512,
+          256
+        ],
+        "anchor": [
+          239,
+          245
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          512,
+          0,
+          1024,
+          256
+        ],
+        "anchor": [
+          751,
+          245
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1024,
+          0,
+          1536,
+          256
+        ],
+        "anchor": [
+          1264,
+          245
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          240,
+          512,
+          512
+        ],
+        "anchor": [
+          239,
+          501
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          512,
+          240,
+          1024,
+          512
+        ],
+        "anchor": [
+          751,
+          501
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1024,
+          240,
+          1536,
+          512
+        ],
+        "anchor": [
+          1264,
+          501
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          496,
+          512,
+          768
+        ],
+        "anchor": [
+          239,
+          757
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          512,
+          496,
+          1024,
+          768
+        ],
+        "anchor": [
+          751,
+          757
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1024,
+          496,
+          1536,
+          768
+        ],
+        "anchor": [
+          1238,
+          757
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          752,
+          512,
+          1024
+        ],
+        "anchor": [
+          196,
+          1013
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          512,
+          752,
+          1024,
+          1024
+        ],
+        "anchor": [
+          690,
+          1013
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1024,
+          752,
+          1536,
+          1024
+        ],
+        "anchor": [
+          1202,
+          1013
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      }
+    ],
+    "ArcUnarmoredCuts.png": [
+      {
+        "rect": [
+          0,
+          0,
+          512,
+          256
+        ],
+        "anchor": [
+          238,
+          248
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          512,
+          0,
+          1024,
+          256
+        ],
+        "anchor": [
+          725,
+          248
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1024,
+          0,
+          1536,
+          256
+        ],
+        "anchor": [
+          1229,
+          248
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          240,
+          512,
+          512
+        ],
+        "anchor": [
+          222,
+          497
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          512,
+          240,
+          1024,
+          512
+        ],
+        "anchor": [
+          715,
+          497
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1024,
+          240,
+          1536,
+          512
+        ],
+        "anchor": [
+          1217,
+          497
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          496,
+          512,
+          768
+        ],
+        "anchor": [
+          215,
+          741
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          512,
+          496,
+          1024,
+          768
+        ],
+        "anchor": [
+          711,
+          741
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1024,
+          496,
+          1536,
+          768
+        ],
+        "anchor": [
+          1205,
+          741
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          752,
+          512,
+          1024
+        ],
+        "anchor": [
+          221,
+          1011
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          512,
+          752,
+          1024,
+          1024
+        ],
+        "anchor": [
+          714,
+          1011
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1024,
+          752,
+          1536,
+          1024
+        ],
+        "anchor": [
+          1227,
+          1011
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      }
+    ],
+    "ArcUnarmoredSweepIai.png": [
+      {
+        "rect": [
+          0,
+          0,
+          512,
+          256
+        ],
+        "anchor": [
+          225,
+          243
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          512,
+          0,
+          1024,
+          256
+        ],
+        "anchor": [
+          733,
+          243
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1024,
+          0,
+          1536,
+          256
+        ],
+        "anchor": [
+          1239,
+          243
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          240,
+          512,
+          512
+        ],
+        "anchor": [
+          216,
+          498
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          512,
+          240,
+          1024,
+          512
+        ],
+        "anchor": [
+          719,
+          498
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1024,
+          240,
+          1536,
+          512
+        ],
+        "anchor": [
+          1229,
+          498
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          496,
+          512,
+          768
+        ],
+        "anchor": [
+          179,
+          751
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          512,
+          496,
+          1024,
+          768
+        ],
+        "anchor": [
+          702,
+          750
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1024,
+          496,
+          1536,
+          768
+        ],
+        "anchor": [
+          1213,
+          750
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          752,
+          512,
+          1024
+        ],
+        "anchor": [
+          200,
+          1009
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          512,
+          752,
+          1024,
+          1024
+        ],
+        "anchor": [
+          724,
+          1009
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1024,
+          752,
+          1536,
+          1024
+        ],
+        "anchor": [
+          1237,
+          1009
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      }
+    ],
+    "NodachiTraces.png": [
+      {
+        "rect": [
+          0,
+          0,
+          384,
+          256
+        ],
+        "anchor": [
+          85.54838709677419,
+          250.5806451612903
+        ],
+        "scale": 0.62,
+        "alphaThreshold": 40,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          0,
+          768,
+          256
+        ],
+        "anchor": [
+          469.5483870967742,
+          250.5806451612903
+        ],
+        "scale": 0.62,
+        "alphaThreshold": 40,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          0,
+          1152,
+          256
+        ],
+        "anchor": [
+          853.5483870967741,
+          250.5806451612903
+        ],
+        "scale": 0.62,
+        "alphaThreshold": 40,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          0,
+          1536,
+          256
+        ],
+        "anchor": [
+          1237.5483870967741,
+          250.5806451612903
+        ],
+        "scale": 0.62,
+        "alphaThreshold": 40,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          0,
+          256,
+          384,
+          512
+        ],
+        "anchor": [
+          124.25806451612902,
+          506.5806451612903
+        ],
+        "scale": 0.62,
+        "alphaThreshold": 40,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          256,
+          768,
+          512
+        ],
+        "anchor": [
+          508.258064516129,
+          506.5806451612903
+        ],
+        "scale": 0.62,
+        "alphaThreshold": 40,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          256,
+          1152,
+          512
+        ],
+        "anchor": [
+          892.258064516129,
+          506.5806451612903
+        ],
+        "scale": 0.62,
+        "alphaThreshold": 40,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          256,
+          1536,
+          512
+        ],
+        "anchor": [
+          1276.258064516129,
+          506.5806451612903
+        ],
+        "scale": 0.62,
+        "alphaThreshold": 40,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          0,
+          512,
+          384,
+          768
+        ],
+        "anchor": [
+          117.80645161290323,
+          746.4516129032259
+        ],
+        "scale": 0.62,
+        "alphaThreshold": 40,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          512,
+          768,
+          768
+        ],
+        "anchor": [
+          501.80645161290323,
+          746.4516129032259
+        ],
+        "scale": 0.62,
+        "alphaThreshold": 40,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          512,
+          1152,
+          768
+        ],
+        "anchor": [
+          885.8064516129032,
+          746.4516129032259
+        ],
+        "scale": 0.62,
+        "alphaThreshold": 40,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          512,
+          1536,
+          768
+        ],
+        "anchor": [
+          1269.8064516129032,
+          746.4516129032259
+        ],
+        "scale": 0.62,
+        "alphaThreshold": 40,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          0,
+          768,
+          384,
+          1024
+        ],
+        "anchor": [
+          79.09677419354838,
+          1002.4516129032259
+        ],
+        "scale": 0.62,
+        "alphaThreshold": 40,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          768,
+          768,
+          1024
+        ],
+        "anchor": [
+          463.0967741935484,
+          1002.4516129032259
+        ],
+        "scale": 0.62,
+        "alphaThreshold": 40,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          768,
+          1152,
+          1024
+        ],
+        "anchor": [
+          847.0967741935484,
+          1002.4516129032259
+        ],
+        "scale": 0.62,
+        "alphaThreshold": 40,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          768,
+          1536,
+          1024
+        ],
+        "anchor": [
+          1231.0967741935483,
+          1002.4516129032259
+        ],
+        "scale": 0.62,
+        "alphaThreshold": 40,
+        "largestComponent": false
+      }
+    ],
+    "MovementArmored.png": [
+      {
+        "rect": [
+          0,
+          0,
+          384,
+          256
+        ],
+        "anchor": [
+          176,
+          244
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          384,
+          0,
+          768,
+          256
+        ],
+        "anchor": [
+          560,
+          244
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          768,
+          0,
+          1152,
+          256
+        ],
+        "anchor": [
+          944,
+          244
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1152,
+          0,
+          1536,
+          256
+        ],
+        "anchor": [
+          1328,
+          244
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          256,
+          384,
+          512
+        ],
+        "anchor": [
+          176,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          384,
+          256,
+          768,
+          512
+        ],
+        "anchor": [
+          560,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          768,
+          256,
+          1152,
+          512
+        ],
+        "anchor": [
+          944,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1152,
+          256,
+          1536,
+          512
+        ],
+        "anchor": [
+          1328,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          512,
+          384,
+          768
+        ],
+        "anchor": [
+          176,
+          756
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          384,
+          512,
+          768,
+          768
+        ],
+        "anchor": [
+          560,
+          756
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          768,
+          512,
+          1152,
+          768
+        ],
+        "anchor": [
+          944,
+          756
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1152,
+          512,
+          1536,
+          768
+        ],
+        "anchor": [
+          1328,
+          756
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          768,
+          384,
+          1024
+        ],
+        "anchor": [
+          176,
+          1012
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          384,
+          768,
+          768,
+          1024
+        ],
+        "anchor": [
+          560,
+          1012
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          768,
+          768,
+          1152,
+          1024
+        ],
+        "anchor": [
+          944,
+          1012
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1152,
+          768,
+          1536,
+          1024
+        ],
+        "anchor": [
+          1328,
+          1012
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      }
+    ],
+    "MovementUnarmored.png": [
+      {
+        "rect": [
+          0,
+          0,
+          384,
+          256
+        ],
+        "anchor": [
+          174,
+          244
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          384,
+          0,
+          768,
+          256
+        ],
+        "anchor": [
+          558,
+          244
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          768,
+          0,
+          1152,
+          256
+        ],
+        "anchor": [
+          942,
+          244
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1152,
+          0,
+          1536,
+          256
+        ],
+        "anchor": [
+          1326,
+          244
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          256,
+          384,
+          512
+        ],
+        "anchor": [
+          174,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          384,
+          256,
+          768,
+          512
+        ],
+        "anchor": [
+          558,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          768,
+          256,
+          1152,
+          512
+        ],
+        "anchor": [
+          942,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1152,
+          256,
+          1536,
+          512
+        ],
+        "anchor": [
+          1326,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          512,
+          384,
+          768
+        ],
+        "anchor": [
+          174,
+          756
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          384,
+          512,
+          768,
+          768
+        ],
+        "anchor": [
+          558,
+          756
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          768,
+          512,
+          1152,
+          768
+        ],
+        "anchor": [
+          942,
+          756
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1152,
+          512,
+          1536,
+          768
+        ],
+        "anchor": [
+          1326,
+          756
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          0,
+          768,
+          384,
+          1024
+        ],
+        "anchor": [
+          174,
+          1012
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          384,
+          768,
+          768,
+          1024
+        ],
+        "anchor": [
+          558,
+          1012
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          768,
+          768,
+          1152,
+          1024
+        ],
+        "anchor": [
+          942,
+          1012
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      },
+      {
+        "rect": [
+          1152,
+          768,
+          1536,
+          1024
+        ],
+        "anchor": [
+          1326,
+          1012
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 180,
+        "largestComponent": true
+      }
+    ],
+    "TeleportImpact.png": [
+      {
+        "rect": [
+          0,
+          0,
+          384,
+          256
+        ],
+        "anchor": [
+          174,
+          244
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          0,
+          768,
+          256
+        ],
+        "anchor": [
+          558,
+          244
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          0,
+          1152,
+          256
+        ],
+        "anchor": [
+          942,
+          244
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          0,
+          1536,
+          256
+        ],
+        "anchor": [
+          1326,
+          244
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          0,
+          256,
+          384,
+          512
+        ],
+        "anchor": [
+          174,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          256,
+          768,
+          512
+        ],
+        "anchor": [
+          558,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          256,
+          1152,
+          512
+        ],
+        "anchor": [
+          942,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          256,
+          1536,
+          512
+        ],
+        "anchor": [
+          1326,
+          500
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          0,
+          512,
+          384,
+          768
+        ],
+        "anchor": [
+          192,
+          756
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          512,
+          768,
+          768
+        ],
+        "anchor": [
+          576,
+          756
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          512,
+          1152,
+          768
+        ],
+        "anchor": [
+          960,
+          756
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          512,
+          1536,
+          768
+        ],
+        "anchor": [
+          1344,
+          756
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          0,
+          768,
+          384,
+          1024
+        ],
+        "anchor": [
+          192,
+          1012
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          768,
+          768,
+          1024
+        ],
+        "anchor": [
+          576,
+          1012
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          768,
+          1152,
+          1024
+        ],
+        "anchor": [
+          960,
+          1012
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          768,
+          1536,
+          1024
+        ],
+        "anchor": [
+          1344,
+          1012
+        ],
+        "scale": 0.6,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      }
+    ]
+  },
+  "pivot": {
+    "x": 0.5,
+    "y": 0.058823529411764705
+  }
+}

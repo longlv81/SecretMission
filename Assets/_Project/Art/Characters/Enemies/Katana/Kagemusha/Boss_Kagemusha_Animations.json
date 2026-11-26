@@ -1,0 +1,1027 @@
+{
+  "schemaVersion": 1,
+  "frameWidth": 416,
+  "frameHeight": 272,
+  "pixelsPerUnit": 48,
+  "pivot": {
+    "x": 0.5,
+    "y": 0.058823529411764705
+  },
+  "rootMotion": false,
+  "cues": {
+    "ReleaseSmokeBomb": 1,
+    "RevealDecoys": 2,
+    "ClearDecoys": 3,
+    "ArmorRemoved": 4,
+    "ReserveIaiEscape": 6,
+    "LanternWarning": 8,
+    "LanternRelease": 9,
+    "FireImpact": 10,
+    "FireExtinguished": 11,
+    "DecoyBurstStarted": 12,
+    "LungeStart": 13,
+    "LungeStop": 14,
+    "UnarmoredPoseReady": 5,
+    "LockStompTarget": 15,
+    "StompTakeoff": 16,
+    "StompImpact": 17,
+    "TeleportWarning": 18,
+    "TeleportVanish": 19,
+    "TeleportRelocate": 20,
+    "TeleportReveal": 21
+  },
+  "animations": [
+    {
+      "name": "ArmoredIdle",
+      "kind": "body",
+      "loop": true,
+      "durationsMs": [
+        2800
+      ],
+      "events": [],
+      "sheet": "Boss_Kagemusha_ArmoredIdle.png"
+    },
+    {
+      "name": "HeavyCut1",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        100,
+        750,
+        40,
+        120,
+        240
+      ],
+      "events": [
+        {
+          "frame": 2,
+          "fn": "HitboxOpen",
+          "intArg": 101,
+          "timeMs": 850
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose",
+          "timeMs": 1010
+        }
+      ],
+      "sheet": "Boss_Kagemusha_HeavyCut1.png",
+      "swingFrameIndices": [
+        1,
+        2,
+        3
+      ],
+      "motionWindowMs": [
+        830,
+        890
+      ],
+      "trace": {
+        "clip": "TraceDown",
+        "keys": [
+          {
+            "timeMs": 830,
+            "frame": 0
+          },
+          {
+            "timeMs": 850,
+            "frame": 1
+          },
+          {
+            "timeMs": 890,
+            "frame": 2
+          },
+          {
+            "timeMs": 940,
+            "frame": 3
+          }
+        ],
+        "clearAtMs": 1010,
+        "direction": "down"
+      }
+    },
+    {
+      "name": "HeavyCut2",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        100,
+        600,
+        40,
+        120,
+        240
+      ],
+      "events": [
+        {
+          "frame": 2,
+          "fn": "HitboxOpen",
+          "intArg": 102,
+          "timeMs": 700
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose",
+          "timeMs": 860
+        }
+      ],
+      "sheet": "Boss_Kagemusha_HeavyCut2.png",
+      "swingFrameIndices": [
+        1,
+        2,
+        3
+      ],
+      "motionWindowMs": [
+        680,
+        740
+      ],
+      "trace": {
+        "clip": "TraceUp",
+        "keys": [
+          {
+            "timeMs": 680,
+            "frame": 0
+          },
+          {
+            "timeMs": 700,
+            "frame": 1
+          },
+          {
+            "timeMs": 740,
+            "frame": 2
+          },
+          {
+            "timeMs": 790,
+            "frame": 3
+          }
+        ],
+        "clearAtMs": 860,
+        "direction": "up"
+      }
+    },
+    {
+      "name": "WideSweep",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        100,
+        800,
+        40,
+        80,
+        300,
+        600
+      ],
+      "events": [
+        {
+          "frame": 2,
+          "fn": "HitboxOpen",
+          "intArg": 103,
+          "timeMs": 900
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose",
+          "timeMs": 1020
+        }
+      ],
+      "sheet": "Boss_Kagemusha_WideSweep.png",
+      "swingFrameIndices": [
+        1,
+        2,
+        3
+      ],
+      "motionWindowMs": [
+        880,
+        940
+      ],
+      "trace": {
+        "clip": "TraceSweep",
+        "keys": [
+          {
+            "timeMs": 880,
+            "frame": 0
+          },
+          {
+            "timeMs": 900,
+            "frame": 1
+          },
+          {
+            "timeMs": 930,
+            "frame": 2
+          },
+          {
+            "timeMs": 960,
+            "frame": 3
+          }
+        ],
+        "clearAtMs": 1020,
+        "direction": "right_sweep"
+      }
+    },
+    {
+      "name": "Lunge",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        100,
+        700,
+        60,
+        120,
+        160
+      ],
+      "events": [
+        {
+          "frame": 2,
+          "fn": "BossCue",
+          "intArg": 13,
+          "cue": "LungeStart",
+          "timeMs": 800
+        },
+        {
+          "frame": 2,
+          "fn": "HitboxOpen",
+          "intArg": 104,
+          "timeMs": 800
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose",
+          "timeMs": 980
+        },
+        {
+          "frame": 4,
+          "fn": "BossCue",
+          "intArg": 14,
+          "cue": "LungeStop",
+          "timeMs": 980
+        }
+      ],
+      "sheet": "Boss_Kagemusha_Lunge.png",
+      "swingFrameIndices": [
+        1,
+        2,
+        3
+      ],
+      "motionWindowMs": [
+        780,
+        860
+      ],
+      "trace": {
+        "clip": "TraceThrust",
+        "keys": [
+          {
+            "timeMs": 780,
+            "frame": 0
+          },
+          {
+            "timeMs": 800,
+            "frame": 1
+          },
+          {
+            "timeMs": 860,
+            "frame": 2
+          },
+          {
+            "timeMs": 920,
+            "frame": 3
+          }
+        ],
+        "clearAtMs": 980,
+        "direction": "right_thrust"
+      }
+    },
+    {
+      "name": "LungeRecover",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        180,
+        280,
+        340
+      ],
+      "events": [],
+      "sheet": "Boss_Kagemusha_LungeRecover.png"
+    },
+    {
+      "name": "LungeWhiff",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        1000,
+        200,
+        200,
+        200
+      ],
+      "events": [],
+      "sheet": "Boss_Kagemusha_LungeWhiff.png"
+    },
+    {
+      "name": "SmokeBomb",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        200,
+        300,
+        200,
+        500,
+        400
+      ],
+      "events": [
+        {
+          "frame": 2,
+          "fn": "BossCue",
+          "intArg": 1,
+          "cue": "ReleaseSmokeBomb",
+          "timeMs": 500
+        },
+        {
+          "frame": 4,
+          "fn": "BossCue",
+          "intArg": 2,
+          "cue": "RevealDecoys",
+          "timeMs": 1200
+        }
+      ],
+      "sheet": "Boss_Kagemusha_SmokeBomb.png"
+    },
+    {
+      "name": "DecoyBurst",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        60,
+        90,
+        120,
+        180
+      ],
+      "events": [
+        {
+          "frame": 0,
+          "fn": "BossCue",
+          "intArg": 12,
+          "cue": "DecoyBurstStarted",
+          "timeMs": 0
+        }
+      ],
+      "sheet": "Boss_Kagemusha_DecoyBurst.png"
+    },
+    {
+      "name": "ArmorBreak",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        350,
+        250,
+        350,
+        450
+      ],
+      "events": [
+        {
+          "frame": 0,
+          "fn": "BossCue",
+          "intArg": 3,
+          "cue": "ClearDecoys",
+          "timeMs": 0
+        },
+        {
+          "frame": 2,
+          "fn": "BossCue",
+          "intArg": 4,
+          "cue": "ArmorRemoved",
+          "timeMs": 600
+        },
+        {
+          "frame": 3,
+          "fn": "BossCue",
+          "intArg": 5,
+          "cue": "UnarmoredPoseReady",
+          "timeMs": 950
+        }
+      ],
+      "sheet": "Boss_Kagemusha_ArmorBreak.png"
+    },
+    {
+      "name": "UnarmoredIdle",
+      "kind": "body",
+      "loop": true,
+      "durationsMs": [
+        2600
+      ],
+      "events": [],
+      "sheet": "Boss_Kagemusha_UnarmoredIdle.png"
+    },
+    {
+      "name": "FastCut1",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        60,
+        420,
+        30,
+        90,
+        180
+      ],
+      "events": [
+        {
+          "frame": 2,
+          "fn": "HitboxOpen",
+          "intArg": 201,
+          "timeMs": 480
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose",
+          "timeMs": 600
+        }
+      ],
+      "sheet": "Boss_Kagemusha_FastCut1.png",
+      "swingFrameIndices": [
+        1,
+        2,
+        3
+      ],
+      "motionWindowMs": [
+        460,
+        510
+      ],
+      "trace": {
+        "clip": "TraceDown",
+        "keys": [
+          {
+            "timeMs": 460,
+            "frame": 0
+          },
+          {
+            "timeMs": 480,
+            "frame": 1
+          },
+          {
+            "timeMs": 510,
+            "frame": 2
+          },
+          {
+            "timeMs": 540,
+            "frame": 3
+          }
+        ],
+        "clearAtMs": 600,
+        "direction": "down"
+      }
+    },
+    {
+      "name": "FastCut2",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        60,
+        360,
+        30,
+        90,
+        180
+      ],
+      "events": [
+        {
+          "frame": 2,
+          "fn": "HitboxOpen",
+          "intArg": 202,
+          "timeMs": 420
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose",
+          "timeMs": 540
+        }
+      ],
+      "sheet": "Boss_Kagemusha_FastCut2.png",
+      "swingFrameIndices": [
+        1,
+        2,
+        3
+      ],
+      "motionWindowMs": [
+        400,
+        450
+      ],
+      "trace": {
+        "clip": "TraceUp",
+        "keys": [
+          {
+            "timeMs": 400,
+            "frame": 0
+          },
+          {
+            "timeMs": 420,
+            "frame": 1
+          },
+          {
+            "timeMs": 450,
+            "frame": 2
+          },
+          {
+            "timeMs": 480,
+            "frame": 3
+          }
+        ],
+        "clearAtMs": 540,
+        "direction": "up"
+      }
+    },
+    {
+      "name": "FastSweep",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        60,
+        500,
+        30,
+        90,
+        200,
+        380
+      ],
+      "events": [
+        {
+          "frame": 2,
+          "fn": "HitboxOpen",
+          "intArg": 203,
+          "timeMs": 560
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose",
+          "timeMs": 680
+        }
+      ],
+      "sheet": "Boss_Kagemusha_FastSweep.png",
+      "swingFrameIndices": [
+        1,
+        2,
+        3
+      ],
+      "motionWindowMs": [
+        540,
+        590
+      ],
+      "trace": {
+        "clip": "TraceSweep",
+        "keys": [
+          {
+            "timeMs": 540,
+            "frame": 0
+          },
+          {
+            "timeMs": 560,
+            "frame": 1
+          },
+          {
+            "timeMs": 590,
+            "frame": 2
+          },
+          {
+            "timeMs": 620,
+            "frame": 3
+          }
+        ],
+        "clearAtMs": 680,
+        "direction": "right_sweep"
+      }
+    },
+    {
+      "name": "RisingIai",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        300,
+        1400,
+        40,
+        360,
+        340,
+        560
+      ],
+      "events": [
+        {
+          "frame": 0,
+          "fn": "BossCue",
+          "intArg": 6,
+          "cue": "ReserveIaiEscape",
+          "timeMs": 0
+        },
+        {
+          "frame": 2,
+          "fn": "HitboxOpen",
+          "intArg": 301,
+          "timeMs": 1700
+        },
+        {
+          "frame": 3,
+          "fn": "HitboxClose",
+          "timeMs": 1820
+        },
+        {
+          "frame": 3,
+          "fn": "HitboxOpen",
+          "intArg": 302,
+          "timeMs": 1980
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose",
+          "timeMs": 2100
+        }
+      ],
+      "sheet": "Boss_Kagemusha_RisingIai.png",
+      "swingFrameIndices": [
+        1,
+        2,
+        3
+      ],
+      "motionWindowMs": [
+        1680,
+        1740
+      ],
+      "trace": {
+        "clip": "TraceUp",
+        "keys": [
+          {
+            "timeMs": 1680,
+            "frame": 0
+          },
+          {
+            "timeMs": 1700,
+            "frame": 1
+          },
+          {
+            "timeMs": 1730,
+            "frame": 2
+          },
+          {
+            "timeMs": 1760,
+            "frame": 3
+          }
+        ],
+        "clearAtMs": 1820,
+        "direction": "up"
+      }
+    },
+    {
+      "name": "SmokePuff",
+      "kind": "effect",
+      "loop": false,
+      "durationsMs": [
+        100,
+        120,
+        340,
+        140
+      ],
+      "events": [],
+      "sheet": "Effects/Boss_Kagemusha_SmokePuff.png"
+    },
+    {
+      "name": "FloorShadow",
+      "kind": "effect",
+      "loop": true,
+      "durationsMs": [
+        1000
+      ],
+      "events": [],
+      "sheet": "Effects/Boss_Kagemusha_FloorShadow.png"
+    },
+    {
+      "name": "TraceDown",
+      "kind": "effect",
+      "loop": false,
+      "durationsMs": [
+        20,
+        40,
+        50,
+        70
+      ],
+      "events": [],
+      "sheet": "Effects/Boss_Kagemusha_TraceDown.png",
+      "clearAtEnd": true
+    },
+    {
+      "name": "TraceUp",
+      "kind": "effect",
+      "loop": false,
+      "durationsMs": [
+        20,
+        40,
+        50,
+        70
+      ],
+      "events": [],
+      "sheet": "Effects/Boss_Kagemusha_TraceUp.png",
+      "clearAtEnd": true
+    },
+    {
+      "name": "TraceSweep",
+      "kind": "effect",
+      "loop": false,
+      "durationsMs": [
+        20,
+        30,
+        30,
+        60
+      ],
+      "events": [],
+      "sheet": "Effects/Boss_Kagemusha_TraceSweep.png",
+      "clearAtEnd": true
+    },
+    {
+      "name": "TraceThrust",
+      "kind": "effect",
+      "loop": false,
+      "durationsMs": [
+        20,
+        60,
+        60,
+        60
+      ],
+      "events": [],
+      "sheet": "Effects/Boss_Kagemusha_TraceThrust.png",
+      "clearAtEnd": true
+    },
+    {
+      "name": "ArmoredWalk",
+      "kind": "body",
+      "loop": true,
+      "durationsMs": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "events": [],
+      "sheet": "Boss_Kagemusha_ArmoredWalk.png",
+      "allowedPhases": [
+        1,
+        2
+      ],
+      "movementRole": "walk"
+    },
+    {
+      "name": "JumpStompWindup",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        150,
+        150,
+        300
+      ],
+      "events": [
+        {
+          "fn": "BossCue",
+          "intArg": 15,
+          "cue": "LockStompTarget",
+          "timeMs": 300,
+          "frame": 2
+        }
+      ],
+      "sheet": "Boss_Kagemusha_JumpStompWindup.png",
+      "allowedPhases": [
+        1,
+        2
+      ],
+      "movementRole": "stompWindup"
+    },
+    {
+      "name": "JumpStompRise",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        90,
+        140,
+        180
+      ],
+      "events": [
+        {
+          "fn": "BossCue",
+          "intArg": 16,
+          "cue": "StompTakeoff",
+          "timeMs": 0,
+          "frame": 0
+        }
+      ],
+      "sheet": "Boss_Kagemusha_JumpStompRise.png",
+      "allowedPhases": [
+        1,
+        2
+      ],
+      "movementRole": "stompRise",
+      "exitCondition": "physics vertical velocity <= 0; hold final pose if needed"
+    },
+    {
+      "name": "JumpStompFall",
+      "kind": "body",
+      "loop": true,
+      "durationsMs": [
+        410
+      ],
+      "events": [],
+      "sheet": "Boss_Kagemusha_JumpStompFall.png",
+      "allowedPhases": [
+        1,
+        2
+      ],
+      "movementRole": "stompFall",
+      "exitCondition": "validated ground contact only, never elapsed animation time"
+    },
+    {
+      "name": "JumpStompLand",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        120,
+        280,
+        300
+      ],
+      "events": [
+        {
+          "fn": "BossCue",
+          "intArg": 17,
+          "cue": "StompImpact",
+          "timeMs": 0,
+          "frame": 0
+        },
+        {
+          "fn": "HitboxOpen",
+          "intArg": 105,
+          "timeMs": 0,
+          "frame": 0
+        },
+        {
+          "fn": "HitboxClose",
+          "timeMs": 120,
+          "frame": 1
+        }
+      ],
+      "sheet": "Boss_Kagemusha_JumpStompLand.png",
+      "allowedPhases": [
+        1,
+        2
+      ],
+      "movementRole": "stompLand",
+      "exitCondition": "700 ms recovery complete"
+    },
+    {
+      "name": "UnarmoredWalk",
+      "kind": "body",
+      "loop": true,
+      "durationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "events": [],
+      "sheet": "Boss_Kagemusha_UnarmoredWalk.png",
+      "allowedPhases": [
+        3
+      ],
+      "movementRole": "walk"
+    },
+    {
+      "name": "UnarmoredRun",
+      "kind": "body",
+      "loop": true,
+      "durationsMs": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+      ],
+      "events": [],
+      "sheet": "Boss_Kagemusha_UnarmoredRun.png",
+      "allowedPhases": [
+        3
+      ],
+      "movementRole": "run"
+    },
+    {
+      "name": "SmokeTeleportOut",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        120,
+        100,
+        100,
+        100
+      ],
+      "events": [
+        {
+          "fn": "BossCue",
+          "intArg": 18,
+          "cue": "TeleportWarning",
+          "timeMs": 0,
+          "frame": 0
+        },
+        {
+          "fn": "BossCue",
+          "intArg": 19,
+          "cue": "TeleportVanish",
+          "timeMs": 320,
+          "frame": 3
+        }
+      ],
+      "sheet": "Boss_Kagemusha_SmokeTeleportOut.png",
+      "allowedPhases": [
+        3
+      ],
+      "movementRole": "teleportOut"
+    },
+    {
+      "name": "SmokeTeleportHidden",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        320
+      ],
+      "events": [
+        {
+          "fn": "BossCue",
+          "intArg": 20,
+          "cue": "TeleportRelocate",
+          "timeMs": 160,
+          "frame": 0
+        }
+      ],
+      "sheet": "Boss_Kagemusha_SmokeTeleportHidden.png",
+      "allowedPhases": [
+        3
+      ],
+      "movementRole": "teleportHidden"
+    },
+    {
+      "name": "SmokeTeleportIn",
+      "kind": "body",
+      "loop": false,
+      "durationsMs": [
+        100,
+        100,
+        120,
+        100
+      ],
+      "events": [
+        {
+          "fn": "BossCue",
+          "intArg": 21,
+          "cue": "TeleportReveal",
+          "timeMs": 200,
+          "frame": 2
+        }
+      ],
+      "sheet": "Boss_Kagemusha_SmokeTeleportIn.png",
+      "allowedPhases": [
+        3
+      ],
+      "movementRole": "teleportIn"
+    },
+    {
+      "name": "StompDust",
+      "kind": "effect",
+      "loop": false,
+      "durationsMs": [
+        40,
+        80,
+        140,
+        180
+      ],
+      "events": [],
+      "sheet": "Effects/Boss_Kagemusha_StompDust.png",
+      "clearAtEnd": true,
+      "allowedPhases": [
+        1,
+        2
+      ],
+      "movementRole": "stompDust"
+    },
+    {
+      "name": "TeleportSmoke",
+      "kind": "effect",
+      "loop": false,
+      "durationsMs": [
+        80,
+        140,
+        140,
+        160
+      ],
+      "events": [],
+      "sheet": "Effects/Boss_Kagemusha_TeleportSmoke.png",
+      "clearAtEnd": true,
+      "allowedPhases": [
+        3
+      ],
+      "movementRole": "teleportSmoke"
+    }
+  ]
+}
