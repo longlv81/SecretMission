@@ -319,6 +319,7 @@ namespace SecretMission.Editor.Setup
             }
             scenes.Add(new EditorBuildSettingsScene(scenePath, true));
             EditorBuildSettings.scenes = scenes.ToArray();
+            FirstScreenSetup.EnsureBuildOrder();
         }
 
         // ───────────────────────────── Tilemaps ─────────────────────────────

@@ -674,7 +674,7 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 >
 > 🧪 **Test 0.5 + 0.6:** `Tests/EditMode/GameLayersTests.cs` (tên/index layer, thứ tự sorting) và `Tests/PlayMode/CollisionMatrixTests.cs` (Layer Collision Matrix). Chạy qua **Window ▸ General ▸ Test Runner**. Quy ước code được ép bằng `.editorconfig` ở thư mục gốc.
 >
-> 🛠 **Công cụ 0.7:** menu **SecretMission ▸ Setup ▸ Setup Bootstrap (0.7)** (`Assets/_Project/Scripts/Editor/Setup/Phase0CoreSetup.cs`) — tạo `Scenes/Bootstrap.unity` (BootstrapLoader → load `MainMenu`) và `Scenes/MainMenu.unity` (placeholder), đặt Build Settings = [0] Bootstrap, [1] MainMenu. Manager Singleton sau này đặt dưới `--- SYSTEMS ---` của Bootstrap. Log dùng `GameLog` (`Scripts/Core/Logging/`) thay cho `Debug.Log`. **Muốn chạy game đầy đủ thì bấm Play từ scene Bootstrap.**
+> 🛠 **Công cụ 0.7:** menu **SecretMission ▸ Setup ▸ Setup Bootstrap (0.7)** (`Assets/_Project/Scripts/Editor/Setup/Phase0CoreSetup.cs`) — tạo `Scenes/Bootstrap.unity` (BootstrapLoader → load `MainMenu`) và `Scenes/MainMenu.unity` (placeholder), đặt Build Settings = [0] Bootstrap, [1] MainMenu. Manager Singleton sau này đặt dưới `--- SYSTEMS ---` của Bootstrap. Log dùng `GameLog` (`Scripts/Core/Logging/`) thay cho `Debug.Log`. **Bấm Play ở bất kỳ scene nào cũng bắt đầu từ Bootstrap → MainMenu** (`Scripts/Editor/Setup/FirstScreenSetup.cs`, đặt `playModeStartScene`); muốn chơi thử thẳng scene đang mở thì bỏ tick **SecretMission ▸ Play From Main Menu**. Build Profiles luôn giữ [0] Bootstrap, [1] MainMenu ở đầu.
 
 **✔ Definition of Done:** Mở project không lỗi, `Bootstrap` → load scene trống thành công.
 
