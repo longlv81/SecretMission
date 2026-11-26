@@ -228,6 +228,160 @@ TextureImporter:
       indices:
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Boss_Kagemusha_RisingIai_6
+      rect:
+        serializedVersion: 2
+        x: 2496
+        y: 0
+        width: 416
+        height: 272
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1089a6f5393844ce83c3ba88b1819abf
+      internalID: -3583677581894448880
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Kagemusha_RisingIai_7
+      rect:
+        serializedVersion: 2
+        x: 2912
+        y: 0
+        width: 416
+        height: 272
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 984053649b793fc030828b7537a3289e
+      internalID: -4593819386584547176
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Kagemusha_RisingIai_8
+      rect:
+        serializedVersion: 2
+        x: 3328
+        y: 0
+        width: 416
+        height: 272
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85e17bf720227d47421500d0054045b5
+      internalID: 5151311073768104325
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Kagemusha_RisingIai_9
+      rect:
+        serializedVersion: 2
+        x: 3744
+        y: 0
+        width: 416
+        height: 272
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed11b46dd450bd2f83aeab4b9af1377b
+      internalID: 3439994563684733421
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Kagemusha_RisingIai_10
+      rect:
+        serializedVersion: 2
+        x: 4160
+        y: 0
+        width: 416
+        height: 272
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ade34c8c08bfad34382810c3635ce027
+      internalID: 3795900104377689005
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Kagemusha_RisingIai_11
+      rect:
+        serializedVersion: 2
+        x: 4576
+        y: 0
+        width: 416
+        height: 272
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 980976a3b3e9e4429eace8c9f19ac09f
+      internalID: 4820234458944113048
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Boss_Kagemusha_RisingIai_12
+      rect:
+        serializedVersion: 2
+        x: 4992
+        y: 0
+        width: 416
+        height: 272
+      alignment: 9
+      pivot: {x: 0.5, y: 0.05882353}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 460ec6c18d29015ae245792621375022
+      internalID: 6485510627208334918
+      vertices: []
+      indices:
+      edges: []
+      weights: []
     outline: []
     customData:
     physicsShape: []
@@ -248,6 +402,13 @@ TextureImporter:
       Boss_Kagemusha_RisingIai_3: 8250293785259201631
       Boss_Kagemusha_RisingIai_4: -7790601990447721100
       Boss_Kagemusha_RisingIai_5: 2905304188167647274
+      Boss_Kagemusha_RisingIai_6: -3583677581894448880
+      Boss_Kagemusha_RisingIai_7: -4593819386584547176
+      Boss_Kagemusha_RisingIai_8: 5151311073768104325
+      Boss_Kagemusha_RisingIai_9: 3439994563684733421
+      Boss_Kagemusha_RisingIai_10: 3795900104377689005
+      Boss_Kagemusha_RisingIai_11: 4820234458944113048
+      Boss_Kagemusha_RisingIai_12: 6485510627208334918
   mipmapLimitGroupName:
   pSDRemoveMatte: 0
   userData:

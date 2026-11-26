@@ -36,11 +36,11 @@ Bảng trên là định hướng art, không phải tuyên bố ảnh nguồn �
 
 - **Phase 1:** combo nặng 3 nhát, báo hiệu dài; dash xuyên nhát quét thứ ba. Lunge hụt để lộ 1.6 giây phản công.
 - **Phase 2, dưới 50% HP:** ném bom khói, gọi 2–3 thế thân. Các thân hình dùng đúng cùng sprite, tint và đồng hồ animation; **chỉ bản thật có bóng trên sàn**. Không dùng màu, gia huy hay mặt nạ khác để phân biệt. Một hit làm bóng giả tan.
-- **Phase 3, dưới 20% HP:** giáp và mũ vỡ, còn mặt nạ ngà, tóc buộc, áo chàm, đai đỏ và ōdachi. Combo nhanh hơn, thêm rising iai hai nhịp; cần lên chỗ bám/đường thoát cao. Đèn lồng giấy cảnh báo rồi rơi lửa. Dọn decoy khi vào phase này để giữ khả năng đọc đòn.
+- **Phase 3, dưới 20% HP:** giáp và mũ vỡ, còn mặt nạ ngà, tóc buộc, áo chàm, đai đỏ và ōdachi. Combo nhanh hơn, thêm tụ lực rồi chém rộng ba lần và phóng kiếm gió; cần lên chỗ bám/đường thoát cao. Đèn lồng giấy cảnh báo rồi rơi lửa. Dọn decoy khi vào phase này để giữ khả năng đọc đòn.
 
 ## Animation và phạm vi bàn giao
 
-33 clip nhân vật (25 thân, 8 hiệu ứng), 137 frame-slot. Phase 1–2 có đi bộ và nhảy–giậm; phase 3 có đi bộ, chạy và dịch chuyển bằng khói. Mỗi đòn còn 5–6 frame thân với ba pose tấn công chính, nhả kiếm 50–80 ms; bốn loại vệt nodachi diễn tả hướng chém và tan trong 140–200 ms. Idle chỉ một pose tĩnh. Đèn lồng và lửa tách thành 5 clip / 10 frame-slot của môi trường, không thuộc sprite/Animator/preview boss.
+39 clip nhân vật (25 thân, 14 hiệu ứng), 168 frame-slot. Phase 1–2 có đi bộ và nhảy–giậm; phase 3 có đi bộ, chạy và dịch chuyển bằng khói. Các đòn kiếm thường còn 5–6 frame thân với ba pose tấn công chính, nhả kiếm 50–80 ms; bốn loại vệt nodachi diễn tả hướng chém và tan trong 140–200 ms. Chiêu Tempest Barrage dùng 13 frame thân, aura tụ lực và 3 kiếm gió. Idle chỉ một pose tĩnh. Đèn lồng và lửa tách thành 5 clip / 10 frame-slot của môi trường, không thuộc sprite/Animator/preview boss.
 
 Frame animation **416×272 RGBA, PPU 48**, pivot chân `(0.5, 0.05882353)`, Point, không nén, không mipmap. Canvas có lề cho kiếm vung qua nền nhưng gốc chân không đổi. Atlas tạo bằng công cụ ảnh; exporter cắt, căn gót chân và đóng gói. Hai controller cho thân/FX nhân vật và một controller đấu trường riêng, Animation Events, JSON, GIF và preview HTML đi kèm. Chưa có boss AI, prefab hoặc scene đấu trường; chưa chạy import/playtest trong Unity Editor.
 

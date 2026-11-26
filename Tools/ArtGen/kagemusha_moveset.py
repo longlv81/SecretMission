@@ -193,7 +193,7 @@ def write(root):
         p=output_art/sub/(prefix+name+'.png');sheet.save(p,optimize=True)
         Path(str(p)+'.meta').write_text(sprite_meta(prefix+name,len(frames)))
         a={k:clip[k] for k in ('name','kind','loop','durationsMs','events')};a['sheet']=(sub/p.name).as_posix();(arena_manifest if is_arena else manifest)['animations'].append(a)
-        for key in ('swingFrameIndices','motionWindowMs','trace','clearAtEnd','allowedPhases','movementRole','exitCondition'):
+        for key in ('swingFrameIndices','motionWindowMs','motionWindowsMs','trace','aura','displayName','clearAtEnd','allowedPhases','movementRole','exitCondition'):
             if key in clip:a[key]=clip[key]
         preview_sequence,preview_times=preview_frames(clip,all_frames)
         previews=[preview(f) for f in preview_sequence]

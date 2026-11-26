@@ -45,8 +45,8 @@ class KagemushaAssets(unittest.TestCase):
             return im.crop((index * W, 0, (index + 1) * W, H))
 
     def test_sheets_and_import_settings(self):
-        self.assertEqual(len(self.clips), 38)
-        self.assertEqual(sum(len(a['durationsMs']) for a in self.clips.values()), 147)
+        self.assertEqual(len(self.clips), 44)
+        self.assertEqual(sum(len(a['durationsMs']) for a in self.clips.values()), 178)
         for name, a in self.clips.items():
             with self.subTest(clip=name), Image.open(art(a) / a['sheet']) as im:
                 self.assertEqual(im.mode, 'RGBA')
@@ -86,7 +86,7 @@ class KagemushaAssets(unittest.TestCase):
         expected = {'HeavyCut1': (5, 1250), 'HeavyCut2': (5, 1100),
                     'WideSweep': (6, 1920), 'Lunge': (5, 1140),
                     'FastCut1': (5, 780), 'FastCut2': (5, 720),
-                    'FastSweep': (6, 1260), 'RisingIai': (6, 3000)}
+                    'FastSweep': (6, 1260)}
         for name, (count, duration) in expected.items():
             with self.subTest(clip=name):
                 a = self.clips[name]
@@ -134,7 +134,7 @@ class KagemushaAssets(unittest.TestCase):
         self.assertGreater(windows[302][0] - windows[301][0], 200)
         self.assertEqual(sum(self.clips['LungeWhiff']['durationsMs']), 1600)
         self.assertTrue(self.moves['lunge']['phaseChangeCannotCancelWhiff'])
-        self.assertEqual(self.moves['phaseThree']['iai']['releaseEscapeAtClipCompletionMs'],
+        self.assertEqual(self.moves['phaseThree']['tempestBarrage']['releaseEscapeAtClipCompletionMs'],
                          sum(self.clips['RisingIai']['durationsMs']))
 
     def test_native_references_and_unique_guids(self):
@@ -159,13 +159,16 @@ class KagemushaAssets(unittest.TestCase):
             self.assertEqual({r[0] for r in refs if r[1]==own},expected)
             for _,ref_guid in refs:self.assertIn(ref_guid,all_guids)
             allowed={own}
-            if 'trace' in a:allowed.add(exporter.guid(exporter.PREFIX+a['trace']['clip']))
+            for field in ('trace','aura'):
+                if field in a:
+                    track=a[field]
+                    allowed.update(exporter.guid(exporter.PREFIX+k.get('clip',track['clip'])) for k in track['keys'] if k['frame'] is not None)
             self.assertEqual({r[1] for r in refs},allowed)
         for p in list(ANIM.rglob('*.controller'))+list(ARENA_ANIM.rglob('*.controller')):
             native = p.read_text()
             for guid in re.findall(r'guid: (\w+), type: 2', native):
                 self.assertIn(guid, all_guids)
-            expected_count = 5 if p.parent==ARENA_ANIM else 8 if p.parent.name=='Effects' else 25
+            expected_count = 5 if p.parent==ARENA_ANIM else 14 if p.parent.name=='Effects' else 25
             self.assertEqual(native.count('AnimatorState:'), expected_count)
             self.assertNotIn('@', native)
 
@@ -185,7 +188,7 @@ class KagemushaAssets(unittest.TestCase):
         self.assertTrue(d['onlyRealHasFloorShadow'])
         self.assertEqual(d['decoyAttackDamage'], 0)
         self.assertFalse(d['affectsBossHealth'])
-        self.assertTrue(self.moves['lanterns']['excludeIaiRefugesAndTheirAccessRoutes'])
+        self.assertTrue(self.moves['lanterns']['excludeTempestRefugesAndTheirAccessRoutes'])
         self.assertTrue(self.moves['lanterns']['clearOnBossDeathOrReset'])
         self.assertTrue(self.moves['phaseThree']['attacksAllowedOnlyAfterTransitionCompletion'])
         self.assertEqual(self.clips['FireOut']['events'][0]['frame'], 0)
@@ -194,13 +197,12 @@ class KagemushaAssets(unittest.TestCase):
         names={'LanternWarning','LanternDrop','FireIgnite','FireLoop','FireOut'}
         self.assertTrue(names.isdisjoint(a['name'] for a in self.manifest['animations']))
         self.assertEqual(names,{a['name'] for a in self.arena_manifest['animations']})
-        self.assertEqual(len(self.manifest['animations']),33)
+        self.assertEqual(len(self.manifest['animations']),39)
         for name in names:
             self.assertFalse(list(ART.rglob('*'+name+'*')))
             self.assertFalse(list(ANIM.rglob('*'+name+'*')))
             self.assertTrue((ARENA_ART/(exporter.ARENA_PREFIX+name+'.png')).exists())
-        apex=[e for e in self.clips['RisingIai']['events'] if e.get('intArg')==302][0]
-        self.assertGreater(apex['timeMs'],sum(self.clips['RisingIai']['durationsMs'][:apex['frame']]))
+        self.assertNotIn('arenaRisingWave',{a['geometry']['kind'] for a in self.moves['attacks']})
 
     def test_trace_bindings_follow_attack_clock_and_clear(self):
         for a in self.manifest['animations']:
@@ -209,18 +211,19 @@ class KagemushaAssets(unittest.TestCase):
             mapping=native.split('    pptrCurveMapping:')[1].split('  m_AnimationClipSettings:')[0]
             self.assertEqual(curve.count('    - time:'),mapping.count('    - {fileID:'))
             if a['kind']=='body':
-                self.assertIn('    path: SlashTrace\n',curve)
-                overlay=curve.split('  - serializedVersion: 2')[-1]
-                self.assertIn('    - time: 0\n      value: {fileID: 0}',overlay)
-                if 'trace' in a:
-                    trace=a['trace'];fx=self.clips[trace['clip']]
-                    self.assertTrue(fx['clearAtEnd'])
-                    for key in trace['keys']:
-                        self.assertIn(f"    - time: {key['timeMs']/1000:g}\n",overlay)
-                    self.assertIn(f"    - time: {trace['clearAtMs']/1000:g}\n      value: {{fileID: 0}}",overlay)
-                    self.assertLessEqual(trace['clearAtMs'],sum(a['durationsMs']))
-                else:
-                    self.assertNotIn('guid:',overlay)
+                for field,path in [('trace','SlashTrace'),('aura','PowerAura')]:
+                    overlay=next(part for part in curve.split('  - serializedVersion: 2') if f'    path: {path}\n' in part)
+                    if field in a:
+                        track=a[field]
+                        for key in track['keys']:
+                            self.assertIn(f"    - time: {key['timeMs']/1000:g}\n",overlay)
+                            if key['frame'] is None:
+                                self.assertIn(f"    - time: {key['timeMs']/1000:g}\n      value: {{fileID: 0}}",overlay)
+                        self.assertIn(f"    - time: {track['clearAtMs']/1000:g}\n      value: {{fileID: 0}}",overlay)
+                        self.assertLessEqual(track['clearAtMs'],sum(a['durationsMs']))
+                    else:
+                        self.assertIn('    - time: 0\n      value: {fileID: 0}',overlay)
+                        self.assertNotIn('guid:',overlay)
             if a.get('clearAtEnd'):
                 self.assertIn(f"    - time: {sum(a['durationsMs'])/1000:g}\n      value: {{fileID: 0}}",curve)
         self.assertTrue(self.moves['presentation']['traceIsCosmetic'])
@@ -263,6 +266,47 @@ class KagemushaAssets(unittest.TestCase):
         for name in ['StompDust','TeleportSmoke']:
             self.assertEqual(self.clips[name]['kind'],'effect')
             self.assertTrue(self.clips[name]['clearAtEnd'])
+
+    def test_fast_sweep_recovery_does_not_jump_off_floor(self):
+        # v5 frame 4 moved ~80 px left and 10 px above the floor.
+        recovery=self.frame('FastSweep',4)
+        bb=recovery.getbbox()
+        self.assertEqual(bb[3],exporter.GROUND)
+        self.assertGreaterEqual(bb[0],168)
+        self.assertLessEqual(bb[0],178)
+        boots=recovery.crop((150,245,285,258)).getbbox()
+        self.assertIsNotNone(boots)
+        self.assertEqual(boots[3]+245,exporter.GROUND)
+
+    def test_tempest_charge_three_slashes_and_projectile_contract(self):
+        a=self.clips['RisingIai'];b=self.moves['phaseThree']['tempestBarrage'];p=self.moves['projectiles']['windSlash']
+        self.assertEqual(len(a['durationsMs']),13)
+        self.assertEqual(sum(a['durationsMs']),3840)
+        self.assertEqual(len(a['motionWindowsMs']),3)
+        self.assertEqual(b['projectileLaunchMs'],[1700,2160,2620])
+        self.assertEqual(b['chargeAuraWindowMs'],[0,a['aura']['clearAtMs']])
+        self.assertFalse(b['invulnerabilityDuringPowerUp'])
+        self.assertEqual(b['recoveryMs'],1000)
+        self.assertEqual(b['releaseEscapeAtClipCompletionMs'],3840)
+        for i,ms in enumerate(b['projectileLaunchMs']):
+            hit=next(e for e in a['events'] if e['fn']=='HitboxOpen' and e['intArg']==301+i)
+            launch=next(e for e in a['events'] if e.get('cue')==p['launchCues'][i])
+            self.assertEqual(hit['timeMs'],ms)
+            self.assertEqual(launch['timeMs'],ms)
+            self.assertEqual(next(at for at in self.moves['attacks'] if at['id']==301+i)['sharedHitGroup'],p['sharedHitGroups'][i])
+            trio=a['swingFrameIndices'][i*3:i*3+3]
+            self.assertEqual(len({self.frame('RisingIai',f).tobytes() for f in trio}),3)
+        self.assertEqual([k['timeMs'] for k in a['trace']['keys'] if k['frame'] is None],[1840,2300,2760])
+        self.assertTrue(self.clips[p['clip']]['loop'])
+        self.assertEqual(p['allowedPhases'],[3])
+        self.assertTrue(p['deduplicateWithMeleePerCastAndStrike'])
+        self.assertTrue(p['stopOnWorldCollision'])
+        self.assertTrue(p['excludeReservedRefugeVolumes'])
+        self.assertTrue(p['despawnOnBossDeathResetDisableInterrupt'])
+        self.assertFalse(p['impactColliderEnabled'])
+        self.assertFalse(p['runtimeConsumerImplemented'])
+        self.assertLessEqual(max(p['launchTimesMs'])+p['lifetimeMs'],b['releaseEscapeAtClipCompletionMs'])
+        self.assertEqual(sum(self.clips[p['impactClip']]['durationsMs']),p['impactDurationMs'])
 
     def test_repeatable_export(self):
         with tempfile.TemporaryDirectory() as tmp:

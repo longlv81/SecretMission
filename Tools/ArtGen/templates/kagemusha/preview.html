@@ -4,23 +4,23 @@
 [hidden]{display:none!important}:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#14141c;color:#eae4d8;font:16px system-ui,sans-serif}main{max-width:1160px;margin:32px auto;padding:0 24px}small{color:#d1ae64;letter-spacing:.2em}h1{font-size:38px;margin:12px 0}p{color:#b4b1be;line-height:1.6}.phases,.toolbar,.readouts{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:18px 0}button,select{font:inherit;padding:9px 13px;border:1px solid #5a4c41;border-radius:6px;background:#272330;color:inherit}button{cursor:pointer}button.active{background:#725535}label{display:flex;align-items:center;gap:8px}input{accent-color:#dab56b}#hp{width:180px}canvas{display:block;max-width:100%;height:auto;border:1px solid #48414a;background:#21202b;image-rendering:pixelated}#frames{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}#frames button{font-size:12px;padding:6px 9px}.readouts{gap:28px;padding:16px 0;border-bottom:1px solid #49404b}.readouts strong{display:block;color:#e2bd77}.note{font-size:14px}.legend{min-height:52px}#message{color:#e3bd75;min-height:28px}a{color:#d9bb85}
 </style>
 <main><small>SECRETMISSION / BOSS AFTER STAGE 02</small><h1>Kagemusha · Kẻ thế thân</h1>
-<p>Ba phase: đấu kiếm nặng → bom khói và thế thân → vỡ giáp và iai. Đèn lồng thuộc bộ trang trí/hiệu ứng đấu trường riêng.</p>
+<p>Ba phase: đấu kiếm nặng → bom khói và thế thân → vỡ giáp và bão kiếm gió. Đèn lồng thuộc bộ trang trí/hiệu ứng đấu trường riêng.</p>
 <div class="phases"><button data-phase="1">1 · Đấu tay đôi</button><button data-phase="2">2 · Khói và bóng</button><button data-phase="3">3 · Vỡ giáp</button><label>HP <input id="hp" type="range" min="0" max="100" value="100"><b id="hpText">100%</b></label></div>
 <p id="phaseDescription" class="legend"></p>
-<div class="toolbar"><label>Chiêu <select id="move"></select></label><button id="play">Tạm dừng</button><button id="replay">Phát lại</button><label>Tốc độ <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label><label><input id="repeat" type="checkbox">Lặp</label><label><input id="flip" type="checkbox">Quay trái</label><label><input id="traces" type="checkbox" checked>Vệt chém</label><label><input id="travel" type="checkbox" checked>Di chuyển trong preview</label><label><input id="bounds" type="checkbox">Vùng đòn gợi ý</label></div>
+<div class="toolbar"><label>Chiêu <select id="move"></select></label><button id="play">Tạm dừng</button><button id="replay">Phát lại</button><label>Tốc độ <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label><label><input id="repeat" type="checkbox">Lặp</label><label><input id="flip" type="checkbox">Quay trái</label><label><input id="traces" type="checkbox" checked>Vệt chém</label><label><input id="aura" type="checkbox" checked>Tụ lực</label><label><input id="travel" type="checkbox" checked>Di chuyển trong preview</label><label><input id="bounds" type="checkbox">Vùng đòn gợi ý</label></div>
 <div id="decoyControls" class="toolbar" hidden><label>Số bóng giả <select id="decoyCount"><option>2</option><option>3</option></select></label><button id="reshuffle">Đổi vị trí bản thật</button><span>Bấm vào từng nhân vật: bóng giả tan sau một hit.</span></div>
 <canvas id="stage" width="1000" height="480" aria-label="Xem trước bộ chiêu Kagemusha"></canvas>
 <p id="message" aria-live="polite"></p><div id="frames"></div>
 <div class="readouts"><div><strong id="clipName"></strong>Clip hiện tại</div><div><strong id="time"></strong>Frame / thời gian</div><div><strong id="attackState"></strong>Trạng thái</div><div><strong id="phaseLabel"></strong>Phase theo HP</div></div>
 <p class="note">Preview art và timeline, không mô phỏng boss AI hay va chạm trong Unity. Các cửa sổ đòn đọc từ cùng dữ liệu xuất cho Unity. Đường nhảy và dịch chuyển trong preview là minh họa; Unity phải kiểm tra va chạm, chạm đất và điểm đến an toàn. Tắt “Di chuyển trong preview” để xem gait tại chỗ.</p>
-<p class="note">Phase 2: các thân hình giống nhau, chỉ bản thật có bóng sàn. Phase 3: dọn bóng giả; khi xem Rising Iai, đánh dấu các khoảng thoát lên cao. HP đúng 50% vẫn là phase 1; đúng 20% vẫn là phase 2.</p>
+<p class="note">Phase 2: các thân hình giống nhau, chỉ bản thật có bóng sàn. Phase 3: dọn bóng giả; khi xem Bão kiếm gió, đánh dấu các khoảng trú trên cao. HP đúng 50% vẫn là phase 1; đúng 20% vẫn là phase 2.</p>
 </main><script>
 const bundle=__KAGEMUSHA_DATA__;
 const manifest=bundle.manifest,moveset=bundle.moveset,clips=Object.fromEntries(manifest.animations.map(a=>[a.name,a])),images={};
 const $=id=>document.getElementById(id),canvas=$('stage'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
 for(const [name,src]of Object.entries(bundle.images)){images[name]=new Image();images[name].src=src;}
 const sequences={JumpStomp:['JumpStompWindup','JumpStompRise','JumpStompFall','JumpStompLand'],SmokeTeleport:['SmokeTeleportOut','SmokeTeleportHidden','SmokeTeleportIn'],DuelCombo:['HeavyCut1','HeavyCut2','WideSweep'],LungeMiss:['Lunge','LungeWhiff'],LungeHit:['Lunge','LungeRecover'],SmokeAmbush:['SmokeBomb','ArmoredIdle'],ArmorTransition:['ArmorBreak','UnarmoredIdle'],FastCombo:['FastCut1','FastCut2','FastSweep'],RisingIai:['RisingIai']};
-const labels={JumpStomp:'Nhảy → giậm đất',SmokeTeleport:'Tan trong khói → dịch chuyển',DuelCombo:'Combo nặng 3 hit',LungeMiss:'Lao hụt → sơ hở',LungeHit:'Lao trúng → hồi thế',SmokeAmbush:'Bom khói → thế thân',ArmorTransition:'Vỡ giáp → thế không giáp',FastCombo:'Combo nhanh 3 hit',RisingIai:'Iai hất lên → hồi thế'};
+const labels={JumpStomp:'Nhảy → giậm đất',SmokeTeleport:'Tan trong khói → dịch chuyển',DuelCombo:'Combo nặng 3 hit',LungeMiss:'Lao hụt → sơ hở',LungeHit:'Lao trúng → hồi thế',SmokeAmbush:'Bom khói → thế thân',ArmorTransition:'Vỡ giáp → thế không giáp',FastCombo:'Combo nhanh 3 hit',RisingIai:'Tụ lực → Bão kiếm gió · 3 nhát'};
 const defaults={1:['DuelCombo','LungeMiss','LungeHit','JumpStomp'],2:['SmokeAmbush','DuelCombo','LungeMiss','JumpStomp'],3:['ArmorTransition','FastCombo','RisingIai','SmokeTeleport']};
 let phase=1,clock=0,travelClock=0,last=0,playing=true,realIndex=1,bursts=new Map();
 function phaseForHp(hp){return hp<=0?0:hp<20?3:hp<50?2:1;}
@@ -34,16 +34,43 @@ function rebuild(){reset();$('frames').innerHTML='';let start=0;for(const f of t
 function setPhase(){phase=phaseForHp(Number($('hp').value));$('hpText').textContent=$('hp').value+'%';$('decoyControls').hidden=phase!==2;document.querySelectorAll('[data-phase]').forEach(b=>b.classList.toggle('active',Number(b.dataset.phase)===phase));
 const choices=defaults[phase]||['DuelCombo'];const phaseClips=manifest.animations.filter(a=>a.kind==='body'&&(a.allowedPhases?.includes(phase)||(phase===3?['ArmorBreak','UnarmoredIdle','FastCut1','FastCut2','FastSweep','RisingIai'].includes(a.name):phase===2?['ArmoredIdle','HeavyCut1','HeavyCut2','WideSweep','Lunge','LungeWhiff','SmokeBomb','DecoyBurst'].includes(a.name):['ArmoredIdle','HeavyCut1','HeavyCut2','WideSweep','Lunge','LungeRecover','LungeWhiff'].includes(a.name))));
 $('move').innerHTML='<optgroup label="Chuỗi chiêu">'+choices.map(n=>`<option value="${n}">${labels[n]}</option>`).join('')+'</optgroup><optgroup label="Clip riêng">'+phaseClips.filter(a=>a.name!=='RisingIai').map(a=>`<option>${a.name}</option>`).join('')+'</optgroup><optgroup label="Hiệu ứng">'+manifest.animations.filter(a=>a.kind==='effect').map(a=>`<option>${a.name}</option>`).join('')+'</optgroup>';
-$('phaseDescription').textContent=phase===1?'Ba nhát kiếm nạp lực rõ, nhả kiếm nhanh với vệt chém định hướng. Dash xuyên nhát quét thứ ba; đòn lao hụt mở 1.6 giây phản công.':phase===2?'Dưới 50% HP: bom khói gọi 2–3 thế thân. Chỉ bản thật có bóng trên sàn; một hit làm bóng giả tan.':phase===3?'Dưới 20% HP: vỡ giáp, ra đòn nhanh hơn. Iai có hai nhịp nguy hiểm: cần thoát lên cao; đèn lồng/lửa do đấu trường điều khiển riêng.':'HP đã về 0: ngừng mọi đòn, bóng giả và lửa. Death animation nằm ngoài gói bộ chiêu này.';
+$('phaseDescription').textContent=phase===1?'Ba nhát kiếm nạp lực rõ, nhả kiếm nhanh với vệt chém định hướng. Dash xuyên nhát quét thứ ba; đòn lao hụt mở 1.6 giây phản công.':phase===2?'Dưới 50% HP: bom khói gọi 2–3 thế thân. Chỉ bản thật có bóng trên sàn; một hit làm bóng giả tan.':phase===3?'Dưới 20% HP: vỡ giáp, ra đòn nhanh hơn. Tụ lực rồi chém rộng ba lần, phóng ba kiếm gió: cần thoát lên cao; đèn lồng/lửa do đấu trường điều khiển riêng.':'HP đã về 0: ngừng mọi đòn, bóng giả và lửa. Death animation nằm ngoài gói bộ chiêu này.';
 realIndex=1;rebuild();}
 function sample(name,time){const a=clips[name],total=a.durationsMs.reduce((s,n)=>s+n,0);let t=a.loop?time%total:Math.min(time,total),frame=0;while(frame<a.durationsMs.length-1&&t>=a.durationsMs[frame]){t-=a.durationsMs[frame++];}return frame;}
 function drawSprite(name,frame,x,y,scale=2,flip=false){const im=images[name];if(!im?.complete||!im.naturalWidth)return;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(flip?-scale:scale,scale);ctx.drawImage(im,frame*manifest.frameWidth,0,manifest.frameWidth,manifest.frameHeight,-manifest.frameWidth/2,-manifest.frameHeight*(1-manifest.pivot.y),manifest.frameWidth,manifest.frameHeight);ctx.restore();}
+function drawTrack(track,local,x,y,scale,flip){
+ if(!track||local>=track.clearAtMs)return;
+ const key=track.keys.filter(k=>k.timeMs<=local).at(-1);
+ if(key&&key.frame!==null)drawSprite(key.clip||track.clip,key.frame,x,y,scale,flip);
+}
 function drawActor(f,elapsed,x,y,scale,flip){
+ const a=clips[f.name],local=a.durationsMs.slice(0,f.frame).reduce((s,n)=>s+n,0)+elapsed;
+ if($('aura').checked)drawTrack(a.aura,local,x,y,scale,flip);
  drawSprite(f.name,f.frame,x,y,scale,flip);
- const a=clips[f.name],trace=a.trace;if(!trace||!$('traces').checked)return;
- const local=a.durationsMs.slice(0,f.frame).reduce((s,n)=>s+n,0)+elapsed;
- const keys=trace.keys.filter(k=>k.timeMs<=local);
- if(keys.length&&local<trace.clearAtMs)drawSprite(trace.clip,keys.at(-1).frame,x,y,scale,flip);
+ if($('traces').checked)drawTrack(a.trace,local,x,y,scale,flip);
+}
+// Deterministic illustration; runtime consumer must use swept physics collision.
+function tempestProjectiles(local,baseX,ground,scale,flip){
+ const spec=moveset.projectiles.windSlash,sign=flip?-1:1,ppu=manifest.pixelsPerUnit;
+ const start=baseX+sign*spec.spawnRootOffsetUnits.x*ppu*scale;
+ const radius=spec.candidateColliderSizeUnits.x/2*ppu*scale;
+ const wall=flip?70+radius:930-radius;
+ const speed=spec.speedUnitsPerSecond*ppu*scale;
+ const flightMs=Math.max(0,Math.min(spec.lifetimeMs,Math.abs(wall-start)/speed*1000));
+ return spec.launchTimesMs.flatMap((launch,i)=>{
+  const age=local-launch;if(age<0||age>=flightMs+spec.impactDurationMs)return [];
+  const impact=age>=flightMs,clip=impact?spec.impactClip:spec.clip;
+  return [{clip,frame:sample(clip,impact?age-flightMs:age),x:start+sign*speed*Math.min(age,flightMs)/1000,y:ground,scale,flip,strike:i+1,impact}];
+ });
+}
+function drawTempestProjectiles(local,x,y,scale,flip){
+ for(const p of tempestProjectiles(local,x,y,scale,flip)){
+  drawSprite(p.clip,p.frame,p.x,p.y,p.scale,p.flip);
+  if($('bounds').checked&&!p.impact){
+   const a=moveset.projectiles.windSlash,ppu=manifest.pixelsPerUnit,box=a.candidateColliderSizeUnits;
+   ctx.strokeStyle='#69d4ed';ctx.strokeRect(p.x-box.x/2*ppu*scale,y-(a.localCenterUnits.y+box.y/2)*ppu*scale,box.x*ppu*scale,box.y*ppu*scale);
+  }
+ }
 }
 
 // Preview-only root travel. Production movement belongs to the physics/FSM consumer.
@@ -78,6 +105,7 @@ function drawMovingActor(f,t,baseX,ground,scale,flip,real){
  if(real&&move==='SmokeTeleport'&&$('travel').checked&&clock<940)landingMarker(baseX+sign*300,50,'Điểm xuất hiện');
  if(real&&p.shadow)drawSprite('FloorShadow',0,p.x,ground+8*scale,scale);
  drawActor(f,t,p.x,p.y,scale,p.flip);
+ if(real&&f.name==='RisingIai')drawTempestProjectiles(p.local,p.x,ground,scale,p.flip);
  if(p.role==='stompLand'&&p.local<440)drawSprite('StompDust',sample('StompDust',p.local),p.x,ground,scale,p.flip);
  if(real&&move==='SmokeTeleport'){
   if(clock<520)drawSprite('TeleportSmoke',sample('TeleportSmoke',clock),baseX,ground,scale,flip);
@@ -96,12 +124,12 @@ if(phase===0){ctx.fillStyle='#d6cbb7';ctx.font='22px system-ui';ctx.fillText('Ka
 else if(clips[f.name].kind==='effect'){if(!clips[f.name].clearAtEnd||clock<total)drawSprite(f.name,f.frame,500,ground,2);}
 else{if(isIai){ctx.fillStyle='#68b8ad44';ctx.fillRect(25,150,145,170);ctx.fillRect(830,150,145,170);ctx.fillStyle='#92d3bf';ctx.fillRect(25,310,145,8);ctx.fillRect(830,310,145,8);ctx.font='14px system-ui';ctx.fillText('Đường thoát lên cao',26,140);ctx.fillText('Đường thoát lên cao',831,140);}
 if(shadowsVisible()){const xs=positions();for(let i=0;i<xs.length;i++){if(i===realIndex){drawMovingActor(f,t,xs[i],ground,1,$('flip').checked,true);}else if(!bursts.has(i))drawMovingActor(f,t,xs[i],ground,1,$('flip').checked,false);else if(bursts.get(i)<450)drawSprite('DecoyBurst',sample('DecoyBurst',bursts.get(i)),xs[i],ground,1,$('flip').checked);}}
-else{const jump=$('move').value==='JumpStomp',teleport=$('move').value==='SmokeTeleport';drawMovingActor(f,t,jump?($('flip').checked?650:350):teleport?($('flip').checked?650:350):450,ground,jump?1.3:2,$('flip').checked,true);}
+else{const jump=$('move').value==='JumpStomp',teleport=$('move').value==='SmokeTeleport';drawMovingActor(f,t,isIai?($('flip').checked?780:220):jump?($('flip').checked?650:350):teleport?($('flip').checked?650:350):450,ground,isIai?1.2:jump?1.3:2,$('flip').checked,true);}
 if(f.name==='SmokeBomb'){const local=clips[f.name].durationsMs.slice(0,f.frame).reduce((s,n)=>s+n,0)+t;if(local>=500&&local<1200)drawSprite('SmokePuff',sample('SmokePuff',local-500),500,ground,1.5);}
-const attack=activeAttack(f,t);if($('bounds').checked&&attack){ctx.fillStyle='#f1745a22';ctx.strokeStyle='#f7a36b';if(attack.geometry.kind==='arenaRisingWave'){ctx.fillRect(175,30,650,400);ctx.strokeRect(175,30,650,400);}else{const jump=$('move').value==='JumpStomp',s=phase===2?1:jump?1.3:2,base=phase===2?positions()[realIndex]:jump?($('flip').checked?650:350):450,pose=movementPose(f,t,base,ground,s,$('flip').checked),x=pose.x,p=manifest.pixelsPerUnit,box=attack.geometry,sign=$('flip').checked?-1:1;const bx=x+(sign*box.localCenter.x-box.localSize.x/2)*p*s,by=ground-(box.localCenter.y+box.localSize.y/2)*p*s;ctx.fillRect(bx,by,box.localSize.x*p*s,box.localSize.y*p*s);ctx.strokeRect(bx,by,box.localSize.x*p*s,box.localSize.y*p*s);}}
+const attack=activeAttack(f,t);if($('bounds').checked&&attack){ctx.fillStyle='#f1745a22';ctx.strokeStyle='#f7a36b';if(attack.geometry.kind==='arenaRisingWave'){ctx.fillRect(175,30,650,400);ctx.strokeRect(175,30,650,400);}else{const jump=$('move').value==='JumpStomp',s=phase===2?1:isIai?1.2:jump?1.3:2,base=phase===2?positions()[realIndex]:isIai?($('flip').checked?780:220):jump?($('flip').checked?650:350):450,pose=movementPose(f,t,base,ground,s,$('flip').checked),x=pose.x,p=manifest.pixelsPerUnit,box=attack.geometry,sign=$('flip').checked?-1:1;const bx=x+(sign*box.localCenter.x-box.localSize.x/2)*p*s,by=ground-(box.localCenter.y+box.localSize.y/2)*p*s;ctx.fillRect(bx,by,box.localSize.x*p*s,box.localSize.y*p*s);ctx.strokeRect(bx,by,box.localSize.x*p*s,box.localSize.y*p*s);}}
 }
-$('clipName').textContent=f.name;$('time').textContent=`${f.frame} / ${Math.floor(clock)} ms`;$('phaseLabel').textContent=phase===0?'Đã hạ':`Phase ${phase}`;
-const attack=activeAttack(f,t);$('attackState').textContent=phase===0?'Đã dừng':attack?`Đang ra đòn · ${attack.id}`:f.name==='LungeWhiff'?'Sơ hở — phản công':isIai?'Thoát lên cao':clips[f.name].kind==='effect'?'Hiệu ứng':clips[f.name].movementRole==='teleportHidden'?'Ẩn → đổi vị trí':clips[f.name].movementRole==='stompFall'?'Rơi — chờ chạm đất':clips[f.name].movementRole==='walk'?'Đi bộ':clips[f.name].movementRole==='run'?'Chạy':'Báo hiệu / hồi thế';Array.from($('frames').children).forEach((b,i)=>b.classList.toggle('active',i===index));requestAnimationFrame(draw);}
+$('clipName').textContent=clips[f.name].displayName||f.name;$('time').textContent=`${f.frame} / ${Math.floor(clock)} ms`;$('phaseLabel').textContent=phase===0?'Đã hạ':`Phase ${phase}`;
+const attack=activeAttack(f,t);$('attackState').textContent=phase===0?'Đã dừng':attack?`Đang ra đòn · ${attack.id}`:f.name==='LungeWhiff'?'Sơ hở — phản công':isIai?(clock<1700?'Tụ lực — thoát lên cao':clock<2840?'Bão kiếm gió':'Hồi thế — phản công'):clips[f.name].kind==='effect'?'Hiệu ứng':clips[f.name].movementRole==='teleportHidden'?'Ẩn → đổi vị trí':clips[f.name].movementRole==='stompFall'?'Rơi — chờ chạm đất':clips[f.name].movementRole==='walk'?'Đi bộ':clips[f.name].movementRole==='run'?'Chạy':'Báo hiệu / hồi thế';Array.from($('frames').children).forEach((b,i)=>b.classList.toggle('active',i===index));requestAnimationFrame(draw);}
 $('hp').oninput=()=>{const next=phaseForHp(Number($('hp').value));$('hpText').textContent=$('hp').value+'%';if(next!==phase)setPhase();};document.querySelectorAll('[data-phase]').forEach(b=>b.onclick=()=>{$('hp').value=({1:100,2:49,3:19})[b.dataset.phase];setPhase();});
 $('move').onchange=rebuild;$('replay').onclick=reset;$('play').onclick=()=>{if(phase===0)return;if(!playing&&clock>=totalTime())reset();else{last=0;setPlaying(!playing);}};$('reshuffle').onclick=()=>{realIndex=(realIndex+1)%positions().length;bursts.clear();$('message').textContent='Quan sát bóng sàn để tìm bản thật.';};$('decoyCount').onchange=()=>{realIndex%=positions().length;bursts.clear();};
 canvas.onclick=event=>{if(!shadowsVisible())return;const r=canvas.getBoundingClientRect(),x=(event.clientX-r.left)*canvas.width/r.width,y=(event.clientY-r.top)*canvas.height/r.height;if(y<250||y>440)return;const list=timeline();let elapsed=clock,index=0;while(index<list.length-1&&elapsed>=list[index].duration)elapsed-=list[index++].duration;const i=positions().findIndex(px=>Math.abs(x-movementPose(list[index],elapsed,px,430,1,$('flip').checked).x)<70);if(i<0||bursts.has(i))return;if(i===realIndex){$('message').textContent='Bản thật — có bóng trên sàn.';}else{bursts.set(i,0);$('message').textContent='Thế thân tan sau một hit.';}};

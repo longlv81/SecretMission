@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "boss": "Kagemusha",
   "stagePlacement": "boss encounter after Stage02_BambooForest",
   "status": "art_and_design_contract_not_runtime_AI",
@@ -270,59 +270,6 @@
       "damagePerTargetPerWindow": 1
     },
     {
-      "id": 301,
-      "clip": "RisingIai",
-      "candidateDamage": 36,
-      "telegraphMs": 1700,
-      "activeWindowMs": [
-        1700,
-        1820
-      ],
-      "counter": "wall-jump or ledge-grab into the reserved vertical refuge",
-      "geometry": {
-        "kind": "weaponLocal",
-        "localCenter": {
-          "x": 1.6,
-          "y": 2.1
-        },
-        "localSize": {
-          "x": 3.0,
-          "y": 4.2
-        },
-        "status": "candidate bounds; verify against imported animation and arena before gameplay"
-      },
-      "respectPlayerIFrames": true,
-      "damagePerTargetPerWindow": 1
-    },
-    {
-      "id": 302,
-      "clip": "RisingIai",
-      "candidateDamage": 36,
-      "telegraphMs": 1700,
-      "activeWindowMs": [
-        1980,
-        2100
-      ],
-      "counter": "remain in the elevated refuge for the delayed rising wave",
-      "geometry": {
-        "kind": "arenaRisingWave",
-        "localCenter": {
-          "x": 0,
-          "y": 4
-        },
-        "localSize": {
-          "x": 14,
-          "y": 8
-        },
-        "status": "candidate bounds; verify against imported animation and arena before gameplay",
-        "excludeReservedRefugeVolumes": true,
-        "requiresDedicatedArenaHitboxConsumer": true,
-        "notReadyForGenericEnemyHitbox": true
-      },
-      "respectPlayerIFrames": true,
-      "damagePerTargetPerWindow": 1
-    },
-    {
       "id": 105,
       "clip": "JumpStompLand",
       "candidateDamage": 28,
@@ -348,6 +295,87 @@
       },
       "respectPlayerIFrames": true,
       "damagePerTargetPerWindow": 1
+    },
+    {
+      "id": 301,
+      "clip": "RisingIai",
+      "candidateDamage": 24,
+      "telegraphMs": 1700,
+      "activeWindowMs": [
+        1700,
+        1820
+      ],
+      "counter": "reach the reserved high ledge before barrage; avoid the three travelling wind crescents",
+      "geometry": {
+        "kind": "wideWeaponLocal",
+        "localCenter": {
+          "x": 0.8,
+          "y": 1.7
+        },
+        "localSize": {
+          "x": 7.2,
+          "y": 3.4
+        },
+        "status": "candidate bounds; validate with arena and exclude reserved refuges",
+        "excludeReservedRefugeVolumes": true
+      },
+      "respectPlayerIFrames": true,
+      "damagePerTargetPerWindow": 1,
+      "sharedHitGroup": "tempest-strike-1"
+    },
+    {
+      "id": 302,
+      "clip": "RisingIai",
+      "candidateDamage": 24,
+      "telegraphMs": 340,
+      "activeWindowMs": [
+        2160,
+        2280
+      ],
+      "counter": "reach the reserved high ledge before barrage; avoid the three travelling wind crescents",
+      "geometry": {
+        "kind": "wideWeaponLocal",
+        "localCenter": {
+          "x": 0.8,
+          "y": 1.7
+        },
+        "localSize": {
+          "x": 7.2,
+          "y": 3.4
+        },
+        "status": "candidate bounds; validate with arena and exclude reserved refuges",
+        "excludeReservedRefugeVolumes": true
+      },
+      "respectPlayerIFrames": true,
+      "damagePerTargetPerWindow": 1,
+      "sharedHitGroup": "tempest-strike-2"
+    },
+    {
+      "id": 303,
+      "clip": "RisingIai",
+      "candidateDamage": 24,
+      "telegraphMs": 340,
+      "activeWindowMs": [
+        2620,
+        2740
+      ],
+      "counter": "reach the reserved high ledge before barrage; avoid the three travelling wind crescents",
+      "geometry": {
+        "kind": "wideWeaponLocal",
+        "localCenter": {
+          "x": 0.8,
+          "y": 1.7
+        },
+        "localSize": {
+          "x": 7.2,
+          "y": 3.4
+        },
+        "status": "candidate bounds; validate with arena and exclude reserved refuges",
+        "excludeReservedRefugeVolumes": true
+      },
+      "respectPlayerIFrames": true,
+      "damagePerTargetPerWindow": 1,
+      "sharedHitGroup": "tempest-strike-3"
     }
   ],
   "lunge": {
@@ -418,8 +446,12 @@
     "armorRemovalCueMs": 600,
     "transitionCompleteMs": 1400,
     "lanternEarliestAfterTransitionMs": 1200,
-    "iai": {
+    "unarmoredPoseReadyCueMs": 950,
+    "attacksAllowedOnlyAfterTransitionCompletion": true,
+    "tempestBarrage": {
       "clip": "RisingIai",
+      "displayName": "Tempest Barrage",
+      "legacyClipNameRetainedForUnityGuid": true,
       "windupMs": 1700,
       "activeWindowsMs": [
         [
@@ -427,27 +459,45 @@
           1820
         ],
         [
-          1980,
-          2100
+          2160,
+          2280
+        ],
+        [
+          2620,
+          2740
         ]
       ],
-      "recoveryMs": 900,
-      "cooldownMs": 6500,
-      "requiredCounterplay": [
-        "WallJump",
-        "LedgeGrab"
+      "recoveryStartsMs": 2840,
+      "recoveryMs": 1000,
+      "totalMs": 3840,
+      "cooldownMs": 8000,
+      "chargeAuraClip": "PowerAura",
+      "chargeAuraWindowMs": [
+        0,
+        2840
       ],
-      "plainGroundDashNotCompleteAnswer": true,
-      "doNotBypassPlayerIFrames": true,
+      "invulnerabilityDuringPowerUp": false,
+      "projectileClip": "WindSlash",
+      "projectileLaunchMs": [
+        1700,
+        2160,
+        2620
+      ],
+      "facingLockedAtTelegraphStart": true,
+      "noHoming": true,
+      "requiredCounterplay": [
+        "reachable elevated ledge",
+        "wall-jump if supported"
+      ],
       "reserveVerticalEscapeAtTelegraphStart": true,
+      "releaseEscapeAtClipCompletionMs": 3840,
       "suppressLanternDropsUntilRecovery": true,
       "doNotStartWithoutReachableRefuge": true,
-      "waveGeometry": "rising arena fan with explicit safe wall/ledge pockets; not a single full-screen damage rectangle",
+      "minimumRefugeHeightUnits": 4,
       "existingDoubleJumpMustBeValidatedAgainstRefuges": true,
-      "releaseEscapeAtClipCompletionMs": 3000
-    },
-    "unarmoredPoseReadyCueMs": 950,
-    "attacksAllowedOnlyAfterTransitionCompletion": true
+      "doNotBypassPlayerIFrames": true,
+      "maximumSimultaneousProjectiles": 3
+    }
   },
   "lanterns": {
     "warningClip": "LanternWarning",
@@ -466,12 +516,12 @@
     "lockTargetAtWarningStart": true,
     "visibleLandingMarkerRequired": true,
     "neverTrackPlayerAfterWarning": true,
-    "excludeIaiRefugesAndTheirAccessRoutes": true,
-    "doNotDropDuringArmorBreakOrIai": true,
     "onlyOneLanternWarningAtATime": true,
     "clearOnBossDeathOrReset": true,
     "assetOwner": "arena_background",
-    "animationManifest": "Assets/_Project/Art/Environment/KagemushaArena/Arena_Kagemusha_Animations.json"
+    "animationManifest": "Assets/_Project/Art/Environment/KagemushaArena/Arena_Kagemusha_Animations.json",
+    "excludeTempestRefugesAndTheirAccessRoutes": true,
+    "doNotDropDuringArmorBreakOrTempest": true
   },
   "integration": {
     "bossControllerRequired": true,
@@ -498,9 +548,9 @@
     ],
     "requiredArenaWork": [
       "boss room after Stage 02",
-      "wall-jump support or reachable ledge route before enabling iai",
+      "wall-jump support or reachable ledge route before enabling Tempest Barrage",
       "safe ledge pockets and path reachability checks",
-      "rising wave VFX/segmented damage volume",
+      "wind projectile pooling, swept collision and melee/projectile strike damage deduplication",
       "warning markers and lantern hazard controller",
       "phase transitions and decoy damage consumer",
       "ground/ceiling/sweep validation for jump-stomp and teleport",
@@ -510,14 +560,19 @@
     "arenaImplemented": false,
     "floorShadowLocalOffsetY": -0.16666666666666666,
     "arenaEffectsSeparateFromBossSprites": true,
-    "movementControllerImplemented": false
+    "movementControllerImplemented": false,
+    "powerAuraChildPath": "PowerAura",
+    "windProjectileConsumerImplemented": false
   },
   "cleanup": [
     "cancel active hitboxes and lunge motion on interrupt",
     "remove decoys on phase 3, death and reset",
     "cancel pending lantern warnings and clear fire on death/reset",
     "reset phase to 1 and armor on respawn",
-    "cancel all VFX spawns when controller disabled"
+    "cancel all VFX spawns when controller disabled",
+    "cancel PowerAura and SlashTrace on any interruption",
+    "cancel queued wind launches and despawn active wind projectiles on interrupt/death/disable/reset",
+    "release reserved refuges only after barrage complete or cancelled and projectiles cleared"
   ],
   "presentation": {
     "attackStyle": "long readable windup, fast directional release, held follow-through",
@@ -556,8 +611,18 @@
         590
       ],
       "RisingIai": [
-        1680,
-        1740
+        [
+          1680,
+          1740
+        ],
+        [
+          2140,
+          2200
+        ],
+        [
+          2600,
+          2660
+        ]
       ]
     },
     "bodyAttackFrames": {
@@ -568,10 +633,11 @@
       "FastCut1": 5,
       "FastCut2": 5,
       "FastSweep": 6,
-      "RisingIai": 6
+      "RisingIai": 13
     },
     "damageWindowsUnchanged": true,
-    "damageWindowsUnchangedScope": "existing sword attacks; new ground-contact stomp adds attack 105"
+    "damageWindowsUnchangedScope": "normal sword combos and lunge; special RisingIai slot redesigned as three-slash Tempest Barrage",
+    "powerAuraIsCosmetic": true
   },
   "movement": {
     "rootMotion": false,
@@ -686,7 +752,7 @@
         "camera/arena bounds",
         "outside player",
         "outside fire",
-        "outside reserved iai refuges and access routes"
+        "outside reserved Tempest refuges and access routes"
       ],
       "reserveDestinationBeforeOut": true,
       "destinationMarkerRequired": true,
@@ -711,5 +777,63 @@
       "clear invulnerability flag and smoke/dust effects",
       "never leave active stomp hitbox or hidden boss after disable"
     ]
+  },
+  "assetVersion": "6",
+  "projectiles": {
+    "windSlash": {
+      "clip": "WindSlash",
+      "impactClip": "WindImpact",
+      "allowedPhases": [
+        3
+      ],
+      "launchCues": [
+        "ReleaseWindSlashOne",
+        "ReleaseWindSlashTwo",
+        "ReleaseWindSlashThree"
+      ],
+      "launchTimesMs": [
+        1700,
+        2160,
+        2620
+      ],
+      "spawnRootOffsetUnits": {
+        "x": 1.4,
+        "y": 0
+      },
+      "localCenterUnits": {
+        "x": 0,
+        "y": 1.725
+      },
+      "candidateColliderSizeUnits": {
+        "x": 2.4,
+        "y": 3.0
+      },
+      "speedUnitsPerSecond": 14,
+      "lifetimeMs": 1100,
+      "maxTravelUnits": 15.4,
+      "candidateDamage": 22,
+      "damagePerTargetPerProjectile": 1,
+      "respectPlayerIFrames": true,
+      "sharedHitGroups": [
+        "tempest-strike-1",
+        "tempest-strike-2",
+        "tempest-strike-3"
+      ],
+      "deduplicateWithMeleePerCastAndStrike": true,
+      "damageRule": "one accepted damage per target per cast/strike across melee and its projectile; reset only for next strike, never when same projectile re-enters",
+      "flightDirection": "horizontal along facing locked at telegraph start; no homing or upward targeting",
+      "mirrorSpawnOffsetAndVelocity": true,
+      "reflectable": false,
+      "stopOnWorldCollision": true,
+      "worldCollision": "swept collider/cast in FixedUpdate; do not tunnel through walls",
+      "excludeReservedRefugeVolumes": true,
+      "retireOnAcceptedPlayerHit": true,
+      "despawnOnBossDeathResetDisableInterrupt": true,
+      "impactDamage": 0,
+      "impactDurationMs": 360,
+      "impactColliderEnabled": false,
+      "poolingRequired": true,
+      "runtimeConsumerImplemented": false
+    }
   }
 }

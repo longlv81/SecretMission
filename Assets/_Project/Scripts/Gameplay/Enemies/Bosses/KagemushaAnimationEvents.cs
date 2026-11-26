@@ -10,7 +10,6 @@ namespace SecretMission.Gameplay.Enemies.Bosses
         RevealDecoys = 2,
         ClearDecoys = 3,
         ArmorRemoved = 4,
-        ReserveIaiEscape = 6,
         LanternWarning = 8,
         LanternRelease = 9,
         FireImpact = 10,
@@ -26,6 +25,12 @@ namespace SecretMission.Gameplay.Enemies.Bosses
         TeleportVanish = 19,
         TeleportRelocate = 20,
         TeleportReveal = 21,
+        ReserveTempestEscape = 6,
+        PowerUpStarted = 22,
+        ReleaseWindSlashOne = 23,
+        ReleaseWindSlashTwo = 24,
+        ReleaseWindSlashThree = 25,
+        PowerUpEnded = 26,
     }
 
     /// <summary>Place beside the Animator; cancels open damage windows on interruption/disable.</summary>

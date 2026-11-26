@@ -58,6 +58,17 @@ AnimationClip:
     classID: 212
     script: {fileID: 0}
     flags: 2
+  - serializedVersion: 2
+    curve:
+    - time: 0
+      value: {fileID: 0}
+    - time: 1.14
+      value: {fileID: 0}
+    attribute: m_Sprite
+    path: PowerAura
+    classID: 212
+    script: {fileID: 0}
+    flags: 2
   m_SampleRate: 60
   m_WrapMode: 0
   m_Bounds:
@@ -85,6 +96,16 @@ AnimationClip:
       isIntCurve: 0
       isSerializeReferenceCurve: 0
       metaData: 0
+    - serializedVersion: 2
+      path: 962263925
+      attribute: 0
+      script: {fileID: 0}
+      typeID: 212
+      customType: 23
+      isPPtrCurve: 1
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+      metaData: 0
     pptrCurveMapping:
     - {fileID: 7929445030595505990, guid: 21ad12aa19ebe5a07f4f4e00658a8e9f, type: 3}
     - {fileID: 6466312904035130587, guid: 21ad12aa19ebe5a07f4f4e00658a8e9f, type: 3}
@@ -97,6 +118,8 @@ AnimationClip:
     - {fileID: -8967262246254075386, guid: a93c4e44f66d03eccfe31114000d0f74, type: 3}
     - {fileID: -5254426763876934305, guid: a93c4e44f66d03eccfe31114000d0f74, type: 3}
     - {fileID: 3202450041594638855, guid: a93c4e44f66d03eccfe31114000d0f74, type: 3}
+    - {fileID: 0}
+    - {fileID: 0}
     - {fileID: 0}
     - {fileID: 0}
   m_AnimationClipSettings:

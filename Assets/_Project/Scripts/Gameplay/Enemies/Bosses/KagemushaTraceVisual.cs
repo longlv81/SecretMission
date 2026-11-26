@@ -2,13 +2,14 @@ using UnityEngine;
 
 namespace SecretMission.Gameplay.Enemies.Bosses
 {
-    /// <summary>Cosmetic child renderer driven by the body's authored clip curves.</summary>
+    /// <summary>Cosmetic slash and power aura, driven by the body's authored clip curves.</summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(SpriteRenderer), typeof(Animator))]
     public sealed class KagemushaTraceVisual : MonoBehaviour
     {
         private SpriteRenderer _body;
         private SpriteRenderer _trace;
+        private SpriteRenderer _aura;
 
         private void Awake() => PrepareTrace();
 
@@ -16,42 +17,55 @@ namespace SecretMission.Gameplay.Enemies.Bosses
         private void PrepareTrace()
         {
             _body = GetComponent<SpriteRenderer>();
-            Transform child = transform.Find("SlashTrace");
+            _trace = PrepareChild("SlashTrace");
+            _aura = PrepareChild("PowerAura");
+            SyncAppearance();
+            if (Application.isPlaying) GetComponent<Animator>().Rebind();
+            Clear();
+        }
+
+        private SpriteRenderer PrepareChild(string childName)
+        {
+            Transform child = transform.Find(childName);
             if (child == null)
             {
-                var childObject = new GameObject("SlashTrace");
+                var childObject = new GameObject(childName);
                 childObject.transform.SetParent(transform, false);
                 child = childObject.transform;
             }
-
             child.localPosition = Vector3.zero;
             child.localRotation = Quaternion.identity;
             child.localScale = Vector3.one;
-            _trace = child.GetComponent<SpriteRenderer>();
-            if (_trace == null) _trace = child.gameObject.AddComponent<SpriteRenderer>();
-            _trace.sharedMaterial = _body.sharedMaterial;
-            SyncAppearance();
-            // Child now exists before binding the authored SlashTrace sprite curve.
-            if (Application.isPlaying) GetComponent<Animator>().Rebind();
-            Clear();
+            var renderer = child.GetComponent<SpriteRenderer>();
+            if (renderer == null) renderer = child.gameObject.AddComponent<SpriteRenderer>();
+            renderer.sharedMaterial = _body.sharedMaterial;
+            return renderer;
         }
 
         private void LateUpdate() => SyncAppearance();
 
         private void SyncAppearance()
         {
-            if (_body == null || _trace == null) return;
-            _trace.flipX = _body.flipX;
-            _trace.flipY = _body.flipY;
-            _trace.color = _body.color;
-            _trace.enabled = _body.enabled;
-            _trace.sortingLayerID = _body.sortingLayerID;
-            _trace.sortingOrder = _body.sortingOrder + 1;
+            if (_body == null) return;
+            SyncLayer(_trace, 1);
+            SyncLayer(_aura, -1);
+        }
+
+        private void SyncLayer(SpriteRenderer layer, int sortingOffset)
+        {
+            if (layer == null) return;
+            layer.flipX = _body.flipX;
+            layer.flipY = _body.flipY;
+            layer.color = _body.color;
+            layer.enabled = _body.enabled;
+            layer.sortingLayerID = _body.sortingLayerID;
+            layer.sortingOrder = _body.sortingOrder + sortingOffset;
         }
 
         public void Clear()
         {
             if (_trace != null) _trace.sprite = null;
+            if (_aura != null) _aura.sprite = null;
         }
 
         private void OnDisable() => Clear();

@@ -389,8 +389,8 @@
           768
         ],
         "anchor": [
-          666.0,
-          768
+          532,
+          751
         ],
         "scale": 0.6,
         "alphaThreshold": 180,
@@ -2603,6 +2603,370 @@
           1012
         ],
         "scale": 0.6,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      }
+    ],
+    "TempestEffects.png": [
+      {
+        "rect": [
+          0,
+          0,
+          384,
+          256
+        ],
+        "anchor": [
+          192,
+          244
+        ],
+        "scale": 0.65,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          0,
+          768,
+          256
+        ],
+        "anchor": [
+          576,
+          244
+        ],
+        "scale": 0.65,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          0,
+          1152,
+          256
+        ],
+        "anchor": [
+          960,
+          244
+        ],
+        "scale": 0.65,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          0,
+          1536,
+          256
+        ],
+        "anchor": [
+          1344,
+          244
+        ],
+        "scale": 0.65,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          0,
+          256,
+          384,
+          512
+        ],
+        "anchor": [
+          192,
+          500
+        ],
+        "scale": 0.85,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          256,
+          768,
+          512
+        ],
+        "anchor": [
+          576,
+          500
+        ],
+        "scale": 0.85,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          256,
+          1152,
+          512
+        ],
+        "anchor": [
+          960,
+          500
+        ],
+        "scale": 0.85,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          256,
+          1536,
+          512
+        ],
+        "anchor": [
+          1344,
+          500
+        ],
+        "scale": 0.85,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          0,
+          512,
+          384,
+          768
+        ],
+        "anchor": [
+          192,
+          756
+        ],
+        "scale": 0.85,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          512,
+          768,
+          768
+        ],
+        "anchor": [
+          576,
+          756
+        ],
+        "scale": 0.85,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          512,
+          1152,
+          768
+        ],
+        "anchor": [
+          960,
+          756
+        ],
+        "scale": 0.85,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          512,
+          1536,
+          768
+        ],
+        "anchor": [
+          1344,
+          756
+        ],
+        "scale": 0.85,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          0,
+          768,
+          384,
+          1024
+        ],
+        "anchor": [
+          192,
+          983
+        ],
+        "scale": 0.85,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          768,
+          768,
+          1024
+        ],
+        "anchor": [
+          576,
+          983
+        ],
+        "scale": 0.85,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          768,
+          1152,
+          1024
+        ],
+        "anchor": [
+          960,
+          983
+        ],
+        "scale": 0.85,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          768,
+          1536,
+          1024
+        ],
+        "anchor": [
+          1344,
+          983
+        ],
+        "scale": 0.85,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      }
+    ],
+    "WindProjectiles.png": [
+      {
+        "rect": [
+          0,
+          0,
+          384,
+          512
+        ],
+        "anchor": [
+          192,
+          440
+        ],
+        "scale": 0.45,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          0,
+          768,
+          512
+        ],
+        "anchor": [
+          576,
+          440
+        ],
+        "scale": 0.45,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          0,
+          1152,
+          512
+        ],
+        "anchor": [
+          960,
+          440
+        ],
+        "scale": 0.45,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          0,
+          1536,
+          512
+        ],
+        "anchor": [
+          1344,
+          440
+        ],
+        "scale": 0.45,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          0,
+          512,
+          384,
+          1024
+        ],
+        "anchor": [
+          192,
+          952
+        ],
+        "scale": 0.45,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          384,
+          512,
+          768,
+          1024
+        ],
+        "anchor": [
+          576,
+          952
+        ],
+        "scale": 0.45,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          768,
+          512,
+          1152,
+          1024
+        ],
+        "anchor": [
+          960,
+          952
+        ],
+        "scale": 0.45,
+        "alphaThreshold": 72,
+        "largestComponent": false
+      },
+      {
+        "rect": [
+          1152,
+          512,
+          1536,
+          1024
+        ],
+        "anchor": [
+          1344,
+          952
+        ],
+        "scale": 0.45,
         "alphaThreshold": 72,
         "largestComponent": false
       }

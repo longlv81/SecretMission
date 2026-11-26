@@ -13,7 +13,6 @@
     "RevealDecoys": 2,
     "ClearDecoys": 3,
     "ArmorRemoved": 4,
-    "ReserveIaiEscape": 6,
     "LanternWarning": 8,
     "LanternRelease": 9,
     "FireImpact": 10,
@@ -28,7 +27,13 @@
     "TeleportWarning": 18,
     "TeleportVanish": 19,
     "TeleportRelocate": 20,
-    "TeleportReveal": 21
+    "TeleportReveal": 21,
+    "ReserveTempestEscape": 6,
+    "PowerUpStarted": 22,
+    "ReleaseWindSlashOne": 23,
+    "ReleaseWindSlashTwo": 24,
+    "ReleaseWindSlashThree": 25,
+    "PowerUpEnded": 26
   },
   "animations": [
     {
@@ -588,77 +593,264 @@
       "kind": "body",
       "loop": false,
       "durationsMs": [
+        200,
+        1200,
         300,
-        1400,
         40,
-        360,
-        340,
-        560
+        180,
+        240,
+        40,
+        180,
+        240,
+        40,
+        180,
+        300,
+        700
       ],
       "events": [
         {
           "frame": 0,
           "fn": "BossCue",
-          "intArg": 6,
-          "cue": "ReserveIaiEscape",
-          "timeMs": 0
+          "timeMs": 0,
+          "cue": "ReserveTempestEscape",
+          "intArg": 6
         },
         {
-          "frame": 2,
-          "fn": "HitboxOpen",
-          "intArg": 301,
-          "timeMs": 1700
-        },
-        {
-          "frame": 3,
-          "fn": "HitboxClose",
-          "timeMs": 1820
+          "frame": 0,
+          "fn": "BossCue",
+          "timeMs": 0,
+          "cue": "PowerUpStarted",
+          "intArg": 22
         },
         {
           "frame": 3,
           "fn": "HitboxOpen",
-          "intArg": 302,
-          "timeMs": 1980
+          "timeMs": 1700,
+          "intArg": 301
+        },
+        {
+          "frame": 3,
+          "fn": "BossCue",
+          "timeMs": 1700,
+          "cue": "ReleaseWindSlashOne",
+          "intArg": 23
         },
         {
           "frame": 4,
           "fn": "HitboxClose",
-          "timeMs": 2100
+          "timeMs": 1820
+        },
+        {
+          "frame": 6,
+          "fn": "HitboxOpen",
+          "timeMs": 2160,
+          "intArg": 302
+        },
+        {
+          "frame": 6,
+          "fn": "BossCue",
+          "timeMs": 2160,
+          "cue": "ReleaseWindSlashTwo",
+          "intArg": 24
+        },
+        {
+          "frame": 7,
+          "fn": "HitboxClose",
+          "timeMs": 2280
+        },
+        {
+          "frame": 9,
+          "fn": "HitboxOpen",
+          "timeMs": 2620,
+          "intArg": 303
+        },
+        {
+          "frame": 9,
+          "fn": "BossCue",
+          "timeMs": 2620,
+          "cue": "ReleaseWindSlashThree",
+          "intArg": 25
+        },
+        {
+          "frame": 10,
+          "fn": "HitboxClose",
+          "timeMs": 2740
+        },
+        {
+          "frame": 11,
+          "fn": "BossCue",
+          "timeMs": 2840,
+          "cue": "PowerUpEnded",
+          "intArg": 26
         }
       ],
       "sheet": "Boss_Kagemusha_RisingIai.png",
       "swingFrameIndices": [
-        1,
         2,
-        3
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
       ],
-      "motionWindowMs": [
-        1680,
-        1740
+      "motionWindowsMs": [
+        [
+          1680,
+          1740
+        ],
+        [
+          2140,
+          2200
+        ],
+        [
+          2600,
+          2660
+        ]
       ],
       "trace": {
-        "clip": "TraceUp",
+        "clip": "WindTraceDown",
         "keys": [
           {
             "timeMs": 1680,
-            "frame": 0
+            "frame": 0,
+            "clip": "WindTraceDown"
           },
           {
             "timeMs": 1700,
-            "frame": 1
+            "frame": 1,
+            "clip": "WindTraceDown"
           },
           {
             "timeMs": 1730,
+            "frame": 2,
+            "clip": "WindTraceDown"
+          },
+          {
+            "timeMs": 1770,
+            "frame": 3,
+            "clip": "WindTraceDown"
+          },
+          {
+            "timeMs": 1840,
+            "frame": null,
+            "clip": "WindTraceDown"
+          },
+          {
+            "timeMs": 2140,
+            "frame": 0,
+            "clip": "WindTraceUp"
+          },
+          {
+            "timeMs": 2160,
+            "frame": 1,
+            "clip": "WindTraceUp"
+          },
+          {
+            "timeMs": 2190,
+            "frame": 2,
+            "clip": "WindTraceUp"
+          },
+          {
+            "timeMs": 2230,
+            "frame": 3,
+            "clip": "WindTraceUp"
+          },
+          {
+            "timeMs": 2300,
+            "frame": null,
+            "clip": "WindTraceUp"
+          },
+          {
+            "timeMs": 2600,
+            "frame": 0,
+            "clip": "WindTraceSweep"
+          },
+          {
+            "timeMs": 2620,
+            "frame": 1,
+            "clip": "WindTraceSweep"
+          },
+          {
+            "timeMs": 2650,
+            "frame": 2,
+            "clip": "WindTraceSweep"
+          },
+          {
+            "timeMs": 2690,
+            "frame": 3,
+            "clip": "WindTraceSweep"
+          },
+          {
+            "timeMs": 2760,
+            "frame": null,
+            "clip": "WindTraceSweep"
+          }
+        ],
+        "clearAtMs": 2760,
+        "direction": "down_up_sweep"
+      },
+      "aura": {
+        "clip": "PowerAura",
+        "path": "PowerAura",
+        "keys": [
+          {
+            "timeMs": 0,
+            "frame": 0
+          },
+          {
+            "timeMs": 300,
+            "frame": 1
+          },
+          {
+            "timeMs": 650,
             "frame": 2
           },
           {
-            "timeMs": 1760,
+            "timeMs": 900,
+            "frame": 1
+          },
+          {
+            "timeMs": 1150,
+            "frame": 2
+          },
+          {
+            "timeMs": 1400,
+            "frame": 1
+          },
+          {
+            "timeMs": 1600,
+            "frame": 2
+          },
+          {
+            "timeMs": 1850,
+            "frame": 1
+          },
+          {
+            "timeMs": 2050,
+            "frame": 2
+          },
+          {
+            "timeMs": 2300,
+            "frame": 1
+          },
+          {
+            "timeMs": 2500,
+            "frame": 2
+          },
+          {
+            "timeMs": 2740,
             "frame": 3
           }
         ],
-        "clearAtMs": 1820,
-        "direction": "up"
-      }
+        "clearAtMs": 2840
+      },
+      "displayName": "Tempest Barrage",
+      "allowedPhases": [
+        3
+      ]
     },
     {
       "name": "SmokePuff",
@@ -1022,6 +1214,107 @@
         3
       ],
       "movementRole": "teleportSmoke"
+    },
+    {
+      "name": "PowerAura",
+      "kind": "effect",
+      "loop": false,
+      "durationsMs": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "events": [],
+      "sheet": "Effects/Boss_Kagemusha_PowerAura.png",
+      "clearAtEnd": true,
+      "allowedPhases": [
+        3
+      ]
+    },
+    {
+      "name": "WindTraceDown",
+      "kind": "effect",
+      "loop": false,
+      "durationsMs": [
+        20,
+        30,
+        40,
+        70
+      ],
+      "events": [],
+      "sheet": "Effects/Boss_Kagemusha_WindTraceDown.png",
+      "clearAtEnd": true,
+      "allowedPhases": [
+        3
+      ]
+    },
+    {
+      "name": "WindTraceUp",
+      "kind": "effect",
+      "loop": false,
+      "durationsMs": [
+        20,
+        30,
+        40,
+        70
+      ],
+      "events": [],
+      "sheet": "Effects/Boss_Kagemusha_WindTraceUp.png",
+      "clearAtEnd": true,
+      "allowedPhases": [
+        3
+      ]
+    },
+    {
+      "name": "WindTraceSweep",
+      "kind": "effect",
+      "loop": false,
+      "durationsMs": [
+        20,
+        30,
+        40,
+        70
+      ],
+      "events": [],
+      "sheet": "Effects/Boss_Kagemusha_WindTraceSweep.png",
+      "clearAtEnd": true,
+      "allowedPhases": [
+        3
+      ]
+    },
+    {
+      "name": "WindSlash",
+      "kind": "effect",
+      "loop": true,
+      "durationsMs": [
+        70,
+        70,
+        70,
+        70
+      ],
+      "events": [],
+      "sheet": "Effects/Boss_Kagemusha_WindSlash.png",
+      "allowedPhases": [
+        3
+      ]
+    },
+    {
+      "name": "WindImpact",
+      "kind": "effect",
+      "loop": false,
+      "durationsMs": [
+        50,
+        70,
+        100,
+        140
+      ],
+      "events": [],
+      "sheet": "Effects/Boss_Kagemusha_WindImpact.png",
+      "clearAtEnd": true,
+      "allowedPhases": [
+        3
+      ]
     }
   ]
 }

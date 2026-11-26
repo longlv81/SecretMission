@@ -37,7 +37,7 @@ namespace SecretMission.Gameplay.Enemies.Bosses.States
 
         public override void OnCue(KagemushaCue cue)
         {
-            if (cue == KagemushaCue.ReserveIaiEscape)
+            if (cue == KagemushaCue.ReserveTempestEscape)
             {
                 SetRefugesReserved(true);
             }
