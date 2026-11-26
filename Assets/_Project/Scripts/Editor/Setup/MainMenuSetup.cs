@@ -129,12 +129,12 @@ namespace SecretMission.Editor.Setup
             backgroundImage.color = backgroundImage.sprite != null ? Color.white : HudSetup.Ink;
             backgroundImage.raycastTarget = false;
 
-            // Tên game trên băng mực sumi
+            // Tên game trên băng mực sumi riêng (dài hơn băng Stage Clear: chữ không đè lên đuôi khô / dấu triện)
             var center = new Vector2(0.5f, 1f);
-            Image banner = HudSetup.AddImage(root, "TitleBanner", HudSetup.LoadUiSprite("UI_Banner_Sumi"),
+            Image banner = HudSetup.AddImage(root, "TitleBanner", HudSetup.LoadUiSprite("UI_Banner_Title"),
                 new HudSetup.Placement(center, center, new Vector2(0f, -24f)), HudSetup.NativeSize);
             HudSetup.Label(banner.transform, "Title", GameTitle,
-                new HudSetup.Placement(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-8f, 0f)),
+                new HudSetup.Placement(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-12f, 0f)),
                 new Vector2(140f, 24f), TextAnchor.MiddleCenter, HudSetup.BannerFontSize, HudSetup.Paper);
 
             // Bảng chính

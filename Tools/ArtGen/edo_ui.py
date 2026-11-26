@@ -12,6 +12,7 @@ Output (chạy từ thư mục gốc repo):
     → Assets/_Project/Art/UI/UI_Icon_Dash.png (+ .meta)     14×15 dấu chân + vệt gió — thể lực Dash
     → Assets/_Project/Art/UI/UI_Icon_Ofuda.png (+ .meta)    10×14 bùa ofuda — số địch còn lại (màn Purge)
     → Assets/_Project/Art/UI/UI_Banner_Sumi.png (+ .meta)   160×36 vệt mực + dấu triện đỏ — Stage Clear
+    → Assets/_Project/Art/UI/UI_Banner_Title.png (+ .meta)  192×36 vệt mực dài, đuôi gọn — tên game ở Main Menu
     → Docs/UI/img/UI_Preview.png                            preview phóng to
 
 Tiền mon dùng lại Art/Items/Item_Koban.png. Bảng màu chung edo_environment.py (viền OUTLINE trùng ninja).
@@ -233,6 +234,55 @@ def build_banner(w=160, h=36):
     return img
 
 
+def build_title_banner(w=192, h=36):
+    """Băng mực cho tên game ở Main Menu.
+
+    Khác UI_Banner_Sumi: "SECRET MISSION" (~117 px) dài hơn "STAGE CLEAR" nên trên băng 160 px chữ chạy
+    đè lên đuôi khô và dấu triện → trông như sprite vỡ. Băng này dài hơn, giữ mực đặc tới 80 % chiều dài
+    (đủ chỗ cho chữ), viền giấy chỉ bám mép ngoài (không lấp lỗ đuôi khô thành hạt lấm tấm) và dấu triện
+    tô đặc đỏ son để đọc ra là con dấu, không phải khung debug.
+    """
+    img = canvas(w, h)
+    cy = h / 2
+    dry_from = 0.8
+    envelope = canvas(w, h)
+    for x in range(w):
+        t = x / (w - 1)
+        thick = (h / 2 - 2) * (0.75 + 0.25 * math.sin(t * math.pi)) * (1 - 0.3 * t)
+        wobble = math.sin(t * 7.0) * 1.0
+        for y in range(h):
+            d = abs(y - cy - wobble)
+            if d > thick:
+                continue
+            put(envelope, x, y, INK)
+            # đuôi khô: sợi lông bút tách theo hàng ngang (theo y), không rỗ từng điểm
+            if t > dry_from and env.rand01(y // 2, 0, 5) < (t - dry_from) * 3.0:
+                continue
+            edge = d > thick - 1.2
+            put(img, x, y, INK_SOFT if edge else INK, 235 if edge else 250)
+    # viền giấy chỉ ở mép ngoài vệt mực (không lấp lỗ bên trong đuôi khô)
+    halo = canvas(w, h)
+    for y in range(h):
+        for x in range(w):
+            if envelope.getpixel((x, y))[3]:
+                continue
+            near = any(0 <= x + dx < w and 0 <= y + dy < h and img.getpixel((x + dx, y + dy))[3]
+                       for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if near and env.rand01(x, y, 9) > 0.15:
+                put(halo, x, y, PAPER, 210)
+    img.alpha_composite(halo)
+    # dấu triện đỏ son tô đặc, nét chữ khắc màu giấy
+    sx, sy = w - 22, 5
+    for y in range(sy, sy + 12):
+        for x in range(sx, sx + 12):
+            lx, ly = x - sx, y - sy
+            if lx in (0, 11) and ly in (0, 11):
+                continue  # bo góc
+            carved = 2 <= lx <= 9 and 2 <= ly <= 9 and (lx in (2, 6) or ly in (2, 5, 9))
+            put(img, x, y, PAPER if carved else (VERMILION_DARK if lx == 11 or ly == 11 else VERMILION))
+    return img
+
+
 # ──────────────────────────────────────────────────────────────────────────────
 def sliced_meta(name, border):
     text = env.texture_meta(name, 1, (0.5, 0.5))
@@ -263,6 +313,7 @@ def main():
         ("UI_Icon_Dash", build_dash(), 0),
         ("UI_Icon_Ofuda", build_ofuda(), 0),
         ("UI_Banner_Sumi", build_banner(), 0),
+        ("UI_Banner_Title", build_title_banner(), 0),
     ]
     for name, img, border in assets:
         img.save(os.path.join(UI_DIR, name + ".png"), optimize=True)
