@@ -2,6 +2,7 @@ using System.Linq;
 using SecretMission.Core;
 using SecretMission.Core.Events;
 using SecretMission.Gameplay.Combat;
+using SecretMission.Gameplay.Enemies.Bosses;
 using SecretMission.Gameplay.Items;
 using SecretMission.Gameplay.Level;
 using SecretMission.Gameplay.Player;
@@ -21,7 +22,8 @@ namespace SecretMission.Editor.Setup
     /// Phase 6.1 + 6.2 + 6.3: dựng HUD, Pause Menu và màn Game Over.
     /// <list type="number">
     /// <item>Tạo kênh sự kiện trong <c>Data/Events/</c> (chỉ khi chưa có): OnPlayerHealthChanged, OnPlayerStaminaChanged,
-    /// OnCoinsChanged, OnObjectiveProgressChanged, OnLevelCompleted, OnPlayerLivesChanged, OnGameOver.</item>
+    /// OnCoinsChanged, OnObjectiveProgressChanged, OnLevelCompleted, OnPlayerLivesChanged, OnGameOver, OnBossHealthChanged,
+    /// OnBossEncounterChanged, OnBossPhaseChanged.</item>
     /// <item>Nối kênh vào <c>Player.prefab</c> (<see cref="Health"/>, <see cref="PlayerController"/>, <see cref="CoinPurse"/>).</item>
     /// <item>Dựng <c>Prefabs/UI/HUD_Canvas.prefab</c> + <c>PauseMenu_Canvas.prefab</c> + <c>GameOver_Canvas.prefab</c> bằng uGUI, art từ
     /// <c>Art/UI/</c> (<c>python3 Tools/ArtGen/edo_ui.py</c>).</item>
@@ -54,6 +56,9 @@ namespace SecretMission.Editor.Setup
         private const string LevelCompletedChannelName = "OnLevelCompleted";
         private const string LivesChannelName = "OnPlayerLivesChanged";
         private const string GameOverChannelName = "OnGameOver";
+        private const string BossHealthChannelName = "OnBossHealthChanged";
+        private const string BossEncounterChannelName = "OnBossEncounterChanged";
+        private const string BossPhaseChannelName = "OnBossPhaseChanged";
 
         internal const string SystemsSeparator = "--- SYSTEMS ---";
         internal const string UiSeparator = "--- UI ---";
@@ -68,6 +73,8 @@ namespace SecretMission.Editor.Setup
         private const float Margin = 6f;
         private const float HealthBarWidth = 80f;
         private const float StaminaBarWidth = 60f;
+        private const float BossBarWidth = 220f;
+        private const float BossBarBottom = 14f;
         internal const float BarHeight = 8f;
         internal const float BarInset = 2f;
         private const int HudSortingOrder = 10;
@@ -97,6 +104,9 @@ namespace SecretMission.Editor.Setup
             public VoidEventChannelSO LevelCompleted;
             public IntIntEventChannelSO Lives;
             public VoidEventChannelSO GameOver;
+            public IntIntEventChannelSO BossHealth;
+            public StringEventChannelSO BossEncounter;
+            public IntEventChannelSO BossPhase;
         }
 
         // ───────────────────────────── Entry points ─────────────────────────────
@@ -164,6 +174,13 @@ namespace SecretMission.Editor.Setup
                 SetReference(respawner, "_livesChangedChannel", channels.Lives);
                 SetReference(respawner, "_gameOverChannel", channels.GameOver);
             }
+            foreach (KagemushaBoss boss in scene.GetRootGameObjects()
+                         .SelectMany(root => root.GetComponentsInChildren<KagemushaBoss>(true)))
+            {
+                SetReference(boss, "_healthChannel", channels.BossHealth);
+                SetReference(boss, "_encounterChannel", channels.BossEncounter);
+                SetReference(boss, "_phaseChannel", channels.BossPhase);
+            }
         }
 
         // ───────────────────────────── Channels + Player ─────────────────────────────
@@ -180,6 +197,9 @@ namespace SecretMission.Editor.Setup
                 LevelCompleted = EnsureChannel<VoidEventChannelSO>(LevelCompletedChannelName),
                 Lives = EnsureChannel<IntIntEventChannelSO>(LivesChannelName),
                 GameOver = EnsureChannel<VoidEventChannelSO>(GameOverChannelName),
+                BossHealth = EnsureChannel<IntIntEventChannelSO>(BossHealthChannelName),
+                BossEncounter = EnsureChannel<StringEventChannelSO>(BossEncounterChannelName),
+                BossPhase = EnsureChannel<IntEventChannelSO>(BossPhaseChannelName),
             };
         }
 
@@ -279,6 +299,8 @@ namespace SecretMission.Editor.Setup
             banner.sizeDelta = bannerImage.rectTransform.sizeDelta;
             banner.gameObject.SetActive(false);
 
+            BuildBossBar(canvas, channels);
+
             HudView view = canvas.AddComponent<HudView>();
             SetReference(view, "_healthChannel", channels.Health);
             SetReference(view, "_staminaChannel", channels.Stamina);
@@ -294,6 +316,48 @@ namespace SecretMission.Editor.Setup
             SetReference(view, "_objectiveText", objectiveText);
             SetReference(view, "_stageClearBanner", bannerGroup);
             return canvas;
+        }
+
+        /// <summary>Đáy giữa: tên boss + phase, thanh máu dài có vệt trắng tụt chậm (Phase 5.6). Ẩn tới khi vào trận boss.</summary>
+        private static void BuildBossBar(GameObject canvas, Channels channels)
+        {
+            RectTransform group = AddRect(canvas.transform, "BossBar", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0f, BossBarBottom), new Vector2(BossBarWidth, BarHeight + 14f));
+            Text name = Label(group, "BossName", "KAGEMUSHA",
+                new Placement(new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero), new Vector2(BossBarWidth - 30f, 12f),
+                TextAnchor.MiddleLeft, SmallFontSize, Paper);
+            Text phase = Label(group, "BossPhase", "I",
+                new Placement(new Vector2(1f, 1f), new Vector2(1f, 1f), Vector2.zero), new Vector2(28f, 12f),
+                TextAnchor.MiddleRight, SmallFontSize, Vermilion);
+            Image healthFill = Bar(group, "BossHealthBar",
+                new Placement(new Vector2(0f, 0f), new Vector2(0f, 0f), Vector2.zero), BossBarWidth, Vermilion);
+
+            // Vệt máu vừa mất: cùng khung, nằm dưới thanh chính.
+            RectTransform trailRect = AddRect(healthFill.transform.parent, "Trail", Vector2.zero, Vector2.zero,
+                Vector2.zero, Vector2.zero);
+            trailRect.anchorMax = Vector2.one;
+            trailRect.offsetMin = new Vector2(BarInset, BarInset);
+            trailRect.offsetMax = new Vector2(-BarInset, -BarInset);
+            trailRect.SetSiblingIndex(healthFill.transform.GetSiblingIndex());
+            Image trailFill = trailRect.gameObject.AddComponent<Image>();
+            trailFill.raycastTarget = false;
+            trailFill.sprite = healthFill.sprite;
+            trailFill.color = Paper;
+            trailFill.type = UnityEngine.UI.Image.Type.Filled;
+            trailFill.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
+            trailFill.fillOrigin = (int)UnityEngine.UI.Image.OriginHorizontal.Left;
+            trailFill.fillAmount = 1f;
+            group.gameObject.SetActive(false);
+
+            BossBarView view = canvas.AddComponent<BossBarView>();
+            SetReference(view, "_healthChannel", channels.BossHealth);
+            SetReference(view, "_encounterChannel", channels.BossEncounter);
+            SetReference(view, "_phaseChannel", channels.BossPhase);
+            SetReference(view, "_group", group.gameObject);
+            SetReference(view, "_healthFill", healthFill);
+            SetReference(view, "_trailFill", trailFill);
+            SetReference(view, "_nameText", name);
+            SetReference(view, "_phaseText", phase);
         }
 
         private static GameObject BuildPauseMenu()

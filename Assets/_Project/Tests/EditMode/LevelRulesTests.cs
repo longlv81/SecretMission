@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using SecretMission.Data;
 using SecretMission.Gameplay.Enemies;
+using SecretMission.Gameplay.Enemies.Bosses;
 using SecretMission.Gameplay.Enemies.Spawning;
 using SecretMission.Gameplay.Level.WinConditions;
 
@@ -16,6 +17,7 @@ namespace SecretMission.Tests.EditMode
         {
             Assert.IsInstanceOf<ReachExitCondition>(WinConditionFactory.Create(LevelType.Journey));
             Assert.IsInstanceOf<KillAllEnemiesCondition>(WinConditionFactory.Create(LevelType.Purge));
+            Assert.IsInstanceOf<DefeatBossCondition>(WinConditionFactory.Create(LevelType.Boss));
             Assert.Throws<ArgumentOutOfRangeException>(() => WinConditionFactory.Create((LevelType)99));
         }
 
@@ -68,6 +70,46 @@ namespace SecretMission.Tests.EditMode
 
             Assert.IsFalse(condition.IsCompleted);
             condition.Dispose();
+        }
+
+        [Test]
+        public void DefeatBoss_CompletesOnlyAfterEveryBossFalls()
+        {
+            var first = new FakeBoss();
+            var second = new FakeBoss();
+            var condition = new DefeatBossCondition();
+            int completed = 0;
+            condition.Completed += () => completed++;
+            condition.Initialize(new LevelContext(null, null, null, new List<IBoss> { first, second }));
+
+            Assert.AreEqual(2, condition.Remaining);
+            first.Defeat();
+            Assert.AreEqual(0, completed, "Còn một boss.");
+            second.Defeat();
+            Assert.AreEqual(1, completed, "Không có cổng → qua màn ngay khi hạ hết boss.");
+            Assert.IsTrue(condition.IsCompleted);
+        }
+
+        [Test]
+        public void DefeatBoss_NoBossInStage_DoesNotSoftLock()
+        {
+            var condition = new DefeatBossCondition();
+            condition.Initialize(new LevelContext(null, null, null));
+
+            Assert.IsTrue(condition.IsCompleted);
+        }
+
+        private sealed class FakeBoss : IBoss
+        {
+            public bool IsDefeated { get; private set; }
+
+            public event Action<IBoss> Defeated;
+
+            public void Defeat()
+            {
+                IsDefeated = true;
+                Defeated?.Invoke(this);
+            }
         }
     }
 }

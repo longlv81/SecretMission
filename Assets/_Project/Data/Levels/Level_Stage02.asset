@@ -16,5 +16,6 @@ MonoBehaviour:
   _displayName: Bamboo Forest
   _sceneName: Stage_02_BambooForest
   _levelType: 1
-  _unlocksOnClear: []
-  _nextLevel: {fileID: 0}
+  _unlocksOnClear:
+  - stage.Stage03_KagemushaCourtyard
+  _nextLevel: {fileID: 11400000, guid: 5568757b8df9605c5747116536d90b40, type: 2}

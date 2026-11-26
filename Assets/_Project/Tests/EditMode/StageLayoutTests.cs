@@ -8,7 +8,7 @@ using UnityEngine;
 namespace SecretMission.Tests.EditMode
 {
     /// <summary>
-    /// <see cref="StageLayout"/>: đọc đúng định dạng, và layout Stage 01 / 02 giữ các quy tắc thiết kế
+    /// <see cref="StageLayout"/>: đọc đúng định dạng, và layout Stage 01 / 02 / 03 giữ các quy tắc thiết kế
     /// (1 spawn, có cổng ra, lính có chỗ tuần tra, không ai kẹt trong tường, bẫy / đèn có chỗ bám).
     /// Fail ở nhóm Stage → sửa Tools/LevelGen/stage0X_*.py rồi chạy lại.
     /// </summary>
@@ -16,6 +16,13 @@ namespace SecretMission.Tests.EditMode
     {
         private const string Stage01Path = "Assets/_Project/Data/Levels/Stage01_CastleGate_Layout.txt";
         private const string Stage02Path = "Assets/_Project/Data/Levels/Stage02_BambooForest_Layout.txt";
+        private const string Stage03Path = "Assets/_Project/Data/Levels/Stage03_KagemushaCourtyard_Layout.txt";
+
+        /// <summary>Kagemusha cao ~2.8 unit → cần 3 ô trống trên đầu.</summary>
+        private const int BossHeadroom = 3;
+
+        /// <summary>Đèn lồng nguy hiểm cách mọi chỗ trú tối thiểu (ô) — khớp kiểm tra '!' trong stage_grid.validate.</summary>
+        private const int LanternRefugeGap = 2;
 
         /// <summary>Nửa quãng tuần tra tối thiểu (ô) — EnemyDataSO.PatrolDistance mặc định là 4.</summary>
         private const int MinPatrolHalfWidth = 3;
@@ -137,8 +144,85 @@ namespace SecretMission.Tests.EditMode
             Assert.GreaterOrEqual(symbols.Count(s => s == StageLayout.Samurai), 1, "Stage 02 giới thiệu Samurai.");
         }
 
+        [Test]
+        public void Parse_ReadsBossArenaRefugesAndBackground()
+        {
+            const string boss =
+                "@arena 1 3\n" +
+                "@refuge 0 1 1 2\n" +
+                "@background courtyard\n" +
+                "@grid\n" +
+                "..!.\n" +
+                "P.B.\n" +
+                "IIII\n";
+            StageLayout layout = StageLayout.Parse(boss);
+
+            Assert.IsTrue(layout.HasArena);
+            Assert.AreEqual(1, layout.Arena.start);
+            Assert.AreEqual(3, layout.Arena.length);
+            Assert.AreEqual(new RectInt(0, 1, 2, 2), layout.Refuges.Single());
+            Assert.AreEqual(StageLayout.BackgroundCourtyard, layout.Background);
+            Assert.AreEqual(StageLayout.Boss, layout.GetCell(2, 1));
+            Assert.AreEqual(StageLayout.HazardLantern, layout.GetCell(2, 2));
+            Assert.IsTrue(StageLayout.IsEntity(StageLayout.Boss));
+        }
+
+        [Test]
+        public void Parse_DefaultsToEdoBackgroundWithoutArena()
+        {
+            StageLayout layout = StageLayout.Parse(Sample);
+
+            Assert.AreEqual(StageLayout.BackgroundEdo, layout.Background);
+            Assert.IsFalse(layout.HasArena);
+            Assert.AreEqual(0, layout.Refuges.Count);
+        }
+
+        [Test]
+        public void Parse_UnknownBackground_Throws()
+        {
+            Assert.Throws<FormatException>(() => StageLayout.Parse("@background mars\n@grid\nP\n"));
+        }
+
+        [Test]
+        public void Stage03_IsBossArenaWithRefugesAndToriiExit()
+        {
+            StageLayout layout = Load(Stage03Path);
+            var cells = layout.NonEmptyCells().ToList();
+            Vector2Int boss = cells.Single(c => c.Symbol == StageLayout.Boss).Cell;
+            Vector2Int spawn = cells.Single(c => c.Symbol == StageLayout.PlayerSpawn).Cell;
+
+            Assert.AreEqual(StageLayout.ExitStyleTorii, layout.ExitStyle);
+            Assert.AreEqual(StageLayout.BackgroundCourtyard, layout.Background);
+            Assert.AreEqual(1, cells.Count(c => c.Symbol == StageLayout.Exit));
+            Assert.IsTrue(layout.HasArena);
+            Assert.IsTrue(boss.x >= layout.Arena.start && boss.x < layout.Arena.end, "Boss phải đứng trong đấu trường.");
+            Assert.Less(spawn.x, layout.Arena.start, "Người chơi xuất phát ngoài đấu trường (vào trận khi bước qua).");
+            Assert.IsTrue(cells.Any(c => c.Symbol == StageLayout.Hokora && c.Cell.x < layout.Arena.start),
+                "Cần hokora ngay trước trận để hồi sinh.");
+            Assert.GreaterOrEqual(layout.Refuges.Count, 3, "Mép thềm trái, ván giữa sân, mép thềm phải.");
+            for (int dy = 0; dy < BossHeadroom; dy++)
+            {
+                Assert.IsFalse(StageLayout.IsSolid(layout.GetCell(boss.x, boss.y + dy)), "Boss bị kẹt trong địa hình.");
+            }
+        }
+
+        [Test]
+        public void Stage03_HazardLanternsKeepAwayFromRefuges()
+        {
+            StageLayout layout = Load(Stage03Path);
+            foreach ((Vector2Int cell, char _) in layout.NonEmptyCells().Where(c => c.Symbol == StageLayout.HazardLantern))
+            {
+                foreach (RectInt refuge in layout.Refuges)
+                {
+                    bool isClear = cell.x < refuge.xMin - LanternRefugeGap || cell.x >= refuge.xMax + LanternRefugeGap;
+                    Assert.IsTrue(isClear, $"Đèn lồng tại {cell} rơi lửa trúng chỗ trú {refuge}.");
+                }
+            }
+        }
+
         [TestCase(Stage01Path)]
         [TestCase(Stage02Path)]
+        [TestCase(Stage03Path)]
         public void Stage_EveryEntityStandsOnGroundWithHeadroom(string path)
         {
             StageLayout layout = Load(path);
@@ -171,6 +255,7 @@ namespace SecretMission.Tests.EditMode
 
         [TestCase(Stage01Path)]
         [TestCase(Stage02Path)]
+        [TestCase(Stage03Path)]
         public void Stage_PropsSitOnGroundOrHangFromCeiling(string path)
         {
             StageLayout layout = Load(path);

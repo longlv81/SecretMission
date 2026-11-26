@@ -1,0 +1,40 @@
+{
+  "pixelsPerUnit": 16,
+  "backgrounds": [
+    {
+      "sprite": "BG_Sky_Moon.png",
+      "horizontalFactor": 1.0,
+      "verticalFactor": 1.0,
+      "sortingOrder": -100,
+      "driftSpeed": 0.0
+    },
+    {
+      "sprite": "BG_Clouds.png",
+      "horizontalFactor": 0.95,
+      "verticalFactor": 0.97,
+      "sortingOrder": -90,
+      "driftSpeed": 0.08
+    },
+    {
+      "sprite": "Courtyard/BG_Courtyard_BambooFar.png",
+      "horizontalFactor": 0.88,
+      "verticalFactor": 0.93,
+      "sortingOrder": -80,
+      "driftSpeed": 0.0
+    },
+    {
+      "sprite": "Courtyard/BG_Courtyard_Honden.png",
+      "horizontalFactor": 0.7,
+      "verticalFactor": 0.84,
+      "sortingOrder": -70,
+      "driftSpeed": 0.0
+    },
+    {
+      "sprite": "Courtyard/BG_Courtyard_Wall.png",
+      "horizontalFactor": 0.45,
+      "verticalFactor": 0.7,
+      "sortingOrder": -60,
+      "driftSpeed": 0.0
+    }
+  ]
+}

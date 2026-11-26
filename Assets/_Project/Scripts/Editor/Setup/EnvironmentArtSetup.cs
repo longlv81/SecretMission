@@ -249,16 +249,29 @@ namespace SecretMission.Editor.Setup
         /// Dựng/cập nhật các lớp <see cref="ParallaxLayer"/>, neo tại vị trí hiện tại của Main Camera (không lưu scene).
         /// Dùng cho công cụ dựng stage (<see cref="StageLayoutBuilder"/>), nơi địa hình đã được vẽ từ layout.
         /// </summary>
-        internal static bool AddParallax(Scene scene)
+        internal static bool AddParallax(Scene scene) => AddParallax(scene, ManifestPath, recreate: false);
+
+        /// <summary>
+        /// Như <see cref="AddParallax(Scene)"/> nhưng đọc bộ nền từ <paramref name="manifestPath"/> (cùng định dạng
+        /// <c>backgrounds[]</c>, đường dẫn sprite tương đối thư mục <c>Backgrounds/</c>) — vd. sân chùa đêm của Stage 03
+        /// (<c>Tools/ArtGen/kagemusha_courtyard.py</c>). <paramref name="recreate"/> xóa nhóm Parallax cũ trước (bỏ lớp thừa).
+        /// </summary>
+        internal static bool AddParallax(Scene scene, string manifestPath, bool recreate)
         {
-            Manifest manifest = LoadManifest();
+            Manifest manifest = LoadManifest(manifestPath);
             Camera mainCamera = FindInScene<Camera>(scene, camera => camera.CompareTag("MainCamera"));
             if (manifest == null || mainCamera == null)
             {
                 return false;
             }
 
-            BuildParallax(manifest, FindOrCreateRoot(scene, EnvironmentSeparator), mainCamera);
+            Transform environment = FindOrCreateRoot(scene, EnvironmentSeparator);
+            Transform old = environment.Find(ParallaxName);
+            if (recreate && old != null)
+            {
+                UnityEngine.Object.DestroyImmediate(old.gameObject);
+            }
+            BuildParallax(manifest, environment, mainCamera);
             return true;
         }
 
@@ -381,12 +394,15 @@ namespace SecretMission.Editor.Setup
 
         // ───────────────────────────── Helpers ─────────────────────────────
 
-        private static Manifest LoadManifest()
+        private static Manifest LoadManifest() => LoadManifest(ManifestPath);
+
+        private static Manifest LoadManifest(string manifestPath)
         {
-            var json = AssetDatabase.LoadAssetAtPath<TextAsset>(ManifestPath);
+            var json = AssetDatabase.LoadAssetAtPath<TextAsset>(manifestPath);
             if (json == null)
             {
-                Debug.LogError($"[SecretMission] Thiếu {ManifestPath} — chạy python3 Tools/ArtGen/edo_environment.py.");
+                Debug.LogError($"[SecretMission] Thiếu {manifestPath} — chạy python3 Tools/ArtGen/edo_environment.py " +
+                               "(nền sân chùa: Tools/ArtGen/kagemusha_courtyard.py).");
                 return null;
             }
             return JsonUtility.FromJson<Manifest>(json.text);

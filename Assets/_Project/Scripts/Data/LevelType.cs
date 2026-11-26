@@ -8,5 +8,8 @@ namespace SecretMission.Data
 
         /// <summary>Tiêu diệt toàn bộ kẻ địch → cổng mở khóa.</summary>
         Purge,
+
+        /// <summary>Hạ boss của màn (Kagemusha) → bùa niêm phong trên cổng ra cháy, bước qua cổng là qua màn.</summary>
+        Boss,
     }
 }

@@ -39,12 +39,15 @@ KOBAN = "$"           # +10 mon
 # đèn (Phase 5.3) — Light2D
 CHOCHIN = "c"         # đèn lồng giấy chōchin — treo từ đáy ô đặc/ván ngay trên
 TORO = "t"            # đèn đá tōrō — đứng trên mặt đất
+# boss (Phase 5.6)
+BOSS = "B"            # Boss Kagemusha — đứng trên mặt đất, cần nền rộng (đấu trường @arena)
+HAZARD_LANTERN = "!"  # đèn lồng giấy treo dây trên đấu trường boss — rơi lửa ở phase 3 (không cần trần, treo ở mép trên ô)
 
 SOLID = (EARTH, ISHIGAKI, KAWARA)
 STANDABLE = SOLID + (PLANK,)
 ENEMIES = (ASHIGARU, KUMIGASHIRA, SAMURAI)
 ITEMS = (ONIGIRI, SAKE, KOBAN)
-GROUNDED = (SPAWN, HOKORA, EXIT, MAKIBISHI, TORO) + ENEMIES + ITEMS     # đặt tại chân, cần nền bên dưới
+GROUNDED = (SPAWN, HOKORA, EXIT, MAKIBISHI, TORO, BOSS) + ENEMIES + ITEMS     # đặt tại chân, cần nền bên dưới
 HANGING = (LOG, CHOCHIN)                                                # treo từ trần
 TRAPDOOR_WIDTH = 2
 LOG_LENGTH = 3
@@ -53,7 +56,8 @@ PATROL_HALF = 3      # nền liền tối thiểu mỗi bên lính (EnemyDataSO.
 LEGEND = ("# E đất · I ishigaki · K ngói · = ván một chiều · P spawn · A ashigaru · C kumigashira · S samurai · "
           "H hokora · T cổng ra\n"
           "# ^ makibishi · D cửa sập tre (hàng sàn, 2 ô) · L khúc gỗ lắc (treo) · o onigiri · s sake · $ koban · "
-          "c chōchin (treo) · t tōrō")
+          "c chōchin (treo) · t tōrō\n"
+          "# B boss Kagemusha · ! đèn lồng nguy hiểm (treo dây, rơi lửa phase 3)")
 
 
 class Grid:
@@ -61,10 +65,16 @@ class Grid:
         self.width, self.y_min, self.y_max = width, y_min, y_max
         self.cells = {}
         self.backwalls = []   # (x0, y0, x1, y1) — vách nền không va chạm, nằm sau mọi ô khác
+        self.refuges = []     # (x0, y0, x1, y1) — chỗ trú nhát iai thứ 2 của boss (làn chém không tới)
+        self.arena = None     # (x0, x1) — cột đấu trường boss (gồm hai đầu)
 
     def backwall(self, x0, x1, y0, y1):
         """Tường trong thành / cột cổng → Tilemap_Background (tô tối, không va chạm)."""
         self.backwalls.append((x0, y0, x1, y1))
+
+    def refuge(self, x0, x1, y0, y1):
+        """Vùng trú (ô world, gồm hai đầu) — làn chém iai thứ hai (attack 302) bỏ qua người chơi có tâm thân ở đây."""
+        self.refuges.append((x0, y0, x1, y1))
 
     def put(self, ch, x, y):
         assert 0 <= x < self.width and self.y_min <= y <= self.y_max, (ch, x, y)
@@ -119,11 +129,15 @@ def serialize(g, name, header, acts):
     lines += LEGEND.split("\n")
     lines += [
         "# @backwall x0 y0 x1 y1 = vách nền (Tilemap_Background, không va chạm), toạ độ ô world, gồm hai đầu.",
+        "# @arena x0 x1 = cột đấu trường boss · @refuge x0 y0 x1 y1 = chỗ trú nhát iai (chỉ màn boss).",
         f"@name {name}",
         f"@origin 0 {g.y_min}",
     ]
     lines += [f"@act {n} {act} {x}" for n, act, x in acts]
     lines += [f"@backwall {x0} {y0} {x1} {y1}" for x0, y0, x1, y1 in g.backwalls]
+    if g.arena is not None:
+        lines.append(f"@arena {g.arena[0]} {g.arena[1]}")
+    lines += [f"@refuge {x0} {y0} {x1} {y1}" for x0, y0, x1, y1 in g.refuges]
     lines.append("@grid")
     for y in range(g.y_max, g.y_min - 1, -1):
         lines.append("".join(g.get(x, y) for x in range(g.width)))
@@ -170,6 +184,18 @@ def validate(g):
         for x, y in find(g, ch):
             if g.get(x, y + 1) not in STANDABLE:
                 errors.append(f"{ch}({x},{y}) không có trần để treo")
+    bosses = find(g, BOSS)
+    if bosses and g.arena is None:
+        errors.append("có B nhưng thiếu @arena")
+    for x, y in bosses:
+        if g.arena and not g.arena[0] <= x <= g.arena[1]:
+            errors.append(f"B({x},{y}) nằm ngoài @arena")
+        if any(g.get(x, y + dy) in SOLID for dy in range(0, 4)):
+            errors.append(f"B({x},{y}) bị kẹt trần (boss cao 3 ô)")
+    for x, y in find(g, HAZARD_LANTERN):
+        for x0, y0, x1, y1 in g.refuges:
+            if x0 - 2 <= x <= x1 + 2:
+                errors.append(f"!({x},{y}) treo trên / sát chỗ trú iai ({x0}..{x1}) — lửa phải chừa lối trú")
     for x, y in find(g, LOG):
         if any(g.get(x, y - dy) in STANDABLE for dy in range(0, LOG_LENGTH)):
             errors.append(f"L({x},{y}) khúc gỗ chạm sàn — cần {LOG_LENGTH} ô trống bên dưới")
@@ -188,4 +214,5 @@ def validate(g):
 
 
 def counts(g):
-    return {ch: len(find(g, ch)) for ch in ENEMIES + (HOKORA, MAKIBISHI, TRAPDOOR, LOG, CHOCHIN, TORO) + ITEMS}
+    return {ch: len(find(g, ch)) for ch in ENEMIES + (BOSS, HOKORA, MAKIBISHI, TRAPDOOR, LOG, CHOCHIN, TORO,
+                                                  HAZARD_LANTERN) + ITEMS}
