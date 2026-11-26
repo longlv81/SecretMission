@@ -85,7 +85,7 @@ namespace SecretMission.Editor.Setup
             HudSetup.EnsureEventSystem(scene);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            EnsureBuildScenes();
+            FirstScreenSetup.EnsureBuildOrder();
 
             Debug.Log($"[SecretMission] ✔ Phase 6.2: Main Menu với {levels.Count} stage → {Phase0CoreSetup.MainMenuScenePath}. " +
                       "Bấm Play từ scene Bootstrap để chơi từ đầu.");
@@ -460,18 +460,6 @@ namespace SecretMission.Editor.Setup
             Phase0ProjectSetup.CreateSeparator("--- AUDIO ---");
             EditorSceneManager.SaveScene(scene, path);
             return scene;
-        }
-
-        /// <summary>Build Profiles: [0] Bootstrap, [1] MainMenu, rồi các stage (giữ thứ tự cũ của chúng).</summary>
-        private static void EnsureBuildScenes()
-        {
-            string[] head = { Phase0CoreSetup.BootstrapScenePath, Phase0CoreSetup.MainMenuScenePath };
-            List<EditorBuildSettingsScene> scenes = head
-                .Where(path => AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null)
-                .Select(path => new EditorBuildSettingsScene(path, true))
-                .ToList();
-            scenes.AddRange(EditorBuildSettings.scenes.Where(scene => !head.Contains(scene.path)));
-            EditorBuildSettings.scenes = scenes.ToArray();
         }
     }
 }
