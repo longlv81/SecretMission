@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7129c6d5d5a7401b842053e77088b769, type: 3}
+  m_Name: Level_Stage03
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Data.LevelDataSO
+  _stageId: Stage03_KagemushaCourtyard
+  _displayName: Kagemusha Courtyard
+  _sceneName: Stage_03_KagemushaCourtyard
+  _levelType: 2
+  _unlocksOnClear:
+  - boss.Kagemusha
+  _nextLevel: {fileID: 0}

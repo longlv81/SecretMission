@@ -5,6 +5,7 @@ using SecretMission.Core;
 using SecretMission.Core.Events;
 using SecretMission.Data;
 using SecretMission.Gameplay.Enemies;
+using SecretMission.Gameplay.Enemies.Bosses;
 using SecretMission.Gameplay.Enemies.Spawning;
 using SecretMission.Gameplay.Level.WinConditions;
 using UnityEngine;
@@ -112,15 +113,24 @@ namespace SecretMission.Gameplay.Level
             var spawners = new List<EnemySpawner>(
                 FindObjectsByType<EnemySpawner>(FindObjectsInactive.Exclude));
 
+            var bosses = new List<IBoss>();
+            foreach (MonoBehaviour behaviour in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Exclude))
+            {
+                if (behaviour is IBoss boss)
+                {
+                    bosses.Add(boss);
+                }
+            }
+
             _condition = WinConditionFactory.Create(_level.LevelType);
             _condition.Completed += OnConditionCompleted;
             _condition.ProgressChanged += OnProgressChanged;
             // (0, 0) = màn không có mục tiêu đếm → HUD ẩn ô đếm địch; xóa giá trị kênh còn sót từ màn trước.
             // Purge raise số thật ngay trong Initialize.
             OnProgressChanged(0, 0);
-            _condition.Initialize(new LevelContext(_exitGate, enemies, spawners));
+            _condition.Initialize(new LevelContext(_exitGate, enemies, spawners, bosses));
             GameLog.Info($"[LevelManager] {_level.StageId}: {_level.LevelType}, {enemies.Count} địch, " +
-                $"{spawners.Count} spawner.", this);
+                $"{spawners.Count} spawner, {bosses.Count} boss.", this);
         }
 
         private void Update()

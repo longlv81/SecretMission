@@ -49,6 +49,24 @@ namespace SecretMission.Tests.EditMode
         }
 
         [Test]
+        public void BossBar_ShownOnlyDuringEncounter()
+        {
+            Assert.IsTrue(HudFormat.ShowsBossBar("KAGEMUSHA"));
+            Assert.IsFalse(HudFormat.ShowsBossBar(string.Empty));
+            Assert.IsFalse(HudFormat.ShowsBossBar(null));
+        }
+
+        [TestCase(1, "I")]
+        [TestCase(2, "II")]
+        [TestCase(3, "III")]
+        [TestCase(0, "")]
+        [TestCase(4, "")]
+        public void BossPhase_UsesAsciiRomanNumerals(int phase, string expected)
+        {
+            Assert.AreEqual(expected, HudFormat.BossPhase(phase));
+        }
+
+        [Test]
         public void Approach_MovesAtSpeed_AndSnapsWhenSpeedIsZero()
         {
             Assert.AreEqual(0.75f, HudFormat.Approach(1f, 0f, 2.5f, 0.1f), 1e-5f);

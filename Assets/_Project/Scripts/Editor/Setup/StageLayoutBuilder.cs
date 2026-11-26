@@ -21,13 +21,14 @@ namespace SecretMission.Editor.Setup
     /// checkpoint Hokora, cổng ra (mật đạo / torii), bẫy + vật phẩm (prefab menu 4.4/4.5), đèn chōchin / tōrō có Light2D (5.3),
     /// KillZone đáy hố; rồi gắn Player + camera (menu 1.6), nền parallax (menu 5.3), <see cref="StageProgress"/>
     /// (lưu hokora vào file save) và <see cref="LevelManager"/> (điều kiện thắng theo <c>Level_StageXX.asset</c>).
-    /// Menu: SecretMission ▸ Level ▸ Build Stage 01 (Castle Gate) / Build Stage 02 (Bamboo Forest).
+    /// Menu: SecretMission ▸ Level ▸ Build Stage 01 (Castle Gate) / Build Stage 02 (Bamboo Forest) / Build Stage 03
+    /// (Kagemusha Courtyard — màn boss, phần đấu trường ở <c>StageLayoutBuilder.BossArena.cs</c>).
     /// Batch:  Unity -batchmode -quit -projectPath . -executeMethod SecretMission.Editor.Setup.StageLayoutBuilder.BuildStage01
-    /// (hoặc .BuildStage02)
+    /// (hoặc .BuildStage02 / .BuildStage03)
     /// Idempotent: chạy lại sẽ vẽ lại tile và tạo lại entity theo layout; chỉnh tay trong scene sẽ bị ghi đè
     /// (sửa ở script Python rồi chạy lại).
     /// </summary>
-    public static class StageLayoutBuilder
+    public static partial class StageLayoutBuilder
     {
         private const string Stage01MenuPath = "SecretMission/Level/Build Stage 01 (Castle Gate)";
         internal const string Stage01LayoutPath = "Assets/_Project/Data/Levels/Stage01_CastleGate_Layout.txt";
@@ -165,10 +166,11 @@ namespace SecretMission.Editor.Setup
 
         private static bool BuildAll()
         {
-            // Main Menu + prefab UI trước (danh sách stage + Build Profiles [Bootstrap, MainMenu]), rồi Stage 02, cuối cùng Stage 01:
-            // lần dựng cuối để lại scene đang mở là Stage 01 — nơi bắt đầu chơi thử.
+            // Main Menu + prefab UI trước (danh sách stage + Build Profiles [Bootstrap, MainMenu]), rồi Stage 03, 02, cuối cùng
+            // Stage 01: lần dựng cuối để lại scene đang mở là Stage 01 — nơi bắt đầu chơi thử.
             bool ok = MainMenuSetup.Build();
             HudSetup.RebuildPrefabs();   // HUD / Pause / Game Over theo font + bố cục mới nhất
+            ok &= Build(Stage03LayoutPath, Stage03ScenePath, Stage03LevelDataPath);
             ok &= Build(Stage02LayoutPath, Stage02ScenePath, Stage02LevelDataPath);
             ok &= Build(Stage01LayoutPath, Stage01ScenePath, Stage01LevelDataPath);
             return ok;
@@ -237,6 +239,8 @@ namespace SecretMission.Editor.Setup
             PlaceLanterns(layout, environment);
             Checkpoint[] checkpoints = PlaceCheckpoints(layout, entities, respawner);
             ExitGate exitGate = PlaceExit(layout, entities);
+            // Màn boss (@arena): Kagemusha + đấu trường (cổng chắn, chỗ trú iai, đèn lồng rơi lửa).
+            PlaceBossArena(scene, layout, entities, respawner, spawn.position);
             EnsureKillZone(layout, environment, respawner);
 
             Transform player = PlayerCameraSetup.AddPlayerAndCamera(scene);
@@ -256,7 +260,15 @@ namespace SecretMission.Editor.Setup
                 .SelectMany(root => root.GetComponentsInChildren<Camera>(true))
                 .First(camera => camera.CompareTag("MainCamera"));
             mainCamera.transform.position = new Vector3(spawn.position.x, spawn.position.y, mainCamera.transform.position.z);
-            if (EnvironmentArtSetup.AddParallax(scene))
+            if (layout.Background == StageLayout.BackgroundCourtyard)
+            {
+                // Sân chùa đêm (Tools/ArtGen/kagemusha_courtyard.py), neo giữa đấu trường.
+                if (EnvironmentArtSetup.AddParallax(scene, CourtyardManifestPath, recreate: true))
+                {
+                    PlaceParallax(environment, CourtyardParallaxAnchor, Vector3.zero);
+                }
+            }
+            else if (EnvironmentArtSetup.AddParallax(scene))
             {
                 PlaceParallax(environment, Stage01ParallaxRootPosition, Stage01ParallaxLayerOffset);
             }
@@ -598,7 +610,7 @@ namespace SecretMission.Editor.Setup
         }
 
         /// <summary>Point Light2D ấm tại tâm lửa, chiếu mọi Sorting Layer; <see cref="LanternFlicker"/> làm chập chờn.</summary>
-        private static Light2D CreateLanternLight(Transform parent, Vector2 offset, float radius, bool enabled)
+        internal static Light2D CreateLanternLight(Transform parent, Vector2 offset, float radius, bool enabled)
         {
             Transform lightTransform = Phase0ProjectSetup.CreateChild("Light2D", parent);
             lightTransform.localPosition = offset;

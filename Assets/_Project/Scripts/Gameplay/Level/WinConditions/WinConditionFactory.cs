@@ -10,6 +10,7 @@ namespace SecretMission.Gameplay.Level.WinConditions
         {
             LevelType.Journey => new ReachExitCondition(),
             LevelType.Purge => new KillAllEnemiesCondition(),
+            LevelType.Boss => new DefeatBossCondition(),
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Loại màn chưa có điều kiện thắng."),
         };
     }

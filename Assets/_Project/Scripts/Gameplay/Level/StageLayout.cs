@@ -15,6 +15,9 @@ namespace SecretMission.Gameplay.Level
     /// @act 1 Act1_OutsideCastle 0  ← số hồi, tên, x bắt đầu
     /// @backwall x0 y0 x1 y1        ← vách nền không va chạm (gồm hai đầu)
     /// @exit torii                  ← kiểu cổng ra (tùy chọn): passage (mật đạo, mặc định) | torii
+    /// @background courtyard        ← bộ nền parallax (tùy chọn): edo (mặc định) | courtyard (sân chùa đêm — màn boss)
+    /// @arena x0 x1                 ← cột đấu trường boss (gồm hai đầu, chỉ màn boss)
+    /// @refuge x0 y0 x1 y1          ← chỗ trú nhát iai thứ hai của boss (gồm hai đầu, chỉ màn boss)
     /// @grid
     /// ...........                  ← hàng trên cùng trước
     /// </code>
@@ -55,27 +58,41 @@ namespace SecretMission.Gameplay.Level
         /// <summary>Đèn đá tōrō: đứng trên mặt đất.</summary>
         public const char Toro = 't';
 
+        // Boss (5.6).
+        /// <summary>Boss Kagemusha: đứng trên mặt đất trong <see cref="Arena"/>.</summary>
+        public const char Boss = 'B';
+
+        /// <summary>Đèn lồng nguy hiểm của đấu trường boss: treo trên dây ở mép trên ô (không cần trần), rơi lửa phase 3.</summary>
+        public const char HazardLantern = '!';
+
         public const int TrapdoorWidth = 2;
 
         public const string ExitStylePassage = "passage";
         public const string ExitStyleTorii = "torii";
 
-        private const string ValidSymbols = ".EIK=PACSHT^DLos$ct";
+        public const string BackgroundEdo = "edo";
+        public const string BackgroundCourtyard = "courtyard";
+
+        private const string ValidSymbols = ".EIK=PACSHT^DLos$ctB!";
 
         // 3. Private fields
         private readonly string[] _rows; // hàng trên cùng trước
         private readonly List<ActInfo> _acts;
         private readonly List<RectInt> _backwalls;
+        private readonly List<RectInt> _refuges;
 
         private StageLayout(string name, Vector2Int origin, string[] rows, List<ActInfo> acts, List<RectInt> backwalls,
-            string exitStyle)
+            string exitStyle, string background, RangeInt arena, List<RectInt> refuges)
         {
             Name = name;
             Origin = origin;
             ExitStyle = exitStyle;
+            Background = background;
+            Arena = arena;
             _rows = rows;
             _acts = acts;
             _backwalls = backwalls;
+            _refuges = refuges;
         }
 
         // 4. Properties
@@ -83,6 +100,14 @@ namespace SecretMission.Gameplay.Level
 
         /// <summary>Kiểu cổng ra: <see cref="ExitStylePassage"/> (mật đạo, mặc định) hoặc <see cref="ExitStyleTorii"/>.</summary>
         public string ExitStyle { get; }
+
+        /// <summary>Bộ nền parallax: <see cref="BackgroundEdo"/> (mặc định) hoặc <see cref="BackgroundCourtyard"/>.</summary>
+        public string Background { get; }
+
+        /// <summary>Cột đấu trường boss (<c>start</c> = x0, <c>length</c> = số cột); length 0 = màn không có boss.</summary>
+        public RangeInt Arena { get; }
+
+        public bool HasArena => Arena.length > 0;
 
         /// <summary>Ô world của ký tự dưới-trái lưới.</summary>
         public Vector2Int Origin { get; }
@@ -95,6 +120,9 @@ namespace SecretMission.Gameplay.Level
 
         public IReadOnlyList<ActInfo> Acts => _acts;
         public IReadOnlyList<RectInt> Backwalls => _backwalls;
+
+        /// <summary>Chỗ trú nhát iai thứ hai của boss (ô world; RectInt xMax/yMax là mép ngoài).</summary>
+        public IReadOnlyList<RectInt> Refuges => _refuges;
 
         // 7. Public methods
 
@@ -146,7 +174,7 @@ namespace SecretMission.Gameplay.Level
 
         /// <summary>Nhân vật & mốc đứng trên mặt đất cần khoảng trống trên đầu (địch, spawn, hokora, cổng).</summary>
         public static bool IsEntity(char symbol) =>
-            IsEnemy(symbol) || symbol == PlayerSpawn || symbol == Hokora || symbol == Exit;
+            IsEnemy(symbol) || symbol == PlayerSpawn || symbol == Hokora || symbol == Exit || symbol == Boss;
 
         public static bool IsEnemy(char symbol) => symbol == Ashigaru || symbol == Kumigashira || symbol == Samurai;
 
@@ -169,6 +197,9 @@ namespace SecretMission.Gameplay.Level
 
             string name = string.Empty;
             string exitStyle = ExitStylePassage;
+            string background = BackgroundEdo;
+            var arena = new RangeInt(0, 0);
+            var refuges = new List<RectInt>();
             Vector2Int origin = Vector2Int.zero;
             var acts = new List<ActInfo>();
             var backwalls = new List<RectInt>();
@@ -219,13 +250,23 @@ namespace SecretMission.Gameplay.Level
                         acts.Add(new ActInfo(ParseInt(parts[1], lineNumber), parts[2], ParseInt(parts[3], lineNumber)));
                         break;
                     case "@backwall":
-                        RequireArgs(parts, 4, lineNumber);
-                        int x0 = ParseInt(parts[1], lineNumber);
-                        int y0 = ParseInt(parts[2], lineNumber);
-                        int x1 = ParseInt(parts[3], lineNumber);
-                        int y1 = ParseInt(parts[4], lineNumber);
-                        backwalls.Add(new RectInt(Mathf.Min(x0, x1), Mathf.Min(y0, y1),
-                            Mathf.Abs(x1 - x0) + 1, Mathf.Abs(y1 - y0) + 1));
+                        backwalls.Add(ParseRect(parts, lineNumber));
+                        break;
+                    case "@refuge":
+                        refuges.Add(ParseRect(parts, lineNumber));
+                        break;
+                    case "@arena":
+                        RequireArgs(parts, 2, lineNumber);
+                        int arenaStart = ParseInt(parts[1], lineNumber);
+                        int arenaEnd = ParseInt(parts[2], lineNumber);
+                        arena = new RangeInt(Mathf.Min(arenaStart, arenaEnd), Mathf.Abs(arenaEnd - arenaStart) + 1);
+                        break;
+                    case "@background":
+                        background = RequireArgs(parts, 1, lineNumber)[1];
+                        if (background != BackgroundEdo && background != BackgroundCourtyard)
+                        {
+                            throw new FormatException($"Dòng {lineNumber}: bộ nền lạ '{background}'.");
+                        }
                         break;
                     case "@exit":
                         exitStyle = RequireArgs(parts, 1, lineNumber)[1];
@@ -246,10 +287,21 @@ namespace SecretMission.Gameplay.Level
             {
                 throw new FormatException("Layout không có lưới (@grid).");
             }
-            return new StageLayout(name, origin, rows.ToArray(), acts, backwalls, exitStyle);
+            return new StageLayout(name, origin, rows.ToArray(), acts, backwalls, exitStyle, background, arena, refuges);
         }
 
         // 8. Private methods
+        /// <summary>"@xxx x0 y0 x1 y1" → RectInt ô world gồm hai đầu.</summary>
+        private static RectInt ParseRect(string[] parts, int lineNumber)
+        {
+            RequireArgs(parts, 4, lineNumber);
+            int x0 = ParseInt(parts[1], lineNumber);
+            int y0 = ParseInt(parts[2], lineNumber);
+            int x1 = ParseInt(parts[3], lineNumber);
+            int y1 = ParseInt(parts[4], lineNumber);
+            return new RectInt(Mathf.Min(x0, x1), Mathf.Min(y0, y1), Mathf.Abs(x1 - x0) + 1, Mathf.Abs(y1 - y0) + 1);
+        }
+
         private static int IndexOfInvalidSymbol(string line)
         {
             for (int i = 0; i < line.Length; i++)

@@ -27,6 +27,18 @@ namespace SecretMission.UI.Hud
         public static string Lives(int remaining, int max) =>
             max <= 0 ? string.Empty : "x" + Mathf.Max(0, remaining).ToString(CultureInfo.InvariantCulture);
 
+        /// <summary>Tên trận rỗng = không có trận boss → ẩn thanh máu boss.</summary>
+        public static bool ShowsBossBar(string encounterName) => !string.IsNullOrEmpty(encounterName);
+
+        /// <summary>Phase boss bằng số La Mã ASCII ("I", "II", "III") — font pixel chỉ có ASCII; ngoài 1–3 → rỗng.</summary>
+        public static string BossPhase(int phase) => phase switch
+        {
+            1 => "I",
+            2 => "II",
+            3 => "III",
+            _ => string.Empty,
+        };
+
         /// <summary>Tiến dần <paramref name="shown"/> về <paramref name="target"/> với tốc độ <paramref name="speed"/>/giây.</summary>
         public static float Approach(float shown, float target, float speed, float deltaTime) =>
             speed <= 0f ? target : Mathf.MoveTowards(shown, target, speed * deltaTime);
