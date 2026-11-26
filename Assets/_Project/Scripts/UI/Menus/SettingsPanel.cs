@@ -1,3 +1,4 @@
+using SecretMission.Core.Audio;
 using SecretMission.Core.Settings;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,8 +7,8 @@ namespace SecretMission.UI.Menus
 {
     /// <summary>
     /// Bảng Settings (6.2): 4 thanh âm lượng Master / BGM / SFX / Ambience, lưu vào PlayerPrefs qua
-    /// <see cref="SettingsStore"/> khi đóng bảng. Hiện chỉ Master có tác dụng (<see cref="AudioListener.volume"/>);
-    /// BGM / SFX / Ambience sẽ nối vào Audio Mixer ở Phase 7.1. Đổi phím: Phase 6.5.
+    /// <see cref="SettingsStore"/> khi đóng bảng. Master → <see cref="AudioListener.volume"/>; Music / Ambience →
+    /// <see cref="AmbiencePlayer"/> (nghe ngay khi kéo). SFX nối vào Audio Mixer ở Phase 7.1. Đổi phím: Phase 6.5.
     /// </summary>
     public sealed class SettingsPanel : MonoBehaviour
     {
@@ -61,7 +62,11 @@ namespace SecretMission.UI.Menus
             Apply(_settings);
         }
 
-        public static void Apply(GameSettings settings) => AudioListener.volume = settings.MasterVolume;
+        public static void Apply(GameSettings settings)
+        {
+            AudioListener.volume = settings.MasterVolume;
+            AmbiencePlayer.ApplySettings(settings);
+        }
 
         // 8. Private methods
         private void OnMasterChanged(float value)
@@ -74,6 +79,7 @@ namespace SecretMission.UI.Menus
         private void OnBgmChanged(float value)
         {
             _settings.BgmVolume = value;
+            Apply(_settings);
             RefreshLabels();
         }
 
@@ -86,6 +92,7 @@ namespace SecretMission.UI.Menus
         private void OnAmbienceChanged(float value)
         {
             _settings.AmbienceVolume = value;
+            Apply(_settings);
             RefreshLabels();
         }
 
