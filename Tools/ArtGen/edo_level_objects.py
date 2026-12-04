@@ -5,6 +5,7 @@ SecretMission – procedural pixel-art cho vật thể màn chơi Phase 4: vật
 Output (chạy từ thư mục gốc repo):
     python3 Tools/ArtGen/edo_level_objects.py
     → Assets/_Project/Art/Items/Item_Onigiri.png, Item_Sake.png, Item_Koban.png        (+ .meta, pivot đáy giữa)
+    → Assets/_Project/Art/Items/Item_Makimono.png                                      16×8 cuộn kiến thức (Codex)
     → Assets/_Project/Art/Environment/Props/Trap_Makibishi.png                         16×6, pivot đáy giữa
     → Assets/_Project/Art/Environment/Props/Trap_BambooTrapdoor.png                    32×6, pivot trái-trên (bản lề)
     → Assets/_Project/Art/Environment/Props/Trap_SwingingLog.png                       14×48, pivot trên giữa (điểm treo)
@@ -85,6 +86,18 @@ KOBAN = [
     ".#GGGgGGGg#.",
     "..#gggggg#..",
     "...######...",
+]
+
+# Cuộn giấy makimono nằm ngang: trục gỗ hai đầu, giấy washi, dây buộc đỏ ở giữa (Codex — kiến thức Edo).
+MAKIMONO = [
+    ".##..........##.",
+    "#OP##########PO#",
+    "#OPqqqqqqqqqqPO#",
+    "#oPqqqqmmqqqqPo#",
+    "#oPpqqqmmqqqpPo#",
+    "#oPppppmmppppPo#",
+    "#oP##########Po#",
+    ".##..........##.",
 ]
 
 MAKIBISHI = [
@@ -186,6 +199,7 @@ SPRITES = [
     ("Item_Onigiri", ITEMS_DIR, ONIGIRI, (0.5, 0.0)),
     ("Item_Sake", ITEMS_DIR, SAKE, (0.5, 0.0)),
     ("Item_Koban", ITEMS_DIR, KOBAN, (0.5, 0.0)),
+    ("Item_Makimono", ITEMS_DIR, MAKIMONO, (0.5, 0.0)),
     ("Trap_Makibishi", PROPS_DIR, MAKIBISHI, (0.5, 0.0)),
     ("Trap_BambooTrapdoor", PROPS_DIR, TRAPDOOR, (0.0, 1.0)),
     ("Trap_SwingingLog", PROPS_DIR, swinging_log(), (0.5, 1.0)),

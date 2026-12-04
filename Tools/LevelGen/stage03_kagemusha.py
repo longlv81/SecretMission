@@ -88,6 +88,11 @@ def build():
     # Dây đèn lồng nguy hiểm — chừa 2 ô quanh chỗ trú (validate kiểm tra).
     for x in (20, 24, 38, 42):
         g.put(HAZARD_LANTERN, x, LANTERN_ROW)
+
+    # Cuộn makimono (Codex): 2 cuộn trên thềm trái trước trận, 1 cuộn thưởng trên thềm phải sau khi thắng boss.
+    g.scroll("taiko_koto", 3, TERRACE)
+    g.scroll("kagemusha", 11, TERRACE)
+    g.scroll("hyoshigi", 51, TERRACE)
     return g
 
 

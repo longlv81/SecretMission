@@ -184,11 +184,23 @@ def act3(g):
             g.hang(CHOCHIN, x, floor - 1)
 
 
+# ──────────────────────────────────────────────────────────────────────────────
+# Cuộn makimono (Codex — kiến thức Edo). Không chặn đường: mỗi cuộn hơi lệch lối chính để thưởng người tò mò.
+# ──────────────────────────────────────────────────────────────────────────────
+def scrolls(g):
+    g.scroll("edo_period", 10, 0)                 # cuộn đầu tiên: ngay cạnh điểm xuất phát, dạy rằng có cuộn để nhặt
+    g.scroll("ishigaki", 85, 7)                   # đầu tường ishigaki cao 7 (sau lính gác)
+    g.scroll("ashigaru", 99, 4)                   # bục thoát giữa 2 lính ở sân trước cổng
+    g.scroll("hokora", 122, 0)                    # cạnh hokora cuối hồi 1
+    g.scroll("kumigashira", 254, FLOORS[1] + 4)   # chiếu nghỉ tầng 2 trong thành (lệch lối zig-zag)
+
+
 def build():
     g = Grid(WIDTH, Y_MIN, Y_MAX)
     act1(g)
     act2(g)
     act3(g)
+    scrolls(g)
     return g
 
 
