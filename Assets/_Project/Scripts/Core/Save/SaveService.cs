@@ -83,6 +83,35 @@ namespace SecretMission.Core.Save
             Loaded?.Invoke(Data);
         }
 
+        /// <summary>
+        /// New Game nhưng giữ lại các mục mở khóa thỏa <paramref name="keepUnlock"/> (vd. cuộn Codex đã đọc — kiến thức
+        /// không mất khi chơi lại). Còn mục nào được giữ thì ghi file mới ngay.
+        /// </summary>
+        public void DeleteSave(Func<string, bool> keepUnlock)
+        {
+            var kept = new System.Collections.Generic.List<string>();
+            if (keepUnlock != null)
+            {
+                foreach (string unlockId in Data.Unlocks)
+                {
+                    if (keepUnlock(unlockId))
+                    {
+                        kept.Add(unlockId);
+                    }
+                }
+            }
+            DeleteSave();
+            if (kept.Count == 0)
+            {
+                return;
+            }
+            foreach (string unlockId in kept)
+            {
+                Data.Unlock(unlockId);
+            }
+            Save();
+        }
+
         // 8. Private methods
         private delegate bool ReadFunc(out string json);
 

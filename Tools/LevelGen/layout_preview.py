@@ -37,6 +37,8 @@ def parse(path):
                 meta["act"].append((int(vals[0]), vals[1], int(vals[2])))
             elif key in ("backwall", "refuge"):
                 meta.setdefault(key, []).append(tuple(map(int, vals)))
+            elif key == "scroll":
+                meta.setdefault(key, []).append((int(vals[0]), int(vals[1]), vals[2]))
             else:
                 meta[key] = vals
     return meta, rows
@@ -253,6 +255,12 @@ def render(layout_path, out_path, scale=1):
         bottom = (h - (y0 - oy)) * TILE
         draw.rectangle((x0 * TILE, top, (x1 + 1) * TILE - 1, bottom - 1), outline=(110, 220, 255, 220))
         draw.text((x0 * TILE + 3, bottom - 12), "SAFE", fill=(150, 230, 255, 255))
+    scroll_sprite = prop(os.path.join(items, "Item_Makimono.png"))
+    for x, y, entry_id in meta.get("scroll", []):   # cuộn makimono (Codex) — chân tại ô (x, y)
+        px, foot = x * TILE + TILE // 2, (h - (y - oy)) * TILE
+        if scroll_sprite is not None:
+            canvas.alpha_composite(scroll_sprite, (px - scroll_sprite.width // 2, foot - scroll_sprite.height - 2))
+        draw.text((px - 3 * len(entry_id), foot - 30), entry_id, fill=(250, 240, 200, 255))
     for n, name, x in meta["act"]:
         draw.line((x * TILE, 0, x * TILE, canvas.height), fill=(255, 230, 150, 140), width=2)
         draw.text((x * TILE + 6, 6), f"ACT {n}  {name}", fill=(255, 230, 150, 255))

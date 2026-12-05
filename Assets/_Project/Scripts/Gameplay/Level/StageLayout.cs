@@ -18,6 +18,7 @@ namespace SecretMission.Gameplay.Level
     /// @background courtyard        ← bộ nền parallax (tùy chọn): edo (mặc định) | courtyard (sân chùa đêm — màn boss)
     /// @arena x0 x1                 ← cột đấu trường boss (gồm hai đầu, chỉ màn boss)
     /// @refuge x0 y0 x1 y1          ← chỗ trú Bão kiếm gió của boss (gồm hai đầu, chỉ màn boss)
+    /// @scroll x y id               ← cuộn makimono (mục Codex id), chân tại ô world (x, y)
     /// @grid
     /// ...........                  ← hàng trên cùng trước
     /// </code>
@@ -80,10 +81,12 @@ namespace SecretMission.Gameplay.Level
         private readonly List<ActInfo> _acts;
         private readonly List<RectInt> _backwalls;
         private readonly List<RectInt> _refuges;
+        private readonly List<ScrollInfo> _scrolls;
 
         private StageLayout(string name, Vector2Int origin, string[] rows, List<ActInfo> acts, List<RectInt> backwalls,
-            string exitStyle, string background, RangeInt arena, List<RectInt> refuges)
+            string exitStyle, string background, RangeInt arena, List<RectInt> refuges, List<ScrollInfo> scrolls)
         {
+            _scrolls = scrolls;
             Name = name;
             Origin = origin;
             ExitStyle = exitStyle;
@@ -123,6 +126,9 @@ namespace SecretMission.Gameplay.Level
 
         /// <summary>Chỗ trú Bão kiếm gió (Tempest) của boss (ô world; RectInt xMax/yMax là mép ngoài).</summary>
         public IReadOnlyList<RectInt> Refuges => _refuges;
+
+        /// <summary>Cuộn makimono (Codex) theo thứ tự trong file.</summary>
+        public IReadOnlyList<ScrollInfo> Scrolls => _scrolls;
 
         // 7. Public methods
 
@@ -200,6 +206,7 @@ namespace SecretMission.Gameplay.Level
             string background = BackgroundEdo;
             var arena = new RangeInt(0, 0);
             var refuges = new List<RectInt>();
+            var scrolls = new List<ScrollInfo>();
             Vector2Int origin = Vector2Int.zero;
             var acts = new List<ActInfo>();
             var backwalls = new List<RectInt>();
@@ -255,6 +262,11 @@ namespace SecretMission.Gameplay.Level
                     case "@refuge":
                         refuges.Add(ParseRect(parts, lineNumber));
                         break;
+                    case "@scroll":
+                        RequireArgs(parts, 3, lineNumber);
+                        scrolls.Add(new ScrollInfo(
+                            new Vector2Int(ParseInt(parts[1], lineNumber), ParseInt(parts[2], lineNumber)), parts[3]));
+                        break;
                     case "@arena":
                         RequireArgs(parts, 2, lineNumber);
                         int arenaStart = ParseInt(parts[1], lineNumber);
@@ -287,7 +299,8 @@ namespace SecretMission.Gameplay.Level
             {
                 throw new FormatException("Layout không có lưới (@grid).");
             }
-            return new StageLayout(name, origin, rows.ToArray(), acts, backwalls, exitStyle, background, arena, refuges);
+            return new StageLayout(name, origin, rows.ToArray(), acts, backwalls, exitStyle, background, arena, refuges,
+                scrolls);
         }
 
         // 8. Private methods
@@ -330,6 +343,19 @@ namespace SecretMission.Gameplay.Level
                 throw new FormatException($"Dòng {lineNumber}: '{value}' không phải số nguyên.");
             }
             return result;
+        }
+
+        /// <summary>Một cuộn makimono: ô world dưới chân + id mục Codex.</summary>
+        public readonly struct ScrollInfo
+        {
+            public ScrollInfo(Vector2Int cell, string entryId)
+            {
+                Cell = cell;
+                EntryId = entryId;
+            }
+
+            public Vector2Int Cell { get; }
+            public string EntryId { get; }
         }
 
         /// <summary>Một hồi (act) của stage: bắt đầu từ cột <see cref="StartX"/> tới hồi kế tiếp.</summary>

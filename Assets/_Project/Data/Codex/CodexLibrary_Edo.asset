@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68fabd3b114a4a5097c58a580ca9984f, type: 3}
+  m_Name: CodexLibrary_Edo
+  m_EditorClassIdentifier: SecretMission.Core::SecretMission.Core.Codex.CodexLibrarySO
+  _entries:
+  - _id: edo_period
+    _title: "The Edo Period"
+    _subtitle: "Edo jidai, 1603 - 1868"
+    _foundIn: "Stage 01 - Castle Gate"
+    _body: "In 1603 Tokugawa Ieyasu became shogun and ruled Japan from the city of Edo, today's Tokyo. His family kept power for over 250 years, a long age of peace after a century of civil war. Japan limited contact with the outside world, trading mainly with Dutch and Chinese merchants at Nagasaki. Lords (daimyo) had to live in Edo every other year. The era ended in 1868 with the Meiji Restoration."
+  - _id: ishigaki
+    _title: "Ishigaki Stone Walls"
+    _subtitle: "ishigaki - 'stone wall'"
+    _foundIn: "Stage 01 - Castle Gate"
+    _body: "Japanese castles stood on huge sloping walls of fitted stone, built without mortar. Big stones locked the corners while small stones packed the gaps, so the walls could flex and survive earthquakes. Many walls curve outward near the top like an open fan, which made them very hard to climb. Ishigaki at Osaka, Kumamoto and Edo Castle still stand today."
+  - _id: ashigaru
+    _title: "Ashigaru"
+    _subtitle: "ashigaru - 'light feet'"
+    _foundIn: "Stage 01 - Castle Gate"
+    _body: "Ashigaru were foot soldiers, often recruited from farming villages. In the wars before the Edo period they fought in large units with long spears, bows and matchlock guns (teppo). Their flat conical hat, the jingasa, was made of iron or leather and often showed their lord's crest. In the peaceful Edo period ashigaru became the lowest rank of the warrior class, working as guards, porters and clerks."
+  - _id: hokora
+    _title: "Hokora Shrines"
+    _subtitle: "hokora - small shrine"
+    _foundIn: "Stage 01 - Castle Gate"
+    _body: "A hokora is a tiny Shinto shrine, sometimes no bigger than a birdhouse, found beside roads, fields and mountain paths. Each one houses a kami, a spirit or god of that place. Travelers in the Edo period would stop, bow, clap and leave small offerings such as rice, sake or coins to ask for a safe journey. That is why the ninja rests at hokora in this game."
+  - _id: kumigashira
+    _title: "Kumigashira"
+    _subtitle: "kumigashira - 'group head'"
+    _foundIn: "Stage 01 - Castle Gate"
+    _body: "Armies and offices in Edo Japan were organized into groups called kumi. The head of a group was the kumigashira. In the field, a kumigashira led a squad of ashigaru and passed down orders from the samurai officers above. Leaders often wore a small banner (sashimono) on their back so their men could find them in battle. In Edo-period villages, kumigashira was also the title of an official who helped the village headman."
+  - _id: makibishi
+    _title: "Makibishi"
+    _subtitle: "makibishi - caltrops"
+    _foundIn: "Stage 02 - Bamboo Forest"
+    _body: "Makibishi were small spiked objects scattered on the ground to slow down anyone chasing you. The oldest kind were the dried seed pods of the water chestnut (hishi), which grow sharp horns naturally. Later ones were forged from iron and shaped so that, however they land, one spike points up. Shinobi carried them to cover an escape, and defenders spread them in front of gates."
+  - _id: shakuhachi
+    _title: "Shakuhachi"
+    _subtitle: "shakuhachi - bamboo flute"
+    _foundIn: "Stage 02 - Bamboo Forest"
+    _body: "The shakuhachi is a flute made from the root end of a bamboo stalk, played by blowing across a notch at the top. Its name comes from its standard length: one shaku and eight sun, about 54.5 cm. In the Edo period, wandering monks of the Fuke sect, called komuso, played it as a form of meditation, hiding their faces under deep basket hats. Stories say some spies traveled disguised as komuso."
+  - _id: samurai
+    _title: "Samurai"
+    _subtitle: "samurai - 'one who serves'"
+    _foundIn: "Stage 02 - Bamboo Forest"
+    _body: "Samurai were the warrior class who served a lord (daimyo). In the Edo period only samurai could wear two swords together, a long katana and a shorter wakizashi, a pair called daisho. With no wars to fight, most samurai became officials, teachers and administrators, but they kept training in swordsmanship. Samurai families made up only about 6 to 7 percent of the population."
+  - _id: shinobi
+    _title: "Shinobi"
+    _subtitle: "shinobi - 'one who hides'"
+    _foundIn: "Stage 02 - Bamboo Forest"
+    _body: "Real ninja, called shinobi, were mainly spies and scouts, not masked assassins. They gathered information, slipped into enemy castles, set fires and spread false rumors. The most famous came from the Iga and Koka (Koga) regions near Kyoto. In the Edo period, groups of Iga men served the shogun as guards. The all-black ninja outfit mostly comes from later kabuki theater, where stagehands dressed in black."
+  - _id: torii
+    _title: "Torii Gates"
+    _subtitle: "torii - shrine gate"
+    _foundIn: "Stage 02 - Bamboo Forest"
+    _body: "A torii gate marks the entrance to a Shinto shrine. Walking through it means leaving the everyday world and entering a sacred space. Most torii have two upright pillars and two crossbeams, and many are painted vermilion, a color believed to keep evil away. At Fushimi Inari in Kyoto, thousands of torii, each donated by a person or business, form tunnels up the mountain."
+  - _id: taiko_koto
+    _title: "Taiko and Koto"
+    _subtitle: "wadaiko drums and the koto"
+    _foundIn: "Stage 03 - Kagemusha Courtyard"
+    _body: "Taiko are Japanese drums. In the age of war their deep beat signaled orders to troops, and in towns they rang out at festivals and in the theater. The koto is a long zither with 13 strings, each resting on a movable bridge that sets its pitch. In the Edo period the blind musician Yatsuhashi Kengyo (1614-1685) wrote famous koto pieces such as Rokudan, and the koto became a favorite instrument in city homes."
+  - _id: kagemusha
+    _title: "Kagemusha"
+    _subtitle: "kagemusha - 'shadow warrior'"
+    _foundIn: "Stage 03 - Kagemusha Courtyard"
+    _body: "A kagemusha was a body double: someone who dressed and acted like a lord so that enemies would attack the wrong man, or so that a lord's death could be kept secret. The best-known story is about the warlord Takeda Shingen, who died in 1573. According to legend he ordered that his death be hidden for three years, and a look-alike took his place. Akira Kurosawa told this story in his 1980 film Kagemusha."
+  - _id: hyoshigi
+    _title: "Hyoshigi"
+    _subtitle: "hyoshigi - wooden clappers"
+    _foundIn: "Stage 03 - Kagemusha Courtyard"
+    _body: "Hyoshigi are two blocks of hard wood joined by a cord and struck together for a sharp 'kan! kan!' sound. Edo was a city of wooden houses, and fires were so common they were called the 'flowers of Edo'; the Meireki Fire of 1657 burned much of the city. At night, watchmen walked the streets striking hyoshigi and calling 'hi no yojin!' - beware of fire! Kabuki theaters still use them to start a show."

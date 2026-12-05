@@ -59,6 +59,8 @@ namespace SecretMission.Editor.Setup
         private const string BossHealthChannelName = "OnBossHealthChanged";
         private const string BossEncounterChannelName = "OnBossEncounterChanged";
         private const string BossPhaseChannelName = "OnBossPhaseChanged";
+        private const string ScrollFoundChannelName = "OnScrollFound";
+        private const float ScrollToastWidth = 150f;
 
         internal const string SystemsSeparator = "--- SYSTEMS ---";
         internal const string UiSeparator = "--- UI ---";
@@ -107,6 +109,7 @@ namespace SecretMission.Editor.Setup
             public IntIntEventChannelSO BossHealth;
             public StringEventChannelSO BossEncounter;
             public IntEventChannelSO BossPhase;
+            public StringEventChannelSO ScrollFound;
         }
 
         // ───────────────────────────── Entry points ─────────────────────────────
@@ -200,6 +203,7 @@ namespace SecretMission.Editor.Setup
                 BossHealth = EnsureChannel<IntIntEventChannelSO>(BossHealthChannelName),
                 BossEncounter = EnsureChannel<StringEventChannelSO>(BossEncounterChannelName),
                 BossPhase = EnsureChannel<IntEventChannelSO>(BossPhaseChannelName),
+                ScrollFound = EnsureChannel<StringEventChannelSO>(ScrollFoundChannelName),
             };
         }
 
@@ -300,6 +304,7 @@ namespace SecretMission.Editor.Setup
             banner.gameObject.SetActive(false);
 
             BuildBossBar(canvas, channels);
+            BuildScrollToast(canvas, channels);
 
             HudView view = canvas.AddComponent<HudView>();
             SetReference(view, "_healthChannel", channels.Health);
@@ -316,6 +321,39 @@ namespace SecretMission.Editor.Setup
             SetReference(view, "_objectiveText", objectiveText);
             SetReference(view, "_stageClearBanner", bannerGroup);
             return canvas;
+        }
+
+        /// <summary>
+        /// Dưới thanh máu bên trái: khung washi nhỏ "SCROLL FOUND / tiêu đề / Read it in the Codex" khi nhặt cuộn makimono
+        /// (Codex). Không che giữa màn để không cản tầm nhìn khi đang đánh.
+        /// </summary>
+        private static void BuildScrollToast(GameObject canvas, Channels channels)
+        {
+            RectTransform group = AddRect(canvas.transform, "ScrollToast", new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(Margin, -(Margin + 32f)), new Vector2(ScrollToastWidth, 40f));
+            Image paper = group.gameObject.AddComponent<Image>();
+            paper.sprite = LoadUiSprite("UI_Panel_Washi");
+            paper.type = UnityEngine.UI.Image.Type.Sliced;
+            paper.raycastTarget = false;
+            AddImage(group, "Icon_Makimono", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Art/Items/Item_Makimono.png"),
+                new Placement(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(6f, -6f)), NativeSize);
+            Text header = Label(group, "Header", "SCROLL FOUND", TopLeft(26f, 4f), new Vector2(ScrollToastWidth - 30f, 10f),
+                TextAnchor.MiddleLeft, SmallFontSize, Vermilion);
+            Text title = Label(group, "Title", "", TopLeft(26f, 15f), new Vector2(ScrollToastWidth - 30f, 10f),
+                TextAnchor.MiddleLeft, SmallFontSize, Ink);
+            Text hint = Label(group, "Hint", "", TopLeft(6f, 27f), new Vector2(ScrollToastWidth - 12f, 10f),
+                TextAnchor.MiddleLeft, SmallFontSize, Ink);
+            CanvasGroup fade = group.gameObject.AddComponent<CanvasGroup>();
+            fade.interactable = false;
+            fade.blocksRaycasts = false;
+            group.gameObject.SetActive(false);
+
+            ScrollToastView view = canvas.AddComponent<ScrollToastView>();
+            SetReference(view, "_scrollFoundChannel", channels.ScrollFound);
+            SetReference(view, "_group", fade);
+            SetReference(view, "_headerText", header);
+            SetReference(view, "_titleText", title);
+            SetReference(view, "_hintText", hint);
         }
 
         /// <summary>Đáy giữa: tên boss + phase, thanh máu dài có vệt trắng tụt chậm (Phase 5.6). Ẩn tới khi vào trận boss.</summary>

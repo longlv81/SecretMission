@@ -42,6 +42,8 @@ TORO = "t"            # đèn đá tōrō — đứng trên mặt đất
 # boss (Phase 5.6)
 BOSS = "B"            # Boss Kagemusha — đứng trên mặt đất, cần nền rộng (đấu trường @arena)
 HAZARD_LANTERN = "!"  # đèn lồng giấy treo dây trên đấu trường boss — rơi lửa ở phase 3 (không cần trần, treo ở mép trên ô)
+# cuộn giấy kiến thức makimono (Codex) — KHÔNG nằm trong lưới: header "@scroll x y entryId" (Grid.scroll),
+# vì mỗi cuộn mang id mục Codex riêng (Data/Codex/CodexLibrary_Edo.asset).
 
 SOLID = (EARTH, ISHIGAKI, KAWARA)
 STANDABLE = SOLID + (PLANK,)
@@ -67,6 +69,7 @@ class Grid:
         self.backwalls = []   # (x0, y0, x1, y1) — vách nền không va chạm, nằm sau mọi ô khác
         self.refuges = []     # (x0, y0, x1, y1) — chỗ trú Bão kiếm gió của boss (chém + kiếm gió không tới)
         self.arena = None     # (x0, x1) — cột đấu trường boss (gồm hai đầu)
+        self.scrolls = []     # (x, y, entry_id) — cuộn makimono, chân tại ô (x, y)
 
     def backwall(self, x0, x1, y0, y1):
         """Tường trong thành / cột cổng → Tilemap_Background (tô tối, không va chạm)."""
@@ -116,6 +119,13 @@ class Grid:
         assert self.get(x, ceiling - 1) == EMPTY, f"{ch} at ({x},{ceiling - 1}) đè lên {self.get(x, ceiling - 1)}"
         self.put(ch, x, ceiling - 1)
 
+    def scroll(self, entry_id, x, surface):
+        """Cuộn makimono (mục Codex `entry_id`) đứng trên mặt `surface` tại cột x — ô phải trống, có nền bên dưới."""
+        assert self.get(x, surface) == EMPTY, f"scroll {entry_id} at ({x},{surface}) đè lên {self.get(x, surface)}"
+        assert self.get(x, surface - 1) in STANDABLE, f"scroll {entry_id} at ({x},{surface}) không có nền"
+        assert all(e != entry_id for _, _, e in self.scrolls), f"scroll {entry_id} đặt 2 lần"
+        self.scrolls.append((x, surface, entry_id))
+
     def trapdoor(self, x0, surface, count=1):
         """`count` cửa sập liền nhau ở hàng sàn (surface - 1), mỗi cửa 2 ô; khoét hố bên dưới."""
         x1 = x0 + TRAPDOOR_WIDTH * count - 1
@@ -130,6 +140,7 @@ def serialize(g, name, header, acts):
     lines += [
         "# @backwall x0 y0 x1 y1 = vách nền (Tilemap_Background, không va chạm), toạ độ ô world, gồm hai đầu.",
         "# @arena x0 x1 = cột đấu trường boss · @refuge x0 y0 x1 y1 = chỗ trú Bão kiếm gió (chỉ màn boss).",
+        "# @scroll x y id = cuộn makimono (mục Codex id), chân tại ô world (x, y).",
         f"@name {name}",
         f"@origin 0 {g.y_min}",
     ]
@@ -138,6 +149,7 @@ def serialize(g, name, header, acts):
     if g.arena is not None:
         lines.append(f"@arena {g.arena[0]} {g.arena[1]}")
     lines += [f"@refuge {x0} {y0} {x1} {y1}" for x0, y0, x1, y1 in g.refuges]
+    lines += [f"@scroll {x} {y} {entry_id}" for x, y, entry_id in g.scrolls]
     lines.append("@grid")
     for y in range(g.y_max, g.y_min - 1, -1):
         lines.append("".join(g.get(x, y) for x in range(g.width)))
@@ -199,6 +211,15 @@ def validate(g):
     for x, y in find(g, LOG):
         if any(g.get(x, y - dy) in STANDABLE for dy in range(0, LOG_LENGTH)):
             errors.append(f"L({x},{y}) khúc gỗ chạm sàn — cần {LOG_LENGTH} ô trống bên dưới")
+    seen = set()
+    for x, y, entry_id in g.scrolls:
+        if entry_id in seen:
+            errors.append(f"scroll {entry_id} trùng id")
+        seen.add(entry_id)
+        if g.get(x, y) != EMPTY or g.get(x, y - 1) not in STANDABLE:
+            errors.append(f"scroll {entry_id}({x},{y}) phải nằm trên nền, ở ô trống")
+        if any(g.get(x, y + dy) in SOLID for dy in range(1, 2)):
+            errors.append(f"scroll {entry_id}({x},{y}) bị kẹt trần")
     # Cửa sập: dải liền nhau dài bội số của 2, bên dưới là hố (không có nền để đứng chờ).
     doors = set(find(g, TRAPDOOR))
     for x, y in doors:
