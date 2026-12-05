@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using SecretMission.Core;
+using SecretMission.Core.Codex;
 using SecretMission.Data;
 using SecretMission.UI.Menus;
 using UnityEditor;
@@ -16,7 +17,7 @@ namespace SecretMission.Editor.Setup
     /// <list type="number">
     /// <item>Đọc mọi <see cref="LevelDataSO"/> trong <c>Data/Levels/</c>, xếp theo chuỗi <c>Next Level</c> → danh sách stage.</item>
     /// <item>Dựng <c>Prefabs/UI/MainMenu_Canvas.prefab</c> (<see cref="MainMenu"/> + <see cref="SettingsPanel"/> +
-    /// <see cref="ControlsPanel"/>): nền trời trăng, băng mực tên game, khung washi Continue · New Game · Stage Select ·
+    /// <see cref="ControlsPanel"/>): nền trời trăng, băng mực tên game, khung washi Continue · New Game · Stage Select · Codex ·
     /// Settings · Controls · Quit, bảng chọn stage, bảng âm lượng, bảng đổi phím.</item>
     /// <item>Đặt vào <c>--- UI ---</c> của scene MainMenu + EventSystem, đảm bảo Build Profiles có Bootstrap → MainMenu.</item>
     /// </list>
@@ -42,6 +43,11 @@ namespace SecretMission.Editor.Setup
         private const float KeyboardColumnX = -12f;   // tâm cột, tính từ giữa bảng (cột nhãn action bên trái)
         private const float GamepadColumnX = 62f;
         private const float BindingRowStep = 20f;
+        private const float CodexPanelWidth = 456f;
+        private const float CodexPanelHeight = 256f;
+        private const float CodexListWidth = 132f;
+        private const float CodexFirstRowY = -26f;
+        private const float CodexRowStep = 15f;
 
         /// <summary>Action đổi được phím (tên trong map Player của InputSystem_Actions) và nhãn hiển thị.</summary>
         private static readonly (string Action, string Label)[] RebindableActions =
@@ -138,14 +144,15 @@ namespace SecretMission.Editor.Setup
                 new Vector2(140f, 24f), TextAnchor.MiddleCenter, HudSetup.BannerFontSize, HudSetup.Paper);
 
             // Bảng chính
-            RectTransform mainPanel = Washi(root, "MainPanel", new Vector2(136f, 146f), -26f);
+            RectTransform mainPanel = Washi(root, "MainPanel", new Vector2(136f, 168f), -30f);
             Button continueButton = HudSetup.MenuButton(mainPanel, "Button_Continue", "Continue", Row(0));
             Button newGame = HudSetup.MenuButton(mainPanel, "Button_NewGame", "New Game", Row(1));
             Button stageSelect = HudSetup.MenuButton(mainPanel, "Button_StageSelect", "Stage Select", Row(2));
-            Button settingsButton = HudSetup.MenuButton(mainPanel, "Button_Settings", "Settings", Row(3));
-            Button controlsButton = HudSetup.MenuButton(mainPanel, "Button_Controls", "Controls", Row(4));
-            Button quit = HudSetup.MenuButton(mainPanel, "Button_Quit", "Quit", Row(5));
-            HudSetup.LinkVertical(continueButton, newGame, stageSelect, settingsButton, controlsButton, quit);
+            Button codexButton = HudSetup.MenuButton(mainPanel, "Button_Codex", "Codex", Row(3));
+            Button settingsButton = HudSetup.MenuButton(mainPanel, "Button_Settings", "Settings", Row(4));
+            Button controlsButton = HudSetup.MenuButton(mainPanel, "Button_Controls", "Controls", Row(5));
+            Button quit = HudSetup.MenuButton(mainPanel, "Button_Quit", "Quit", Row(6));
+            HudSetup.LinkVertical(continueButton, newGame, stageSelect, codexButton, settingsButton, controlsButton, quit);
 
             // Bảng chọn stage
             float stageHeight = 58f + Mathf.Max(1, levels.Count) * RowStep;
@@ -187,6 +194,10 @@ namespace SecretMission.Editor.Setup
             (RectTransform controlsPanel, ControlsPanel controls, Button controlsBack) = BuildControlsPanel(root);
             controlsPanel.gameObject.SetActive(false);
 
+            // Bảng Codex (cuộn makimono kiến thức Edo)
+            (RectTransform codexPanel, CodexPanel codex, Button codexBack) = BuildCodexPanel(root);
+            codexPanel.gameObject.SetActive(false);
+
             MainMenu menu = canvas.AddComponent<MainMenu>();
             HudSetup.SetReference(menu, "_input", AssetDatabase.LoadAssetAtPath<InputReaderSO>(HudSetup.InputReaderPath));
             SetStages(menu, levels);
@@ -208,6 +219,10 @@ namespace SecretMission.Editor.Setup
             HudSetup.SetReference(menu, "_settingsBackButton", settingsBack);
             HudSetup.SetReference(menu, "_controls", controls);
             HudSetup.SetReference(menu, "_controlsBackButton", controlsBack);
+            HudSetup.SetReference(menu, "_codexPanel", codexPanel.gameObject);
+            HudSetup.SetReference(menu, "_codexButton", codexButton);
+            HudSetup.SetReference(menu, "_codex", codex);
+            HudSetup.SetReference(menu, "_codexBackButton", codexBack);
             return canvas;
         }
 
@@ -276,6 +291,70 @@ namespace SecretMission.Editor.Setup
             HudSetup.SetReference(controls, "_resetButton", reset);
             HudSetup.SetReference(controls, "_hint", hint);
             return (panel, controls, back);
+        }
+
+        /// <summary>
+        /// Codex: khung washi gần full màn. Trái: danh sách mục (một nút / mục, lên/xuống là đọc) + Back.
+        /// Phải: tiêu đề, dòng phụ đỏ son, thân bài tự xuống dòng. Góc trên phải: "x / y scrolls".
+        /// </summary>
+        private static (RectTransform, CodexPanel, Button) BuildCodexPanel(Transform root)
+        {
+            CodexLibrarySO library = CodexSetup.LoadLibrary();
+            int count = library != null ? library.Count : 0;
+            RectTransform panel = Washi(root, "CodexPanel", new Vector2(CodexPanelWidth, CodexPanelHeight), 0f);
+            PanelTitle(panel, "Codex - Edo Scrolls");
+            var topLeft = new Vector2(0f, 1f);
+            var topRight = new Vector2(1f, 1f);
+            Text progress = HudSetup.Label(panel, "Progress", "0 / 0 scrolls",
+                new HudSetup.Placement(topRight, topRight, new Vector2(-12f, -10f)), new Vector2(90f, 12f),
+                TextAnchor.MiddleRight, HudSetup.SmallFontSize, HudSetup.Vermilion);
+
+            var buttons = new List<Button>();
+            var labels = new List<Text>();
+            for (int i = 0; i < count; i++)
+            {
+                Button button = HudSetup.MenuButton(panel, $"Button_Entry{i + 1:00}", "-", 0f);
+                var rect = (RectTransform)button.transform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = topLeft;
+                rect.anchoredPosition = new Vector2(10f, CodexFirstRowY - i * CodexRowStep);
+                rect.sizeDelta = new Vector2(CodexListWidth, CodexRowStep - 1f);
+                Text label = button.GetComponentInChildren<Text>();
+                label.alignment = TextAnchor.MiddleLeft;
+                ((RectTransform)label.transform).sizeDelta = new Vector2(CodexListWidth - 8f, CodexRowStep - 2f);
+                buttons.Add(button);
+                labels.Add(label);
+            }
+            Button back = HudSetup.MenuButton(panel, "Button_Back", "Back", 0f);
+            var backRect = (RectTransform)back.transform;
+            backRect.anchorMin = backRect.anchorMax = backRect.pivot = topLeft;
+            backRect.anchoredPosition = new Vector2(10f, CodexFirstRowY - count * CodexRowStep - 4f);
+            backRect.sizeDelta = new Vector2(CodexListWidth, 16f);
+            buttons.Add(back);
+            HudSetup.LinkVertical(buttons.Cast<Selectable>().ToArray());
+
+            float pageX = 10f + CodexListWidth + 12f;
+            float pageWidth = CodexPanelWidth - pageX - 12f;
+            Text title = HudSetup.Label(panel, "PageTitle", "", new HudSetup.Placement(topLeft, topLeft, new Vector2(pageX, CodexFirstRowY)),
+                new Vector2(pageWidth, 16f), TextAnchor.MiddleLeft, HudSetup.TitleFontSize, HudSetup.Ink);
+            Text subtitle = HudSetup.Label(panel, "PageSubtitle", "",
+                new HudSetup.Placement(topLeft, topLeft, new Vector2(pageX, CodexFirstRowY - 18f)), new Vector2(pageWidth, 12f),
+                TextAnchor.MiddleLeft, HudSetup.SmallFontSize, HudSetup.Vermilion);
+            Text body = HudSetup.Label(panel, "PageBody", "",
+                new HudSetup.Placement(topLeft, topLeft, new Vector2(pageX, CodexFirstRowY - 34f)),
+                new Vector2(pageWidth, CodexPanelHeight + CodexFirstRowY - 34f - 12f), TextAnchor.UpperLeft,
+                HudSetup.SmallFontSize, HudSetup.Ink);
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            body.lineSpacing = 1.15f;
+
+            CodexPanel codex = panel.gameObject.AddComponent<CodexPanel>();
+            HudSetup.SetReference(codex, "_library", library);
+            SetArray(codex, "_entryButtons", buttons.Take(count).Cast<Object>().ToArray());
+            SetArray(codex, "_entryLabels", labels.Cast<Object>().ToArray());
+            HudSetup.SetReference(codex, "_progressText", progress);
+            HudSetup.SetReference(codex, "_titleText", title);
+            HudSetup.SetReference(codex, "_subtitleText", subtitle);
+            HudSetup.SetReference(codex, "_bodyText", body);
+            return (panel, codex, back);
         }
 
         private static Button BindingButton(Transform panel, string name, float x, float y)

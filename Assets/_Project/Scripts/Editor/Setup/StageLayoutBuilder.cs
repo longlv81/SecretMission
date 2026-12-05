@@ -236,6 +236,7 @@ namespace SecretMission.Editor.Setup
             StageRespawner respawner = EnsureRespawner(systems, spawn);
             PlaceEnemies(layout, enemyPrefabs, entities);
             PlaceTrapsAndItems(layout, objectPrefabs, entities);
+            PlaceLoreScrolls(layout, entities);   // cuộn makimono Codex (@scroll) — StageLayoutBuilder.Scrolls.cs
             PlaceLanterns(layout, environment);
             Checkpoint[] checkpoints = PlaceCheckpoints(layout, entities, respawner);
             ExitGate exitGate = PlaceExit(layout, entities);
@@ -280,7 +281,8 @@ namespace SecretMission.Editor.Setup
             var symbols = layout.NonEmptyCells().Select(c => c.Symbol).ToList();
             Debug.Log($"[SecretMission] ✔ {layout.Name}: {layout.Width}×{layout.Height} ô, {layout.Acts.Count} hồi, " +
                       $"{symbols.Count(StageLayout.IsEnemy)} địch, {symbols.Count(StageLayout.IsTrap)} ô bẫy, " +
-                      $"{symbols.Count(StageLayout.IsItem)} vật phẩm, {symbols.Count(StageLayout.IsLight)} đèn → {scenePath}. " +
+                      $"{symbols.Count(StageLayout.IsItem)} vật phẩm, {layout.Scrolls.Count} cuộn Codex, " +
+                      $"{symbols.Count(StageLayout.IsLight)} đèn → {scenePath}. " +
                       "Bấm Play để chơi thử.");
             return true;
         }

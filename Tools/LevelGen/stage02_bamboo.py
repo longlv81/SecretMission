@@ -115,10 +115,22 @@ def act2(g):
     g.fill(ISHIGAKI, 220, 221, 0, 14)             # mép phải map
 
 
+# ──────────────────────────────────────────────────────────────────────────────
+# Cuộn makimono (Codex — kiến thức Edo). Không chặn đường: mỗi cuộn hơi lệch lối chính.
+# ──────────────────────────────────────────────────────────────────────────────
+def scrolls(g):
+    g.scroll("makibishi", 37, 0)                  # giữa bãi chông và cửa sập — đúng chỗ học về chông
+    g.scroll("shakuhachi", 49, 3)                 # mép gò đất giữa rừng tre
+    g.scroll("samurai", 91, 5)                    # cuối sàn chòi canh, sau Samurai đầu tiên
+    g.scroll("shinobi", 148, 11)                  # đường mái chính điện (lối lén phía trên)
+    g.scroll("torii", 213, 0)                     # ngay trước cổng torii ra
+
+
 def build():
     g = Grid(WIDTH, Y_MIN, Y_MAX)
     act1(g)
     act2(g)
+    scrolls(g)
     return g
 
 

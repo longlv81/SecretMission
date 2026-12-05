@@ -5,6 +5,7 @@
 # B boss Kagemusha · ! đèn lồng nguy hiểm (treo dây, rơi lửa phase 3)
 # @backwall x0 y0 x1 y1 = vách nền (Tilemap_Background, không va chạm), toạ độ ô world, gồm hai đầu.
 # @arena x0 x1 = cột đấu trường boss · @refuge x0 y0 x1 y1 = chỗ trú Bão kiếm gió (chỉ màn boss).
+# @scroll x y id = cuộn makimono (mục Codex id), chân tại ô world (x, y).
 @name Stage_03_KagemushaCourtyard
 @origin 0 -4
 @act 1 Act1_Courtyard 0
@@ -12,6 +13,9 @@
 @refuge 13 3 17 12
 @refuge 28 4 34 12
 @refuge 45 3 49 12
+@scroll 3 5 taiko_koto
+@scroll 11 5 kagemusha
+@scroll 51 5 hyoshigi
 @exit torii
 @background courtyard
 @grid
