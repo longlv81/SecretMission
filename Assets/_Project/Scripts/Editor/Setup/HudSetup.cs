@@ -533,6 +533,8 @@ namespace SecretMission.Editor.Setup
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
             scaler.referencePixelsPerUnit = ReferencePixelsPerUnit;
+            // Hệ số nguyên + lọc Point cho font: chữ pixel sắc ở mọi độ phân giải (ScaleWithScreenSize cho hệ số lẻ → nhòe).
+            go.AddComponent<SecretMission.UI.PixelCanvasScaler>();
 
             if (isInteractive)
             {
