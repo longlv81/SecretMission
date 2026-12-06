@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SecretMission.Core;
 using SecretMission.Core.Codex;
+using SecretMission.Core.Localization;
 using SecretMission.Core.Save;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -187,7 +188,7 @@ namespace SecretMission.UI.Menus
                 SetInteractable(_stageButtons[i], isUnlocked);
                 if (i < _stageLabels.Length && _stageLabels[i] != null && hasStage)
                 {
-                    _stageLabels[i].text = MenuRules.StageLabel(i, _stages[i].DisplayName, isCleared, isUnlocked);
+                    _stageLabels[i].text = MenuRules.StageLabel(i, Localizer.Tr(_stages[i].DisplayName), isCleared, isUnlocked);
                 }
                 buttons.Add(_stageButtons[i]);
                 if (isUnlocked && firstOpen == null)
@@ -280,7 +281,7 @@ namespace SecretMission.UI.Menus
                 _confirmUntil = Time.unscaledTime + ConfirmWindow;
                 if (_newGameLabel != null)
                 {
-                    _newGameLabel.text = ConfirmText;
+                    _newGameLabel.text = Localizer.Tr(ConfirmText);
                 }
                 return;
             }
@@ -343,7 +344,7 @@ namespace SecretMission.UI.Menus
             _confirmUntil = -1f;
             if (_newGameLabel != null)
             {
-                _newGameLabel.text = NewGameText;
+                _newGameLabel.text = Localizer.Tr(NewGameText);
             }
         }
 

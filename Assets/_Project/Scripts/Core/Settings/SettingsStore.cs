@@ -16,6 +16,7 @@ namespace SecretMission.Core.Settings
         private const string SfxVolumeKey = "SfxVolume";
         private const string AmbienceVolumeKey = "AmbienceVolume";
         private const string BindingOverridesKey = "BindingOverrides";
+        private const string LanguageKey = "Language";
 
         // 3. Private fields
         private readonly string _keyPrefix;
@@ -37,6 +38,7 @@ namespace SecretMission.Core.Settings
                 SfxVolume = PlayerPrefs.GetFloat(Key(SfxVolumeKey), defaults.SfxVolume),
                 AmbienceVolume = PlayerPrefs.GetFloat(Key(AmbienceVolumeKey), defaults.AmbienceVolume),
                 BindingOverridesJson = PlayerPrefs.GetString(Key(BindingOverridesKey), defaults.BindingOverridesJson),
+                LanguageCode = PlayerPrefs.GetString(Key(LanguageKey), defaults.LanguageCode),
             };
         }
 
@@ -47,6 +49,7 @@ namespace SecretMission.Core.Settings
             PlayerPrefs.SetFloat(Key(SfxVolumeKey), settings.SfxVolume);
             PlayerPrefs.SetFloat(Key(AmbienceVolumeKey), settings.AmbienceVolume);
             PlayerPrefs.SetString(Key(BindingOverridesKey), settings.BindingOverridesJson);
+            PlayerPrefs.SetString(Key(LanguageKey), settings.LanguageCode);
             PlayerPrefs.Save();
         }
 
@@ -58,6 +61,7 @@ namespace SecretMission.Core.Settings
             PlayerPrefs.DeleteKey(Key(SfxVolumeKey));
             PlayerPrefs.DeleteKey(Key(AmbienceVolumeKey));
             PlayerPrefs.DeleteKey(Key(BindingOverridesKey));
+            PlayerPrefs.DeleteKey(Key(LanguageKey));
             PlayerPrefs.Save();
         }
 

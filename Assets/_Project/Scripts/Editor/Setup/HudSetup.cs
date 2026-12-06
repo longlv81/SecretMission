@@ -1,11 +1,13 @@
 using System.Linq;
 using SecretMission.Core;
 using SecretMission.Core.Events;
+using SecretMission.Core.Localization;
 using SecretMission.Gameplay.Combat;
 using SecretMission.Gameplay.Enemies.Bosses;
 using SecretMission.Gameplay.Items;
 using SecretMission.Gameplay.Level;
 using SecretMission.Gameplay.Player;
+using SecretMission.UI;
 using SecretMission.UI.Hud;
 using SecretMission.UI.Menus;
 using UnityEditor;
@@ -611,7 +613,42 @@ namespace SecretMission.Editor.Setup
             Shadow shadow = rect.gameObject.AddComponent<Shadow>();
             shadow.effectColor = color.grayscale > 0.5f ? Ink : new Color(Paper.r, Paper.g, Paper.b, 0.5f);
             shadow.effectDistance = new Vector2(1f, -1f);
+            Localize(label);
             return label;
+        }
+
+        /// <summary>
+        /// Chữ tĩnh có trong bảng dịch (<c>Data/Localization/.../Strings_vi.json</c>) → gắn <see cref="LocalizedText"/>
+        /// để đổi theo ngôn ngữ ở Settings. Gọi lại sau khi đổi <c>label.text</c> bằng tay.
+        /// </summary>
+        internal static void Localize(Text label)
+        {
+            var localized = label.GetComponent<LocalizedText>();
+            if (!Localizer.HasTranslation(label.text))
+            {
+                if (localized != null)
+                {
+                    Object.DestroyImmediate(localized);
+                }
+                return;
+            }
+            if (localized == null)
+            {
+                localized = label.gameObject.AddComponent<LocalizedText>();
+            }
+            var serialized = new SerializedObject(localized);
+            serialized.FindProperty("_source").stringValue = label.text;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>Chữ do script đặt lúc chạy (vd. nút New Game ⇄ "Press again to erase") — bỏ LocalizedText để không ghi đè.</summary>
+        internal static void Unlocalize(Text label)
+        {
+            var localized = label.GetComponent<LocalizedText>();
+            if (localized != null)
+            {
+                Object.DestroyImmediate(localized);
+            }
         }
 
         /// <summary>Font pixel Edo; thiếu file (chưa chạy edo_font.py) thì dùng font mặc định của Unity.</summary>
