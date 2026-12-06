@@ -5,7 +5,9 @@ namespace SecretMission.Core.Codex
 {
     /// <summary>
     /// Một mục Codex: một sự thật lịch sử thời Edo, mở khóa khi Ninja nhặt cuộn makimono có cùng <see cref="Id"/>.
-    /// Chữ chỉ dùng ASCII (font pixel Edo Pixel không có dấu macron: viết "Kouga"/"Koga", không "Kōga").
+    /// Chữ gốc tiếng Anh, chỉ dùng ASCII (font pixel Edo Pixel có tiếng Việt nhưng không có dấu macron: viết "Koga",
+    /// không "Kōga"). Bản tiếng Việt nằm trong <c>Data/Localization/Resources/Localization/Strings_vi.json</c>, khóa là
+    /// chính chữ tiếng Anh ở đây — sửa chữ tiếng Anh thì sửa cả khóa trong file đó (test <c>LocalizationTests</c> báo thiếu).
     /// </summary>
     [Serializable]
     public sealed class CodexEntry

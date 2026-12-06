@@ -1,5 +1,6 @@
 using SecretMission.Core.Codex;
 using SecretMission.Core.Events;
+using SecretMission.Core.Localization;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -82,9 +83,10 @@ namespace SecretMission.UI.Hud
             {
                 return;
             }
-            SetText(_headerText, CodexRules.FoundHeader);
-            SetText(_titleText, title);
-            SetText(_hintText, CodexRules.FoundHint);
+            // Kênh mang tiêu đề tiếng Anh gốc của mục Codex → dịch tại đây (Gameplay không cần biết ngôn ngữ).
+            SetText(_headerText, Localizer.Tr(CodexRules.FoundHeader));
+            SetText(_titleText, Localizer.Tr(title));
+            SetText(_hintText, Localizer.Tr(CodexRules.FoundHint));
             _group.gameObject.SetActive(true);
             _group.alpha = 0f;
             _shownAt = Time.unscaledTime;

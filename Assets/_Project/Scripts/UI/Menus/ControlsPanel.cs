@@ -1,5 +1,6 @@
 using System.Collections;
 using SecretMission.Core;
+using SecretMission.Core.Localization;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -208,7 +209,7 @@ namespace SecretMission.UI.Menus
         {
             if (_hint != null)
             {
-                _hint.text = text;
+                _hint.text = Localizer.Tr(text);
             }
         }
 

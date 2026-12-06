@@ -17,6 +17,7 @@ Cần fontTools + Pillow:  pip install fonttools pillow
 import hashlib
 import os
 import sys
+import unicodedata
 
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -135,8 +136,45 @@ GLYPHS = {
 }
 
 
+# ───────────────────────── Tiếng Việt (dấu) ─────────────────────────
+# Chữ có dấu = chữ gốc ASCII + dấu phụ (mũ, trăng, móc) + dấu thanh (huyền, sắc, hỏi, ngã, nặng), ghép trên lưới pixel.
+# Tọa độ y tính từ baseline (0 = hàng sát baseline, 6 = đỉnh chữ hoa, 4 = đỉnh chữ thường, -1/-2 = đuôi chữ).
+# Dấu nằm trên đỉnh chữ, cách 1 hàng trống; dấu thanh chồng trên mũ/trăng thì cao thêm 2 hàng — vượt ASCENT
+# (font không đổi line height để bố cục UI cũ giữ nguyên; Text UI để Overflow nên dấu không bị cắt).
+MARKS = {
+    # dấu thanh
+    "grave": "#./.#",
+    "acute": ".#/#.",
+    "hook": "##/.#",
+    "tilde": ".#.#/#.#.",
+    # dấu phụ (2 biến thể: chữ rộng chẵn / lẻ để mũ nằm giữa)
+    "circumflex_even": ".##./#..#",
+    "circumflex_odd": ".#./#.#",
+    "breve_even": "#..#/.##.",
+    "breve_odd": "#...#/.###.",
+}
+VIETNAMESE_BASES = "aăâeêioôơuưyAĂÂEÊIOÔƠUƯY"
+TONES = ("", "\u0300", "\u0301", "\u0309", "\u0303", "\u0323")   # ngang, huyền, sắc, hỏi, ngã, nặng
+TONE_MARKS = {"\u0300": "grave", "\u0301": "acute", "\u0309": "hook", "\u0303": "tilde"}
+DOT_BELOW = "\u0323"
+MODIFIERS = {"\u0302": "circumflex", "\u0306": "breve", "\u031B": "horn"}
+
+
+def vietnamese_chars():
+    """Mọi chữ cái tiếng Việt ngoài ASCII (dạng dựng sẵn NFC): 132 nguyên âm có dấu + đ Đ."""
+    chars = []
+    for base in VIETNAMESE_BASES:
+        for tone in TONES:
+            char = unicodedata.normalize("NFC", base + tone)
+            if len(char) != 1:
+                raise ValueError(f"Không dựng sẵn được {base!r} + U+{ord(tone):04X}")
+            if ord(char) > 126:
+                chars.append(char)
+    return chars + ["đ", "Đ"]
+
+
 def rows_of(char):
-    """Hàng pixel của ký tự, đã kiểm tra: 7 hoặc 9 hàng, mọi hàng cùng độ rộng."""
+    """Hàng pixel của ký tự ASCII, đã kiểm tra: 7 hoặc 9 hàng, mọi hàng cùng độ rộng."""
     rows = GLYPHS[char].split("/")
     if len(rows) not in (CAP_ROWS, CAP_ROWS + 2):
         raise ValueError(f"'{char}': {len(rows)} hàng (cần 7 hoặc 9)")
@@ -145,8 +183,88 @@ def rows_of(char):
     return rows
 
 
+def parse(pattern, top_y):
+    """Chuỗi hàng "a/b" → tập pixel (x, y), hàng đầu ở y = top_y."""
+    return {(x, top_y - r) for r, row in enumerate(pattern.split("/")) for x, c in enumerate(row) if c == "#"}
+
+
+def ascii_pixels(char):
+    rows = rows_of(char)
+    return parse("/".join(rows), CAP_ROWS - 1), len(rows[0])
+
+
+def place(pixels, mark, base_center, bottom_y):
+    """Đặt dấu sao cho hàng dưới cùng ở bottom_y, tâm ngang trùng base_center."""
+    rows = MARKS[mark].split("/")
+    width = len(rows[0])
+    dx = int(base_center - (width - 1) / 2 + 0.5 + 1e-6)   # .5 làm tròn sang phải: dấu lệch theo nét chữ nghiêng phải
+    pixels |= {(x + dx, y) for x, y in parse(MARKS[mark], bottom_y + len(rows) - 1)}
+
+
+def compose(char):
+    """Ghép pixel một chữ tiếng Việt từ chữ gốc ASCII. Trả về (pixels, độ rộng)."""
+    if char == "đ":
+        pixels, _ = ascii_pixels("d")
+        pixels = {(x, y) for x, y in pixels if y < 6} | {(3, 7), (3, 6), (2, 6), (4, 6), (3, 5)}
+        return pixels, 5
+    if char == "Đ":
+        pixels, width = ascii_pixels("D")
+        return {(x + 1, y) for x, y in pixels} | {(0, 3), (2, 3)}, width + 1
+
+    parts = unicodedata.normalize("NFD", char)
+    base, marks = parts[0], parts[1:]
+    is_upper = base.isupper()
+    top = CAP_ROWS - 1 if is_upper else 4             # hàng trên cùng của thân chữ
+    tone = next((m for m in marks if m in TONES and m), "")
+    modifier = next((MODIFIERS[m] for m in marks if m in MODIFIERS), None)
+
+    if base == "i" and tone and tone != DOT_BELOW:
+        pixels, width = {(0, y) for y in range(0, 5)}, 1  # i không chấm khi có dấu thanh phía trên
+    else:
+        pixels, width = ascii_pixels(base)
+    center = (width - 1) / 2
+
+    mark_bottom = top + 2                             # chừa 1 hàng trống trên đỉnh chữ
+    if modifier == "horn":
+        # Móc của ơ/ư: nét chéo lên ở góc phải trên, chữ rộng thêm 1 cột.
+        corner_filled = (width - 1, top) in pixels
+        pixels |= {(width, top + 1)} if corner_filled else {(width, top), (width, top + 1)}
+        width += 1
+    elif modifier in ("circumflex", "breve"):
+        variant = "even" if width % 2 == 0 else "odd"
+        if modifier == "breve" and variant == "odd" and width < 5:
+            raise ValueError(f"Chưa có dấu trăng cho chữ rộng {width}")
+        place(pixels, f"{modifier}_{variant}", center, mark_bottom)
+        mark_bottom += 2                              # dấu thanh chồng ngay trên mũ / trăng
+
+    if tone == DOT_BELOW:
+        # Chấm dưới cách chân chữ 1 hàng; ỵ có đuôi nên chấm nằm dưới đuôi.
+        bottom = min(0, min(y for _, y in pixels))
+        pixels |= {(int(center + 0.5), bottom - 2)}
+    elif tone:
+        place(pixels, TONE_MARKS[tone], center, mark_bottom)
+
+    # Dấu rộng hơn chữ (vd. ì, ĩ): dời cả glyph sang phải để không có pixel âm, nới bề rộng.
+    min_x = min(x for x, _ in pixels)
+    if min_x < 0:
+        pixels = {(x - min_x, y) for x, y in pixels}
+    width = max(width - min(min_x, 0), max(x for x, _ in pixels) + 1)
+    return pixels, width
+
+
+def glyph_pixels(char):
+    """(pixels, độ rộng) của mọi ký tự font hỗ trợ."""
+    if char in GLYPHS:
+        return ascii_pixels(char)
+    return compose(char)
+
+
+def supported_chars():
+    return [chr(c) for c in range(32, 127)] + vietnamese_chars()
+
+
 def advance_px(char):
-    width = SPACE_WIDTH if char == " " else len(rows_of(char)[0])
+    width = SPACE_WIDTH if char == " " else glyph_pixels(char)[1]
     return width + LETTER_SPACING
 
 
@@ -157,31 +275,33 @@ def glyph_name(char):
 def draw_glyph(char):
     pen = TTGlyphPen(None)
     if char != " ":
-        for r, row in enumerate(rows_of(char)):
-            y0 = (CAP_ROWS - 1 - r) * PIXEL
+        pixels, _ = glyph_pixels(char)
+        for y in sorted({y for _, y in pixels}, reverse=True):
+            y0 = y * PIXEL
             y1 = y0 + PIXEL
-            x = 0
-            while x < len(row):
-                if row[x] != "#":
-                    x += 1
-                    continue
-                start = x
-                while x < len(row) and row[x] == "#":
-                    x += 1
+            xs = sorted(x for x, py in pixels if py == y)
+            i = 0
+            while i < len(xs):
+                start = xs[i]
+                while i + 1 < len(xs) and xs[i + 1] == xs[i] + 1:
+                    i += 1
+                end = xs[i] + 1
+                i += 1
                 # Một đoạn pixel liền trong hàng = một hình chữ nhật, chiều kim đồng hồ (contour ngoài TrueType).
                 pen.moveTo((start * PIXEL, y0))
                 pen.lineTo((start * PIXEL, y1))
-                pen.lineTo((x * PIXEL, y1))
-                pen.lineTo((x * PIXEL, y0))
+                pen.lineTo((end * PIXEL, y1))
+                pen.lineTo((end * PIXEL, y0))
                 pen.closePath()
     return pen.glyph()
 
 
 def build_font(path):
-    chars = [chr(c) for c in range(32, 127)]
-    missing = [c for c in chars if c != " " and c not in GLYPHS]
+    ascii_chars = [chr(c) for c in range(32, 127)]
+    missing = [c for c in ascii_chars if c != " " and c not in GLYPHS]
     if missing:
         raise ValueError(f"Thiếu glyph: {missing}")
+    chars = supported_chars()
     order = [".notdef"] + [glyph_name(c) for c in chars]
 
     fb = FontBuilder(UNITS_PER_EM, isTTF=True)
@@ -250,8 +370,12 @@ def preview(path, font_path):
         "0123456789 !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~",
         "Continue  New Game  Stage Select  Settings  Controls",
         "Press a key or button (Esc to cancel)   x3   1250   7 / 11",
+        "".join(vietnamese_chars()[:67]),
+        "".join(vietnamese_chars()[67:]),
+        "Tiếp tục  Chơi mới  Chọn màn  Cài đặt  Ngôn ngữ: Tiếng Việt",
+        "TẠM DỪNG  QUA MÀN  NHIỆM VỤ BÍ MẬT  Cuộn thư thời Edo",
     ]
-    scale, pad, line_h = 4, 8, 11
+    scale, pad, line_h = 4, 8, 13
     width = max(text_width(line) for line in lines) * scale + 2 * pad
     height = len(lines) * line_h * scale + 2 * pad
     sheet = Image.new("RGB", (width, height), (24, 20, 36))
@@ -259,7 +383,7 @@ def preview(path, font_path):
     # Vẽ qua chính file TTF vừa sinh (kiểm tra font đọc được), cỡ 8 px × scale.
     font = ImageFont.truetype(font_path, 8 * scale)
     for i, line in enumerate(lines):
-        draw.text((pad, pad + i * line_h * scale), line, font=font, fill=(232, 220, 186))
+        draw.text((pad, pad + (i * line_h + 2) * scale), line, font=font, fill=(232, 220, 186))
     sheet.save(path)
 
 
@@ -270,7 +394,7 @@ def main():
     build_font(font_path)
     with open(font_path + ".meta", "w", encoding="utf-8", newline="\n") as f:
         f.write(font_meta())
-    print(f"{FONT_NAME}.ttf  {len(GLYPHS) + 1} glyph, 1 em = 8 px")
+    print(f"{FONT_NAME}.ttf  {len(supported_chars())} glyph (ASCII + tiếng Việt), 1 em = 8 px")
     preview(os.path.join(DOC_IMG_DIR, FONT_NAME + "_Preview.png"), font_path)
     print(f"✔ Docs/UI/img/{FONT_NAME}_Preview.png")
 

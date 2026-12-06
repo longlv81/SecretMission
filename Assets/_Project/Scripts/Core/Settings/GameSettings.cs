@@ -4,7 +4,7 @@ using UnityEngine;
 namespace SecretMission.Core.Settings
 {
     /// <summary>
-    /// Cài đặt của người chơi trên máy này (âm lượng, phím đã đổi). Lưu bằng PlayerPrefs qua
+    /// Cài đặt của người chơi trên máy này (âm lượng, phím đã đổi, ngôn ngữ). Lưu bằng PlayerPrefs qua
     /// <see cref="SettingsStore"/> — tách khỏi file save tiến trình để "New Game" không xóa cài đặt.
     /// </summary>
     [Serializable]
@@ -19,6 +19,7 @@ namespace SecretMission.Core.Settings
         [SerializeField, Range(0f, 1f)] private float _sfxVolume;
         [SerializeField, Range(0f, 1f)] private float _ambienceVolume;
         [SerializeField] private string _bindingOverridesJson;
+        [SerializeField] private string _languageCode;
 
         // 4. Properties
         public static GameSettings Default => new GameSettings
@@ -28,6 +29,7 @@ namespace SecretMission.Core.Settings
             _sfxVolume = DefaultVolume,
             _ambienceVolume = DefaultVolume,
             _bindingOverridesJson = string.Empty,
+            _languageCode = string.Empty,
         };
 
         public float MasterVolume
@@ -61,6 +63,15 @@ namespace SecretMission.Core.Settings
         {
             get => _bindingOverridesJson ?? string.Empty;
             set => _bindingOverridesJson = value ?? string.Empty;
+        }
+
+        /// <summary>
+        /// Mã ngôn ngữ UI ("en" / "vi", xem <c>Localizer</c>). Rỗng = chưa chọn → theo ngôn ngữ hệ điều hành.
+        /// </summary>
+        public string LanguageCode
+        {
+            get => _languageCode ?? string.Empty;
+            set => _languageCode = value ?? string.Empty;
         }
     }
 }
