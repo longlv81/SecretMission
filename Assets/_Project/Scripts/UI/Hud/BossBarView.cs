@@ -1,4 +1,5 @@
 using SecretMission.Core.Events;
+using SecretMission.Core.Localization;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -114,7 +115,7 @@ namespace SecretMission.UI.Hud
             bool isVisible = HudFormat.ShowsBossBar(encounter);
             if (_nameText != null && isVisible)
             {
-                _nameText.text = encounter;
+                _nameText.text = Localizer.Tr(encounter);   // tên riêng thường giữ nguyên; có bản dịch thì dùng
             }
             if (_group != null)
             {

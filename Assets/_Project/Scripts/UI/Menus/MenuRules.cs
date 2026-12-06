@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SecretMission.Core.Localization;
 using UnityEngine;
 
 namespace SecretMission.UI.Menus
@@ -58,11 +59,19 @@ namespace SecretMission.UI.Menus
             return stageIds.Count - 1;
         }
 
-        /// <summary>Chữ trên nút chọn stage, vd. "1. Castle Gate", "2. Bamboo Forest  (cleared)", "3. ???  (locked)".</summary>
+        /// <summary>Trạng thái stage trên nút chọn stage (chữ gốc tiếng Anh, dịch qua <see cref="Localizer"/>).</summary>
+        public const string LockedText = "locked";
+        public const string ClearedText = "cleared";
+
+        /// <summary>
+        /// Chữ trên nút chọn stage, vd. "1. Castle Gate", "2. Bamboo Forest  (cleared)", "3. ???  (locked)".
+        /// <paramref name="displayName"/> đã dịch sẵn (người gọi); chữ trạng thái dịch theo ngôn ngữ hiện tại.
+        /// </summary>
         public static string StageLabel(int index, string displayName, bool isCleared, bool isUnlocked)
         {
             string name = isUnlocked ? displayName : "???";
-            string suffix = !isUnlocked ? "  (locked)" : isCleared ? "  (cleared)" : string.Empty;
+            string suffix = !isUnlocked ? $"  ({Localizer.Tr(LockedText)})"
+                : isCleared ? $"  ({Localizer.Tr(ClearedText)})" : string.Empty;
             return $"{index + 1}. {name}{suffix}";
         }
 

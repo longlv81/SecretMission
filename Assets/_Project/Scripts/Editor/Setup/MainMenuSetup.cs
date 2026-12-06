@@ -40,6 +40,8 @@ namespace SecretMission.Editor.Setup
         private const float WideButtonWidth = 180f;
         private const float SliderWidth = 90f;
         private const float BindingButtonWidth = 70f;
+        private const float LanguageButtonWidth = 100f;
+        private const float LanguageButtonX = 26f;    // tâm nút, tính từ giữa bảng (nhãn "Language" bên trái)
         private const float KeyboardColumnX = -12f;   // tâm cột, tính từ giữa bảng (cột nhãn action bên trái)
         private const float GamepadColumnX = 62f;
         private const float BindingRowStep = 20f;
@@ -171,15 +173,16 @@ namespace SecretMission.Editor.Setup
             stagePanel.gameObject.SetActive(false);
 
             // Bảng cài đặt
-            RectTransform settingsPanel = Washi(root, "SettingsPanel", new Vector2(WideButtonWidth + 24f, 148f), -26f);
+            RectTransform settingsPanel = Washi(root, "SettingsPanel", new Vector2(WideButtonWidth + 24f, 148f + RowStep), -26f);
             PanelTitle(settingsPanel, "Settings");
             SettingsPanel settings = settingsPanel.gameObject.AddComponent<SettingsPanel>();
             (Slider master, Text masterValue) = VolumeRow(settingsPanel, "Master", Row(0) - 18f);
             (Slider bgm, Text bgmValue) = VolumeRow(settingsPanel, "Music", Row(1) - 18f);
             (Slider sfx, Text sfxValue) = VolumeRow(settingsPanel, "Effects", Row(2) - 18f);
             (Slider ambience, Text ambienceValue) = VolumeRow(settingsPanel, "Ambience", Row(3) - 18f);
-            Button settingsBack = HudSetup.MenuButton(settingsPanel, "Button_Back", "Back", Row(4) - 22f);
-            HudSetup.LinkVertical(new Selectable[] { master, bgm, sfx, ambience, settingsBack });
+            (Button language, Text languageValue) = LanguageRow(settingsPanel, Row(4) - 18f);
+            Button settingsBack = HudSetup.MenuButton(settingsPanel, "Button_Back", "Back", Row(5) - 22f);
+            HudSetup.LinkVertical(new Selectable[] { master, bgm, sfx, ambience, language, settingsBack });
             HudSetup.SetReference(settings, "_masterSlider", master);
             HudSetup.SetReference(settings, "_bgmSlider", bgm);
             HudSetup.SetReference(settings, "_sfxSlider", sfx);
@@ -188,6 +191,8 @@ namespace SecretMission.Editor.Setup
             HudSetup.SetReference(settings, "_bgmValue", bgmValue);
             HudSetup.SetReference(settings, "_sfxValue", sfxValue);
             HudSetup.SetReference(settings, "_ambienceValue", ambienceValue);
+            HudSetup.SetReference(settings, "_languageButton", language);
+            HudSetup.SetReference(settings, "_languageValue", languageValue);
             settingsPanel.gameObject.SetActive(false);
 
             // Bảng đổi phím
@@ -207,7 +212,9 @@ namespace SecretMission.Editor.Setup
             HudSetup.SetReference(menu, "_controlsPanel", controlsPanel.gameObject);
             HudSetup.SetReference(menu, "_continueButton", continueButton);
             HudSetup.SetReference(menu, "_newGameButton", newGame);
-            HudSetup.SetReference(menu, "_newGameLabel", newGame.GetComponentInChildren<Text>());
+            Text newGameLabel = newGame.GetComponentInChildren<Text>();
+            HudSetup.Unlocalize(newGameLabel);   // MainMenu tự đặt (New Game ⇄ Press again to erase) và tự dịch
+            HudSetup.SetReference(menu, "_newGameLabel", newGameLabel);
             HudSetup.SetReference(menu, "_stageSelectButton", stageSelect);
             HudSetup.SetReference(menu, "_settingsButton", settingsButton);
             HudSetup.SetReference(menu, "_controlsButton", controlsButton);
@@ -268,10 +275,11 @@ namespace SecretMission.Editor.Setup
             Text hint = HudSetup.Label(panel, "Hint", "Select a key to change it",
                 new HudSetup.Placement(top, top, new Vector2(0f, hintY)), new Vector2(WideButtonWidth, 12f),
                 TextAnchor.MiddleCenter, HudSetup.SmallFontSize, HudSetup.Vermilion);
+            HudSetup.Unlocalize(hint);   // ControlsPanel đổi gợi ý khi đang chờ phím và tự dịch
             Button reset = BindingButton(panel, "Button_Reset", -40f, footerY);
-            reset.GetComponentInChildren<Text>().text = "Reset";
+            SetLocalizedText(reset, "Reset");
             Button back = BindingButton(panel, "Button_Back", 40f, footerY);
-            back.GetComponentInChildren<Text>().text = "Back";
+            SetLocalizedText(back, "Back");
 
             var grid = new Selectable[rows + 1][];
             for (int i = 0; i < rows; i++)
@@ -413,6 +421,32 @@ namespace SecretMission.Editor.Setup
             ((RectTransform)button.transform).sizeDelta = new Vector2(WideButtonWidth, 18f);
             ((RectTransform)button.GetComponentInChildren<Text>().transform).sizeDelta = new Vector2(WideButtonWidth - 4f, 16f);
             return button;
+        }
+
+        private static void SetLocalizedText(Button button, string text)
+        {
+            Text label = button.GetComponentInChildren<Text>();
+            label.text = text;
+            HudSetup.Localize(label);
+        }
+
+        /// <summary>
+        /// "Language   [ Tiếng Việt ]": nhãn trái (dịch theo ngôn ngữ), nút phải hiện tên ngôn ngữ đang chọn —
+        /// bấm (Enter / A / chuột) để đổi. Tên ngôn ngữ do <see cref="SettingsPanel"/> đặt, không dịch.
+        /// </summary>
+        private static (Button, Text) LanguageRow(Transform panel, float y)
+        {
+            var topLeft = new Vector2(0f, 1f);
+            HudSetup.Label(panel, "Label_Language", "Language", new HudSetup.Placement(topLeft, topLeft, new Vector2(12f, y)),
+                new Vector2(48f, 12f), TextAnchor.MiddleLeft, HudSetup.SmallFontSize, HudSetup.Ink);
+            Button button = HudSetup.MenuButton(panel, "Button_Language", "English", y + 2f);
+            var rect = (RectTransform)button.transform;
+            rect.anchoredPosition = new Vector2(LanguageButtonX, y + 2f);
+            rect.sizeDelta = new Vector2(LanguageButtonWidth, 16f);
+            Text value = button.GetComponentInChildren<Text>();
+            ((RectTransform)value.transform).sizeDelta = new Vector2(LanguageButtonWidth - 4f, 14f);
+            HudSetup.Unlocalize(value);
+            return (button, value);
         }
 
         /// <summary>"Master   [=====|---]  80%": nhãn trái, thanh trượt (←/→ chỉnh), phần trăm phải.</summary>

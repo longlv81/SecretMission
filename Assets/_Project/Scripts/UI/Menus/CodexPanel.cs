@@ -1,4 +1,5 @@
 using SecretMission.Core.Codex;
+using SecretMission.Core.Localization;
 using SecretMission.Core.Save;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -94,9 +95,10 @@ namespace SecretMission.UI.Menus
                 return;
             }
             bool isCollected = CodexProgress.IsCollected(_data, entry.Id);
-            SetText(_titleText, isCollected ? entry.Title : CodexRules.LockedTitle);
-            SetText(_subtitleText, isCollected ? entry.Subtitle : string.Empty);
-            SetText(_bodyText, isCollected ? entry.Body : CodexRules.LockedBody(entry.FoundIn));
+            // Chữ trong CodexLibrary là tiếng Anh gốc; bản dịch tra theo chính chữ đó (Strings_<ngôn ngữ>.json).
+            SetText(_titleText, isCollected ? Localizer.Tr(entry.Title) : CodexRules.LockedTitle);
+            SetText(_subtitleText, isCollected ? Localizer.Tr(entry.Subtitle) : string.Empty);
+            SetText(_bodyText, isCollected ? Localizer.Tr(entry.Body) : CodexRules.LockedBody(entry.FoundIn));
         }
 
         private static void SetText(Text label, string text)
