@@ -916,6 +916,22 @@ Khi hỗ trợ dự án này, Claude phải:
 9. Không sửa file trong `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `ThirdParty/`.
 10. Trả lời, giải thích bằng **tiếng Việt**; code & tên định danh bằng **tiếng Anh**.
 
+### 7.1. Đội agent Claude (nhiều model, mỗi model một việc)
+
+Định nghĩa trong `.claude/agents/` (commit cùng repo để cả team dùng chung). Phiên Claude chính là trưởng nhóm: chia việc cho agent phù hợp rồi tổng hợp kết quả.
+
+| Agent | Model | Việc | Quyền |
+|---|---|---|---|
+| `scout` | Haiku | Tra cứu nhanh: code / doc / manifest nằm ở đâu | Chỉ đọc |
+| `architect` | Opus | Lập kế hoạch tính năng, refactor, lỗi khó (theo Mục 3–6) | Chỉ đọc |
+| `unity-coder` | Sonnet | Viết C# + test EditMode, tool Python level/audio | Sửa file, chạy lệnh |
+| `sprite-artist` | Opus | Sheet nguồn → sprite / manifest / preview / test trong `Tools/ArtGen` | Sửa file, chạy lệnh |
+| `reviewer` | Opus | Soát lỗi + vi phạm CLAUDE.md trước khi commit | Chỉ đọc + git |
+
+**Quy trình tính năng:** `scout` gom ngữ cảnh → `architect` lập kế hoạch → `unity-coder` làm từng bước → `reviewer` soát → lỗi quay lại `unity-coder` đến khi sạch → người dùng kiểm tra trong Unity Editor.
+
+**Quy trình art (sheet vẽ bằng model ảnh bên ngoài, vd. GPT):** người dùng tạo sheet và lưu vào `Tools/ArtGen/Source/<Nhân vật>/` → nhờ Claude "xử lý sheet mới của <Nhân vật>" → `sprite-artist` cắt frame, làm sạch nền, khóa lưới pixel / bảng màu, xuất sheet + `.meta` + manifest, xem preview và sửa đến khi sạch → người dùng chạy menu **SecretMission ▸ Setup ▸ Build <Nhân vật> Animations**. Frame hỏng hoặc thiếu pose thì `sprite-artist` viết sẵn prompt để người dùng tạo lại bằng model ảnh (kèm sheet cũ làm mẫu style). Claude không tự vẽ ảnh.
+
 ---
 
 *Phiên bản tài liệu: 1.0 — Ngày tạo: 02/10/2026 — Unity 6000.6.0f1*
