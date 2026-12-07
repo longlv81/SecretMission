@@ -21,6 +21,7 @@ namespace SecretMission.Core
         internal const string DashActionName = "Dash";
         internal const string AttackActionName = "Attack";
         internal const string InteractActionName = "Interact";
+        internal const string NinjutsuActionName = "Ninjutsu";
         internal const string PauseActionName = "Pause";
         internal const string CancelActionName = "Cancel";
 
@@ -40,6 +41,7 @@ namespace SecretMission.Core
         private InputAction _dash;
         private InputAction _attack;
         private InputAction _interact;
+        private InputAction _ninjutsu;
         private InputAction _pause;
         private InputAction _cancel;
         private bool _isInitialized;
@@ -57,6 +59,9 @@ namespace SecretMission.Core
         public event Action JumpReleased;
         public event Action DashPressed;
         public event Action AttackPressed;
+
+        /// <summary>Vào / buông thế kết ấn (nhẫn thuật). Mặc định E / LB.</summary>
+        public event Action NinjutsuPressed;
 
         /// <summary>Bắn khi giữ đủ lâu (action Interact dùng Hold interaction) — tránh kích hoạt nhầm hokora.</summary>
         public event Action InteractPerformed;
@@ -158,6 +163,7 @@ namespace SecretMission.Core
             _dash = _playerMap.FindAction(DashActionName, throwIfNotFound: true);
             _attack = _playerMap.FindAction(AttackActionName, throwIfNotFound: true);
             _interact = _playerMap.FindAction(InteractActionName, throwIfNotFound: true);
+            _ninjutsu = _playerMap.FindAction(NinjutsuActionName, throwIfNotFound: true);
             _pause = _playerMap.FindAction(PauseActionName, throwIfNotFound: true);
             _cancel = _uiMap.FindAction(CancelActionName, throwIfNotFound: true);
 
@@ -168,6 +174,7 @@ namespace SecretMission.Core
             _dash.performed += OnDashPerformed;
             _attack.performed += OnAttackPerformed;
             _interact.performed += OnInteractPerformed;
+            _ninjutsu.performed += OnNinjutsuPerformed;
             _pause.performed += OnPausePerformed;
             _cancel.performed += OnCancelPerformed;
 
@@ -209,6 +216,7 @@ namespace SecretMission.Core
             _dash.performed -= OnDashPerformed;
             _attack.performed -= OnAttackPerformed;
             _interact.performed -= OnInteractPerformed;
+            _ninjutsu.performed -= OnNinjutsuPerformed;
             _pause.performed -= OnPausePerformed;
             _cancel.performed -= OnCancelPerformed;
 
@@ -274,6 +282,8 @@ namespace SecretMission.Core
         private void OnAttackPerformed(InputAction.CallbackContext context) => AttackPressed?.Invoke();
 
         private void OnInteractPerformed(InputAction.CallbackContext context) => InteractPerformed?.Invoke();
+
+        private void OnNinjutsuPerformed(InputAction.CallbackContext context) => NinjutsuPressed?.Invoke();
 
         private void OnPausePerformed(InputAction.CallbackContext context) => PausePressed?.Invoke();
 

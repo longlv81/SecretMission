@@ -7,7 +7,7 @@ namespace SecretMission.Gameplay.Vfx
     /// Spawn VFX <see cref="SpriteFlipbook"/> từ một prefab, có Object Pool (CLAUDE.md mục 3.5 — tránh
     /// Instantiate/Destroy gây GC spike). Instance nằm ở gốc scene, KHÔNG làm con của chủ thể → đứng yên trong world
     /// cho tới khi chạy hết rồi mới về pool; nhiều instance có thể sống cùng lúc (chém liên tục, nhiều nhân vật).
-    /// Đặt trên root của chủ thể (vd. Player — vệt chém đòn 5).
+    /// Đặt trên root của chủ thể (vd. Player — mỗi hiệu ứng một VfxSpawner trên con riêng).
     /// </summary>
     public sealed class VfxSpawner : MonoBehaviour
     {
@@ -16,7 +16,7 @@ namespace SecretMission.Gameplay.Vfx
         private const int MaxPoolSize = 8;
 
         // 2. Serialized fields
-        [Tooltip("Prefab VFX (có SpriteFlipbook). Menu Build Player Animations (5.1) tự gán VFX_SenkoSlash cho Player.")]
+        [Tooltip("Prefab VFX (có SpriteFlipbook). Menu Build Player Animations (5.1) tự gán cho Player (khói tiếp đất, khói Dash, bóng mờ Dash).")]
         [SerializeField] private SpriteFlipbook _prefab;
 
         // 3. Private fields
@@ -41,7 +41,7 @@ namespace SecretMission.Gameplay.Vfx
         // 7. Public methods
         /// <summary>
         /// Phát một instance tại <paramref name="position"/> (world) theo hướng <paramref name="facing"/>.
-        /// Trả về instance (để gắn thêm dữ liệu, vd. <see cref="SecretMission.Gameplay.Combat.SlashBurstDamage"/>), null nếu chưa gán prefab.
+        /// Trả về instance (để gắn thêm dữ liệu), null nếu chưa gán prefab.
         /// </summary>
         public SpriteFlipbook Spawn(Vector2 position, int facing)
         {

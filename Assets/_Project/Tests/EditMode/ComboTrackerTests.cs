@@ -5,7 +5,7 @@ namespace SecretMission.Tests.EditMode
 {
     public sealed class ComboTrackerTests
     {
-        private const int MaxSteps = 5;
+        private const int MaxSteps = 3;
         private const float ComboWindow = 0.25f;
         private const float Step = 0.02f;
 

@@ -25,6 +25,10 @@ namespace SecretMission.Data
         [Tooltip("Vận tốc hất lên (unit/s) cùng lúc đẩy lùi.")]
         [SerializeField, Min(0f)] private float _knockbackLift = 2f;
 
+        [Tooltip("Phá thế thủ: trúng mặt trước lúc mục tiêu đang đỡ (Samurai) vẫn ăn trọn sát thương và vỡ thế (ngã khuỵu). " +
+                 "Dùng cho Kuji-kiri.")]
+        [SerializeField] private bool _breaksGuard;
+
         [Tooltip("Tâm vùng chém so với chân, khi quay mặt sang phải (unit).")]
         [SerializeField] private Vector2 _hitboxOffset = new Vector2(0.9f, 0.9f);
 
@@ -36,8 +40,9 @@ namespace SecretMission.Data
         }
 
         public AttackData(int damage, float poiseDamage, bool isHeavy, float knockbackForce, float knockbackLift,
-            Vector2 hitboxOffset, Vector2 hitboxSize)
+            Vector2 hitboxOffset, Vector2 hitboxSize, bool breaksGuard = false)
         {
+            _breaksGuard = breaksGuard;
             _damage = damage;
             _poiseDamage = poiseDamage;
             _isHeavy = isHeavy;
@@ -52,6 +57,7 @@ namespace SecretMission.Data
         public bool IsHeavy => _isHeavy;
         public float KnockbackForce => _knockbackForce;
         public float KnockbackLift => _knockbackLift;
+        public bool BreaksGuard => _breaksGuard;
         public Vector2 HitboxOffset => _hitboxOffset;
         public Vector2 HitboxSize => _hitboxSize;
     }

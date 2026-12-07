@@ -5,7 +5,8 @@ using UnityEngine.UI;
 namespace SecretMission.UI.Hud
 {
     /// <summary>
-    /// HUD trong màn (Phase 6.1): thanh máu (trái tim), thanh thể lực (dấu chân lướt), tiền mon (koban), số địch còn
+    /// HUD trong màn (Phase 6.1): thanh máu (trái tim), thanh thể lực (dấu chân lướt), thanh Ki + chuỗi ấn đang kết
+    /// (nhẫn thuật), tiền mon (koban), số địch còn
     /// lại ở màn Purge (bùa ofuda) và băng mực "Stage Clear" khi qua màn. Chỉ nghe Event Channel (CLAUDE.md 3.1 / 3.4) —
     /// không tham chiếu Player hay LevelManager. Đăng ký muộn vẫn hiện đúng nhờ giá trị nhớ trong kênh.
     /// Prefab <c>Prefabs/UI/HUD_Canvas.prefab</c> dựng bởi menu SecretMission ▸ Setup ▸ Build HUD + Pause Menu (6.1, 6.2).
@@ -16,6 +17,10 @@ namespace SecretMission.UI.Hud
         [Header("Event Channels")]
         [SerializeField] private IntIntEventChannelSO _healthChannel;
         [SerializeField] private IntIntEventChannelSO _staminaChannel;
+        [SerializeField] private IntIntEventChannelSO _kiChannel;
+
+        [Tooltip("Chuỗi ấn đang kết (vd. \"v ^\") — rỗng = ẩn.")]
+        [SerializeField] private StringEventChannelSO _sealsChannel;
         [SerializeField] private IntEventChannelSO _coinsChannel;
         [Tooltip("(còn lại, tổng) số địch — LevelManager raise (0, 0) ở màn không có mục tiêu đếm.")]
         [SerializeField] private IntIntEventChannelSO _objectiveChannel;
@@ -25,6 +30,8 @@ namespace SecretMission.UI.Hud
         [Header("Widgets")]
         [SerializeField] private Image _healthFill;
         [SerializeField] private Image _staminaFill;
+        [SerializeField] private Image _kiFill;
+        [SerializeField] private Text _sealsText;
         [SerializeField] private Text _coinsText;
         [SerializeField] private GameObject _objectiveGroup;
         [SerializeField] private Text _objectiveText;
@@ -43,6 +50,8 @@ namespace SecretMission.UI.Hud
         private float _staminaTarget = 1f;
         private float _healthShown = 1f;
         private float _staminaShown = 1f;
+        private float _kiTarget;
+        private float _kiShown;
         private bool _isBannerShowing;
 
         // 6. Unity lifecycle
@@ -66,6 +75,20 @@ namespace SecretMission.UI.Hud
                     _staminaShown = _staminaTarget;
                 }
             }
+            if (_kiChannel != null)
+            {
+                _kiChannel.Raised += OnKiChanged;
+                if (_kiChannel.TryGetLast(out int current, out int max))
+                {
+                    OnKiChanged(current, max);
+                    _kiShown = _kiTarget;
+                }
+            }
+            if (_sealsChannel != null)
+            {
+                _sealsChannel.Raised += OnSealsChanged;
+            }
+            OnSealsChanged(string.Empty);
             if (_coinsChannel != null)
             {
                 _coinsChannel.Raised += OnCoinsChanged;
@@ -104,6 +127,7 @@ namespace SecretMission.UI.Hud
             float dt = Time.unscaledDeltaTime;
             _healthShown = HudFormat.Approach(_healthShown, _healthTarget, _barSpeed, dt);
             _staminaShown = HudFormat.Approach(_staminaShown, _staminaTarget, _barSpeed, dt);
+            _kiShown = HudFormat.Approach(_kiShown, _kiTarget, _barSpeed, dt);
             ApplyBars();
 
             if (_isBannerShowing && _stageClearBanner != null && _stageClearBanner.alpha < 1f)
@@ -121,6 +145,14 @@ namespace SecretMission.UI.Hud
             if (_staminaChannel != null)
             {
                 _staminaChannel.Raised -= OnStaminaChanged;
+            }
+            if (_kiChannel != null)
+            {
+                _kiChannel.Raised -= OnKiChanged;
+            }
+            if (_sealsChannel != null)
+            {
+                _sealsChannel.Raised -= OnSealsChanged;
             }
             if (_coinsChannel != null)
             {
@@ -152,6 +184,16 @@ namespace SecretMission.UI.Hud
         }
 
         private void OnStaminaChanged(int current, int max) => _staminaTarget = HudFormat.Ratio(current, max);
+
+        private void OnKiChanged(int current, int max) => _kiTarget = HudFormat.Ratio(current, max);
+
+        private void OnSealsChanged(string seals)
+        {
+            if (_sealsText != null)
+            {
+                _sealsText.text = seals ?? string.Empty;
+            }
+        }
 
         private void OnCoinsChanged(int coins)
         {
@@ -211,6 +253,10 @@ namespace SecretMission.UI.Hud
             if (_staminaFill != null)
             {
                 _staminaFill.fillAmount = _staminaShown;
+            }
+            if (_kiFill != null)
+            {
+                _kiFill.fillAmount = _kiShown;
             }
         }
     }

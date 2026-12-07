@@ -39,6 +39,7 @@ namespace SecretMission.Tests.EditMode
         [TestCase(InputReaderSO.DashActionName)]
         [TestCase(InputReaderSO.AttackActionName)]
         [TestCase(InputReaderSO.InteractActionName)]
+        [TestCase(InputReaderSO.NinjutsuActionName)]
         [TestCase(InputReaderSO.PauseActionName)]
         public void ActionsAsset_HasPlayerAction(string actionName)
         {

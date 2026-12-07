@@ -1,9 +1,10 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace SecretMission.Data
 {
     /// <summary>
-    /// Chỉ số di chuyển, nhảy, Dash, bám mép, thả xuống ván, combo Katana, combat (máu, poise), thể lực, cảm giác đòn (Hit-Stop, rung camera) & hồi sinh của Ninja tóc trắng (CLAUDE.md mục 3.1 — không hard-code trong code gameplay).
+    /// Chỉ số di chuyển, nhảy, Dash, bám mép, thả xuống ván, combo Katana 3 đòn, Ki + nhẫn thuật (Gama, Kuji), combat (máu, poise), thể lực, cảm giác đòn (Hit-Stop, rung camera) & hồi sinh của Ninja tóc trắng (CLAUDE.md mục 3.1 — không hard-code trong code gameplay).
     /// Designer chỉnh trực tiếp trên asset <c>Data/Player/PlayerStats_Ninja.asset</c>, kể cả trong Play Mode.
     /// </summary>
     [CreateAssetMenu(menuName = "SecretMission/Data/Player Stats", fileName = "PlayerStats_Ninja")]
@@ -65,13 +66,14 @@ namespace SecretMission.Data
 
         [Header("Dash")]
         [Tooltip("Tốc độ lướt (unit/s). Giữ cố định suốt pha lướt, không chịu trọng lực.")]
-        [SerializeField, Min(0f)] private float _dashSpeed = 20f;
+        [SerializeField, Min(0f)] private float _dashSpeed = 11.5f;
 
-        [Tooltip("Thời gian một cú lướt (s). Quãng lướt = tốc độ × thời gian (20 × 0.15 = 3 unit ≈ 48 px).")]
-        [SerializeField, Min(0.01f)] private float _dashDuration = 0.15f;
+        [Tooltip("Thời gian một cú lướt (s). Quãng lướt = tốc độ × thời gian (11.5 × 0.32 ≈ 3.7 unit = 192 px art 52 PPU). " +
+                 "Art: 0.16 s đầu là DashDepart, phần còn lại Ninja biến mất (để lại bóng mờ), hết lướt thì hiện ra + DashBrake.")]
+        [SerializeField, Min(0.01f)] private float _dashDuration = 0.32f;
 
         [Tooltip("Thời gian bất tử tính từ lúc bắt đầu lướt (s). Có thể dài hơn pha lướt một chút để né đòn dễ hơn.")]
-        [SerializeField, Min(0f)] private float _dashInvulnerabilityTime = 0.2f;
+        [SerializeField, Min(0f)] private float _dashInvulnerabilityTime = 0.36f;
 
         [Tooltip("Cooldown (s), đếm từ lúc pha lướt kết thúc.")]
         [SerializeField, Min(0f)] private float _dashCooldown = 0.35f;
@@ -86,31 +88,63 @@ namespace SecretMission.Data
         [SerializeField, Range(0f, 1f)] private float _dashExitSpeedRatio = 1f;
 
         [Header("Katana Combo")]
-        [Tooltip("Các đòn trong chuỗi combo \"Gekka\", theo thứ tự Attack1 → Attack5. Bớt phần tử = combo ngắn hơn.")]
+        [Tooltip("Các đòn trong chuỗi combo, theo thứ tự Attack1 → Attack3 (art redesign: chém ngang, chém hất lên, " +
+                 "liên hoàn chém xuống–hất lên–quét ngang). Bớt phần tử = combo ngắn hơn. Đòn 3 có 2 nhát đầu dùng số liệu " +
+                 "của mục này, nhát quét cuối dùng Combo Finisher.")]
         [SerializeField] private KatanaAttackStep[] _comboSteps =
         {
-            new KatanaAttackStep("Kesa-giri", 0.25f, 0f, false,
-                new AttackData(10, 10f, false, 3f, 1f, new Vector2(0.9f, 0.9f), new Vector2(1.5f, 1.4f))),
-            new KatanaAttackStep("Kiri-age", 0.25f, 6f, false,
-                new AttackData(10, 10f, false, 2f, 6f, new Vector2(0.9f, 1.1f), new Vector2(1.4f, 1.8f))),
-            new KatanaAttackStep("Yoko-ichimonji", 0.25f, 0f, false,
-                new AttackData(12, 12f, false, 4f, 1f, new Vector2(1f, 0.9f), new Vector2(1.8f, 1f))),
-            new KatanaAttackStep("Kabuto-wari", 0.3f, 5f, false,
-                new AttackData(18, 20f, true, 6f, 3f, new Vector2(0.9f, 0.9f), new Vector2(1.5f, 1.8f))),
-            new KatanaAttackStep("Senko Rengiri", 0f, 35f, true,
-                new AttackData(8, 5f, false, 0f, 0f, new Vector2(0.5f, 0.9f), new Vector2(2f, 1.4f))),
+            new KatanaAttackStep("Yoko-giri", 0.3f, 0f, false,
+                new AttackData(12, 12f, false, 3f, 1f, new Vector2(0.75f, 0.95f), new Vector2(1.4f, 1.1f))),
+            new KatanaAttackStep("Kiri-age", 0.3f, 0f, false,
+                new AttackData(12, 12f, false, 2f, 6f, new Vector2(0.6f, 1.4f), new Vector2(1.8f, 2.4f))),
+            new KatanaAttackStep("Sandan-giri", 0f, 0f, false,
+                new AttackData(9, 10f, false, 2f, 2f, new Vector2(0.6f, 1.4f), new Vector2(1.8f, 2.3f))),
         };
 
-        [Tooltip("Đòn 5: prefab VFX_SenkoSlash nổ các vệt chém (frame cue) — đánh thêm 1 lần lên mọi mục tiêu đã trúng trong đoạn lướt " +
-                 "(vùng chém của mục này không dùng).")]
-        [SerializeField] private AttackData _finisherBurst =
-            new AttackData(25, 30f, true, 7f, 4f, Vector2.zero, Vector2.zero);
+        [Tooltip("Nhát quét ngang cuối của đòn 3 (Animation Event HitboxOpen(4)) — knockback mạnh, làm ngã khuỵu.")]
+        [FormerlySerializedAs("_finisherBurst")]
+        [SerializeField] private AttackData _comboFinisher =
+            new AttackData(20, 30f, true, 7f, 3f, new Vector2(0.8f, 0.95f), new Vector2(1.6f, 1.2f));
+
+        [Tooltip("Đứng yên lâu chừng này (s) ở thế Idle thì phát KatanaCheck (kiểm tra kiếm) một lần. 0 = tắt.")]
+        [SerializeField, Min(0f)] private float _idleCheckDelay = 8f;
 
         [Tooltip("Vận tốc lướt tới khi bắt đầu mỗi đòn trên mặt đất (unit/s). 0 = chém tại chỗ.")]
         [SerializeField, Min(0f)] private float _attackStepSpeed = 3f;
 
         [Tooltip("Giảm tốc ngang khi đang chém trên mặt đất (unit/s²). Thấp = trượt xa hơn sau cú lướt.")]
         [SerializeField, Min(0f)] private float _attackDeceleration = 25f;
+
+        [Header("Ki & Ninjutsu")]
+        [Tooltip("Ki tối đa. Gama no Jutsu tiêu đầy thanh, Kuji-kiri tiêu 2/3.")]
+        [SerializeField, Min(1f)] private float _maxKi = 100f;
+
+        [Tooltip("Ki nhận mỗi lần nhát Katana trúng một mục tiêu (nhẫn thuật trúng thì không cộng).")]
+        [SerializeField, Min(0f)] private float _kiPerHit = 6f;
+
+        [Tooltip("Ki nhận trên mỗi điểm máu bị mất khi Ninja trúng đòn.")]
+        [SerializeField, Min(0f)] private float _kiPerDamageTaken = 0.5f;
+
+        [Tooltip("Ấn sai / thiếu Ki: tan ấn và mất chừng này Ki.")]
+        [SerializeField, Min(0f)] private float _sealFailKiPenalty = 5f;
+
+        [Tooltip("Gama no Jutsu — cóc khổng lồ rơi xuống trước mặt, sóng chấn động quanh điểm đáp hất ngã địch đứng trên đất.")]
+        [SerializeField] private NinjutsuData _gama = new NinjutsuData("Gama no Jutsu",
+            new[] { SealDirection.Down, SealDirection.Up, SealDirection.Down }, 100f,
+            new AttackData(30, 200f, true, 3f, 8f, new Vector2(4.04f, 0.6f), new Vector2(7f, 1.2f)));
+
+        [Tooltip("Kuji-kiri — lưới chín nhát chém bay thẳng về trước, mỗi mục tiêu trúng một lần, phá thế thủ.")]
+        [SerializeField] private NinjutsuData _kuji = new NinjutsuData("Kuji-kiri",
+            new[] { SealDirection.Up, SealDirection.Down, SealDirection.Left, SealDirection.Right }, 66f,
+            new AttackData(40, 120f, true, 6f, 3f, Vector2.zero, new Vector2(2.5f, 2.4f), breaksGuard: true));
+
+        [Tooltip("Kuji-kiri: đoạn nhảy lùi trong clip KujiSlash — (thời điểm s, x unit về trước, y unit lên). " +
+                 "Lấy từ motionTrack của art (Player_Ninja_Redesign_Gameplay.json ▸ kuji.recoilKeys).")]
+        [SerializeField] private Vector3[] _kujiRecoilKeys =
+        {
+            new(0f, 0f, 0f), new(0.04f, 0f, 0f), new(0.12f, -0.15385f, 0.11538f), new(0.17f, -0.53846f, 0.53846f),
+            new(0.22f, -0.92308f, 0.76923f), new(0.29f, -1.25f, 0.42308f), new(0.37f, -1.46154f, 0f),
+        };
 
         [Header("Combat")]
         [Tooltip("Máu, thanh tỉnh táo (poise) và i-frames sau khi bị đánh. Ninja có poise gốc = 0 — trúng đòn nào cũng bị ngắt.")]
@@ -171,7 +205,7 @@ namespace SecretMission.Data
         [SerializeField, Min(0.01f)] private float _shakeDuration = 0.18f;
 
         [Tooltip("Katana chém vào thế thủ của Samurai (bị đỡ) → Ninja bật ngược lại với tốc độ này (unit/s). " +
-                 "Không áp khi đang lướt đòn 5.")]
+                 "Không áp khi đang lướt (Dash).")]
         [SerializeField, Min(0f)] private float _blockedRecoilSpeed = 4f;
 
         [Header("Death & Respawn")]
@@ -239,7 +273,15 @@ namespace SecretMission.Data
         public int ComboStepCount => _comboSteps?.Length ?? 0;
         public float AttackStepSpeed => _attackStepSpeed;
         public float AttackDeceleration => _attackDeceleration;
-        public AttackData FinisherBurst => _finisherBurst;
+        public AttackData ComboFinisher => _comboFinisher;
+        public float IdleCheckDelay => _idleCheckDelay;
+        public float MaxKi => _maxKi;
+        public float KiPerHit => _kiPerHit;
+        public float KiPerDamageTaken => _kiPerDamageTaken;
+        public float SealFailKiPenalty => _sealFailKiPenalty;
+        public NinjutsuData Gama => _gama;
+        public NinjutsuData Kuji => _kuji;
+        public Vector3[] KujiRecoilKeys => _kujiRecoilKeys;
         public CombatStats Combat => _combat;
         public float HurtStunTime => _hurtStunTime;
         public float KnockdownStunTime => _knockdownStunTime;
@@ -270,6 +312,14 @@ namespace SecretMission.Data
         public float GroundCheckDistance => _groundCheckDistance;
         public float GroundCheckWidthRatio => _groundCheckWidthRatio;
         public float MinGroundNormalY => _minGroundNormalY;
+
+        /// <summary>Số liệu nhẫn thuật; <see cref="NinjutsuKind.None"/> → null.</summary>
+        public NinjutsuData GetNinjutsu(NinjutsuKind kind) => kind switch
+        {
+            NinjutsuKind.Gama => _gama,
+            NinjutsuKind.Kuji => _kuji,
+            _ => null,
+        };
 
         /// <summary>Số liệu đòn thứ <paramref name="step"/> (1-based). Ngoài phạm vi thì trả đòn mặc định.</summary>
         public KatanaAttackStep GetComboStep(int step) =>

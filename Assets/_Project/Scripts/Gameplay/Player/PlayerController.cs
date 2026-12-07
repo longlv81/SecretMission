@@ -13,9 +13,11 @@ namespace SecretMission.Gameplay.Player
     /// với Coyote Time, Jump Buffer và variable jump height, Dash có i-frames + cooldown (CLAUDE.md mục 1.2).
     /// Bám mép: đang rơi + giữ hướng vào tường thì chộp mép đá (chỉ địa hình rắn, layer Ground) và treo; Lên = leo lên,
     /// Nhảy = bật lên, Xuống / hướng ra xa tường = buông. Xuống + Nhảy trên ván một chiều (layer OneWayPlatform) = thả xuyên qua ván.
-    /// Phase 2.2: Katana Combo "Gekka" Attack1 → Attack5 qua <see cref="ComboTracker"/> — số liệu từng đòn trong
-    /// <see cref="PlayerStatsSO"/>.ComboSteps, timing (lướt tới, nối đòn sớm) từ Animation Event qua
-    /// <see cref="PlayerAnimationEvents"/>.
+    /// Phase 2.2: Katana Combo 3 đòn Attack1 → Attack3 (art redesign) qua <see cref="ComboTracker"/> — kiếm trong vỏ thì
+    /// rút kiếm (Draw) trước đòn 1; combo dừng thì tra kiếm (Sheathe → ReturnIdle). Số liệu từng đòn trong
+    /// <see cref="PlayerStatsSO"/>.ComboSteps (+ ComboFinisher cho nhát quét cuối đòn 3), timing nối đòn từ Animation
+    /// Event qua <see cref="PlayerAnimationEvents"/>. Kết ấn + nhẫn thuật Gama / Kuji + thanh Ki ở
+    /// <c>PlayerController.Ninjutsu.cs</c>.
     /// Phase 2.1: <see cref="Hitbox"/> mở theo event HitboxOpen của clip chém (số liệu đòn trong ComboSteps[i].Hit),
     /// <see cref="Health"/> nhận đòn — poise gốc 0 nên trúng đòn nào cũng bị ngắt sang Hurt (đẩy lùi, mất điều khiển
     /// HurtStunTime / KnockdownStunTime, rồi i-frames), hết máu thì Death.
@@ -25,7 +27,7 @@ namespace SecretMission.Gameplay.Player
     /// Chọn animation Idle/Run/Jump/Fall tạm thời ở đây — sẽ chuyển vào Player FSM ở Phase 1.5.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
-    public sealed class PlayerController : MonoBehaviour
+    public sealed partial class PlayerController : MonoBehaviour
     {
         // 1. Constants
         /// <summary>Dưới ngưỡng này coi như đứng yên — tránh nháy Run ↔ Idle do sai số vật lý.</summary>
@@ -50,7 +52,16 @@ namespace SecretMission.Gameplay.Player
         private const float ClearanceShrink = 0.9f;
 
         /// <summary>Số đòn tối đa = số clip Attack1..AttackN liên tiếp trong <see cref="PlayerAnimation"/>.</summary>
-        private const int MaxComboSteps = PlayerAnimation.Attack5 - PlayerAnimation.Attack1 + 1;
+        private const int MaxComboSteps = PlayerAnimation.Attack3 - PlayerAnimation.Attack1 + 1;
+
+        /// <summary>HitboxOpen(4) = nhát quét cuối của đòn 3 (<see cref="PlayerStatsSO.ComboFinisher"/>).</summary>
+        private const int ComboFinisherHitId = 4;
+
+        /// <summary>|vy| dưới ngưỡng này (unit/s) trên không thì phát JumpApex.</summary>
+        private const float ApexSpeedThreshold = 1.5f;
+
+        /// <summary>Rơi nhanh hơn ngưỡng này (unit/s) rồi chạm đất mới tung khói tiếp đất.</summary>
+        private const float LandingSmokeMinFallSpeed = 4f;
 
         // 2. Serialized fields
         [Header("Data")]
@@ -65,9 +76,21 @@ namespace SecretMission.Gameplay.Player
         [Tooltip("Nhận Animation Event của clip chém. Để trống sẽ tự tìm trong con (Visual).")]
         [SerializeField] private PlayerAnimationEvents _animationEvents;
 
-        [Tooltip("Spawn vệt chém đòn 5 (VFX_SenkoSlash) — đứng yên trong world, không đi theo Player. " +
-                 "Để trống sẽ tự tìm trên root.")]
-        [SerializeField] private VfxSpawner _finisherSlashSpawner;
+        [Header("VFX (gán bởi menu Build Player Animations 5.1)")]
+        [Tooltip("Khói tiếp đất (LandingSmoke) — tung ở chân khi rơi chạm đất.")]
+        [SerializeField] private VfxSpawner _landingSmokeSpawner;
+
+        [Tooltip("Khói chân khi hiện ra và hãm lại sau Dash (DashFootSmoke).")]
+        [SerializeField] private VfxSpawner _dashSmokeSpawner;
+
+        [Tooltip("Bóng mờ đứng yên ở chỗ Ninja biến mất giữa cú Dash (DashSilhouette).")]
+        [SerializeField] private VfxSpawner _dashSilhouetteSpawner;
+
+        [Tooltip("Prefab Gama no Jutsu (khói triệu hồi, cóc, sóng chấn động) — Prefabs/VFX/Jutsu_Gama.prefab.")]
+        [SerializeField] private SpriteSequence _gamaEffectPrefab;
+
+        [Tooltip("Prefab lưới chín nhát Kuji-kiri — Prefabs/VFX/Jutsu_Kuji.prefab.")]
+        [SerializeField] private KujiCutWave _kujiEffectPrefab;
 
         [Header("Event Channels (optional)")]
         [Tooltip("Raise khi Ninja tử trận — LevelManager / màn Game Over lắng nghe (Phase 2.5).")]
@@ -75,6 +98,12 @@ namespace SecretMission.Gameplay.Player
 
         [Tooltip("Raise (current, max) khi thể lực đổi — OnPlayerStaminaChanged cho HUD (Phase 2.4 / 6.1).")]
         [SerializeField] private IntIntEventChannelSO _staminaChangedChannel;
+
+        [Tooltip("Raise (current, max) khi Ki đổi — OnPlayerKiChanged cho HUD.")]
+        [SerializeField] private IntIntEventChannelSO _kiChangedChannel;
+
+        [Tooltip("Raise chuỗi ấn đang kết (vd. \"v ^\"), rỗng = ẩn — OnPlayerSealsChanged cho HUD.")]
+        [SerializeField] private StringEventChannelSO _sealsChangedChannel;
 
         // 3. Private fields
         private Rigidbody2D _rigidbody;
@@ -131,8 +160,32 @@ namespace SecretMission.Gameplay.Player
         /// <summary>Cú lướt vừa kết thúc — FixedUpdate sẽ dừng hẳn vận tốc ngang (không trượt tiếp sau đòn).</summary>
         private bool _hasPendingLungeStop;
 
-        /// <summary>Kiếm còn trên tay sau đòn 1–4 — đứng yên thì phát Sheathe trước khi về Idle.</summary>
+        /// <summary>Kiếm đang trên tay (sau combo / Kuji) — đứng yên thì phát Sheathe → ReturnIdle trước khi về Idle.</summary>
         private bool _isSwordDrawn;
+
+        /// <summary>Đang phát Draw (rút kiếm) trước Attack1 — combo chưa tính là xong clip.</summary>
+        private bool _isDrawingSword;
+
+        /// <summary>Đã tra kiếm xong, đang phát ReturnIdle.</summary>
+        private bool _isReturningToIdle;
+
+        /// <summary>Bị đánh lúc đang cầm kiếm → clip HurtDrawn.</summary>
+        private bool _isHurtWithSwordDrawn;
+
+        /// <summary>Vừa tiếp đất (từ trên không) — đứng yên thì phát Land trước Idle.</summary>
+        private bool _hasPendingLand;
+
+        /// <summary>Dash vừa xong trên mặt đất — đứng yên thì phát DashBrake (hiện ra, hãm lại).</summary>
+        private bool _hasPendingDashBrake;
+
+        /// <summary>Đang ẩn thân giữa cú Dash (sau DashDepart).</summary>
+        private bool _isDashHidden;
+
+        /// <summary>Tốc độ rơi lớn nhất trong lần bay hiện tại (khói tiếp đất).</summary>
+        private float _peakFallSpeed;
+
+        /// <summary>Thời gian đứng yên ở Idle (KatanaCheck).</summary>
+        private float _idleTimer;
 
         /// <summary>Hướng quay mặt cuối cùng (-1/+1) — Dash khi không bấm hướng sẽ lướt theo hướng này.</summary>
         private int _facingDirection = 1;
@@ -146,8 +199,6 @@ namespace SecretMission.Gameplay.Player
         /// <summary>Vừa nhảy ở FixedUpdate — Update sẽ phát lại clip từ đầu (Double Jump liên tiếp).</summary>
         private bool _hasPendingJumpAnimation;
 
-        /// <summary>Đã cảnh báo thiếu prefab vệt chém đòn 5 (chỉ cảnh báo một lần).</summary>
-        private bool _hasWarnedMissingSlashVfx;
 
         // 4. Properties
         public bool IsGrounded { get; private set; }
@@ -163,7 +214,7 @@ namespace SecretMission.Gameplay.Player
         public bool IsDroppingThrough => _dropThroughPlatform != null;
 
         /// <summary>
-        /// Đang có i-frames (Dash, hoặc đoạn lướt của đòn có i-frames như Senkō Rengiri).
+        /// Đang có i-frames (Dash, hồi sinh, hoặc đoạn lướt của đòn có cờ IsInvulnerableDuringLunge).
         /// Hurtbox (Phase 2.1) kiểm tra cờ này trước khi nhận sát thương.
         /// </summary>
         public bool IsInvulnerable => _dashTracker.IsInvulnerable
@@ -239,10 +290,6 @@ namespace SecretMission.Gameplay.Player
             {
                 _animationEvents = GetComponentInChildren<PlayerAnimationEvents>();
             }
-            if (_finisherSlashSpawner == null)
-            {
-                _finisherSlashSpawner = GetComponent<VfxSpawner>();
-            }
 
             // Prefab cũ chưa có component combat thì gắn lúc chạy — chạy lại menu Setup Combat (2.1) để lưu vào prefab.
             _health = GetOrAddComponent<Health>();
@@ -251,10 +298,11 @@ namespace SecretMission.Gameplay.Player
             _hitbox.SetTargetMask(GameLayers.EnemyMask);
             _health.Configure(_stats.Combat, () => IsInvulnerable, refill: true);
             _stamina.Configure(_stats.MaxStamina, _stats.StaminaRegenDelay, _stats.StaminaRegenRate);
+            _ki.Configure(_stats.MaxKi);
 
             // Phase 2.3: flash trắng khi trúng đòn + Hit-Stop / rung camera.
             GetOrAddComponent<HitFlash>();
-            GetOrAddComponent<PlayerCombatFeedback>();
+            _combatFeedback = GetOrAddComponent<PlayerCombatFeedback>();
         }
 
         private void OnEnable()
@@ -264,6 +312,7 @@ namespace SecretMission.Gameplay.Player
             _input.JumpPressed += OnJumpPressed;
             _input.DashPressed += OnDashPressed;
             _input.AttackPressed += OnAttackPressed;
+            _input.NinjutsuPressed += OnNinjutsuPressed;
             if (_animationEvents != null)
             {
                 _animationEvents.ComboWindowOpened += OnComboWindowOpened;
@@ -271,19 +320,25 @@ namespace SecretMission.Gameplay.Player
                 _animationEvents.LungeEnded += OnLungeEnded;
                 _animationEvents.HitboxOpened += OnHitboxOpened;
                 _animationEvents.HitboxClosed += OnHitboxClosed;
-                _animationEvents.SlashVfxSpawned += OnSlashVfxSpawned;
+                _animationEvents.NinjutsuReleased += OnNinjutsuReleased;
             }
             _health.Damaged += OnDamaged;
             _hitbox.Hit += OnHitLanded;
         }
 
-        private void Start() => RaiseStaminaChanged(force: true);
+        private void Start()
+        {
+            RaiseStaminaChanged(force: true);
+            RaiseKiChanged(force: true);
+            RaiseSealsChanged(string.Empty);
+        }
 
         private void Update()
         {
             // Cập nhật trần máu/poise mỗi frame để designer chỉnh PlayerStatsSO trong Play Mode.
             _health.Configure(_stats.Combat);
             UpdateStamina(Time.deltaTime);
+            _ki.Configure(_stats.MaxKi);
             _respawnInvulnerabilityTimer = Mathf.Max(0f, _respawnInvulnerabilityTimer - Time.deltaTime);
             if (IsDead || IsHurt)
             {
@@ -298,11 +353,18 @@ namespace SecretMission.Gameplay.Player
             _verticalDirection = QuantizeDirection(_input.Move.y);
             // Trong lúc chém giữ nguyên hướng để đòn không "lật" giữa chừng — chỉ đổi ở đầu mỗi đòn.
             // Đang bám mép thì luôn nhìn vào tường.
+            if (IsUsingNinjutsu)
+            {
+                // Kết ấn / thi triển: khóa di chuyển, hướng; input hướng thành ấn tay.
+                UpdateNinjutsu();
+                return;
+            }
             if (_moveDirection != 0 && !IsDashing && !IsAttacking && !IsOnLedge)
             {
                 _facingDirection = _moveDirection;
             }
             UpdateCombo(Time.deltaTime);
+            TryBeginPendingSeals();
             UpdateAnimation();
         }
 
@@ -324,6 +386,11 @@ namespace SecretMission.Gameplay.Player
             if (IsOnLedge)
             {
                 UpdateLedge(deltaTime);
+                return;
+            }
+            if (IsUsingNinjutsu)
+            {
+                UpdateNinjutsuPhysics(deltaTime);
                 return;
             }
             TryDropThrough();
@@ -350,6 +417,7 @@ namespace SecretMission.Gameplay.Player
             _input.JumpPressed -= OnJumpPressed;
             _input.DashPressed -= OnDashPressed;
             _input.AttackPressed -= OnAttackPressed;
+            _input.NinjutsuPressed -= OnNinjutsuPressed;
             if (_animationEvents != null)
             {
                 _animationEvents.ComboWindowOpened -= OnComboWindowOpened;
@@ -357,7 +425,7 @@ namespace SecretMission.Gameplay.Player
                 _animationEvents.LungeEnded -= OnLungeEnded;
                 _animationEvents.HitboxOpened -= OnHitboxOpened;
                 _animationEvents.HitboxClosed -= OnHitboxClosed;
-                _animationEvents.SlashVfxSpawned -= OnSlashVfxSpawned;
+                _animationEvents.NinjutsuReleased -= OnNinjutsuReleased;
             }
             _health.Damaged -= OnDamaged;
             _hitbox.Hit -= OnHitLanded;
@@ -370,8 +438,11 @@ namespace SecretMission.Gameplay.Player
             _jumpTracker.Reset();
             _dashTracker.Reset();
             CancelCombo();
+            CancelNinjutsu();
             _isSwordDrawn = false;
+            _isReturningToIdle = false;
             _isJumpRising = false;
+            ShowAfterDash();
         }
 
         // 7. Public methods
@@ -394,6 +465,7 @@ namespace SecretMission.Gameplay.Player
             _stamina.Refill();
             RaiseStaminaChanged(force: true);
             _respawnInvulnerabilityTimer = _stats.RespawnInvulnerabilityTime;
+            RaiseKiChanged(force: true);
             if (_animator != null)
             {
                 _animator.Face(_facingDirection);
@@ -432,7 +504,7 @@ namespace SecretMission.Gameplay.Player
 
         private void OnJumpPressed()
         {
-            if (!IsControlLocked)
+            if (!IsControlLocked && !IsUsingNinjutsu)
             {
                 _jumpTracker.BufferJump();
             }
@@ -441,7 +513,7 @@ namespace SecretMission.Gameplay.Player
         private void OnDashPressed()
         {
             // Đang bám mép thì bỏ qua — nếu buffer lại, cú Dash sẽ bất ngờ bật ra ngay khi buông tay.
-            if (!IsOnLedge && !IsControlLocked)
+            if (!IsOnLedge && !IsControlLocked && !IsUsingNinjutsu)
             {
                 _dashTracker.BufferDash();
             }
@@ -449,57 +521,36 @@ namespace SecretMission.Gameplay.Player
 
         private void OnAttackPressed()
         {
-            if (!IsOnLedge && !IsControlLocked)
+            if (!IsOnLedge && !IsControlLocked && !IsUsingNinjutsu)
             {
+                _pendingSealEntry = false;
                 _comboTracker.QueueAttack();
             }
         }
 
-        private void OnHitboxOpened(int comboStep)
-        {
-            if (IsAttacking)
-            {
-                _hitbox.Open(_stats.GetComboStep(comboStep).Hit, _facingDirection);
-            }
-        }
-
-        private void OnHitboxClosed() => _hitbox.Close();
-
-        /// <summary>
-        /// Đòn 5: các vệt chém hiện ra phía sau — spawn prefab tại chân (vị trí dừng lướt), tách khỏi Player nên đứng yên
-        /// tại chỗ tới khi tan. Prefab tự nổ FinisherBurst lên mọi mục tiêu đã trúng trong đoạn lướt (SlashBurstDamage).
-        /// </summary>
-        private void OnSlashVfxSpawned()
+        private void OnHitboxOpened(int hitId)
         {
             if (!IsAttacking)
             {
                 return;
             }
-            if (_finisherSlashSpawner == null || !_finisherSlashSpawner.HasPrefab)
-            {
-                if (!_hasWarnedMissingSlashVfx)
-                {
-                    _hasWarnedMissingSlashVfx = true;
-                    GameLog.Warning("[PlayerController] Player chưa có VfxSpawner gán VFX_SenkoSlash — đòn 5 sẽ không có vệt " +
-                        "chém / sát thương nổ. Chạy SecretMission ▸ Setup ▸ Build Player Animations (5.1).", this);
-                }
-                return;
-            }
-            // Rigidbody (không phải transform nội suy): event tới cùng lúc LungeEnd, transform còn trễ tới 1 bước vật lý
-            // so với điểm dừng — vệt chém phải neo ở chỗ nhân vật thực sự đứng lại.
-            SpriteFlipbook slash = _finisherSlashSpawner.Spawn(_rigidbody.position, _facingDirection);
-            if (slash != null && slash.TryGetComponent(out SlashBurstDamage burst))
-            {
-                burst.Arm(_hitbox, _stats.FinisherBurst, _facingDirection);
-            }
+            AttackData attack = hitId == ComboFinisherHitId ? _stats.ComboFinisher : _stats.GetComboStep(hitId).Hit;
+            _hitbox.Open(attack, _facingDirection);
         }
+
+        private void OnHitboxClosed() => _hitbox.Close();
 
         /// <summary>
         /// Katana chém vào thế thủ (Samurai — Phase 3.3): kiếm bật lại, Ninja lùi một chút về phía sau để người chơi
-        /// cảm được là bị đỡ. Đòn 5 đang lướt xuyên thì bỏ qua (giữ đà lướt).
+        /// cảm được là bị đỡ. Đang lướt thì bỏ qua (giữ đà lướt). Nhát Katana trúng (kể cả bị đỡ) cộng Ki;
+        /// nhẫn thuật trúng thì không (lúc đó không ở trạng thái chém).
         /// </summary>
         private void OnHitLanded(Hurtbox target, HitReaction reaction)
         {
+            if (IsAttacking)
+            {
+                GainKi(_stats.KiPerHit);
+            }
             if (reaction != HitReaction.Blocked || _isLunging || IsDashing)
             {
                 return;
@@ -514,6 +565,10 @@ namespace SecretMission.Gameplay.Player
 
         private void OnDamaged(DamageInfo info, HitReaction reaction)
         {
+            if (reaction != HitReaction.Ignored && reaction != HitReaction.Killed)
+            {
+                GainKi(info.Amount * _stats.KiPerDamageTaken);
+            }
             if (reaction == HitReaction.Killed)
             {
                 Die(info);
@@ -551,13 +606,19 @@ namespace SecretMission.Gameplay.Player
         /// <summary>Bị đánh ngắt: hủy chém, Dash, bám mép, thả ván; quay mặt về phía kẻ đánh.</summary>
         private void InterruptActions()
         {
+            _isHurtWithSwordDrawn = _isSwordDrawn || _isDrawingSword || IsAttacking || _isKujiSlashing;
             CancelCombo();
+            CancelNinjutsu();
             _isSwordDrawn = false;
+            _isReturningToIdle = false;
+            _hasPendingLand = false;
+            _hasPendingDashBrake = false;
             if (IsDashing)
             {
                 _dashTracker.Cancel();
                 DashEnded?.Invoke();
             }
+            ShowAfterDash();
             _dashTracker.Reset();
             _jumpTracker.Reset();
             if (IsOnLedge)
@@ -622,6 +683,7 @@ namespace SecretMission.Gameplay.Player
             }
             _comboTracker.Reset();
             _hasPendingAttackStep = false;
+            _isDrawingSword = false;
             _isComboChainOpen = false;
             _isLunging = false;
             _hasPendingLungeStop = false;
@@ -638,6 +700,18 @@ namespace SecretMission.Gameplay.Player
                 return;
             }
 
+            // Kiếm trong vỏ: đòn 1 bắt đầu bằng Draw — rút xong mới phát Attack1 (frame cuối Draw = frame đầu Attack1).
+            if (_isDrawingSword)
+            {
+                if (_animator != null && !_animator.IsCurrentFinished)
+                {
+                    return;
+                }
+                _isDrawingSword = false;
+                PlayAttackClip(PlayerAnimation.Attack1);
+                return;
+            }
+
             bool isStepFinished = _animator == null || _animator.IsCurrentFinished;
             int step = _comboTracker.Tick(deltaTime, isStepFinished, _isComboChainOpen);
             if (!IsAttacking)
@@ -651,21 +725,37 @@ namespace SecretMission.Gameplay.Player
 
             _isComboChainOpen = false;
             EndLunge();
-            // Senkō Rengiri kết thúc với kiếm đã tra vào vỏ; các đòn khác dừng ở thế chūdan.
-            PlayerAnimation attack = PlayerAnimation.Attack1 + (step - 1);
-            _isSwordDrawn = attack != PlayerAnimation.Attack5;
+            _hasPendingLand = false;
+            _hasPendingDashBrake = false;
+            _isReturningToIdle = false;
 
             if (_moveDirection != 0)
             {
                 _facingDirection = _moveDirection;
             }
+            bool needsDraw = step == 1 && !_isSwordDrawn && _animator != null;
+            _isSwordDrawn = true;
+            if (needsDraw)
+            {
+                _isDrawingSword = true;
+                _animator.Face(_facingDirection);
+                _animator.Play(PlayerAnimation.Draw, restart: true);
+            }
+            else
+            {
+                PlayAttackClip(PlayerAnimation.Attack1 + (step - 1));
+            }
+            _hasPendingAttackStep = true;
+            AttackStarted?.Invoke(step);
+        }
+
+        private void PlayAttackClip(PlayerAnimation attack)
+        {
             if (_animator != null)
             {
                 _animator.Face(_facingDirection);
                 _animator.Play(attack, restart: true);
             }
-            _hasPendingAttackStep = true;
-            AttackStarted?.Invoke(step);
         }
 
         private void ApplyAttackStep()
@@ -742,8 +832,13 @@ namespace SecretMission.Gameplay.Player
             // Đang bay lên (xuyên one-way platform) thì chưa tính là chạm đất.
             bool isGrounded = hit.collider != null && _rigidbody.linearVelocity.y <= MaxGroundedRiseSpeed;
 
+            if (!isGrounded)
+            {
+                _peakFallSpeed = Mathf.Max(_peakFallSpeed, -_rigidbody.linearVelocity.y);
+            }
             if (isGrounded && !IsGrounded)
             {
+                OnLanded(hit.point);
                 Landed?.Invoke();
             }
             IsGrounded = isGrounded;
@@ -981,7 +1076,7 @@ namespace SecretMission.Gameplay.Player
             if (IsDashing)
             {
                 _dashTracker.Cancel();
-                EndDash();
+                EndDash(isJumpCancel: true);
                 velocity = _rigidbody.linearVelocity;
             }
 
@@ -992,6 +1087,10 @@ namespace SecretMission.Gameplay.Player
 
             IsGrounded = false;
             _isJumpRising = true;
+            _hasPendingLand = false;
+            _hasPendingDashBrake = false;
+            _isReturningToIdle = false;
+            _pendingSealEntry = false;
             // Nhảy cắt ngang đòn chém (animation cancel) để giữ cảm giác "thoắt ẩn thoắt hiện".
             CancelCombo();
             _lastJumpKind = jump;
@@ -1040,6 +1139,10 @@ namespace SecretMission.Gameplay.Player
                 _facingDirection = _dashDirection;
                 _isJumpRising = false;
                 _hasPendingDashAnimation = true;
+                _hasPendingDashBrake = false;
+                _hasPendingLand = false;
+                _isReturningToIdle = false;
+                _pendingSealEntry = false;
                 // Dash cắt ngang đòn chém (né khẩn cấp giữa combo).
                 CancelCombo();
                 DashStarted?.Invoke();
@@ -1054,13 +1157,49 @@ namespace SecretMission.Gameplay.Player
         }
 
         /// <summary>Trả điều khiển: kẹp vận tốc ngang để không "trượt" xa sau Dash, phần còn lại do HorizontalMotion giảm tốc.</summary>
-        private void EndDash()
+        private void EndDash(bool isJumpCancel = false)
         {
             float exitSpeed = _stats.MaxRunSpeed * _stats.DashExitSpeedRatio;
             Vector2 velocity = _rigidbody.linearVelocity;
             velocity.x = Mathf.Clamp(velocity.x, -exitSpeed, exitSpeed);
             _rigidbody.linearVelocity = velocity;
+            // Hiện ra lại: trên mặt đất thì hãm lại (DashBrake) + khói chân tại chỗ tiếp đất.
+            _hasPendingDashBrake = IsGrounded && !isJumpCancel;
+            if (_hasPendingDashBrake && _dashSmokeSpawner != null)
+            {
+                _dashSmokeSpawner.Spawn(_rigidbody.position, _dashDirection);
+            }
             DashEnded?.Invoke();
+        }
+
+        /// <summary>Hiện lại nhân vật nếu đang ẩn giữa cú Dash (hết lướt, bị đánh, nhảy cắt ngang).</summary>
+        private void ShowAfterDash()
+        {
+            if (!_isDashHidden)
+            {
+                return;
+            }
+            _isDashHidden = false;
+            if (_animator != null)
+            {
+                _animator.SetVisible(true);
+            }
+        }
+
+        /// <summary>Chạm đất từ trên không: phát Land khi đứng yên, tung khói nếu rơi đủ nhanh.</summary>
+        private void OnLanded(Vector2 groundPoint)
+        {
+            bool isHardLanding = _peakFallSpeed >= LandingSmokeMinFallSpeed;
+            _peakFallSpeed = 0f;
+            if (IsDashing || IsUsingNinjutsu)
+            {
+                return;
+            }
+            _hasPendingLand = true;
+            if (isHardLanding && _landingSmokeSpawner != null)
+            {
+                _landingSmokeSpawner.Spawn(new Vector2(_rigidbody.position.x, groundPoint.y), _facingDirection);
+            }
         }
 
         private void UpdateStamina(float deltaTime)
@@ -1114,7 +1253,8 @@ namespace SecretMission.Gameplay.Player
             if (IsDead || IsHurt)
             {
                 _animator.Face(_facingDirection);
-                _animator.Play(IsDead ? PlayerAnimation.Death : PlayerAnimation.Hurt, restart: _hasPendingHurtAnimation);
+                PlayerAnimation hurt = _isHurtWithSwordDrawn ? PlayerAnimation.HurtDrawn : PlayerAnimation.Hurt;
+                _animator.Play(IsDead ? PlayerAnimation.Death : hurt, restart: _hasPendingHurtAnimation);
                 _hasPendingHurtAnimation = false;
                 return;
             }
@@ -1127,29 +1267,32 @@ namespace SecretMission.Gameplay.Player
 
             if (IsDashing)
             {
-                _isSwordDrawn = false;
-                _animator.Face(_dashDirection);
-                _animator.Play(PlayerAnimation.Dash, restart: _hasPendingDashAnimation);
-                _hasPendingDashAnimation = false;
+                UpdateDashAnimation();
                 return;
             }
 
             _hasPendingDashAnimation = false;
+            ShowAfterDash();
             if (_comboTracker.IsAttacking)
             {
-                // Clip chém do UpdateCombo phát; giữ nguyên tới khi xong đòn.
+                // Clip chém (và Draw) do UpdateCombo phát; giữ nguyên tới khi xong đòn.
+                _idleTimer = 0f;
                 return;
             }
 
             _animator.Face(_moveDirection);
-            if (IsGrounded && !_hasPendingJumpAnimation && Mathf.Abs(velocity.x) <= MinRunSpeed)
+            if (IsGrounded && !_hasPendingJumpAnimation && Mathf.Abs(velocity.x) <= MinRunSpeed && _moveDirection == 0)
             {
                 PlayStandingAnimation();
                 return;
             }
 
-            // Chạy / nhảy / rơi đều dùng sprite kiếm trong vỏ.
+            // Chạy / nhảy / rơi đều dùng sprite kiếm trong vỏ; di chuyển cắt ngang Land / DashBrake / tra kiếm.
+            _idleTimer = 0f;
             _isSwordDrawn = false;
+            _isReturningToIdle = false;
+            _hasPendingLand = false;
+            _hasPendingDashBrake = false;
             if (_hasPendingJumpAnimation)
             {
                 _hasPendingJumpAnimation = false;
@@ -1159,9 +1302,17 @@ namespace SecretMission.Gameplay.Player
             {
                 _animator.Play(PlayerAnimation.Run);
             }
-            else if (velocity.y > 0f)
+            else if (_animator.Current == PlayerAnimation.DoubleJump && !_animator.IsCurrentFinished)
             {
-                _animator.Play(_isJumpRising ? GetJumpAnimation() : PlayerAnimation.Jump);
+                // Vòng lộn đã vẽ trọn trong clip — để chạy hết rồi mới sang Fall.
+            }
+            else if (velocity.y > ApexSpeedThreshold)
+            {
+                _animator.Play(PlayerAnimation.Jump);
+            }
+            else if (velocity.y > -ApexSpeedThreshold)
+            {
+                _animator.Play(PlayerAnimation.JumpApex);
             }
             else
             {
@@ -1169,31 +1320,123 @@ namespace SecretMission.Gameplay.Player
             }
         }
 
-        /// <summary>Đứng yên trên đất: giữ thế chém trong combo window, tra kiếm (Sheathe) rồi mới về Idle.</summary>
+        /// <summary>
+        /// Dash (art: DashSequence.json): DashDepart → Ninja biến mất, để lại bóng mờ đứng yên ở chỗ biến mất → hết lướt
+        /// thì hiện ra (DashBrake trên mặt đất, xem <see cref="EndDash"/>).
+        /// </summary>
+        private void UpdateDashAnimation()
+        {
+            _isSwordDrawn = false;
+            _isReturningToIdle = false;
+            _idleTimer = 0f;
+            _animator.Face(_dashDirection);
+            if (_hasPendingDashAnimation)
+            {
+                _hasPendingDashAnimation = false;
+                ShowAfterDash();
+                _animator.Play(PlayerAnimation.Dash, restart: true);
+                return;
+            }
+            if (_isDashHidden || !_animator.IsCurrentFinished)
+            {
+                return;
+            }
+            _isDashHidden = true;
+            _animator.SetVisible(false);
+            if (_dashSilhouetteSpawner != null)
+            {
+                _dashSilhouetteSpawner.Spawn(_rigidbody.position, _dashDirection);
+            }
+        }
+
+        /// <summary>
+        /// Đứng yên trên đất: giữ thế chém trong combo window → tra kiếm (Sheathe → ReturnIdle) → Idle. Vừa tiếp đất /
+        /// vừa Dash xong thì phát Land / DashBrake trước. Đứng lâu thì kiểm tra kiếm (IdleCheck).
+        /// </summary>
         private void PlayStandingAnimation()
         {
             if (ComboStep > 0)
             {
-                // Còn trong combo window: giữ frame cuối (thế chūdan) để đòn kế nối liền mạch.
+                // Còn trong combo window: giữ frame cuối để đòn kế nối liền mạch.
                 return;
+            }
+
+            if (_hasPendingDashBrake)
+            {
+                if (PlayUntilFinished(PlayerAnimation.DashBrake))
+                {
+                    return;
+                }
+                _hasPendingDashBrake = false;
+                _hasPendingLand = false;
+            }
+
+            if (_hasPendingLand)
+            {
+                if (PlayUntilFinished(PlayerAnimation.Land))
+                {
+                    return;
+                }
+                _hasPendingLand = false;
             }
 
             if (_isSwordDrawn)
             {
-                _animator.Play(PlayerAnimation.Sheathe);
-                if (!_animator.IsCurrentFinished)
+                if (PlayUntilFinished(PlayerAnimation.Sheathe))
                 {
                     return;
                 }
                 _isSwordDrawn = false;
+                _isReturningToIdle = true;
+            }
+
+            if (_isReturningToIdle)
+            {
+                if (PlayUntilFinished(PlayerAnimation.ReturnIdle))
+                {
+                    return;
+                }
+                _isReturningToIdle = false;
+            }
+
+            if (_animator.Current == PlayerAnimation.IdleCheck)
+            {
+                if (!_animator.IsCurrentFinished)
+                {
+                    return;
+                }
+                _idleTimer = 0f;
+            }
+            else if (_stats.IdleCheckDelay > 0f && _animator.Current == PlayerAnimation.Idle)
+            {
+                _idleTimer += Time.deltaTime;
+                if (_idleTimer >= _stats.IdleCheckDelay)
+                {
+                    _idleTimer = 0f;
+                    _animator.Play(PlayerAnimation.IdleCheck, restart: true);
+                    return;
+                }
             }
             _animator.Play(PlayerAnimation.Idle);
+        }
+
+        /// <summary>Phát <paramref name="animation"/> (không restart nếu đang phát); true = chưa chạy xong.</summary>
+        private bool PlayUntilFinished(PlayerAnimation animation)
+        {
+            if (_animator.Current != animation)
+            {
+                _animator.Play(animation, restart: true);
+                return true;
+            }
+            return !_animator.IsCurrentFinished;
         }
 
         /// <summary>LedgeGrab chạy một lượt rồi sang LedgeHang; LedgeClimb chạy hết thì báo FixedUpdate dời lên mép.</summary>
         private void UpdateLedgeAnimation()
         {
             _isSwordDrawn = false;
+            _isReturningToIdle = false;
+            _hasPendingLand = false;
             _animator.Face(_ledgeDirection);
             bool restart = _hasPendingLedgeAnimation;
             _hasPendingLedgeAnimation = false;

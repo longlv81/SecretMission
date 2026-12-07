@@ -58,6 +58,7 @@ namespace SecretMission.Editor.Setup
             ("Attack", "Attack"),
             ("Dash", "Dash"),
             ("Interact", "Interact"),
+            ("Ninjutsu", "Ninjutsu"),
         };
 
         // ───────────────────────────── Entry points ─────────────────────────────

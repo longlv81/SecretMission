@@ -86,5 +86,25 @@ namespace SecretMission.Tests.EditMode
             Assert.AreEqual(HitReaction.Absorbed, vitals.TakeDamage(Hit(10, 10f), false, GuardModifier.None));
             Assert.AreEqual(70, vitals.CurrentHealth);
         }
+
+        [Test]
+        public void Guarding_BreaksGuardHit_DealsFullDamageAndKnocksDown()
+        {
+            CombatVitals vitals = CreateVitals();
+            var kuji = new DamageInfo(10, 5f, false, Vector2.right, 4f, null, breaksGuard: true);
+
+            HitReaction reaction = vitals.TakeDamage(kuji, false, new GuardModifier(0f, 0.5f));
+
+            Assert.AreEqual(HitReaction.Knockdown, reaction);
+            Assert.AreEqual(70, vitals.CurrentHealth);
+        }
+
+        [Test]
+        public void BreaksGuard_CopiedFromAttackData()
+        {
+            var attack = new AttackData(10, 5f, false, 1f, 0f, Vector2.zero, Vector2.one, breaksGuard: true);
+
+            Assert.IsTrue(DamageInfo.FromAttack(attack, 1, null).BreaksGuard);
+        }
     }
 }
