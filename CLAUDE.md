@@ -794,12 +794,14 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 
 | # | Nhiệm vụ | Trạng thái |
 |---|---|---|
-| 5.1 | Sprite + animation Ninja tóc trắng hoàn chỉnh (Idle, Run, Jump, DoubleJump, Fall, Dash, Sheathe, Attack1–5, Hurt, Death) — đủ bản procedural, chờ artist polish | 🟨 |
+| 5.1 | Ninja: bản procedural đang chạy; thêm art redesign39 clip /231 frame, combo3 đòn, kết ấn, Gama/Kuji, dash biến mất và double-jump lộn vòng; còn LedgeGrab và nối gameplay | 🟨 |
 | 5.2 | Tileset Edo: Lâu đài gỗ, Rừng tre, Làng, Đền thần đạo + Rule Tiles | 🟨 |
 | 5.3 | Parallax background, Light2D cho chōchin/tōrō | ✅ |
 | 5.4 | Sprite & animation kẻ địch — Ashigaru chi tiết: 10 clip / 50 frame, 320×192 PPU 48 + manifest/events/prefab; chờ kiểm tra Unity | 🟨 |
 | 5.5 | Sản xuất Stage 01 → Stage 05 (xen kẽ Journey/Purge) — Stage 01 Journey + Stage 02 Purge + Stage 03 Boss (Kagemusha) xong, còn 04–05 | 🟨 |
 | 5.6 | Boss Kagemusha sau Stage 02 — 39 clip/168 frame-slot + 5 clip đấu trường riêng, moveset 3 phase + preview; AI 3 phase + đấu trường Stage 03 + thanh máu boss + Tempest v6 (3 nhát + kiếm gió + vùng cảnh báo đỏ) đã nối gameplay; chờ chơi thử Unity (Docs/Characters/Kagemusha_Moveset.md) | 🟨 |
+
+> 🥷 **Ninja redesign — gói art để tích hợp:** `Assets/_Project/Art/Characters/Player/Redesign/` chứa sprite/timing đã duyệt, `.meta` cắt sẵn ở **52PPU** (nhân vật cao khoảng111px), Point, không nén; đây là ngoại lệ riêng cho bộ art chi tiết, không đổi import mặc định16PPU. Tài liệu/preview: `Docs/Characters/PlayerNinjaRedesign/README.md`. Manifest mới chưa nối vào `PlayerArtSetup`, prefab, input, hitbox hay controller hiện hành; không đánh dấu5.1 hoàn tất cho đến khi nối gameplay, bổ sung LedgeGrab và kiểm tra Play Mode. Kiểm tra gói: `python3 Tools/ArtGen/package_player_moveset.py --check`.
 
 > 🖌 **Vẽ tay — Sumi Pixel:** mở `Tools/PixelEditor/SumiPixel.html` bằng Chrome/Edge (một file, chạy offline, không cần cài). Có bút, tẩy, đổ màu, hút màu, đường/chữ nhật/elip, vẽ đối xứng, bảng màu Edo, layer, frame + onion skin + preview animation, import PNG/sprite sheet. **Export** xuất `<Tên>.png` (dải ngang hoặc lưới) + `.png.meta` đã cắt frame (`<Tên>_0…n`, PPU, pivot, Point, không nén) + tùy chọn `.frames.json` (ms từng frame). Ghi đè sheet đã có trong Unity thì dùng **Save into Unity folder…** (giữ GUID + ID sprite từ `.meta` cũ, không mất tham chiếu). Dự án lưu dạng `.sumi.json`.
 >

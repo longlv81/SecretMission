@@ -1,0 +1,43 @@
+{
+  "completedCurrentStyle": [
+    "Breath",
+    "KatanaCheck",
+    "Run",
+    "JumpStart",
+    "JumpRise",
+    "JumpApex",
+    "Fall",
+    "Land",
+    "LedgeHang",
+    "LedgeClimb",
+    "HurtSheathed",
+    "HurtDrawn",
+    "Death",
+    "Draw",
+    "Attack1",
+    "Attack2",
+    "Attack3",
+    "Sheathe",
+    "ReturnIdle",
+    "HandSealEnter",
+    "HandSealHold",
+    "HandSealExit",
+    "HandSealInput",
+    "GamaCast",
+    "KujiDraw",
+    "KujiSlash",
+    "Dash",
+    "DoubleJump"
+  ],
+  "remainingCore": [
+    "LedgeGrab"
+  ],
+  "olderSkillConceptsWithoutCurrentStyleArt": [
+    "WindSlash",
+    "SmokeDash",
+    "SpiritBurst"
+  ],
+  "skillScopeNote": "Gama and Kuji are the two latest specified ninjutsu. The older three skill concepts are not assumed to be cancelled or additional required skills.",
+  "scope": "Artwork review only; Unity wiring remains separate.",
+  "latestMove": "DoubleJump_v2: ten-frame forward somersault sequence; previous corrected fall and landing reused"
+}

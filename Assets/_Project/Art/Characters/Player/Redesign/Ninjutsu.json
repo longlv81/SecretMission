@@ -1,0 +1,315 @@
+{
+  "version": "Ninjutsu_v3",
+  "pixelsPerUnit": 52,
+  "coordinateConvention": "Pixels, X right/Y down; paths relative to this folder. Mirror the entire scene for left facing.",
+  "keyBindings": "Not assigned; these skills are art/timing proposals after the corrected hand-seal state.",
+  "projectileParts": [
+    {
+      "id": "KujiCut_V1",
+      "index": 0,
+      "sprite": "projectiles/KujiCut_V1.png",
+      "orientation": "vertical",
+      "localOffsetPixels": [
+        -44,
+        0
+      ],
+      "frameWidth": 160,
+      "frameHeight": 160,
+      "rootPixel": [
+        80,
+        80
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "KujiCut_V2",
+      "index": 1,
+      "sprite": "projectiles/KujiCut_V2.png",
+      "orientation": "vertical",
+      "localOffsetPixels": [
+        -22,
+        0
+      ],
+      "frameWidth": 160,
+      "frameHeight": 160,
+      "rootPixel": [
+        80,
+        80
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "KujiCut_V3",
+      "index": 2,
+      "sprite": "projectiles/KujiCut_V3.png",
+      "orientation": "vertical",
+      "localOffsetPixels": [
+        0,
+        0
+      ],
+      "frameWidth": 160,
+      "frameHeight": 160,
+      "rootPixel": [
+        80,
+        80
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "KujiCut_V4",
+      "index": 3,
+      "sprite": "projectiles/KujiCut_V4.png",
+      "orientation": "vertical",
+      "localOffsetPixels": [
+        22,
+        0
+      ],
+      "frameWidth": 160,
+      "frameHeight": 160,
+      "rootPixel": [
+        80,
+        80
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "KujiCut_V5",
+      "index": 4,
+      "sprite": "projectiles/KujiCut_V5.png",
+      "orientation": "vertical",
+      "localOffsetPixels": [
+        44,
+        0
+      ],
+      "frameWidth": 160,
+      "frameHeight": 160,
+      "rootPixel": [
+        80,
+        80
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "KujiCut_H1",
+      "index": 5,
+      "sprite": "projectiles/KujiCut_H1.png",
+      "orientation": "horizontal",
+      "localOffsetPixels": [
+        0,
+        -36
+      ],
+      "frameWidth": 160,
+      "frameHeight": 160,
+      "rootPixel": [
+        80,
+        80
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "KujiCut_H2",
+      "index": 6,
+      "sprite": "projectiles/KujiCut_H2.png",
+      "orientation": "horizontal",
+      "localOffsetPixels": [
+        0,
+        -12
+      ],
+      "frameWidth": 160,
+      "frameHeight": 160,
+      "rootPixel": [
+        80,
+        80
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "KujiCut_H3",
+      "index": 7,
+      "sprite": "projectiles/KujiCut_H3.png",
+      "orientation": "horizontal",
+      "localOffsetPixels": [
+        0,
+        12
+      ],
+      "frameWidth": 160,
+      "frameHeight": 160,
+      "rootPixel": [
+        80,
+        80
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "KujiCut_H4",
+      "index": 8,
+      "sprite": "projectiles/KujiCut_H4.png",
+      "orientation": "horizontal",
+      "localOffsetPixels": [
+        0,
+        36
+      ],
+      "frameWidth": 160,
+      "frameHeight": 160,
+      "rootPixel": [
+        80,
+        80
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "projectileAtlas": {
+    "file": "KujiCuts_Atlas.png",
+    "cells": 9,
+    "frameWidth": 160,
+    "frameHeight": 160,
+    "usage": "Nine independent objects, not animation frames."
+  },
+  "gama": {
+    "durationMs": 2600,
+    "actorStartPixels": [
+      130,
+      280
+    ],
+    "actorClip": "GamaCast",
+    "summonOffsetPixels": [
+      210,
+      0
+    ],
+    "smokeInStartMs": 370,
+    "toadStartMs": 650,
+    "toadEndMs": 1580,
+    "toadMotionKeys": [
+      [
+        650,
+        0,
+        -150
+      ],
+      [
+        780,
+        0,
+        -70
+      ],
+      [
+        900,
+        0,
+        0
+      ],
+      [
+        1580,
+        0,
+        0
+      ]
+    ],
+    "impactStartMs": 900,
+    "smokeOutStartMs": 1460,
+    "rumbleKeys": [
+      [
+        900,
+        0,
+        0
+      ],
+      [
+        920,
+        -3,
+        2
+      ],
+      [
+        945,
+        3,
+        -1
+      ],
+      [
+        970,
+        -2,
+        1
+      ],
+      [
+        1000,
+        2,
+        0
+      ],
+      [
+        1040,
+        -1,
+        0
+      ],
+      [
+        1080,
+        0,
+        0
+      ]
+    ],
+    "layers": [
+      "arrival_smoke",
+      "toad",
+      "ninja",
+      "impact",
+      "departure_smoke"
+    ]
+  },
+  "kuji": {
+    "durationMs": 3930,
+    "actorStartPixels": [
+      220,
+      280
+    ],
+    "drawStartMs": 0,
+    "slashStartMs": 1320,
+    "releaseMs": 1490,
+    "sheatheStartMs": 1920,
+    "returnIdleStartMs": 2530,
+    "idleStartMs": 2930,
+    "finalActorOffsetPixels": [
+      -76,
+      0
+    ],
+    "projectileOriginOffsetFromActorAtRelease": [
+      62,
+      -55
+    ],
+    "projectileLifetimeMs": 900,
+    "projectileTravelPixels": [
+      396,
+      0
+    ],
+    "projectileFadeInMs": 50,
+    "projectileFadeOutStartMs": 650,
+    "cutCount": 9,
+    "verticalCount": 5,
+    "horizontalCount": 4,
+    "layers": [
+      "ninja",
+      "nine_cut_parts"
+    ]
+  },
+  "runtimeStatus": "Separate sprites, authored poses, and proposed timing/movement data. No Unity input/controller, colliders, damage, summoning or skill logic has been installed.",
+  "projectileShape": "Five curved vertical crescents with four original horizontal cuts; pivots, formation offsets and flight unchanged."
+}
