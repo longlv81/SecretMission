@@ -90,6 +90,8 @@ Mọi GameObject/Asset phải thuộc chủ đề Edo. Bảng tham chiếu khi �
 
 ❌ **Cấm:** vật thể hiện đại/phương Tây (súng hiện đại, bình máu đỏ kiểu RPG, rương kho báu châu Âu, đuốc kiểu trung cổ...).
 
+> 🎨 **Chuẩn hình ảnh cho AI sinh ảnh / LLM:** `Docs/ArtStyle/AI_Art_Style_Guide.md` — bảng màu hex đo từ asset thật, kích thước frame/PPU, luật viền & đổ bóng, silhouette Ninja / Ashigaru / Kumigashira / Kagemusha / môi trường, và prompt mẫu. Ảnh tham chiếu: `Docs/ArtStyle/img/` (dựng lại bằng `python3 Tools/ArtGen/style_guide_boards.py`).
+
 ---
 
 ## 2. Git & Workflow Guidelines
