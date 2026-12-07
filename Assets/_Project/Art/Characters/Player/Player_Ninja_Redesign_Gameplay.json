@@ -1,7 +1,7 @@
 {
   "generatedBy": "Tools/ArtGen/player_redesign_gameplay.py",
   "source": "Redesign/Animations.json PlayerNinjaRedesign_DoubleJump_v2",
-  "pixelsPerUnit": 52,
+  "pixelsPerUnit": 43,
   "animations": [
     {
       "name": "Idle",
@@ -619,13 +619,13 @@
     "hiddenFromMs": 160,
     "hiddenToMs": 320,
     "footSmokeOffset": [
-      0.15385,
+      0.18605,
       0.0
     ]
   },
   "gama": {
     "summonOffset": [
-      4.03846,
+      4.88372,
       0.0
     ],
     "durationMs": 2230,
@@ -663,12 +663,12 @@
           {
             "ms": 280,
             "x": 0.0,
-            "y": 2.88462
+            "y": 3.48837
           },
           {
             "ms": 410,
             "x": 0.0,
-            "y": 1.34615
+            "y": 1.62791
           },
           {
             "ms": 530,
@@ -714,11 +714,11 @@
   },
   "kuji": {
     "originOffset": [
-      1.19231,
-      1.05769
+      1.44186,
+      1.27907
     ],
     "travel": [
-      7.61538,
+      9.2093,
       0.0
     ],
     "lifetimeMs": 900,
@@ -730,7 +730,7 @@
         "name": "KujiCut_V1",
         "sprite": "Redesign/projectiles/KujiCut_V1.png",
         "offset": [
-          -0.84615,
+          -1.02326,
           0.0
         ]
       },
@@ -738,7 +738,7 @@
         "name": "KujiCut_V2",
         "sprite": "Redesign/projectiles/KujiCut_V2.png",
         "offset": [
-          -0.42308,
+          -0.51163,
           0.0
         ]
       },
@@ -754,7 +754,7 @@
         "name": "KujiCut_V4",
         "sprite": "Redesign/projectiles/KujiCut_V4.png",
         "offset": [
-          0.42308,
+          0.51163,
           0.0
         ]
       },
@@ -762,7 +762,7 @@
         "name": "KujiCut_V5",
         "sprite": "Redesign/projectiles/KujiCut_V5.png",
         "offset": [
-          0.84615,
+          1.02326,
           0.0
         ]
       },
@@ -771,7 +771,7 @@
         "sprite": "Redesign/projectiles/KujiCut_H1.png",
         "offset": [
           0.0,
-          0.69231
+          0.83721
         ]
       },
       {
@@ -779,7 +779,7 @@
         "sprite": "Redesign/projectiles/KujiCut_H2.png",
         "offset": [
           0.0,
-          0.23077
+          0.27907
         ]
       },
       {
@@ -787,7 +787,7 @@
         "sprite": "Redesign/projectiles/KujiCut_H3.png",
         "offset": [
           0.0,
-          -0.23077
+          -0.27907
         ]
       },
       {
@@ -795,7 +795,7 @@
         "sprite": "Redesign/projectiles/KujiCut_H4.png",
         "offset": [
           0.0,
-          -0.69231
+          -0.83721
         ]
       }
     ],
@@ -812,37 +812,37 @@
       },
       {
         "ms": 120,
-        "x": -0.15385,
-        "y": 0.11538
+        "x": -0.18605,
+        "y": 0.13953
       },
       {
         "ms": 170,
-        "x": -0.53846,
-        "y": 0.53846
+        "x": -0.65116,
+        "y": 0.65116
       },
       {
         "ms": 220,
-        "x": -0.92308,
-        "y": 0.76923
+        "x": -1.11628,
+        "y": 0.93023
       },
       {
         "ms": 290,
-        "x": -1.25,
-        "y": 0.42308
+        "x": -1.51163,
+        "y": 0.51163
       },
       {
         "ms": 370,
-        "x": -1.46154,
+        "x": -1.76744,
         "y": 0.0
       },
       {
         "ms": 480,
-        "x": -1.46154,
+        "x": -1.76744,
         "y": 0.0
       },
       {
         "ms": 600,
-        "x": -1.46154,
+        "x": -1.76744,
         "y": 0.0
       }
     ]

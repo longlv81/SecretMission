@@ -4,20 +4,24 @@ namespace SecretMission.Gameplay.Player
 {
     /// <summary>
     /// Toạ độ bám mép (CLAUDE.md mục 1.2): đặt collider sao cho tay trong sprite LedgeGrab/LedgeHang nằm đúng
-    /// góc mép đá, và chỗ đứng sau khi LedgeClimb xong. Số pixel phải khớp <c>Tools/ArtGen/ninja_sprites.py</c>
-    /// (<c>LEDGE_TOP_Y</c>, <c>CLIMB_END_X - LEDGE_FACE_X</c>) — vẽ lại art thì đổi cả ở đây.
+    /// mép đá, và chỗ đứng sau khi LedgeClimb xong. Số pixel đo trên art redesign
+    /// (<c>Art/Characters/Player/Redesign/LedgeHang_Sheet.png</c>, frame 0: đầu ngón tay cao 112 px trên chân) —
+    /// vẽ lại art hoặc đổi PPU thì đổi cả ở đây.
     /// Thuần C# để test được trong EditMode. Mọi vị trí là điểm giữa đáy collider (= pivot sprite ở chân).
     /// </summary>
     public static class LedgeGeometry
     {
-        /// <summary>PPU của mọi sprite (CLAUDE.md mục 5.4).</summary>
-        public const float PixelsPerUnit = 16f;
+        /// <summary>PPU của bộ art Ninja redesign (<c>package_player_moveset.PPU</c>).</summary>
+        public const float PixelsPerUnit = 43f;
 
-        /// <summary>Tay bám cao hơn chân bao nhiêu khi treo (32 px = <c>LEDGE_TOP_Y</c>).</summary>
-        public const float HandHeight = 32f / PixelsPerUnit;
+        /// <summary>Tay bám cao hơn chân bao nhiêu khi treo (112 px trong LedgeHang).</summary>
+        public const float HandHeight = 112f / PixelsPerUnit;
 
-        /// <summary>Chân đứng cách mặt tường bao nhiêu sau khi leo lên (14 − 6 px = <c>CLIMB_END_X - LEDGE_FACE_X</c>).</summary>
-        public const float ClimbForward = 8f / PixelsPerUnit;
+        /// <summary>
+        /// Chân đứng cách mặt tường bao nhiêu sau khi leo lên — LedgeClimb vẽ tại chỗ (không root motion), nên chọn
+        /// hơn nửa bề ngang collider (0.45 u) một chút để cả thân đứng trọn trên mặt đá.
+        /// </summary>
+        public const float ClimbForward = 22f / PixelsPerUnit;
 
         /// <summary>Khe hở giữa collider và tường khi treo — không chồng lấn để solver không đẩy bật ra.</summary>
         public const float WallGap = 0.01f;

@@ -94,17 +94,17 @@ namespace SecretMission.Data
         [SerializeField] private KatanaAttackStep[] _comboSteps =
         {
             new KatanaAttackStep("Yoko-giri", 0.3f, 0f, false,
-                new AttackData(12, 12f, false, 3f, 1f, new Vector2(0.75f, 0.95f), new Vector2(1.4f, 1.1f))),
+                new AttackData(12, 12f, false, 3f, 1f, new Vector2(0.91f, 1.15f), new Vector2(1.69f, 1.33f))),
             new KatanaAttackStep("Kiri-age", 0.3f, 0f, false,
-                new AttackData(12, 12f, false, 2f, 6f, new Vector2(0.6f, 1.4f), new Vector2(1.8f, 2.4f))),
+                new AttackData(12, 12f, false, 2f, 6f, new Vector2(0.73f, 1.69f), new Vector2(2.18f, 2.9f))),
             new KatanaAttackStep("Sandan-giri", 0f, 0f, false,
-                new AttackData(9, 10f, false, 2f, 2f, new Vector2(0.6f, 1.4f), new Vector2(1.8f, 2.3f))),
+                new AttackData(9, 10f, false, 2f, 2f, new Vector2(0.73f, 1.69f), new Vector2(2.18f, 2.78f))),
         };
 
         [Tooltip("Nhát quét ngang cuối của đòn 3 (Animation Event HitboxOpen(4)) — knockback mạnh, làm ngã khuỵu.")]
         [FormerlySerializedAs("_finisherBurst")]
         [SerializeField] private AttackData _comboFinisher =
-            new AttackData(20, 30f, true, 7f, 3f, new Vector2(0.8f, 0.95f), new Vector2(1.6f, 1.2f));
+            new AttackData(20, 30f, true, 7f, 3f, new Vector2(0.97f, 1.15f), new Vector2(1.93f, 1.45f));
 
         [Tooltip("Đứng yên lâu chừng này (s) ở thế Idle thì phát KatanaCheck (kiểm tra kiếm) một lần. 0 = tắt.")]
         [SerializeField, Min(0f)] private float _idleCheckDelay = 8f;
@@ -131,19 +131,19 @@ namespace SecretMission.Data
         [Tooltip("Gama no Jutsu — cóc khổng lồ rơi xuống trước mặt, sóng chấn động quanh điểm đáp hất ngã địch đứng trên đất.")]
         [SerializeField] private NinjutsuData _gama = new NinjutsuData("Gama no Jutsu",
             new[] { SealDirection.Down, SealDirection.Up, SealDirection.Down }, 100f,
-            new AttackData(30, 200f, true, 3f, 8f, new Vector2(4.04f, 0.6f), new Vector2(7f, 1.2f)));
+            new AttackData(30, 200f, true, 3f, 8f, new Vector2(4.88f, 0.73f), new Vector2(8.47f, 1.45f)));
 
         [Tooltip("Kuji-kiri — lưới chín nhát chém bay thẳng về trước, mỗi mục tiêu trúng một lần, phá thế thủ.")]
         [SerializeField] private NinjutsuData _kuji = new NinjutsuData("Kuji-kiri",
             new[] { SealDirection.Up, SealDirection.Down, SealDirection.Left, SealDirection.Right }, 66f,
-            new AttackData(40, 120f, true, 6f, 3f, Vector2.zero, new Vector2(2.5f, 2.4f), breaksGuard: true));
+            new AttackData(40, 120f, true, 6f, 3f, Vector2.zero, new Vector2(3.02f, 2.9f), breaksGuard: true));
 
         [Tooltip("Kuji-kiri: đoạn nhảy lùi trong clip KujiSlash — (thời điểm s, x unit về trước, y unit lên). " +
                  "Lấy từ motionTrack của art (Player_Ninja_Redesign_Gameplay.json ▸ kuji.recoilKeys).")]
         [SerializeField] private Vector3[] _kujiRecoilKeys =
         {
-            new(0f, 0f, 0f), new(0.04f, 0f, 0f), new(0.12f, -0.15385f, 0.11538f), new(0.17f, -0.53846f, 0.53846f),
-            new(0.22f, -0.92308f, 0.76923f), new(0.29f, -1.25f, 0.42308f), new(0.37f, -1.46154f, 0f),
+            new(0f, 0f, 0f), new(0.04f, 0f, 0f), new(0.12f, -0.18605f, 0.13953f), new(0.17f, -0.65116f, 0.65116f),
+            new(0.22f, -1.11628f, 0.93023f), new(0.29f, -1.51163f, 0.51163f), new(0.37f, -1.76744f, 0f),
         };
 
         [Header("Combat")]

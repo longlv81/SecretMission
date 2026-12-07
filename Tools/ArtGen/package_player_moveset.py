@@ -17,6 +17,8 @@ import ninja_sprites
 
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / 'Assets/_Project/Art/Characters/Player/Redesign'
+# 43 PPU (not the art's suggested 52): the ninja stands ~2.6 u tall, a bit shorter than Kagemusha (~2.9 u).
+PPU = 43
 DOC = ROOT / 'Docs/Characters/PlayerNinjaRedesign'
 DATA = ['Combo123.json', 'HandSeal_State.json', 'Ninjutsu.json',
         'JumpSequence.json', 'DashSequence.json', 'DoubleJumpSequence.json',
@@ -42,7 +44,7 @@ def texture_meta(path, w, h, count, pivot):
     name = 'PlayerNinjaRedesign_' + '_'.join(path.relative_to(ART).with_suffix('').parts)
     text = ninja_sprites.sprite_meta(name, count)
     text = text.replace('x: 0.5, y: 0.00000000', f'x: {pivot[0]:.10f}, y: {pivot[1]:.10f}')
-    text = text.replace('spritePixelsToUnits: 16', 'spritePixelsToUnits: 52')
+    text = text.replace('spritePixelsToUnits: 16', f'spritePixelsToUnits: {PPU}')
     limit = max(2048, 2 ** math.ceil(math.log2(max(w * count, h))))
     text = text.replace('maxTextureSize: 2048', f'maxTextureSize: {limit}')
     path.with_suffix(path.suffix + '.meta').write_text(text)
@@ -148,7 +150,7 @@ def check():
         sheet = Image.open(ART / c['sheet']).convert('RGBA')
         assert sheet.size == (w * c['frames'], h), name
         meta = (ART / (c['sheet'] + '.meta')).read_text()
-        assert 'spritePixelsToUnits: 52' in meta and 'filterMode: 0' in meta
+        assert f'spritePixelsToUnits: {PPU}' in meta and 'filterMode: 0' in meta
         assert 'enableMipMap: 0' in meta and 'textureCompression: 0' in meta
         assert len(re.findall(r'^      name:', meta, re.M)) == c['frames'], name
         assert min(map(int, re.findall(r'maxTextureSize: (\d+)', meta))) >= max(sheet.size), name

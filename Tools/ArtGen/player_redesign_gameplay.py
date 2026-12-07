@@ -25,7 +25,8 @@ PLAYER = ROOT / 'Assets/_Project/Art/Characters/Player'
 ART = PLAYER / 'Redesign'
 OUT = PLAYER / 'Player_Ninja_Redesign_Gameplay.json'
 
-PPU = 52
+# Must match spritePixelsToUnits of the Redesign metas (package_player_moveset.PPU).
+PPU = 43
 
 # The katana draw is played at this speed before the first slash when the sword is sheathed, so the
 # first cut lands ~0.5 s after the press instead of ~0.7 s. 1.0 = the reviewed art timing.
