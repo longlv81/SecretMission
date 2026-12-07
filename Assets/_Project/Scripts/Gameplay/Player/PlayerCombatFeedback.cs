@@ -71,6 +71,15 @@ namespace SecretMission.Gameplay.Player
             impulse.ImpulseDefinition.ImpulseType = CinemachineImpulseDefinition.ImpulseTypes.Uniform;
         }
 
+        /// <summary>Rung camera dọc (cóc Gama đáp đất) — không Hit-Stop.</summary>
+        public void Rumble(float strength)
+        {
+            if (strength > 0f)
+            {
+                Feedback(0f, new Vector2(0f, -strength));
+            }
+        }
+
         // 8. Private methods
         private PlayerStatsSO Stats => _controller.Stats;
 

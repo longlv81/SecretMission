@@ -60,6 +60,18 @@ namespace SecretMission.Gameplay.Combat
 
             int damage = Mathf.Max(0, info.Amount);
             float poiseDamage = info.PoiseDamage;
+            if (guard.IsGuarding && info.BreaksGuard)
+            {
+                // Phá thế thủ: không giảm sát thương, thế đỡ vỡ ngay (ngã khuỵu) dù poise còn.
+                CurrentHealth = Mathf.Max(0, CurrentHealth - damage);
+                if (!IsAlive)
+                {
+                    return HitReaction.Killed;
+                }
+                _poise.Apply(poiseDamage);
+                _invulnerabilityTimer = _hurtInvulnerabilityTime;
+                return HitReaction.Knockdown;
+            }
             if (guard.IsGuarding)
             {
                 damage = Mathf.RoundToInt(damage * Mathf.Clamp01(guard.DamageMultiplier));

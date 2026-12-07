@@ -1,100 +1,85 @@
-# Ninja tóc trắng — Thiết kế nhân vật & Combo Katana 5 đòn
+# Ninja tóc trắng — Bộ chiêu (art redesign): combo 3 đòn + Nhẫn thuật
 
-> Nguồn art: `Tools/ArtGen/ninja_sprites.py` (procedural, chạy lại là build lại toàn bộ frame).
-> Asset: `Assets/_Project/Art/Characters/Player/Player_Ninja_<Anim>.png` — mỗi animation 1 dải ngang, frame 96×64 px, `.meta` cắt sẵn (`Player_Ninja_<Anim>_0…N`) · PPU 16 · pivot Bottom Center `(0.5, 0)`.
+> Nguồn art: `Assets/_Project/Art/Characters/Player/Redesign/` (52 PPU, Point, không nén — chi tiết + preview:
+> `Docs/Characters/PlayerNinjaRedesign/README.md`). Map art → gameplay: `python3 Tools/ArtGen/player_redesign_gameplay.py`
+> → `Art/Characters/Player/Player_Ninja_Redesign_Gameplay.json` (`--check` để kiểm tra manifest còn khớp art).
+> Unity: **SecretMission ▸ Setup ▸ Build Player Animations (5.1)** dựng clip / `Player_AC` / VFX / prefab nhẫn thuật / `Player.prefab`.
+>
+> Bộ art procedural cũ (`ninja_sprites.py`, `Player_Ninja_<Anim>.png`, combo 5 đòn "Gekka") **không còn dùng** cho gameplay.
 
-## 1. Thiết kế lại nhân vật
+## 1. Ngoại hình
 
-![Design](img/Player_Ninja_Design.png) ![Idle](img/Player_Ninja_Idle.gif)
+Giữ nguyên thiết kế (CLAUDE.md 1.2): tóc trắng vuốt ngược, khăn đỏ thẫm che mặt, shinobi shōzoku chàm, katana đeo hông
+(saya đen, tsuba vàng). Bản redesign cao ~111 px, kiếm **trong vỏ** khi đứng yên / chạy — chỉ rút khi chém hoặc dùng Kuji.
 
-| Chi tiết | Mô tả | Màu |
+## 2. Di chuyển
+
+| State | Clip art | Ghi chú |
 |---|---|---|
-| Tóc | Trắng, vuốt ngược với 3 chỏm nhọn bay ra sau (đung đưa theo Idle / dạt mạnh khi lướt) | trắng ngà → xám lam |
-| Khăn che mặt + khăn quàng | Khăn đỏ thẫm che từ mũi xuống, 2 đuôi khăn dài bay theo chuyển động — đọc hướng & tốc độ ngay cả khi sprite nhỏ | đỏ thẫm |
-| Shinobi shōzoku | Áo chàm đêm, vạt áo chéo sáng, đai **obi** đỏ sẫm có nút thắt | chàm |
-| **Katana đeo bên hông** | Bao **saya** sơn mài đen, chóp **kojiri** đồng, dây **sageo** đỏ; chuôi quấn dây + **tsuba** vàng chĩa ra trước, tay trái đặt hờ trên chuôi | đen / vàng |
-| Tekko | Giáp bảo vệ cẳng tay bằng kim loại | thép |
-| **Shuriken** | Giắt trên obi | thép |
-| **Kunai** | Giắt đùi bằng dây da | thép / da |
-| **Makimono** | Cuộn mật lệnh đeo chéo sau lưng (nhiệm vụ bí mật) | giấy / dây đỏ |
-| Kyahan + tabi | Quấn ống chân, giày tabi đen | chàm |
+| `Idle` / `IdleCheck` | Breath / KatanaCheck | Đứng yên `IdleCheckDelay` giây (8 s) → rút nửa kiếm kiểm tra lưỡi rồi tra lại |
+| `Run` | Run | |
+| `Jump` → `JumpApex` → `Fall` | JumpRise / JumpApex / Fall | Apex khi \|vy\| < 1.5 u/s |
+| `DoubleJump` | DoubleJump | Lộn vòng đã vẽ sẵn, giữ tới hết clip |
+| `Land` | Land | Rơi đủ nhanh → khói `VFX_LandingSmoke` |
+| `Dash` → (biến mất) → `DashBrake` | DashDepart / DashBrake | **Thoắt ẩn**: hết DashDepart thì Ninja tàng hình tới hết pha lướt, để lại bóng `VFX_DashSilhouette` mờ dần; hiện ra phanh lại + khói chân `VFX_DashFootSmoke`. Nhảy cắt Dash thì hiện ra ngay, không phanh |
+| `Hurt` / `HurtDrawn` | HurtSheathed / HurtDrawn | Theo kiếm đang trong vỏ hay trên tay |
+| `LedgeGrab` / `LedgeHang` / `LedgeClimb` | LedgeHang / LedgeClimb | **Chưa có art LedgeGrab** — tạm dùng LedgeHang. `LedgeGeometry` (32 px tay / 8 px leo) chưa đo lại với art mới |
 
-Nhìn sang phải ⇒ người chơi thấy **bên trái** của nhân vật, nên katana (đeo hông trái) luôn hiện rõ, kể cả khi đã rút kiếm (bao kiếm rỗng vẫn ở hông).
+## 3. Combo Katana 3 đòn
 
-## 2. Di chuyển & Dash
+Kiếm trong vỏ → bấm Attack phát **`Draw`** (rút kiếm, chạy 0.5×) rồi vào đòn 1. Hết combo / dừng giữa chừng →
+`Sheathe` → `ReturnIdle` → `Idle`. Số liệu: `PlayerStats_Ninja.asset` ▸ *Combo Steps* + *Combo Finisher*.
 
-| Clip | Preview | Mô tả |
-|---|---|---|
-| `Player_Run` (loop) | ![](img/Player_Ninja_Run.gif) | Chạy kiểu nhẫn giả: thân đổ về trước, hai tay vung ra sau, khăn & tóc dạt thẳng phía sau, bụi nhẹ mỗi bước. |
-| `Player_Jump` | ![](img/Player_Ninja_Jump.gif) | Bật nhảy duỗi người, chân thu dần, khăn rủ về sau. |
-| `Player_DoubleJump` | ![](img/Player_Ninja_DoubleJump.gif) | Vòng gió dưới chân rồi **lộn nhào** một vòng (xoay 90°/frame). |
-| `Player_Fall` (loop) | ![](img/Player_Ninja_Fall.gif) | Tay mở giữ thăng bằng, khăn & tóc bị gió hất ngược lên. |
-| `Player_Dash` | ![](img/Player_Ninja_Dash.gif) | **Kage-bashiri** 影走り — bật thấp người, lao ngang với kiếm trong vỏ, để lại **afterimage lam** + vệt gió; frame cuối phanh trượt tung bụi. |
-| `Player_Hurt` | ![](img/Player_Ninja_Hurt.gif) | Giật ngửa, khăn hất về trước, chớp sáng chỗ trúng đòn. |
-| `Player_Death` | ![](img/Player_Ninja_Death.gif) | Giật ngửa → khuỵu gối → đổ sấp, bụi tung hai bên. |
+| # | Tên | Hướng | Gameplay |
+|---|---|---|---|
+| 1 | **Yoko-giri** 横斬り | ↔ chém ngang | 1 hit, 12 dmg |
+| 2 | **Kiri-age** 斬り上げ | ↗ hất lên | 1 hit, 12 dmg, hất mục tiêu lên |
+| 3 | **Sandan-giri** 三段斬り | 3 nhát liên tiếp | 2 hit 9 dmg + nhát quét cuối `HitboxOpen(4)` = *Combo Finisher* (20 dmg, nặng → ngã khuỵu) |
 
-Pha lướt của Dash chỉ ~0.15 s (`PlayerStatsSO`) nên thường chỉ thấy frame 0–3; frame phanh hiện khi Dash dài hơn.
-
-## 3. Combo Katana 5 đòn — "Gekka" (月下, Dưới trăng)
-
-Mỗi đòn khác nhau về **hướng chém** để đọc được và kết hợp được:
-↘ chéo xuống → ↗ hất lên → ↔ ngang xoay → ↓ bổ dọc → ⇒ lướt xuyên.
-
-![Contact sheet](img/Player_Ninja_ContactSheet.png)
-*(hàng: Idle · Run · Jump · DoubleJump · Fall · Dash · Sheathe · Attack1 → Attack5 · Hurt · Death)*
-
-| # | Tên | Preview | Mô tả | Gameplay (`PlayerStats_Ninja.asset` ▸ Combo Steps) |
-|---|---|---|---|---|
-| 1 | **Kesa-giri** 袈裟斬り | ![](img/Player_Ninja_Attack1.gif) | Rút kiếm, giơ qua vai, chém chéo một nhát từ vai xuống. Đòn đơn giản, nhanh nhất. | 1 hit, đẩy lùi nhẹ |
-| 2 | **Kiri-age** 斬り上げ | ![](img/Player_Ninja_Attack2.gif) | Hạ thấp người, bước tới, hất kiếm từ dưới đất lên trời. | Lướt ~0.5u (6 u/s), hất mục tiêu lên |
-| 3 | **Yoko-ichimonji** 横一文字 | ![](img/Player_Ninja_Attack3.gif) | Xoay người trọn một vòng, vệt chém ngang hình vành khuyên. | **2 hit** (2 hitbox window) |
-| 4 | **Kabuto-wari** 兜割り | ![](img/Player_Ninja_Attack4.gif) | Bật nhảy ngắn, vung kiếm qua đầu, bổ thẳng xuống đất — tia lửa + bụi hai bên. | Lướt ~0.75u (5 u/s), 2 dmg, hit-stop dài nhất, phá thế đỡ |
-| 5 | **Senkō Rengiri** 閃光連斬 | ![](img/Player_Ninja_Attack5.gif) | Tra kiếm, thủ thế **iai** (ánh loé ở tsuba) → **lướt xuyên qua đối thủ** để lại afterimage → dừng phía trước, vệt chém đan chéo hiện ra **phía sau** → tra kiếm "cạch", các vệt chém nổ cùng lúc. | Lướt **3.5u** (35 u/s × 0.1 s), **i-frames**, **xuyên địch**, **5 hit**, knockback ngược lại |
-
-### Vì sao đòn 5 tạo lợi thế
-
-- Player ↔ Enemy không va chạm thân (CLAUDE.md 3.6) nên lướt **xuyên qua** địch: nhân vật kết thúc ở **sau lưng** mục tiêu, quay lưng lại các đòn của nó.
-- **Bất tử** trong lúc lướt (frame 2–4) → dùng như một Dash tấn công để thoát vây.
-- Sát thương tới **trễ** (prefab vệt chém nổ ở frame 6 của đòn = frame cue 2 của VFX), lúc nhân vật đã an toàn ở phía trước; knockback hướng **ngược** để đẩy địch ra xa.
-- Quãng lướt 3.5u ≈ khoảng cách Dash → nối tiếp di chuyển (vượt bẫy, áp sát nhóm địch kế tiếp).
-
-### Timing & Animation Events
-
-Nguồn duy nhất: `Assets/_Project/Art/Characters/Player/Player_Ninja_Animations.json` (sinh cùng sprite).
+Vệt kiếm là hai lớp con `FXBack` / `FXFront` dưới `Visual` (sheet `Attack*_FXBack/FXFront`, khớp 1–1 frame thân, clip
+nào không có FX thì tắt). Vùng chém (`HitboxOffset/Size`) đo theo khung bao của sheet FX. Các đòn **không còn lướt tới**
+(art không có root motion) — mất luôn cú nhảy được tăng tốc từ đoạn lướt của đòn 5 cũ.
 
 | Clip | Frame (ms) | Events (frame) |
 |---|---|---|
-| `Player_Idle` (loop) | 6 × 160 | — |
-| `Player_Sheathe` | 60·60·90·80 | `AttackEnd`(3) |
-| `Player_Attack1` | 50·50·**33**·50·70·80·90 | `HitboxOpen(1)`(2) · `HitboxClose`(4) · `ComboWindowOpen`(4) · `AttackEnd`(6) |
-| `Player_Attack2` | 60·**33**·50·70·80·90 | `LungeStart`·`HitboxOpen(2)`(1) · `HitboxClose`·`LungeEnd`·`ComboWindowOpen`(3) · `AttackEnd`(5) |
-| `Player_Attack3` | 70·40·50·50·80·90 | `HitboxOpen(3)`(1) · `HitboxClose`(2) · `HitboxOpen(3)`(3) · `HitboxClose`·`ComboWindowOpen`(4) · `AttackEnd`(5) |
-| `Player_Attack4` | 70·60·60·**33**·90·70·80·90 | `LungeStart`(1) · `HitboxOpen(4)`(3) · `LungeEnd`(4) · `HitboxClose`(5) · `ComboWindowOpen`(6) · `AttackEnd`(7) |
-| `Player_Attack5` | 80·90·**50·50**·70·80·100·100·110 | `LungeStart`·`HitboxOpen(5)`(2) · `HitboxClose`·`LungeEnd`·`SlashVfxSpawn`(4) · `AttackEnd`(8) |
-| `VFX_SenkoSlash` (prefab) | 70·80·**100**·100·110 (= frame 4–8 của Attack5) | cue nổ `FinisherBurst`(2) |
+| `Attack1` | 70·100·90·45·45·70·60·70 | `HitboxOpen(1)`(3) · `HitboxClose`(6) · `ComboWindowOpen`(6) |
+| `Attack2` | 50·100·45·45·60·70·60·70 | `HitboxOpen(2)`(2) · `HitboxClose`(5) · `ComboWindowOpen`(6) |
+| `Attack3` | 60·45·45·60·75·45·55·60·75·45·65·100 | `HitboxOpen(3)`(1) · `HitboxClose`(4) · `HitboxOpen(3)`(5) · `HitboxClose`(8) · `HitboxOpen(4)`(9) · `HitboxClose`(11) |
 
-Anticipation ngắn, frame smear 33 ms, follow-through dài → cảm giác **snappy** (CLAUDE.md 1.2).
-Đòn 1–4 kết thúc ở thế **chūdan** (kiếm giữa) để nối đòn; hết combo window ⇒ phát `Sheathe` (tra kiếm) rồi về `Idle`.
+## 4. Nhẫn thuật (Ninjutsu) + thanh Ki
 
-### Cách code dùng timing này (`PlayerController`)
+Art chỉ vẽ **hai** thuật — Gama và Kuji — nên chỉ hai thuật này được làm (không có Utsusemi).
 
-- Bấm Attack trong lúc chém = xếp hàng đòn kế. Đòn kế bắt đầu ngay khi clip phát event `ComboWindowOpen` (cắt phần follow-through), hoặc khi clip hết.
-- Hết clip mà chưa bấm: còn `Combo Window` giây (theo từng đòn) để nối; đứng yên thì giữ thế chūdan. Quá hạn ⇒ `Sheathe` ⇒ `Idle`.
-- `LungeStart` → `LungeEnd`: lướt tới với `Lunge Speed` của đòn; đòn 5 bật i-frames trong đoạn này (`IsInvulnerable`).
-- `HitboxOpen/Close`, `SlashVfxSpawn`, `AttackEnd` được `PlayerAnimationEvents` phát lại thành C# event.
-- `SlashVfxSpawn` (đòn 5): `VfxSpawner` trên root Player lấy một `VFX_SenkoSlash` từ pool, đặt tại chân (vị trí Rigidbody lúc dừng lướt), **không làm con của Player** → vệt chém đứng yên tại chỗ cho tới khi tan, nhiều instance sống cùng lúc. `SlashBurstDamage` trên prefab chụp lại các mục tiêu Hitbox đã trúng trong đoạn lướt và nổ `FinisherBurst` lên chúng ở frame cue — vẫn nổ kể cả khi Player Nhảy/Dash cắt ngang.
-- Jump / Dash vẫn cắt ngang mọi đòn như trước.
+**Ki** (`PlayerStatsSO` ▸ *Ki & Ninjutsu*): trần 100, không tự hồi. +`KiPerHit` (6) mỗi nhát Katana trúng,
++`KiPerDamageTaken` (0.5) × sát thương Ninja nhận. Ki chỉ bị trừ **lúc thuật phóng ra** — bị đánh trước đó thì không mất.
+HUD: thanh Ki màu chàm dưới thanh thể lực + chuỗi ấn đang kết (`^ v < >`).
 
-## 4. Quy trình cập nhật art
+**Kết ấn** (HandSeal_State.json): bấm **Ninjutsu** (E / LB) khi đứng trên đất, kiếm trong vỏ → `HandSealEnter` →
+`HandSealHold`. Mỗi lần bấm hướng (WASD / mũi tên / D-pad / analog) = một ấn `HandSealInput` (360 ms), bấm dồn thì xếp
+hàng. Không di chuyển được khi kết ấn. Bấm lại Ninjutsu = hủy. Ấn sai chuỗi → `HandSealExit`, mất `SealFailKiPenalty` (5) Ki.
+Khớp chuỗi mà thiếu Ki → hủy, không phạt.
+
+| Thuật | Ấn | Ki | Hiệu ứng |
+|---|---|---|---|
+| **Gama no Jutsu** 蝦蟇の術 | ↓ ↑ ↓ | 100 | `GamaCast` áp tay xuống đất (event `NinjutsuRelease`) → `Jutsu_Gama` (khói → cóc khổng lồ rơi xuống cách 4 u phía trước → chấn động). Lúc cóc chạm đất: vùng 7 × 1.2 u, nặng (ngã khuỵu), poise 200 |
+| **Kuji-kiri** 九字切り | ↑ ↓ ← → | 66 | `KujiDraw` rút kiếm → `KujiSlash` nhảy lùi (recoil theo `KujiRecoilKeys`) và phóng `Jutsu_Kuji`: lưới **9 nhát** (5 dọc + 4 ngang) bay 7.6 u trong 0.9 s, xuyên địa hình, trúng mỗi địch một lần: 40 dmg, poise 120, **phá thế thủ** (`AttackData.BreaksGuard` — Samurai đang đỡ bị ngã khuỵu, nhận đủ sát thương) |
+
+Số liệu (chuỗi ấn, giá Ki, sát thương / vùng) ở `PlayerStatsSO` ▸ *Gama* / *Kuji*.
+
+## 5. Phím
+
+| Action | Bàn phím | Gamepad |
+|---|---|---|
+| Ninjutsu (kết ấn / hủy) | E | LB |
+| Interact (giữ) | **F** (trước là E) | North (Y) |
+
+Đổi được trong Main Menu ▸ Controls.
+
+## 6. Quy trình cập nhật art
 
 ```bash
-pip install pillow
-python3 Tools/ArtGen/ninja_sprites.py   # sinh PNG + JSON + preview trong Docs/
+python3 Tools/ArtGen/player_redesign_gameplay.py          # đọc Redesign/*.json → manifest gameplay
+python3 Tools/ArtGen/player_redesign_gameplay.py --check  # CI: manifest còn khớp art?
 ```
 
-Rồi trong Unity: **SecretMission ▸ Setup ▸ Build Player Animations (5.1)** → tạo/cập nhật
-`Assets/_Project/Animations/Player/Player_*.anim` (thời lượng từng frame + Animation Event theo manifest) và
-`Player_AC.controller` (state không transition — FSM gọi `Animator.Play`). Tool cũng gắn `PlayerAnimationEvents`
-cạnh `Animator` trong `Player.prefab` nếu thiếu. GUID sheet & ID frame cố định theo tên nên build lại không mất tham chiếu.
-
-> VFX vệt chém đòn 1–4 vẫn **bake** vào sprite. Vệt chém đòn 5 đã **tách** ra `Art/VFX/VFX_SenkoSlash.png` (cùng canvas 96×64 & pivot chân với nhân vật; ghép lại trùng từng pixel bản bake cũ) → prefab `Prefabs/VFX/VFX_SenkoSlash.prefab` (`SpriteFlipbook` + `SlashBurstDamage`), do cùng menu Build Player Animations (5.1) dựng và gán vào `VfxSpawner` của Player. Preview GIF trong Docs vẫn ghép VFX lên nhân vật.
+Rồi trong Unity: **Build Player Animations (5.1)** → **Build All Stages** (dựng lại HUD có thanh Ki + Controls có hàng Ninjutsu).

@@ -11,42 +11,62 @@ using UnityEngine;
 namespace SecretMission.Tests.EditMode
 {
     /// <summary>
-    /// Đảm bảo mỗi <see cref="PlayerAnimation"/> có sprite sheet và state tương ứng trong Player_AC.
-    /// Fail → chạy lại menu SecretMission ▸ Setup ▸ Build Player Animations (5.1).
+    /// Art redesign của Ninja: mỗi <see cref="PlayerAnimation"/> có mục trong <c>Player_Ninja_Redesign_Gameplay.json</c>,
+    /// sheet đã cắt đúng số frame, state trong Player_AC; prefab VFX + nhẫn thuật được nối vào Player.
+    /// Fail → <c>python3 Tools/ArtGen/player_redesign_gameplay.py</c> rồi menu SecretMission ▸ Setup ▸ Build Player Animations (5.1).
     /// </summary>
     public sealed class PlayerArtTests
     {
         private const string SpriteFolder = "Assets/_Project/Art/Characters/Player";
-        private const string ManifestPath = SpriteFolder + "/Player_Ninja_Animations.json";
+        private const string ManifestPath = SpriteFolder + "/Player_Ninja_Redesign_Gameplay.json";
         private const string ControllerPath = "Assets/_Project/Animations/Player/Player_AC.controller";
         private const string PlayerPrefabPath = "Assets/_Project/Prefabs/Player/Player.prefab";
-        private const string SlashSheetPath = "Assets/_Project/Art/VFX/VFX_SenkoSlash.png";
-        private const string SlashPrefabPath = "Assets/_Project/Prefabs/VFX/VFX_SenkoSlash.prefab";
+        private const string GamaPrefabPath = "Assets/_Project/Prefabs/VFX/Jutsu_Gama.prefab";
+        private const string KujiPrefabPath = "Assets/_Project/Prefabs/VFX/Jutsu_Kuji.prefab";
 
         private static PlayerAnimation[] AllAnimations => (PlayerAnimation[])Enum.GetValues(typeof(PlayerAnimation));
 
-        [TestCaseSource(nameof(AllAnimations))]
-        public void SpriteSheet_ExistsWithFrames(PlayerAnimation animation)
-        {
-            string path = $"{SpriteFolder}/Player_Ninja_{animation}.png";
-            int frameCount = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().Count();
-
-            Assert.Greater(frameCount, 0, $"Thiếu sheet hoặc sheet chưa cắt frame: {path}");
-        }
-
-        [TestCaseSource(nameof(AllAnimations))]
-        public void Manifest_HasTimingForEverySheetFrame(PlayerAnimation animation)
+        private static ManifestDto LoadManifest()
         {
             var json = AssetDatabase.LoadAssetAtPath<TextAsset>(ManifestPath);
-            Assert.IsNotNull(json, $"Thiếu {ManifestPath} — chạy python3 Tools/ArtGen/ninja_sprites.py");
+            Assert.IsNotNull(json, $"Thiếu {ManifestPath} — chạy python3 Tools/ArtGen/player_redesign_gameplay.py");
+            return JsonUtility.FromJson<ManifestDto>(json.text);
+        }
 
-            ManifestDto manifest = JsonUtility.FromJson<ManifestDto>(json.text);
-            ManifestAnimationDto spec = manifest.animations.FirstOrDefault(a => a.name == animation.ToString());
+        private static int FrameCount(string relativeSheet) =>
+            AssetDatabase.LoadAllAssetsAtPath($"{SpriteFolder}/{relativeSheet}").OfType<Sprite>().Count();
+
+        [TestCaseSource(nameof(AllAnimations))]
+        public void Manifest_SheetMatchesTimingForEveryAnimation(PlayerAnimation animation)
+        {
+            AnimationDto spec = LoadManifest().animations.FirstOrDefault(a => a.name == animation.ToString());
             Assert.IsNotNull(spec, $"Manifest không có {animation}");
 
-            string path = $"{SpriteFolder}/Player_Ninja_{animation}.png";
-            int frameCount = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().Count();
-            Assert.AreEqual(frameCount, spec.durationsMs.Length, $"Số frame của {path} lệch với manifest");
+            int frameCount = FrameCount(spec.sheet);
+            Assert.Greater(frameCount, 0, $"Thiếu sheet hoặc sheet chưa cắt frame: {spec.sheet}");
+            Assert.AreEqual(frameCount, spec.durationsMs.Length, $"Số frame của {spec.sheet} lệch với manifest");
+
+            foreach (string fx in new[] { spec.fxFront, spec.fxBack }.Where(fx => !string.IsNullOrEmpty(fx)))
+            {
+                Assert.AreEqual(frameCount, FrameCount(fx), $"FX {fx} phải khớp 1–1 frame với thân");
+            }
+        }
+
+        [Test]
+        public void Manifest_AttacksHaveHitboxEvents()
+        {
+            ManifestDto manifest = LoadManifest();
+            foreach (string attack in new[] { "Attack1", "Attack2", "Attack3" })
+            {
+                AnimationDto spec = manifest.animations.First(a => a.name == attack);
+                Assert.IsTrue(spec.events.Any(e => e.fn == "HitboxOpen"), $"{attack} thiếu HitboxOpen");
+                Assert.IsTrue(spec.events.Any(e => e.fn == "HitboxClose"), $"{attack} thiếu HitboxClose");
+            }
+            foreach (string cast in new[] { "GamaCast", "KujiSlash" })
+            {
+                AnimationDto spec = manifest.animations.First(a => a.name == cast);
+                Assert.IsTrue(spec.events.Any(e => e.fn == "NinjutsuRelease"), $"{cast} thiếu NinjutsuRelease");
+            }
         }
 
         [Test]
@@ -69,57 +89,48 @@ namespace SecretMission.Tests.EditMode
         }
 
         [Test]
-        public void SenkoSlash_SheetMatchesManifestAndHostTiming()
+        public void JutsuPrefabs_AreBuiltAndWiredToPlayer()
         {
-            ManifestDto manifest = JsonUtility.FromJson<ManifestDto>(
-                AssetDatabase.LoadAssetAtPath<TextAsset>(ManifestPath).text);
-            VfxDto vfx = manifest.vfx?.FirstOrDefault(v => v.name == "SenkoSlash");
-            Assert.IsNotNull(vfx, "Manifest thiếu vfx SenkoSlash — chạy python3 Tools/ArtGen/ninja_sprites.py");
-
-            int frameCount = AssetDatabase.LoadAllAssetsAtPath(SlashSheetPath).OfType<Sprite>().Count();
-            Assert.AreEqual(vfx.durationsMs.Length, frameCount, $"Số frame của {SlashSheetPath} lệch với manifest");
-
-            // Vệt chém chạy cùng nhịp với các frame tương ứng của nhân vật.
-            ManifestAnimationDto host = manifest.animations.First(a => a.name == vfx.host);
-            CollectionAssert.AreEqual(host.durationsMs.Skip(vfx.hostFrame).Take(vfx.durationsMs.Length), vfx.durationsMs);
-        }
-
-        [Test]
-        public void SenkoSlash_PrefabIsWiredToPlayer()
-        {
-            var slash = AssetDatabase.LoadAssetAtPath<GameObject>(SlashPrefabPath);
-            Assert.IsNotNull(slash, $"Chưa có {SlashPrefabPath} — chạy Build Player Animations (5.1)");
-            Assert.IsTrue(slash.TryGetComponent(out SpriteFlipbook _));
-            Assert.IsTrue(slash.TryGetComponent(out SlashBurstDamage _));
+            var gama = AssetDatabase.LoadAssetAtPath<GameObject>(GamaPrefabPath);
+            var kuji = AssetDatabase.LoadAssetAtPath<GameObject>(KujiPrefabPath);
+            Assert.IsNotNull(gama, $"Chưa có {GamaPrefabPath} — chạy Build Player Animations (5.1)");
+            Assert.IsNotNull(kuji, $"Chưa có {KujiPrefabPath} — chạy Build Player Animations (5.1)");
+            Assert.IsTrue(gama.TryGetComponent(out SpriteSequence _));
+            Assert.IsTrue(kuji.TryGetComponent(out KujiCutWave _));
 
             var player = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
             Assert.IsNotNull(player);
-            Assert.IsTrue(player.TryGetComponent(out VfxSpawner spawner), "Player thiếu VfxSpawner");
-            Assert.IsTrue(spawner.HasPrefab, "VfxSpawner của Player chưa gán prefab vệt chém");
+            Assert.IsTrue(player.TryGetComponent(out PlayerController controller));
+            var serialized = new SerializedObject(controller);
+            foreach (string field in new[] { "_gamaEffectPrefab", "_kujiEffectPrefab", "_landingSmokeSpawner",
+                         "_dashSmokeSpawner", "_dashSilhouetteSpawner" })
+            {
+                Assert.IsNotNull(serialized.FindProperty(field).objectReferenceValue, $"PlayerController.{field} chưa gán");
+            }
         }
 
 #pragma warning disable 0649
         [Serializable]
         private sealed class ManifestDto
         {
-            public ManifestAnimationDto[] animations;
-            public VfxDto[] vfx;
+            public AnimationDto[] animations;
         }
 
         [Serializable]
-        private sealed class VfxDto
+        private sealed class AnimationDto
         {
             public string name;
-            public string host;
-            public int hostFrame;
+            public string sheet;
+            public string fxFront;
+            public string fxBack;
             public int[] durationsMs;
+            public EventDto[] events;
         }
 
         [Serializable]
-        private sealed class ManifestAnimationDto
+        private sealed class EventDto
         {
-            public string name;
-            public int[] durationsMs;
+            public string fn;
         }
 #pragma warning restore 0649
     }

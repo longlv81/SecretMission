@@ -81,12 +81,34 @@ namespace SecretMission.Gameplay.Combat
 
         public void Close() => IsOpen = false;
 
+        /// <summary>
+        /// Đánh một lần tại hộp có tâm <paramref name="center"/> (world) — không mở vùng chém theo thời gian
+        /// (sóng chấn động Gama no Jutsu tại điểm cóc đáp). Kích thước theo <see cref="AttackData.HitboxSize"/>.
+        /// </summary>
+        public void Strike(AttackData attack, Vector2 center, int facing)
+        {
+            if (attack == null)
+            {
+                return;
+            }
+            int direction = facing >= 0 ? 1 : -1;
+            var info = DamageInfo.FromAttack(attack, direction, gameObject);
+            int count = Physics2D.OverlapBox(center, attack.HitboxSize, 0f, _filter, _overlapResults);
+            for (int i = 0; i < count; i++)
+            {
+                if (_overlapResults[i].TryGetComponent(out Hurtbox target) && target.Owner != _self)
+                {
+                    Deliver(target, info);
+                }
+            }
+        }
+
         /// <summary>Đánh thêm một lần bằng <paramref name="attack"/> lên mọi mục tiêu đã trúng ở lần mở gần nhất.</summary>
         public void RehitAll(AttackData attack, int facing) => Rehit(_hitTargets, attack, facing);
 
         /// <summary>
         /// Chép các mục tiêu đã trúng ở lần mở gần nhất vào <paramref name="destination"/> (không xóa trước) —
-        /// để VFX nổ trễ (<see cref="SlashBurstDamage"/>) giữ danh sách riêng, không bị lần mở kế tiếp xóa mất.
+        /// để hiệu ứng gây sát thương trễ giữ danh sách riêng, không bị lần mở kế tiếp xóa mất.
         /// </summary>
         public void CopyHitTargets(List<Hurtbox> destination)
         {

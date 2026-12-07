@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace SecretMission.UI.Menus
 {
     /// <summary>
-    /// Bảng Controls (6.5): mỗi hàng là một action (Jump, Attack, Dash, Interact) với một nút bàn phím và một nút
+    /// Bảng Controls (6.5): mỗi hàng là một action (Jump, Attack, Dash, Interact, Ninjutsu) với một nút bàn phím và một nút
     /// gamepad. Bấm nút → chờ phím mới (Esc hủy). Phím trùng action khác thì hai action đổi phím cho nhau.
     /// Lưu ngay vào PlayerPrefs qua <see cref="InputReaderSO.SaveBindingOverrides"/>; reader nạp lại mỗi lần khởi tạo.
     /// Di chuyển (WASD / mũi tên / cần analog) và Pause cố định, không đổi.
