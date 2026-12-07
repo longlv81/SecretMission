@@ -40,7 +40,7 @@ Interactive previews support their own playback/scrubbing controls. Dash and nin
 ## Import and integration
 
 - Every asset and folder has deterministic Unity `.meta` data. Sheets are pre-sliced, Point filtered, uncompressed and have mipmaps disabled. Texture size limits accommodate the widest sheet without downscaling.
-- **52 PPU** is intentional for this detailed art pass: the standing ninja is about111px tall. Existing procedural player art remains at16PPU. The new imports are isolated and do not change global import defaults.
+- Imported at **43 PPU** (the art suggests 52): the standing ninja is about 111 px tall, ≈ 2.6 units in game, a bit shorter than Kagemusha in phases 1–2 (≈ 2.9 units). Existing procedural player art remains at16PPU. The new imports are isolated and do not change global import defaults.
 - Use each clip's dimensions and pivot from `Animations.json`; they vary. The rolling double jump uses128×160 cells/root(64,151), while ordinary movement uses128×144/root(64,135). Its16px upper padding preserves the same world-space boundary pose.
 - `Animations.json` contains39 active clips and declares the logical Dash via `DashSequence.json`. Four superseded continuous-dash clips are omitted.
 - `Combo123.json`, `HandSeal_State.json`, `Ninjutsu.json`, `JumpSequence.json`, `DashSequence.json` and `DoubleJumpSequence.json` describe proposed clip/event timing. They are **not** the live `Player_Ninja_Animations.json` schema consumed by `PlayerArtSetup`; do not feed this manifest into that builder without an adapter.

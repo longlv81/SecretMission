@@ -13,7 +13,7 @@ namespace SecretMission.Editor.Setup
 {
     /// <summary>
     /// Công cụ Phase 5.1 (CLAUDE.md – Roadmap): dựng Ninja từ bộ art redesign
-    /// (<c>Art/Characters/Player/Redesign/</c>, 52 PPU) theo manifest <c>Player_Ninja_Redesign_Gameplay.json</c>
+    /// (<c>Art/Characters/Player/Redesign/</c>, 43 PPU) theo manifest <c>Player_Ninja_Redesign_Gameplay.json</c>
     /// (sinh bởi <c>python3 Tools/ArtGen/player_redesign_gameplay.py</c> — map clip art → <see cref="PlayerAnimation"/>,
     /// thời lượng từng frame, Animation Event, VFX, Gama, Kuji).
     /// <list type="bullet">
@@ -55,8 +55,8 @@ namespace SecretMission.Editor.Setup
         /// <summary>Frame rate lưu trong clip — chỉ ảnh hưởng lưới chỉnh sửa; key đặt theo mili-giây trong manifest.</summary>
         private const float ClipFrameRate = 60f;
 
-        // Collider thân khi tạo prefab mới (unit). Prefab đã có thì giữ nguyên collider — LedgeGeometry phụ thuộc nó.
-        private static readonly Vector2 BodySize = new(0.75f, 1.875f);
+        // Collider thân (unit): ~88% chiều cao art (111 px / 43 PPU ≈ 2.58 u), hơi thấp hơn Kagemusha (collider 2.8 u).
+        private static readonly Vector2 BodySize = new(0.9f, 2.27f);
 
         [MenuItem(MenuPath, priority = 10)]
         private static void RunAll()
@@ -455,6 +455,14 @@ namespace SecretMission.Editor.Setup
                 body.sortingOrder = 0;
                 ArtAnimation idle = manifest.animations.First(a => a.name == nameof(PlayerAnimation.Idle));
                 body.sprite = LoadFrames(SheetPath(idle.sheet)).FirstOrDefault();
+
+                // Collider thân theo cỡ art hiện tại (prefab cũ còn cỡ của bộ art 16 PPU).
+                if (root.TryGetComponent(out CapsuleCollider2D capsule))
+                {
+                    capsule.direction = CapsuleDirection2D.Vertical;
+                    capsule.size = BodySize;
+                    capsule.offset = new Vector2(0f, BodySize.y * 0.5f);
+                }
 
                 // Lớp vệt kiếm sau / trước thân (Attack*_FXBack / FXFront), cùng pivot với thân.
                 EnsureFxLayer(visual, FxBackChildName, -1);

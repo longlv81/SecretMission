@@ -46,7 +46,7 @@ namespace SecretMission.Gameplay.Player
         private const float MinWallNormalX = 0.9f;
 
         /// <summary>Điểm dò mặt mép nằm lấn vào trong tường bấy nhiêu (unit) — 2 px, tránh trúng đúng góc.</summary>
-        private const float LedgeProbeInset = 2f / LedgeGeometry.PixelsPerUnit;
+        private const float LedgeProbeInset = 0.125f;
 
         /// <summary>Thu nhỏ hộp kiểm tra chỗ trống (treo / đứng sau khi leo) để không tính mặt tiếp xúc là vướng.</summary>
         private const float ClearanceShrink = 0.9f;

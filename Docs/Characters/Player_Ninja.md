@@ -1,6 +1,6 @@
 # Ninja tóc trắng — Bộ chiêu (art redesign): combo 3 đòn + Nhẫn thuật
 
-> Nguồn art: `Assets/_Project/Art/Characters/Player/Redesign/` (52 PPU, Point, không nén — chi tiết + preview:
+> Nguồn art: `Assets/_Project/Art/Characters/Player/Redesign/` (43 PPU — Ninja cao ~2.6 u, hơi thấp hơn Kagemusha phase 1–2 ~2.9 u; Point, không nén — chi tiết + preview:
 > `Docs/Characters/PlayerNinjaRedesign/README.md`). Map art → gameplay: `python3 Tools/ArtGen/player_redesign_gameplay.py`
 > → `Art/Characters/Player/Player_Ninja_Redesign_Gameplay.json` (`--check` để kiểm tra manifest còn khớp art).
 > Unity: **SecretMission ▸ Setup ▸ Build Player Animations (5.1)** dựng clip / `Player_AC` / VFX / prefab nhẫn thuật / `Player.prefab`.
@@ -23,7 +23,7 @@ Giữ nguyên thiết kế (CLAUDE.md 1.2): tóc trắng vuốt ngược, khăn 
 | `Land` | Land | Rơi đủ nhanh → khói `VFX_LandingSmoke` |
 | `Dash` → (biến mất) → `DashBrake` | DashDepart / DashBrake | **Thoắt ẩn**: hết DashDepart thì Ninja tàng hình tới hết pha lướt, để lại bóng `VFX_DashSilhouette` mờ dần; hiện ra phanh lại + khói chân `VFX_DashFootSmoke`. Nhảy cắt Dash thì hiện ra ngay, không phanh |
 | `Hurt` / `HurtDrawn` | HurtSheathed / HurtDrawn | Theo kiếm đang trong vỏ hay trên tay |
-| `LedgeGrab` / `LedgeHang` / `LedgeClimb` | LedgeHang / LedgeClimb | **Chưa có art LedgeGrab** — tạm dùng LedgeHang. `LedgeGeometry` (32 px tay / 8 px leo) chưa đo lại với art mới |
+| `LedgeGrab` / `LedgeHang` / `LedgeClimb` | LedgeHang / LedgeClimb | **Chưa có art LedgeGrab** — tạm dùng LedgeHang. `LedgeGeometry` đo trên art mới: tay bám 112 px trên chân, đứng 22 px qua mặt tường sau khi leo (clip leo vẽ tại chỗ nên cuối clip Ninja nhảy lên mép) |
 
 ## 3. Combo Katana 3 đòn
 
@@ -61,8 +61,8 @@ Khớp chuỗi mà thiếu Ki → hủy, không phạt.
 
 | Thuật | Ấn | Ki | Hiệu ứng |
 |---|---|---|---|
-| **Gama no Jutsu** 蝦蟇の術 | ↓ ↑ ↓ | 100 | `GamaCast` áp tay xuống đất (event `NinjutsuRelease`) → `Jutsu_Gama` (khói → cóc khổng lồ rơi xuống cách 4 u phía trước → chấn động). Lúc cóc chạm đất: vùng 7 × 1.2 u, nặng (ngã khuỵu), poise 200 |
-| **Kuji-kiri** 九字切り | ↑ ↓ ← → | 66 | `KujiDraw` rút kiếm → `KujiSlash` nhảy lùi (recoil theo `KujiRecoilKeys`) và phóng `Jutsu_Kuji`: lưới **9 nhát** (5 dọc + 4 ngang) bay 7.6 u trong 0.9 s, xuyên địa hình, trúng mỗi địch một lần: 40 dmg, poise 120, **phá thế thủ** (`AttackData.BreaksGuard` — Samurai đang đỡ bị ngã khuỵu, nhận đủ sát thương) |
+| **Gama no Jutsu** 蝦蟇の術 | ↓ ↑ ↓ | 100 | `GamaCast` áp tay xuống đất (event `NinjutsuRelease`) → `Jutsu_Gama` (khói → cóc khổng lồ rơi xuống cách 4.9 u phía trước → chấn động). Lúc cóc chạm đất: vùng 8.5 × 1.45 u, nặng (ngã khuỵu), poise 200 |
+| **Kuji-kiri** 九字切り | ↑ ↓ ← → | 66 | `KujiDraw` rút kiếm → `KujiSlash` nhảy lùi (recoil theo `KujiRecoilKeys`) và phóng `Jutsu_Kuji`: lưới **9 nhát** (5 dọc + 4 ngang) bay 9.2 u trong 0.9 s, xuyên địa hình, trúng mỗi địch một lần: 40 dmg, poise 120, **phá thế thủ** (`AttackData.BreaksGuard` — Samurai đang đỡ bị ngã khuỵu, nhận đủ sát thương) |
 
 Số liệu (chuỗi ấn, giá Ki, sát thương / vùng) ở `PlayerStatsSO` ▸ *Gama* / *Kuji*.
 
