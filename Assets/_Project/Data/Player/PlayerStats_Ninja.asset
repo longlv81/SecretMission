@@ -47,8 +47,8 @@ MonoBehaviour:
       _knockbackForce: 3
       _knockbackLift: 1
       _breaksGuard: 0
-      _hitboxOffset: {x: 0.75, y: 0.95}
-      _hitboxSize: {x: 1.4, y: 1.1}
+      _hitboxOffset: {x: 0.91, y: 1.15}
+      _hitboxSize: {x: 1.69, y: 1.33}
   - _displayName: Kiri-age
     _comboWindow: 0.3
     _lungeSpeed: 0
@@ -60,8 +60,8 @@ MonoBehaviour:
       _knockbackForce: 2
       _knockbackLift: 6
       _breaksGuard: 0
-      _hitboxOffset: {x: 0.6, y: 1.4}
-      _hitboxSize: {x: 1.8, y: 2.4}
+      _hitboxOffset: {x: 0.73, y: 1.69}
+      _hitboxSize: {x: 2.18, y: 2.9}
   - _displayName: Sandan-giri
     _comboWindow: 0
     _lungeSpeed: 0
@@ -73,8 +73,8 @@ MonoBehaviour:
       _knockbackForce: 2
       _knockbackLift: 2
       _breaksGuard: 0
-      _hitboxOffset: {x: 0.6, y: 1.4}
-      _hitboxSize: {x: 1.8, y: 2.3}
+      _hitboxOffset: {x: 0.73, y: 1.69}
+      _hitboxSize: {x: 2.18, y: 2.78}
   _comboFinisher:
     _damage: 20
     _poiseDamage: 30
@@ -82,8 +82,8 @@ MonoBehaviour:
     _knockbackForce: 7
     _knockbackLift: 3
     _breaksGuard: 0
-    _hitboxOffset: {x: 0.8, y: 0.95}
-    _hitboxSize: {x: 1.6, y: 1.2}
+    _hitboxOffset: {x: 0.97, y: 1.15}
+    _hitboxSize: {x: 1.93, y: 1.45}
   _attackStepSpeed: 3
   _attackDeceleration: 25
   _combat:

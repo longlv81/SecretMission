@@ -4,11 +4,12 @@ using UnityEngine;
 
 namespace SecretMission.Tests.EditMode
 {
-    /// <summary>Vị trí treo / đứng sau khi leo phải khớp số pixel của art (Tools/ArtGen/ninja_sprites.py).</summary>
+    /// <summary>Vị trí treo / đứng sau khi leo phải khớp số pixel của art redesign (LedgeHang / LedgeClimb, 43 PPU).</summary>
     public sealed class LedgeGeometryTests
     {
         private const float Tolerance = 1e-4f;
-        private const float HalfWidth = 6f / LedgeGeometry.PixelsPerUnit;
+        /// <summary>Nửa bề ngang collider Player (0.9 u).</summary>
+        private const float HalfWidth = 0.45f;
 
         [Test]
         public void HangPosition_WallOnRight_PutsBodyLeftOfWallAndHandsAtLedgeTop()
@@ -16,7 +17,7 @@ namespace SecretMission.Tests.EditMode
             Vector2 feet = LedgeGeometry.HangPosition(wallX: 10f, ledgeTopY: 5f, direction: 1, HalfWidth);
 
             Assert.AreEqual(10f - HalfWidth - LedgeGeometry.WallGap, feet.x, Tolerance);
-            Assert.AreEqual(5f - 2f, feet.y, Tolerance, "Tay bám cao hơn chân 32 px = 2 unit.");
+            Assert.AreEqual(5f - 112f / 43f, feet.y, Tolerance, "Tay bám cao hơn chân 112 px ở 43 PPU.");
         }
 
         [Test]
@@ -30,13 +31,13 @@ namespace SecretMission.Tests.EditMode
         }
 
         [Test]
-        public void ClimbPosition_StandsOnLedgeHalfTileInsideWall()
+        public void ClimbPosition_StandsOnLedgeJustPastWallFace()
         {
             Vector2 right = LedgeGeometry.ClimbPosition(10f, 5f, 1);
             Vector2 left = LedgeGeometry.ClimbPosition(10f, 5f, -1);
 
-            Assert.AreEqual(10.5f, right.x, Tolerance, "Frame cuối LedgeClimb: chân cách mặt tường 8 px.");
-            Assert.AreEqual(9.5f, left.x, Tolerance);
+            Assert.AreEqual(10f + 22f / 43f, right.x, Tolerance, "Chân cách mặt tường 22 px.");
+            Assert.AreEqual(10f - 22f / 43f, left.x, Tolerance);
             Assert.GreaterOrEqual(right.y, 5f, "Không được bắt đầu lún trong mặt đá.");
         }
 

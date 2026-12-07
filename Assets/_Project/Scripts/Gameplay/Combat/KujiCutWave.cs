@@ -23,10 +23,10 @@ namespace SecretMission.Gameplay.Combat
         [SerializeField] private SpriteRenderer[] _cuts = Array.Empty<SpriteRenderer>();
 
         [Tooltip("Tâm lưới lúc phóng so với chân Ninja (unit, quay mặt phải) — Ninjutsu.json ▸ kuji.originOffset.")]
-        [SerializeField] private Vector2 _launchOffset = new(1.19f, 1.06f);
+        [SerializeField] private Vector2 _launchOffset = new(1.44f, 1.28f);
 
         [Tooltip("Quãng bay (unit, quay mặt phải).")]
-        [SerializeField] private Vector2 _travel = new(7.6f, 0f);
+        [SerializeField] private Vector2 _travel = new(9.21f, 0f);
 
         [SerializeField, Min(0.01f)] private float _lifetime = 0.9f;
         [SerializeField, Min(0f)] private float _fadeInTime = 0.05f;
