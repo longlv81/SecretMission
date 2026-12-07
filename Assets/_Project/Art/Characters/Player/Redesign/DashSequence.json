@@ -1,0 +1,77 @@
+{
+  "version": "Dash_v2",
+  "facing": "right; mirror all objects for left",
+  "units": "pixels, positive y downward",
+  "rootPixel": [
+    96,
+    135
+  ],
+  "departureClip": "DashDepart",
+  "departureDurationMs": 160,
+  "vanishMs": 160,
+  "reappearMs": 320,
+  "destinationOffsetPixels": [
+    192,
+    0
+  ],
+  "brakeClip": "DashBrake",
+  "brakeDurationMs": 500,
+  "idleStartMs": 820,
+  "sequenceDurationMs": 820,
+  "ninjaHiddenIntervalMs": [
+    160,
+    320
+  ],
+  "silhouette": {
+    "sprite": "effects/DashSilhouette.png",
+    "rootPixel": [
+      96,
+      135
+    ],
+    "startMs": 160,
+    "endMs": 540,
+    "worldAnchor": "departure position at vanish; never follows player",
+    "alphaKeys": [
+      [
+        0,
+        0.72
+      ],
+      [
+        80,
+        0.66
+      ],
+      [
+        240,
+        0.28
+      ],
+      [
+        380,
+        0
+      ]
+    ]
+  },
+  "footSmoke": {
+    "clip": "DashFootSmoke",
+    "startMs": 370,
+    "endMs": 700,
+    "offsetFromDestinationPixels": [
+      8,
+      0
+    ],
+    "worldAnchor": "front heel contact at arrival; remains fixed"
+  },
+  "preview": {
+    "initialIdleMs": 400,
+    "trailingIdleMs": 800,
+    "durationMs": 2020,
+    "actorStartPixels": [
+      140,
+      190
+    ],
+    "canvasPixels": [
+      512,
+      224
+    ]
+  },
+  "integrationNote": "Layered artwork/timing proposal only. Hide the player renderer during the invisible interval; preserve gameplay collider and controller decisions separately. Resolve valid destination in gameplay. No invulnerability or collision bypass is implied. Spawn silhouette at departure and small smoke at contact; do not bake effects into the ninja."
+}

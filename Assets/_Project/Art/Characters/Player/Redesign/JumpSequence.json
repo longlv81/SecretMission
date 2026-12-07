@@ -1,0 +1,44 @@
+{
+  "version": "JumpForce_v1",
+  "jumpClip": "Jump",
+  "takeoffMs": 340,
+  "landingMs": 810,
+  "jumpDurationMs": 1290,
+  "previewTrajectory": {
+    "type": "parabolic",
+    "heightPixels": 64,
+    "startMs": 340,
+    "endMs": 810,
+    "formula": "y=-4*height*u*(1-u), u=(t-start)/(end-start); zero outside interval",
+    "previewOnly": true
+  },
+  "landingSmoke": {
+    "clip": "LandingSmoke",
+    "trigger": "ground contact",
+    "previewStartMs": 810,
+    "previewEndMs": 1190,
+    "rootPixel": [
+      48,
+      40
+    ],
+    "offsetPixels": [
+      3,
+      0
+    ],
+    "anchor": "capture ground position on landing; effect stays there"
+  },
+  "preview": {
+    "initialIdleMs": 400,
+    "trailingIdleMs": 600,
+    "durationMs": 2290,
+    "actorStartPixels": [
+      256,
+      230
+    ],
+    "canvasPixels": [
+      512,
+      264
+    ]
+  },
+  "note": "Artwork and timing proposal only; no gameplay jump impulse, gravity, collision or input code changed. Runtime should select rise/apex/fall clips by physics and trigger landing/smoke on actual contact, not on a fixed airborne timer."
+}
