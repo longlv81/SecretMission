@@ -7,8 +7,9 @@ namespace SecretMission.Gameplay.Combat
     public readonly struct DamageInfo
     {
         public DamageInfo(int amount, float poiseDamage, bool isHeavy, Vector2 knockbackDirection, float knockbackForce,
-            GameObject source)
+            GameObject source, bool breaksGuard = false)
         {
+            BreaksGuard = breaksGuard;
             Amount = amount;
             PoiseDamage = poiseDamage;
             IsHeavy = isHeavy;
@@ -36,13 +37,17 @@ namespace SecretMission.Gameplay.Combat
 
         public GameObject Source { get; }
 
+        /// <summary>Phá thế thủ (Kuji-kiri): đánh vào thế đỡ vẫn ăn trọn sát thương và vỡ thế ngay.</summary>
+        public bool BreaksGuard { get; }
+
         /// <summary>Dựng từ số liệu đòn: đẩy theo hướng nhìn của người ra đòn, cộng lực hất lên.</summary>
         public static DamageInfo FromAttack(AttackData attack, int facing, GameObject source)
         {
             var knockback = new Vector2(attack.KnockbackForce * facing, attack.KnockbackLift);
             float force = knockback.magnitude;
             Vector2 direction = force > 0f ? knockback / force : Vector2.zero;
-            return new DamageInfo(attack.Damage, attack.PoiseDamage, attack.IsHeavy, direction, force, source);
+            return new DamageInfo(attack.Damage, attack.PoiseDamage, attack.IsHeavy, direction, force, source,
+                attack.BreaksGuard);
         }
     }
 }

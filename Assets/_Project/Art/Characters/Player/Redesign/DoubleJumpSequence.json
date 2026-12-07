@@ -1,0 +1,48 @@
+{
+  "version": "DoubleJump_v2",
+  "clip": "DoubleJump",
+  "clipDurationMs": 500,
+  "impulseCueLocalMs": 140,
+  "preview": {
+    "durationMs": 2680,
+    "initialIdleMs": 400,
+    "firstJumpStartMs": 400,
+    "firstTakeoffMs": 740,
+    "doubleJumpStartMs": 940,
+    "secondImpulseMs": 1080,
+    "fallStartMs": 1440,
+    "landingMs": 1600,
+    "idleStartMs": 2080,
+    "actorStartPixels": [
+      256,
+      286
+    ],
+    "canvasPixels": [
+      512,
+      320
+    ]
+  },
+  "trajectory": {
+    "previewOnly": true,
+    "firstJump": {
+      "takeoffMs": 740,
+      "nominalLandingMs": 1210,
+      "heightPixels": 64
+    },
+    "secondImpulseMs": 1080,
+    "landingMs": 1600,
+    "additionalRisePixels": 56,
+    "note": "Continue original airborne trajectory through tuck; second lift at rotation onset without position snapping. Rotation is authored in sprites, not applied to the renderer."
+  },
+  "landingSmoke": {
+    "clip": "LandingSmoke",
+    "startMs": 1600,
+    "endMs": 1980,
+    "offsetPixels": [
+      3,
+      0
+    ]
+  },
+  "integrationNote": "Select this clip when gameplay grants a second jump. Gameplay owns remaining jump count, input response, velocity, collision and landing. The140ms cue is an art synchronization proposal, not a mandatory input delay. Use existing corrected Fall/Land and spawn existing separate smoke only on real ground contact.",
+  "motionStyle": "clockwise forward somersault for right-facing ninja; mirror for left"
+}

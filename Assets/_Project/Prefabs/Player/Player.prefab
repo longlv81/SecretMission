@@ -104,8 +104,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.9375}
-  m_Size: {x: 0.75, y: 1.875}
+  m_Offset: {x: 0, y: 1.135}
+  m_Size: {x: 0.9, y: 2.27}
   m_Direction: 0
 --- !u!114 &5515558409981187353
 MonoBehaviour:
@@ -138,7 +138,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11c98ea2f0f94954b92f2a7c9cd16770, type: 3}
   m_Name: 
   m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Gameplay.Vfx.VfxSpawner
-  _prefab: {fileID: 9002255994691916418, guid: b76ed92f644b3dc43945866a7bd3efe3, type: 3}
+  _prefab: {fileID: 0}
 --- !u!114 &5680091644848616450
 MonoBehaviour:
   m_ObjectHideFlags: 0

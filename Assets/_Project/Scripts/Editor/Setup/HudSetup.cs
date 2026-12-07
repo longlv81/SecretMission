@@ -53,6 +53,8 @@ namespace SecretMission.Editor.Setup
 
         private const string HealthChannelName = "OnPlayerHealthChanged";
         private const string StaminaChannelName = "OnPlayerStaminaChanged";
+        private const string KiChannelName = "OnPlayerKiChanged";
+        private const string SealsChannelName = "OnPlayerSealsChanged";
         private const string CoinsChannelName = "OnCoinsChanged";
         private const string ObjectiveChannelName = "OnObjectiveProgressChanged";
         private const string LevelCompletedChannelName = "OnLevelCompleted";
@@ -77,6 +79,7 @@ namespace SecretMission.Editor.Setup
         private const float Margin = 6f;
         private const float HealthBarWidth = 80f;
         private const float StaminaBarWidth = 60f;
+        private const float KiBarWidth = 60f;
         private const float BossBarWidth = 220f;
         private const float BossBarBottom = 14f;
         internal const float BarHeight = 8f;
@@ -94,6 +97,7 @@ namespace SecretMission.Editor.Setup
         internal static readonly Color Ink = new(0.08f, 0.07f, 0.11f);
         internal static readonly Color Vermilion = new(0.85f, 0.24f, 0.16f);
         internal static readonly Color Matcha = new(0.55f, 0.72f, 0.30f);
+        internal static readonly Color Ai = new(0.36f, 0.45f, 0.86f);
         internal static readonly Color Dim = new(0f, 0f, 0f, 0.55f);
         internal static readonly Color ButtonSelected = new(1f, 0.85f, 0.5f);
 
@@ -103,6 +107,8 @@ namespace SecretMission.Editor.Setup
         {
             public IntIntEventChannelSO Health;
             public IntIntEventChannelSO Stamina;
+            public IntIntEventChannelSO Ki;
+            public StringEventChannelSO Seals;
             public IntEventChannelSO Coins;
             public IntIntEventChannelSO Objective;
             public VoidEventChannelSO LevelCompleted;
@@ -197,6 +203,8 @@ namespace SecretMission.Editor.Setup
             {
                 Health = EnsureChannel<IntIntEventChannelSO>(HealthChannelName),
                 Stamina = EnsureChannel<IntIntEventChannelSO>(StaminaChannelName),
+                Ki = EnsureChannel<IntIntEventChannelSO>(KiChannelName),
+                Seals = EnsureChannel<StringEventChannelSO>(SealsChannelName),
                 Coins = EnsureChannel<IntEventChannelSO>(CoinsChannelName),
                 Objective = EnsureChannel<IntIntEventChannelSO>(ObjectiveChannelName),
                 LevelCompleted = EnsureChannel<VoidEventChannelSO>(LevelCompletedChannelName),
@@ -236,6 +244,8 @@ namespace SecretMission.Editor.Setup
                 if (root.TryGetComponent(out PlayerController controller))
                 {
                     SetReference(controller, "_staminaChangedChannel", channels.Stamina);
+                    SetReference(controller, "_kiChangedChannel", channels.Ki);
+                    SetReference(controller, "_sealsChangedChannel", channels.Seals);
                 }
                 SetReference(GetOrAdd<CoinPurse>(root), "_coinsChangedChannel", channels.Coins);
                 PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
@@ -275,6 +285,13 @@ namespace SecretMission.Editor.Setup
             AddImage(root, "Icon_Stamina", LoadUiSprite("UI_Icon_Dash"), TopLeft(Margin, Margin + 16f), NativeSize);
             Image staminaFill = Bar(root, "StaminaBar", TopLeft(Margin + 16f, Margin + 18f), StaminaBarWidth, Matcha);
 
+            // Thanh Ki (nhẫn thuật) + chuỗi ấn đang kết (^ v < >) bên phải thanh.
+            Label(root, "KiLabel", "Ki", TopLeft(Margin, Margin + 30f), new Vector2(16f, 12f), TextAnchor.MiddleLeft,
+                SmallFontSize, Paper);
+            Image kiFill = Bar(root, "KiBar", TopLeft(Margin + 16f, Margin + 32f), KiBarWidth, Ai);
+            Text seals = Label(root, "SealsText", "", TopLeft(Margin + 16f + KiBarWidth + 4f, Margin + 30f),
+                new Vector2(64f, 12f), TextAnchor.MiddleLeft, SmallFontSize, Paper);
+
             // Góc phải trên: tiền mon
             RectTransform coinIcon = AddImage(root, "Icon_Koban", AssetDatabase.LoadAssetAtPath<Sprite>(KobanSpritePath),
                 TopRight(Margin + 34f, Margin), NativeSize).rectTransform;
@@ -311,6 +328,10 @@ namespace SecretMission.Editor.Setup
             HudView view = canvas.AddComponent<HudView>();
             SetReference(view, "_healthChannel", channels.Health);
             SetReference(view, "_staminaChannel", channels.Stamina);
+            SetReference(view, "_kiChannel", channels.Ki);
+            SetReference(view, "_sealsChannel", channels.Seals);
+            SetReference(view, "_kiFill", kiFill);
+            SetReference(view, "_sealsText", seals);
             SetReference(view, "_coinsChannel", channels.Coins);
             SetReference(view, "_objectiveChannel", channels.Objective);
             SetReference(view, "_levelCompletedChannel", channels.LevelCompleted);
@@ -332,7 +353,7 @@ namespace SecretMission.Editor.Setup
         private static void BuildScrollToast(GameObject canvas, Channels channels)
         {
             RectTransform group = AddRect(canvas.transform, "ScrollToast", new Vector2(0f, 1f), new Vector2(0f, 1f),
-                new Vector2(Margin, -(Margin + 32f)), new Vector2(ScrollToastWidth, 40f));
+                new Vector2(Margin, -(Margin + 46f)), new Vector2(ScrollToastWidth, 40f));
             Image paper = group.gameObject.AddComponent<Image>();
             paper.sprite = LoadUiSprite("UI_Panel_Washi");
             paper.type = UnityEngine.UI.Image.Type.Sliced;

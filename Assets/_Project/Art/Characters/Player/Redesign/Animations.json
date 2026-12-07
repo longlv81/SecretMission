@@ -1,0 +1,1757 @@
+{
+  "frameWidth": 128,
+  "frameHeight": 144,
+  "groundPixel": 135,
+  "pivot": {
+    "x": 0.5,
+    "y": 0.0625
+  },
+  "suggestedPPU": 52,
+  "clips": {
+    "Breath": {
+      "sheet": "Breath_Sheet.png",
+      "frames": 8,
+      "durationsMs": [
+        350,
+        220,
+        220,
+        300,
+        400,
+        260,
+        240,
+        410
+      ],
+      "durationMs": 2400,
+      "loop": true
+    },
+    "KatanaCheck": {
+      "sheet": "KatanaCheck_Sheet.png",
+      "frames": 12,
+      "durationsMs": [
+        500,
+        220,
+        250,
+        260,
+        300,
+        400,
+        600,
+        280,
+        300,
+        280,
+        260,
+        550
+      ],
+      "durationMs": 4200,
+      "loop": false
+    },
+    "Run": {
+      "sheet": "Run_Sheet.png",
+      "frames": 8,
+      "durationsMs": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "durationMs": 720,
+      "loop": true,
+      "rootMotion": false,
+      "contactFrames": [
+        0,
+        4
+      ],
+      "flightFrames": [
+        3,
+        7
+      ]
+    },
+    "Jump": {
+      "sheet": "Jump_Sheet.png",
+      "frames": 14,
+      "frameWidth": 128,
+      "frameHeight": 144,
+      "rootPixel": [
+        64,
+        135
+      ],
+      "pivot": [
+        0.5,
+        0.0625
+      ],
+      "durationsMs": [
+        100,
+        80,
+        100,
+        60,
+        70,
+        100,
+        100,
+        100,
+        100,
+        50,
+        80,
+        100,
+        100,
+        150
+      ],
+      "durationMs": 1290,
+      "loop": false,
+      "rootMotion": false,
+      "holdLastFrame": false,
+      "sourceJumpFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "previewOnly": true,
+      "poseNames": [
+        "idle",
+        "load",
+        "deep compression",
+        "support-leg drive",
+        "takeoff / one knee raised",
+        "rise",
+        "apex",
+        "lower knee",
+        "reach for ground",
+        "first contact",
+        "absorb impact",
+        "rise from landing",
+        "settle",
+        "idle"
+      ]
+    },
+    "JumpStart": {
+      "sheet": "JumpStart_Sheet.png",
+      "frames": 3,
+      "frameWidth": 128,
+      "frameHeight": 144,
+      "rootPixel": [
+        64,
+        135
+      ],
+      "pivot": [
+        0.5,
+        0.0625
+      ],
+      "durationsMs": [
+        80,
+        100,
+        60
+      ],
+      "durationMs": 240,
+      "loop": false,
+      "rootMotion": false,
+      "holdLastFrame": false,
+      "sourceJumpFrames": [
+        1,
+        2,
+        3
+      ]
+    },
+    "JumpRise": {
+      "sheet": "JumpRise_Sheet.png",
+      "frames": 2,
+      "frameWidth": 128,
+      "frameHeight": 144,
+      "rootPixel": [
+        64,
+        135
+      ],
+      "pivot": [
+        0.5,
+        0.0625
+      ],
+      "durationsMs": [
+        70,
+        100
+      ],
+      "durationMs": 170,
+      "loop": false,
+      "rootMotion": false,
+      "holdLastFrame": true,
+      "sourceJumpFrames": [
+        4,
+        5
+      ]
+    },
+    "JumpApex": {
+      "sheet": "JumpApex_Sheet.png",
+      "frames": 1,
+      "frameWidth": 128,
+      "frameHeight": 144,
+      "rootPixel": [
+        64,
+        135
+      ],
+      "pivot": [
+        0.5,
+        0.0625
+      ],
+      "durationsMs": [
+        100
+      ],
+      "durationMs": 100,
+      "loop": false,
+      "rootMotion": false,
+      "holdLastFrame": true,
+      "sourceJumpFrames": [
+        6
+      ]
+    },
+    "Fall": {
+      "sheet": "Fall_Sheet.png",
+      "frames": 2,
+      "frameWidth": 128,
+      "frameHeight": 144,
+      "rootPixel": [
+        64,
+        135
+      ],
+      "pivot": [
+        0.5,
+        0.0625
+      ],
+      "durationsMs": [
+        100,
+        100
+      ],
+      "durationMs": 200,
+      "loop": false,
+      "rootMotion": false,
+      "holdLastFrame": true,
+      "sourceJumpFrames": [
+        7,
+        8
+      ]
+    },
+    "Land": {
+      "sheet": "Land_Sheet.png",
+      "frames": 5,
+      "frameWidth": 128,
+      "frameHeight": 144,
+      "rootPixel": [
+        64,
+        135
+      ],
+      "pivot": [
+        0.5,
+        0.0625
+      ],
+      "durationsMs": [
+        50,
+        80,
+        100,
+        100,
+        150
+      ],
+      "durationMs": 480,
+      "loop": false,
+      "rootMotion": false,
+      "holdLastFrame": false,
+      "sourceJumpFrames": [
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    "LedgeHang": {
+      "sheet": "LedgeHang_Sheet.png",
+      "frames": 6,
+      "poseNames": [
+        "LedgeHang_00",
+        "LedgeHang_01",
+        "LedgeHang_02",
+        "LedgeHang_03",
+        "LedgeHang_02",
+        "LedgeHang_01"
+      ],
+      "durationsMs": [
+        340,
+        220,
+        280,
+        340,
+        280,
+        220
+      ],
+      "durationMs": 1680,
+      "loop": true,
+      "originPixels": [
+        [
+          6,
+          -7
+        ],
+        [
+          5,
+          -11
+        ],
+        [
+          4,
+          -14
+        ],
+        [
+          4,
+          -8
+        ],
+        [
+          4,
+          -14
+        ],
+        [
+          5,
+          -11
+        ]
+      ],
+      "motionSpace": "pixels, x right/y down, relative to ledge top at (94,20)",
+      "rootMotion": false
+    },
+    "LedgeClimb": {
+      "sheet": "LedgeClimb_Sheet.png",
+      "frames": 9,
+      "poseNames": [
+        "LedgeHang_00",
+        "LedgeClimb_01",
+        "LedgeClimb_02",
+        "LedgeClimb_03",
+        "LedgeClimb_04",
+        "LedgeClimb_05",
+        "LedgeClimb_06",
+        "LedgeClimb_07",
+        "LedgeStand"
+      ],
+      "durationsMs": [
+        160,
+        130,
+        150,
+        150,
+        140,
+        130,
+        120,
+        150,
+        250
+      ],
+      "durationMs": 1380,
+      "loop": false,
+      "originPixels": [
+        [
+          6,
+          -7
+        ],
+        [
+          3,
+          -16
+        ],
+        [
+          3,
+          -41
+        ],
+        [
+          7,
+          -50
+        ],
+        [
+          16,
+          -69
+        ],
+        [
+          35,
+          -100
+        ],
+        [
+          51,
+          -114
+        ],
+        [
+          59,
+          -114
+        ],
+        [
+          59,
+          -115
+        ]
+      ],
+      "motionSpace": "pixels, x right/y down, relative to ledge top at (94,20)",
+      "rootMotion": false,
+      "holdLastFrame": true,
+      "nextClip": "Breath",
+      "events": [
+        {
+          "timeMs": 0,
+          "name": "hang"
+        },
+        {
+          "timeMs": 160,
+          "name": "pull"
+        },
+        {
+          "timeMs": 440,
+          "name": "press"
+        },
+        {
+          "timeMs": 590,
+          "name": "replant_and_knee_up"
+        },
+        {
+          "timeMs": 860,
+          "name": "both_feet_up"
+        },
+        {
+          "timeMs": 1130,
+          "name": "stand_on_upper_platform"
+        }
+      ]
+    },
+    "Hurt": {
+      "sheet": "Hurt_Sheet.png",
+      "frames": 4,
+      "poseNames": [
+        "HurtSheathed_00",
+        "HurtSheathed_01",
+        "HurtSheathed_02",
+        "HurtSheathed_03"
+      ],
+      "durationsMs": [
+        70,
+        110,
+        140,
+        200
+      ],
+      "durationMs": 520,
+      "loop": false,
+      "rootMotion": false,
+      "weaponState": "sheathed",
+      "nextClip": "SwordSheathedReady",
+      "aliasOf": "HurtSheathed"
+    },
+    "Death": {
+      "sheet": "Death_Sheet.png",
+      "frames": 8,
+      "poseNames": [
+        "Death_00",
+        "Death_01",
+        "Death_02",
+        "Death_03",
+        "Death_04",
+        "Death_05",
+        "Death_06",
+        "Death_07"
+      ],
+      "durationsMs": [
+        90,
+        140,
+        130,
+        110,
+        100,
+        100,
+        140,
+        500
+      ],
+      "durationMs": 1310,
+      "loop": false,
+      "rootMotion": false,
+      "holdLastFrame": true,
+      "settledPoseTimeMs": 810
+    },
+    "HurtSheathed": {
+      "sheet": "HurtSheathed_Sheet.png",
+      "frames": 4,
+      "poseNames": [
+        "HurtSheathed_00",
+        "HurtSheathed_01",
+        "HurtSheathed_02",
+        "HurtSheathed_03"
+      ],
+      "durationsMs": [
+        70,
+        110,
+        140,
+        200
+      ],
+      "durationMs": 520,
+      "loop": false,
+      "rootMotion": false,
+      "weaponState": "sheathed",
+      "nextClip": "SwordSheathedReady"
+    },
+    "SwordSheathedReady": {
+      "sheet": "SwordSheathedReady_Sheet.png",
+      "frames": 1,
+      "durationsMs": [
+        200
+      ],
+      "durationMs": 200,
+      "loop": false,
+      "holdLastFrame": true,
+      "weaponState": "sheathed",
+      "purpose": "Static recovery handoff reference; controller may transition to its matching weapon-state locomotion."
+    },
+    "HurtDrawn": {
+      "sheet": "HurtDrawn_Sheet.png",
+      "frames": 4,
+      "poseNames": [
+        "HurtDrawn_00",
+        "HurtDrawn_01",
+        "HurtDrawn_02",
+        "HurtDrawn_03"
+      ],
+      "durationsMs": [
+        70,
+        110,
+        140,
+        200
+      ],
+      "durationMs": 520,
+      "loop": false,
+      "rootMotion": false,
+      "weaponState": "drawn",
+      "nextClip": "SwordDrawnReady"
+    },
+    "SwordDrawnReady": {
+      "sheet": "SwordDrawnReady_Sheet.png",
+      "frames": 1,
+      "durationsMs": [
+        200
+      ],
+      "durationMs": 200,
+      "loop": false,
+      "holdLastFrame": true,
+      "weaponState": "drawn",
+      "purpose": "Static recovery handoff reference; controller may transition to its matching weapon-state locomotion."
+    },
+    "Draw": {
+      "sheet": "Draw_Sheet.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "frames": 4,
+      "durationsMs": [
+        120,
+        100,
+        100,
+        60
+      ],
+      "durationMs": 380,
+      "rootPixel": [
+        128,
+        176
+      ],
+      "groundPixel": 176,
+      "pivot": [
+        0.5,
+        0.08333333333333333
+      ],
+      "suggestedPPU": 52,
+      "loop": false,
+      "rootMotion": false,
+      "rootOffsetsPixels": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "movement": "Authored weight shifts, foot pivots and short gathering steps within the sprite; no gameplay root translation.",
+      "nextClip": "Attack1",
+      "poseNames": [
+        "AcceptedIdle",
+        "GripAndLoad",
+        "HalfDraw",
+        "DrawnReady"
+      ]
+    },
+    "Attack1": {
+      "sheet": "Attack1_Sheet.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "frames": 8,
+      "durationsMs": [
+        70,
+        100,
+        90,
+        45,
+        45,
+        70,
+        60,
+        70
+      ],
+      "durationMs": 550,
+      "rootPixel": [
+        128,
+        176
+      ],
+      "groundPixel": 176,
+      "pivot": [
+        0.5,
+        0.08333333333333333
+      ],
+      "suggestedPPU": 52,
+      "loop": false,
+      "rootMotion": false,
+      "rootOffsetsPixels": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "movement": "Authored weight shifts, foot pivots and short gathering steps within the sprite; no gameplay root translation.",
+      "nextClip": "Attack2",
+      "poseNames": [
+        "DrawnReady",
+        "RearCoil",
+        "DeepBackswing",
+        "HipRelease",
+        "HorizontalContact",
+        "ForwardFollowThrough",
+        "Gather",
+        "LowLink"
+      ],
+      "effects": {
+        "frontSheet": "Attack1_FXFront_Sheet.png",
+        "backSheet": "Attack1_FXBack_Sheet.png",
+        "timing": "One-to-one with character frames; render at opacity1. Alpha pulse baked.",
+        "frameMap": {
+          "3": [
+            "HorizontalMain",
+            0.45
+          ],
+          "4": [
+            "HorizontalMain",
+            1
+          ],
+          "5": [
+            "HorizontalFade",
+            0.7
+          ],
+          "6": [
+            "HorizontalFade",
+            0.25
+          ]
+        }
+      }
+    },
+    "Attack2": {
+      "sheet": "Attack2_Sheet.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "frames": 8,
+      "durationsMs": [
+        50,
+        100,
+        45,
+        45,
+        60,
+        70,
+        60,
+        70
+      ],
+      "durationMs": 500,
+      "rootPixel": [
+        128,
+        176
+      ],
+      "groundPixel": 176,
+      "pivot": [
+        0.5,
+        0.08333333333333333
+      ],
+      "suggestedPPU": 52,
+      "loop": false,
+      "rootMotion": false,
+      "rootOffsetsPixels": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "movement": "Authored weight shifts, foot pivots and short gathering steps within the sprite; no gameplay root translation.",
+      "nextClip": "Attack3",
+      "poseNames": [
+        "SharedLowLink",
+        "DeepLoad",
+        "LegDrive",
+        "RisingContact",
+        "HighFollowThrough",
+        "Overtravel",
+        "Gather",
+        "HighChamber"
+      ],
+      "effects": {
+        "frontSheet": "Attack2_FXFront_Sheet.png",
+        "backSheet": "Attack2_FXBack_Sheet.png",
+        "timing": "One-to-one with character frames; render at opacity1. Alpha pulse baked.",
+        "frameMap": {
+          "2": [
+            "RisingMain",
+            0.4
+          ],
+          "3": [
+            "RisingMain",
+            1
+          ],
+          "4": [
+            "RisingMain",
+            0.7
+          ],
+          "5": [
+            "RisingFade",
+            0.6
+          ],
+          "6": [
+            "RisingFade",
+            0.25
+          ]
+        }
+      }
+    },
+    "Attack3": {
+      "sheet": "Attack3_Sheet.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "frames": 12,
+      "durationsMs": [
+        60,
+        45,
+        45,
+        60,
+        75,
+        45,
+        55,
+        60,
+        75,
+        45,
+        65,
+        100
+      ],
+      "durationMs": 730,
+      "rootPixel": [
+        128,
+        176
+      ],
+      "groundPixel": 176,
+      "pivot": [
+        0.5,
+        0.08333333333333333
+      ],
+      "suggestedPPU": 52,
+      "loop": false,
+      "rootMotion": false,
+      "rootOffsetsPixels": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "movement": "Authored weight shifts, foot pivots and short gathering steps within the sprite; no gameplay root translation.",
+      "nextClip": "Sheathe",
+      "poseNames": [
+        "SharedHighChamber",
+        "DowncutDrive",
+        "DowncutContact",
+        "DowncutFinish",
+        "ReverseLoad",
+        "RisingDrive",
+        "RisingContact",
+        "HighRecoil",
+        "RearCoil",
+        "HorizontalFinisher",
+        "ForwardFollowThrough",
+        "DrawnSettle"
+      ],
+      "effects": {
+        "frontSheet": "Attack3_FXFront_Sheet.png",
+        "backSheet": "Attack3_FXBack_Sheet.png",
+        "timing": "One-to-one with character frames; render at opacity1. Alpha pulse baked.",
+        "frameMap": {
+          "1": [
+            "DescendingMain",
+            0.45
+          ],
+          "2": [
+            "DescendingMain",
+            1
+          ],
+          "3": [
+            "DescendingFade",
+            0.65
+          ],
+          "5": [
+            "RisingMain",
+            0.65
+          ],
+          "6": [
+            "RisingMain",
+            1
+          ],
+          "7": [
+            "RisingFade",
+            0.45
+          ],
+          "9": [
+            "HorizontalMain",
+            1
+          ],
+          "10": [
+            "HorizontalFade",
+            0.6
+          ]
+        }
+      }
+    },
+    "Sheathe": {
+      "sheet": "Sheathe_Sheet.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "frames": 6,
+      "durationsMs": [
+        70,
+        100,
+        120,
+        100,
+        100,
+        120
+      ],
+      "durationMs": 610,
+      "rootPixel": [
+        128,
+        176
+      ],
+      "groundPixel": 176,
+      "pivot": [
+        0.5,
+        0.08333333333333333
+      ],
+      "suggestedPPU": 52,
+      "loop": false,
+      "rootMotion": false,
+      "rootOffsetsPixels": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "movement": "Authored weight shifts, foot pivots and short gathering steps within the sprite; no gameplay root translation.",
+      "nextClip": "ReturnIdle",
+      "poseNames": [
+        "SharedDrawnFinish",
+        "RotateBlade",
+        "AlignLeftwardTip",
+        "InsertThird",
+        "InsertTwoThirds",
+        "FullySheathed"
+      ]
+    },
+    "ReturnIdle": {
+      "sheet": "ReturnIdle_Sheet.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "frames": 4,
+      "durationsMs": [
+        80,
+        120,
+        120,
+        80
+      ],
+      "durationMs": 400,
+      "rootPixel": [
+        128,
+        176
+      ],
+      "groundPixel": 176,
+      "pivot": [
+        0.5,
+        0.08333333333333333
+      ],
+      "suggestedPPU": 52,
+      "loop": false,
+      "rootMotion": false,
+      "rootOffsetsPixels": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "movement": "Authored weight shifts, foot pivots and short gathering steps within the sprite; no gameplay root translation.",
+      "nextClip": "Breath",
+      "poseNames": [
+        "SharedSheathedPose",
+        "RiseAndGather",
+        "NearIdle",
+        "ExactAcceptedIdle"
+      ]
+    },
+    "ComboIdle": {
+      "sheet": "ComboIdle_Sheet.png",
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "frames": 8,
+      "durationsMs": [
+        350,
+        220,
+        220,
+        300,
+        400,
+        260,
+        240,
+        410
+      ],
+      "durationMs": 2400,
+      "rootPixel": [
+        128,
+        176
+      ],
+      "groundPixel": 176,
+      "pivot": [
+        0.5,
+        0.08333333333333333
+      ],
+      "suggestedPPU": 52,
+      "loop": true,
+      "rootMotion": false,
+      "rootOffsetsPixels": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "movement": "Authored weight shifts, foot pivots and short gathering steps within the sprite; no gameplay root translation."
+    },
+    "HandSealEnter": {
+      "sheet": "HandSealEnter_Sheet.png",
+      "frames": 4,
+      "frameWidth": 128,
+      "frameHeight": 144,
+      "groundPixel": 135,
+      "rootPixel": [
+        64,
+        135
+      ],
+      "pivot": [
+        0.5,
+        0.0625
+      ],
+      "suggestedPPU": 52,
+      "durationsMs": [
+        90,
+        110,
+        120,
+        140
+      ],
+      "durationMs": 460,
+      "loop": false,
+      "rootMotion": false,
+      "rootOffsetsPixels": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "weaponState": "sheathed",
+      "sourcePoseIndices": [
+        null,
+        1,
+        2,
+        3
+      ],
+      "nextClip": "HandSealHold",
+      "poseNames": [
+        "ExactAcceptedIdle",
+        "RaiseForearms",
+        "JoinHands",
+        "SealReady"
+      ]
+    },
+    "HandSealHold": {
+      "sheet": "HandSealHold_Sheet.png",
+      "frames": 4,
+      "frameWidth": 128,
+      "frameHeight": 144,
+      "groundPixel": 135,
+      "rootPixel": [
+        64,
+        135
+      ],
+      "pivot": [
+        0.5,
+        0.0625
+      ],
+      "suggestedPPU": 52,
+      "durationsMs": [
+        550,
+        450,
+        550,
+        450
+      ],
+      "durationMs": 2000,
+      "loop": true,
+      "rootMotion": false,
+      "rootOffsetsPixels": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "weaponState": "sheathed",
+      "sourcePoseIndices": [
+        3,
+        4,
+        7,
+        4
+      ],
+      "exitClip": "HandSealExit",
+      "poseNames": [
+        "SealReady",
+        "SoftExhale",
+        "BreathLow",
+        "SoftInhale"
+      ],
+      "purpose": "Wait indefinitely for directional hand-sign input or E cancellation. Feet remain planted."
+    },
+    "HandSealExit": {
+      "sheet": "HandSealExit_Sheet.png",
+      "frames": 4,
+      "frameWidth": 128,
+      "frameHeight": 144,
+      "groundPixel": 135,
+      "rootPixel": [
+        64,
+        135
+      ],
+      "pivot": [
+        0.5,
+        0.0625
+      ],
+      "suggestedPPU": 52,
+      "durationsMs": [
+        80,
+        120,
+        120,
+        100
+      ],
+      "durationMs": 420,
+      "loop": false,
+      "rootMotion": false,
+      "rootOffsetsPixels": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "weaponState": "sheathed",
+      "sourcePoseIndices": [
+        3,
+        9,
+        10,
+        null
+      ],
+      "nextClip": "Breath",
+      "poseNames": [
+        "SealReady",
+        "ReleaseFingers",
+        "LowerArms",
+        "ExactAcceptedIdle"
+      ]
+    },
+    "HandSealInput": {
+      "sheet": "HandSealInput_Sheet.png",
+      "frames": 6,
+      "frameWidth": 128,
+      "frameHeight": 144,
+      "groundPixel": 135,
+      "rootPixel": [
+        64,
+        135
+      ],
+      "pivot": [
+        0.5,
+        0.0625
+      ],
+      "suggestedPPU": 52,
+      "durationsMs": [
+        40,
+        60,
+        90,
+        70,
+        60,
+        40
+      ],
+      "durationMs": 360,
+      "loop": false,
+      "nextClip": "HandSealHold",
+      "rootMotion": false,
+      "rootOffsetsPixels": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "weaponState": "sheathed",
+      "poseNames": [
+        "SharedReadySeal",
+        "OpenHandsSideways",
+        "HorizontalSeparation",
+        "SetOpenPalms",
+        "RejoinHorizontally",
+        "SharedReadySeal"
+      ],
+      "trigger": "Fresh directional key press in HandSealHold or HandSealInput; one reusable gesture for all directions.",
+      "cancelReturnTailStartFrame": 4,
+      "cancelReturnTailStartMs": 260,
+      "choreography": "Both hands separate horizontally at sternum height, slightly open while detached, then rejoin on the same line."
+    },
+    "GamaCast": {
+      "sheet": "GamaCast_Sheet.png",
+      "frames": 8,
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "rootPixel": [
+        128,
+        176
+      ],
+      "pivot": [
+        0.5,
+        0.08333333333333333
+      ],
+      "suggestedPPU": 52,
+      "durationsMs": [
+        80,
+        100,
+        120,
+        70,
+        90,
+        110,
+        180,
+        160
+      ],
+      "durationMs": 910,
+      "loop": false,
+      "objectType": "character",
+      "rootMotion": false,
+      "nextClip": "Breath",
+      "events": [
+        {
+          "timeMs": 370,
+          "event": "palm_contact"
+        }
+      ]
+    },
+    "GamaToad": {
+      "sheet": "GamaToad_Sheet.png",
+      "frames": 6,
+      "frameWidth": 320,
+      "frameHeight": 256,
+      "rootPixel": [
+        160,
+        240
+      ],
+      "pivot": [
+        0.5,
+        0.0625
+      ],
+      "suggestedPPU": 52,
+      "durationsMs": [
+        130,
+        120,
+        80,
+        100,
+        320,
+        180
+      ],
+      "durationMs": 930,
+      "loop": false,
+      "objectType": "creature",
+      "rootMotion": false
+    },
+    "SummonSmoke": {
+      "sheet": "SummonSmoke_Sheet.png",
+      "frames": 6,
+      "frameWidth": 320,
+      "frameHeight": 320,
+      "rootPixel": [
+        160,
+        300
+      ],
+      "pivot": [
+        0.5,
+        0.0625
+      ],
+      "suggestedPPU": 52,
+      "durationsMs": [
+        80,
+        110,
+        140,
+        120,
+        130,
+        150
+      ],
+      "durationMs": 730,
+      "loop": false,
+      "objectType": "effect",
+      "rootMotion": false
+    },
+    "GroundImpact": {
+      "sheet": "GroundImpact_Sheet.png",
+      "frames": 4,
+      "frameWidth": 384,
+      "frameHeight": 192,
+      "rootPixel": [
+        192,
+        160
+      ],
+      "pivot": [
+        0.5,
+        0.16666666666666666
+      ],
+      "suggestedPPU": 52,
+      "durationsMs": [
+        40,
+        60,
+        100,
+        140
+      ],
+      "durationMs": 340,
+      "loop": false,
+      "objectType": "effect",
+      "rootMotion": false
+    },
+    "KujiDraw": {
+      "sheet": "KujiDraw_Sheet.png",
+      "frames": 8,
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "rootPixel": [
+        128,
+        176
+      ],
+      "pivot": [
+        0.5,
+        0.08333333333333333
+      ],
+      "suggestedPPU": 52,
+      "durationsMs": [
+        80,
+        120,
+        160,
+        220,
+        210,
+        210,
+        210,
+        110
+      ],
+      "durationMs": 1320,
+      "loop": false,
+      "objectType": "character",
+      "rootMotion": false,
+      "nextClip": "KujiSlash",
+      "weaponState": "progressive_draw"
+    },
+    "KujiSlash": {
+      "sheet": "KujiSlash_Sheet.png",
+      "frames": 8,
+      "frameWidth": 256,
+      "frameHeight": 192,
+      "rootPixel": [
+        128,
+        176
+      ],
+      "pivot": [
+        0.5,
+        0.08333333333333333
+      ],
+      "suggestedPPU": 52,
+      "durationsMs": [
+        40,
+        80,
+        50,
+        50,
+        70,
+        80,
+        110,
+        120
+      ],
+      "durationMs": 600,
+      "loop": false,
+      "objectType": "character",
+      "rootMotion": false,
+      "nextClip": "Sheathe",
+      "weaponState": "drawn",
+      "events": [
+        {
+          "timeMs": 170,
+          "event": "release_nine_cuts"
+        }
+      ],
+      "motionTrack": {
+        "space": "relative world pixels; Y down; interpolate linearly",
+        "keys": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            40,
+            0,
+            0
+          ],
+          [
+            120,
+            -8,
+            -6
+          ],
+          [
+            170,
+            -28,
+            -28
+          ],
+          [
+            220,
+            -48,
+            -40
+          ],
+          [
+            290,
+            -65,
+            -22
+          ],
+          [
+            370,
+            -76,
+            0
+          ],
+          [
+            480,
+            -76,
+            0
+          ],
+          [
+            600,
+            -76,
+            0
+          ]
+        ]
+      }
+    },
+    "DashDepart": {
+      "sheet": "DashDepart_Sheet.png",
+      "frames": 3,
+      "frameWidth": 192,
+      "frameHeight": 144,
+      "rootPixel": [
+        96,
+        135
+      ],
+      "pivot": [
+        0.5,
+        0.0625
+      ],
+      "durationsMs": [
+        50,
+        70,
+        40
+      ],
+      "durationMs": 160,
+      "loop": false,
+      "rootMotion": false,
+      "objectType": "character"
+    },
+    "DashBrake": {
+      "sheet": "DashBrake_Sheet.png",
+      "frames": 6,
+      "frameWidth": 192,
+      "frameHeight": 144,
+      "rootPixel": [
+        96,
+        135
+      ],
+      "pivot": [
+        0.5,
+        0.0625
+      ],
+      "durationsMs": [
+        50,
+        70,
+        90,
+        90,
+        100,
+        100
+      ],
+      "durationMs": 500,
+      "loop": false,
+      "rootMotion": false,
+      "objectType": "character",
+      "contactFrames": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "DashFootSmoke": {
+      "sheet": "DashFootSmoke_Sheet.png",
+      "frames": 6,
+      "frameWidth": 80,
+      "frameHeight": 48,
+      "rootPixel": [
+        56,
+        40
+      ],
+      "pivot": [
+        0.7,
+        0.16666666666666666
+      ],
+      "durationsMs": [
+        40,
+        50,
+        60,
+        60,
+        60,
+        60
+      ],
+      "durationMs": 330,
+      "loop": false,
+      "rootMotion": false,
+      "objectType": "effect",
+      "frameDirectory": "effects"
+    },
+    "LandingSmoke": {
+      "sheet": "LandingSmoke_Sheet.png",
+      "frames": 6,
+      "frameWidth": 96,
+      "frameHeight": 48,
+      "rootPixel": [
+        48,
+        40
+      ],
+      "pivot": [
+        0.5,
+        0.16666666666666666
+      ],
+      "durationsMs": [
+        40,
+        50,
+        60,
+        70,
+        80,
+        80
+      ],
+      "durationMs": 380,
+      "loop": false,
+      "objectType": "effect",
+      "frameDirectory": "effects"
+    },
+    "DoubleJump": {
+      "sheet": "DoubleJump_Sheet.png",
+      "frames": 10,
+      "frameWidth": 128,
+      "frameHeight": 160,
+      "rootPixel": [
+        64,
+        151
+      ],
+      "pivot": [
+        0.5,
+        0.05625
+      ],
+      "durationsMs": [
+        40,
+        50,
+        50,
+        40,
+        40,
+        40,
+        40,
+        50,
+        70,
+        80
+      ],
+      "durationMs": 500,
+      "loop": false,
+      "rootMotion": false,
+      "holdLastFrame": false,
+      "poseNames": [
+        "airborne entry",
+        "tuck forward",
+        "quarter turn",
+        "rotate into inversion",
+        "fully inverted",
+        "rotate past inversion",
+        "three-quarter turn",
+        "unfold",
+        "upright recovery",
+        "join fall"
+      ],
+      "impulseCueMs": 140,
+      "entryReference": "Jump_06 padded16px above",
+      "exitReference": "Fall_00 padded16px above",
+      "note": "One authored forward somersault. Runtime world movement remains separate; no additional transform rotation needed."
+    }
+  },
+  "jumpPreview": {
+    "clip": "Jump",
+    "takeoffMs": 340,
+    "landingMs": 810,
+    "peakHeightPixels": 64,
+    "groundPixel": 135,
+    "note": "Preview-only ballistic arc; controller supplies jump velocity, gravity and collision. Smoke spawns on actual grounded contact."
+  },
+  "ledgePreview": {
+    "wallFaceX": 94,
+    "lipX": 60,
+    "topY": 20,
+    "thickness": 5,
+    "idleOriginPixels": [
+      59,
+      -115
+    ]
+  },
+  "packageVersion": "PlayerNinjaRedesign_DoubleJump_v2",
+  "logicalMoves": {
+    "Dash": {
+      "sequence": "DashSequence.json"
+    }
+  }
+}

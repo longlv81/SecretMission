@@ -4,7 +4,7 @@ using UnityEngine;
 namespace SecretMission.Gameplay.Vfx
 {
     /// <summary>
-    /// VFX sprite chạy một lượt rồi tự kết thúc — vd. vệt chém đòn 5 (<c>VFX_SenkoSlash.prefab</c>).
+    /// VFX sprite chạy một lượt rồi tự kết thúc — vd. khói tiếp đất, khói chân và bóng mờ của Dash (<c>VFX_*.prefab</c>).
     /// Không cần Animator: mỗi instance tự đếm thời gian, nên nhiều instance cùng lúc không ảnh hưởng nhau và
     /// tái sử dụng qua <see cref="VfxSpawner"/> (Object Pool, CLAUDE.md mục 3.5) chỉ cần gọi lại <see cref="Play"/>.
     /// Đặt ở gốc scene (không làm con của nhân vật) để đứng yên tại chỗ xuất hiện cho tới khi tan.
@@ -22,6 +22,12 @@ namespace SecretMission.Gameplay.Vfx
 
         [Tooltip("Tới frame này thì phát event Cued một lần (vd. vệt chém nổ → gây sát thương). -1 = không có.")]
         [SerializeField] private int _cueFrame = -1;
+
+        [Tooltip("Độ đậm lúc bắt đầu (vd. bóng mờ Dash 0.72).")]
+        [SerializeField, Range(0f, 1f)] private float _startAlpha = 1f;
+
+        [Tooltip("Mờ dần tuyến tính về 0 trong suốt thời lượng (bóng mờ Dash).")]
+        [SerializeField] private bool _fadeOut;
 
         // 3. Private fields
         private SpriteRenderer _spriteRenderer;
@@ -65,6 +71,7 @@ namespace SecretMission.Gameplay.Vfx
             transform.position = position;
             // Sheet vẽ quay mặt sang phải, cùng pivot với nhân vật → lật giống PlayerAnimator.Face.
             _spriteRenderer.flipX = facing < 0;
+            ApplyAlpha(_startAlpha);
             _elapsed = 0f;
             _currentFrame = FlipbookTimeline.Finished;
             _hasCued = false;
@@ -99,11 +106,23 @@ namespace SecretMission.Gameplay.Vfx
                 Finished?.Invoke(this);
                 return;
             }
+            if (_fadeOut)
+            {
+                float duration = Duration;
+                ApplyAlpha(duration > 0f ? _startAlpha * (1f - _elapsed / duration) : 0f);
+            }
             if (frame != _currentFrame)
             {
                 _currentFrame = frame;
                 _spriteRenderer.sprite = frame < _frames.Length ? _frames[frame] : null;
             }
+        }
+
+        private void ApplyAlpha(float alpha)
+        {
+            Color color = _spriteRenderer.color;
+            color.a = Mathf.Clamp01(alpha);
+            _spriteRenderer.color = color;
         }
     }
 }

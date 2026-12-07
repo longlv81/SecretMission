@@ -28,82 +28,62 @@ MonoBehaviour:
   _maxFallSpeed: 18
   _coyoteTime: 0.1
   _jumpBufferTime: 0.1
-  _dashSpeed: 20
-  _dashDuration: 0.15
-  _dashInvulnerabilityTime: 0.2
+  _dashSpeed: 11.5
+  _dashDuration: 0.32
+  _dashInvulnerabilityTime: 0.36
   _dashCooldown: 0.35
   _dashBufferTime: 0.1
   _airDashCount: 1
   _dashExitSpeedRatio: 1
   _comboSteps:
-  - _displayName: Kesa-giri
-    _comboWindow: 0.25
-    _lungeSpeed: 0
-    _isInvulnerableDuringLunge: 0
-    _hit:
-      _damage: 10
-      _poiseDamage: 10
-      _isHeavy: 0
-      _knockbackForce: 3
-      _knockbackLift: 1
-      _hitboxOffset: {x: 0.9, y: 0.9}
-      _hitboxSize: {x: 1.5, y: 1.4}
-  - _displayName: Kiri-age
-    _comboWindow: 0.25
-    _lungeSpeed: 6
-    _isInvulnerableDuringLunge: 0
-    _hit:
-      _damage: 10
-      _poiseDamage: 10
-      _isHeavy: 0
-      _knockbackForce: 2
-      _knockbackLift: 6
-      _hitboxOffset: {x: 0.9, y: 1.1}
-      _hitboxSize: {x: 1.4, y: 1.8}
-  - _displayName: Yoko-ichimonji
-    _comboWindow: 0.25
+  - _displayName: Yoko-giri
+    _comboWindow: 0.3
     _lungeSpeed: 0
     _isInvulnerableDuringLunge: 0
     _hit:
       _damage: 12
       _poiseDamage: 12
       _isHeavy: 0
-      _knockbackForce: 4
+      _knockbackForce: 3
       _knockbackLift: 1
-      _hitboxOffset: {x: 1, y: 0.9}
-      _hitboxSize: {x: 1.8, y: 1}
-  - _displayName: Kabuto-wari
+      _breaksGuard: 0
+      _hitboxOffset: {x: 0.91, y: 1.15}
+      _hitboxSize: {x: 1.69, y: 1.33}
+  - _displayName: Kiri-age
     _comboWindow: 0.3
-    _lungeSpeed: 5
+    _lungeSpeed: 0
     _isInvulnerableDuringLunge: 0
     _hit:
-      _damage: 18
-      _poiseDamage: 20
-      _isHeavy: 1
-      _knockbackForce: 6
-      _knockbackLift: 3
-      _hitboxOffset: {x: 0.9, y: 0.9}
-      _hitboxSize: {x: 1.5, y: 1.8}
-  - _displayName: Senko Rengiri
-    _comboWindow: 0
-    _lungeSpeed: 35
-    _isInvulnerableDuringLunge: 1
-    _hit:
-      _damage: 8
-      _poiseDamage: 5
+      _damage: 12
+      _poiseDamage: 12
       _isHeavy: 0
-      _knockbackForce: 0
-      _knockbackLift: 0
-      _hitboxOffset: {x: 0.5, y: 0.9}
-      _hitboxSize: {x: 2, y: 1.4}
-  _finisherBurst:
-    _damage: 25
+      _knockbackForce: 2
+      _knockbackLift: 6
+      _breaksGuard: 0
+      _hitboxOffset: {x: 0.73, y: 1.69}
+      _hitboxSize: {x: 2.18, y: 2.9}
+  - _displayName: Sandan-giri
+    _comboWindow: 0
+    _lungeSpeed: 0
+    _isInvulnerableDuringLunge: 0
+    _hit:
+      _damage: 9
+      _poiseDamage: 10
+      _isHeavy: 0
+      _knockbackForce: 2
+      _knockbackLift: 2
+      _breaksGuard: 0
+      _hitboxOffset: {x: 0.73, y: 1.69}
+      _hitboxSize: {x: 2.18, y: 2.78}
+  _comboFinisher:
+    _damage: 20
     _poiseDamage: 30
     _isHeavy: 1
     _knockbackForce: 7
-    _knockbackLift: 4
-    _hitboxOffset: {x: 0, y: 0}
-    _hitboxSize: {x: 0, y: 0}
+    _knockbackLift: 3
+    _breaksGuard: 0
+    _hitboxOffset: {x: 0.97, y: 1.15}
+    _hitboxSize: {x: 1.93, y: 1.45}
   _attackStepSpeed: 3
   _attackDeceleration: 25
   _combat:

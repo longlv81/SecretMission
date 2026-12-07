@@ -7,7 +7,8 @@ namespace SecretMission.Gameplay.Player
     /// <summary>
     /// Lớp mỏng bọc <see cref="Animator"/> cho Player. Animator chỉ phát clip — mọi chuyển trạng thái
     /// do FSM gọi <see cref="Play"/> (CLAUDE.md mục 3.3), nên Animator Controller không có transition.
-    /// Đặt trên GameObject con <c>Visual</c> (cùng chỗ với SpriteRenderer mà clip animate).
+    /// Đặt trên GameObject con <c>Visual</c> (cùng chỗ với SpriteRenderer mà clip animate). Lớp vệt chém của art
+    /// redesign nằm ở hai con <c>FXBack</c> / <c>FXFront</c> (clip animate sprite của cả ba) — lật / ẩn theo thân.
     /// </summary>
     [RequireComponent(typeof(Animator), typeof(SpriteRenderer))]
     public sealed class PlayerAnimator : MonoBehaviour
@@ -28,6 +29,9 @@ namespace SecretMission.Gameplay.Player
         // 3. Private fields
         private Animator _animator;
         private SpriteRenderer _spriteRenderer;
+
+        /// <summary>SpriteRenderer của thân + các lớp vệt chém con — lật và ẩn cùng nhau.</summary>
+        private SpriteRenderer[] _renderers;
 
         /// <summary>
         /// State có trong Animator Controller hay không, index theo enum. Thiếu state (chưa chạy lại menu Build Player
@@ -63,6 +67,7 @@ namespace SecretMission.Gameplay.Player
         {
             _animator = GetComponent<Animator>();
             _spriteRenderer = GetComponent<SpriteRenderer>();
+            _renderers = GetComponentsInChildren<SpriteRenderer>(true);
             _hasState = new bool[StateHashes.Length];
             for (int i = 0; i < StateHashes.Length; i++)
             {
@@ -109,13 +114,23 @@ namespace SecretMission.Gameplay.Player
         /// <summary>Quay mặt theo dấu của <paramref name="direction"/>; 0 thì giữ nguyên hướng cũ.</summary>
         public void Face(float direction)
         {
-            if (direction > 0f)
+            if (direction == 0f)
             {
-                _spriteRenderer.flipX = false;
+                return;
             }
-            else if (direction < 0f)
+            bool flip = direction < 0f;
+            for (int i = 0; i < _renderers.Length; i++)
             {
-                _spriteRenderer.flipX = true;
+                _renderers[i].flipX = flip;
+            }
+        }
+
+        /// <summary>Ẩn / hiện nhân vật (Dash: Ninja biến mất giữa cú lướt). Animator vẫn chạy.</summary>
+        public void SetVisible(bool isVisible)
+        {
+            for (int i = 0; i < _renderers.Length; i++)
+            {
+                _renderers[i].enabled = isVisible;
             }
         }
 

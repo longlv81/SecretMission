@@ -3,10 +3,10 @@ using SecretMission.Gameplay.Vfx;
 
 namespace SecretMission.Tests.EditMode
 {
-    /// <summary>Tính frame của VFX flipbook (vd. vệt chém đòn 5) theo thời lượng riêng từng frame.</summary>
+    /// <summary>Tính frame của VFX flipbook (vd. khói tiếp đất, lớp cóc Gama) theo thời lượng riêng từng frame.</summary>
     public sealed class FlipbookTimelineTests
     {
-        // = VFX_SenkoSlash: 70·80·100·100·110 ms
+        // Năm frame thời lượng khác nhau: 70·80·100·100·110 ms
         private static readonly float[] Durations = { 0.07f, 0.08f, 0.1f, 0.1f, 0.11f };
 
         [TestCase(0f, 0)]
