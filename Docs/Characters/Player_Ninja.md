@@ -53,10 +53,10 @@ Art chỉ vẽ **hai** thuật — Gama và Kuji — nên chỉ hai thuật này
 **Ki** (`PlayerStatsSO` ▸ *Ki & Ninjutsu*): trần 100, **đầy khi bắt đầu mỗi màn**. Hồi +1/10 trần (`KiPerHitRatio` 0.1) mỗi
 nhát Katana trúng một kẻ địch, và **hồi liên tục** khi đứng trong `ShrineKiRegenRadius` (3 u) quanh đền checkpoint
 (hokora) — `ShrineKiRegenRatio` (0.2 trần/giây). `KiPerDamageTaken` mặc định 0 (tắt). Ki chỉ bị trừ **lúc thuật phóng
-ra** — bị đánh trước đó thì không mất. HUD: thanh Ki màu chàm dưới thanh thể lực + chuỗi ấn đang kết (`^ v < >`).
+ra** — bị đánh trước đó thì không mất. HUD: thanh Ki màu chàm dưới thanh thể lực; khi kết ấn hiện 4 ô ấn (giấy washi + mũi tên mực `UI_Seal_*`, ô trống sơn mài = ấn kế) cạnh thanh Ki.
 
 **Kết ấn** (HandSeal_State.json): bấm **Ninjutsu** (**I** / LB) khi đứng trên đất, kiếm trong vỏ → `HandSealEnter` →
-`HandSealHold`, và **giữ thế** cho tới khi bấm lại Ninjutsu (`HandSealExit`) hoặc nhập đúng chuỗi một thuật. Mỗi lần
+`HandSealHold` (kiếm đang trên tay thì chỉ chờ `Sheathe`, bỏ `ReturnIdle`), và **giữ thế** cho tới khi bấm lại Ninjutsu (`HandSealExit`) hoặc nhập đúng chuỗi một thuật. Mỗi lần
 bấm hướng (WASD / mũi tên / D-pad / analog) = một ấn `HandSealInput` (360 ms), bấm dồn thì xếp hàng. Không di chuyển
 được khi kết ấn. Ấn sai chuỗi, hoặc khớp chuỗi mà thiếu Ki → chuỗi xóa về đầu, vẫn ở thế kết ấn, không phạt Ki.
 

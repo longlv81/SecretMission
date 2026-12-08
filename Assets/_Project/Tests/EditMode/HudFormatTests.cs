@@ -73,5 +73,27 @@ namespace SecretMission.Tests.EditMode
             Assert.AreEqual(0f, HudFormat.Approach(0.05f, 0f, 2.5f, 0.1f), 1e-5f, "Không vượt quá đích.");
             Assert.AreEqual(0.3f, HudFormat.Approach(1f, 0.3f, 0f, 0.1f), 1e-5f);
         }
+
+        [Test]
+        public void SealGlyphs_ParsesArrows_StanceMarkerIsEmpty()
+        {
+            var glyphs = new char[4];
+            Assert.AreEqual(3, HudFormat.SealGlyphs("v ^ <", glyphs));
+            CollectionAssert.AreEqual(new[] { 'v', '^', '<' }, new[] { glyphs[0], glyphs[1], glyphs[2] });
+
+            Assert.AreEqual(0, HudFormat.SealGlyphs("+", glyphs));
+            Assert.IsTrue(HudFormat.ShowsSeals("+"), "Đang ở thế kết ấn: hiện ô trống");
+            Assert.IsFalse(HudFormat.ShowsSeals(string.Empty));
+            Assert.AreEqual(0, HudFormat.SealGlyphs(null, glyphs));
+        }
+
+        [Test]
+        public void SealGlyphs_KeepsLatestWhenTooMany()
+        {
+            var glyphs = new char[2];
+            Assert.AreEqual(2, HudFormat.SealGlyphs("^ v < >", glyphs));
+            Assert.AreEqual('<', glyphs[0]);
+            Assert.AreEqual('>', glyphs[1]);
+        }
     }
 }

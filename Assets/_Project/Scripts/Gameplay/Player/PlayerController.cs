@@ -367,7 +367,11 @@ namespace SecretMission.Gameplay.Player
                 _facingDirection = _moveDirection;
             }
             UpdateCombo(Time.deltaTime);
-            TryBeginPendingSeals();
+            if (TryBeginPendingSeals())
+            {
+                // Vừa phát HandSealEnter — không để UpdateAnimation (PlayStandingAnimation) đè lại bằng Idle.
+                return;
+            }
             UpdateAnimation();
         }
 
