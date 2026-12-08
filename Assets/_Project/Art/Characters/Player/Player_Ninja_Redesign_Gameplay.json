@@ -1,6 +1,6 @@
 {
   "generatedBy": "Tools/ArtGen/player_redesign_gameplay.py",
-  "source": "Redesign/Animations.json PlayerNinjaRedesign_DoubleJump_v2",
+  "source": "Redesign/Animations.json PlayerNinjaRedesign_LedgeSequence_v1",
   "pixelsPerUnit": 43,
   "animations": [
     {
@@ -396,12 +396,12 @@
       "sheet": "Redesign/LedgeHang_Sheet.png",
       "loop": true,
       "durationsMs": [
-        340,
-        220,
-        280,
-        340,
-        280,
-        220
+        460,
+        360,
+        420,
+        420,
+        420,
+        320
       ],
       "fxFront": "",
       "fxBack": "",
@@ -413,12 +413,12 @@
       "sheet": "Redesign/LedgeHang_Sheet.png",
       "loop": true,
       "durationsMs": [
-        340,
-        220,
-        280,
-        340,
-        280,
-        220
+        460,
+        360,
+        420,
+        420,
+        420,
+        320
       ],
       "fxFront": "",
       "fxBack": "",
@@ -430,15 +430,17 @@
       "sheet": "Redesign/LedgeClimb_Sheet.png",
       "loop": false,
       "durationsMs": [
+        120,
+        130,
+        140,
         160,
         130,
+        110,
         150,
         150,
         140,
-        130,
-        120,
         150,
-        250
+        180
       ],
       "fxFront": "",
       "fxBack": "",
