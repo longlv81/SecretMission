@@ -17,7 +17,7 @@ namespace SecretMission.Tests.EditMode
             Vector2 feet = LedgeGeometry.HangPosition(wallX: 10f, ledgeTopY: 5f, direction: 1, HalfWidth);
 
             Assert.AreEqual(10f - HalfWidth - LedgeGeometry.WallGap, feet.x, Tolerance);
-            Assert.AreEqual(5f - 112f / 43f, feet.y, Tolerance, "Tay bám cao hơn chân 112 px ở 43 PPU.");
+            Assert.AreEqual(5f - 125f / 43f, feet.y, Tolerance, "Tay bám cao hơn chân 125 px ở 43 PPU.");
         }
 
         [Test]
@@ -36,8 +36,8 @@ namespace SecretMission.Tests.EditMode
             Vector2 right = LedgeGeometry.ClimbPosition(10f, 5f, 1);
             Vector2 left = LedgeGeometry.ClimbPosition(10f, 5f, -1);
 
-            Assert.AreEqual(10f + 22f / 43f, right.x, Tolerance, "Chân cách mặt tường 22 px.");
-            Assert.AreEqual(10f - 22f / 43f, left.x, Tolerance);
+            Assert.AreEqual(10f + 54f / 43f, right.x, Tolerance, "Chân cách mặt tường 54 px.");
+            Assert.AreEqual(10f - 54f / 43f, left.x, Tolerance);
             Assert.GreaterOrEqual(right.y, 5f, "Không được bắt đầu lún trong mặt đá.");
         }
 

@@ -1,0 +1,17 @@
+{
+  "frames": 11,
+  "durationMs": 1560,
+  "nativeCell": [
+    256,
+    288
+  ],
+  "sheetFrameParity": true,
+  "exactHangEntry": true,
+  "exactIdleExit": true,
+  "unchangedOtherSheets": 48,
+  "alphaAndBoundsChecked": true,
+  "authoredPoseColorsMatchIdlePalette": true,
+  "previewScriptSyntax": "passed",
+  "runtimeIntegration": "not performed",
+  "browserPreview": "passed: transition boundaries, pause, seek, step, facing and contact overlay; no JS errors"
+}
