@@ -299,6 +299,8 @@ namespace SecretMission.Gameplay.Player
             _health.Configure(_stats.Combat, () => IsInvulnerable, refill: true);
             _stamina.Configure(_stats.MaxStamina, _stats.StaminaRegenDelay, _stats.StaminaRegenRate);
             _ki.Configure(_stats.MaxKi);
+            // Mỗi màn là một scene mới → Player sinh ra với thanh Ki đầy.
+            _ki.Fill();
 
             // Phase 2.3: flash trắng khi trúng đòn + Hit-Stop / rung camera.
             GetOrAddComponent<HitFlash>();
@@ -339,6 +341,7 @@ namespace SecretMission.Gameplay.Player
             _health.Configure(_stats.Combat);
             UpdateStamina(Time.deltaTime);
             _ki.Configure(_stats.MaxKi);
+            UpdateShrineKi(Time.deltaTime);
             _respawnInvulnerabilityTimer = Mathf.Max(0f, _respawnInvulnerabilityTimer - Time.deltaTime);
             if (IsDead || IsHurt)
             {
@@ -542,14 +545,14 @@ namespace SecretMission.Gameplay.Player
 
         /// <summary>
         /// Katana chém vào thế thủ (Samurai — Phase 3.3): kiếm bật lại, Ninja lùi một chút về phía sau để người chơi
-        /// cảm được là bị đỡ. Đang lướt thì bỏ qua (giữ đà lướt). Nhát Katana trúng (kể cả bị đỡ) cộng Ki;
+        /// cảm được là bị đỡ. Đang lướt thì bỏ qua (giữ đà lướt). Nhát Katana trúng (kể cả bị đỡ) cộng 1/10 trần Ki;
         /// nhẫn thuật trúng thì không (lúc đó không ở trạng thái chém).
         /// </summary>
         private void OnHitLanded(Hurtbox target, HitReaction reaction)
         {
             if (IsAttacking)
             {
-                GainKi(_stats.KiPerHit);
+                GainKi(_stats.KiPerHitRatio * _ki.Max);
             }
             if (reaction != HitReaction.Blocked || _isLunging || IsDashing)
             {

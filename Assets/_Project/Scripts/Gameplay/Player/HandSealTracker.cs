@@ -6,7 +6,8 @@ namespace SecretMission.Gameplay.Player
     /// <summary>
     /// Thế kết ấn (HandSeal_State.json của art): vào thế (HandSealEnter) → giữ ấn (HandSealHold, chờ vô hạn) → mỗi lần
     /// bấm hướng là một động tác ấn (HandSealInput, 360 ms); bấm dồn thì xếp hàng FIFO, xong động tác này mới tới
-    /// động tác kế → hủy (HandSealExit) thì bỏ hàng đợi. Chỉ quyết định "phát clip nào, ấn nào vừa xong" — so khớp với
+    /// động tác kế → chỉ thoát khi bấm lại phím Ninjutsu (HandSealExit) hoặc thi triển thành công; chuỗi sai thì
+    /// <see cref="ResetSequence"/> (vẫn giữ thế). Chỉ quyết định "phát clip nào, ấn nào vừa xong" — so khớp với
     /// nhẫn thuật ở <see cref="SealResolver"/>. Thuần C# để test trong EditMode.
     /// </summary>
     public sealed class HandSealTracker
@@ -56,7 +57,7 @@ namespace SecretMission.Gameplay.Player
             return true;
         }
 
-        /// <summary>Hủy (bấm lại phím Ninjutsu, ấn sai, thiếu Ki): bỏ hàng đợi, phát HandSealExit.</summary>
+        /// <summary>Hủy (bấm lại phím Ninjutsu): bỏ hàng đợi, phát HandSealExit.</summary>
         public void Cancel()
         {
             if (!IsActive || Phase == HandSealPhase.Exiting)
@@ -65,6 +66,21 @@ namespace SecretMission.Gameplay.Player
             }
             _queue.Clear();
             Phase = HandSealPhase.Exiting;
+        }
+
+        /// <summary>
+        /// Chuỗi ấn sai / thiếu Ki: xóa các ấn đã kết và hàng đợi nhưng vẫn giữ thế (về HandSealHold) để nhập lại từ đầu.
+        /// </summary>
+        public void ResetSequence()
+        {
+            if (Phase != HandSealPhase.Holding && Phase != HandSealPhase.Gesturing)
+            {
+                return;
+            }
+            _queue.Clear();
+            _entered.Clear();
+            _current = SealDirection.None;
+            Phase = HandSealPhase.Holding;
         }
 
         /// <summary>Thoát thế ngay (thuật đã thi triển, bị đánh, chết) — không phát HandSealExit.</summary>
