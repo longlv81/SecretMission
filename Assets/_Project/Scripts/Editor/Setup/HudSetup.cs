@@ -80,6 +80,11 @@ namespace SecretMission.Editor.Setup
         private const float HealthBarWidth = 80f;
         private const float StaminaBarWidth = 60f;
         private const float KiBarWidth = 60f;
+
+        /// <summary>Số ô ấn trên HUD = chuỗi ấn dài nhất (Kuji-kiri ↑↓←→).</summary>
+        private const int SealSlotCount = 4;
+        private const float SealSlotSize = 14f;
+        private const float SealSlotGap = 2f;
         private const float BossBarWidth = 220f;
         private const float BossBarBottom = 14f;
         internal const float BarHeight = 8f;
@@ -289,8 +294,18 @@ namespace SecretMission.Editor.Setup
             Label(root, "KiLabel", "Ki", TopLeft(Margin, Margin + 30f), new Vector2(16f, 12f), TextAnchor.MiddleLeft,
                 SmallFontSize, Paper);
             Image kiFill = Bar(root, "KiBar", TopLeft(Margin + 16f, Margin + 32f), KiBarWidth, Ai);
-            Text seals = Label(root, "SealsText", "", TopLeft(Margin + 16f + KiBarWidth + 4f, Margin + 30f),
-                new Vector2(64f, 12f), TextAnchor.MiddleLeft, SmallFontSize, Paper);
+            // Hàng ô ấn tay (giấy washi + mũi tên mực, UI_Seal_*) — ẩn khi không kết ấn; ô trống = chỗ ấn kế.
+            RectTransform sealsGroup = AddRect(root, "Seals", new Vector2(0f, 1f), new Vector2(0f, 1f),
+                new Vector2(Margin + 16f + KiBarWidth + 4f, -(Margin + 29f)),
+                new Vector2(SealSlotCount * (SealSlotSize + SealSlotGap) - SealSlotGap, SealSlotSize));
+            Sprite sealEmpty = LoadUiSprite("UI_Seal_Empty");
+            var sealSlots = new Image[SealSlotCount];
+            for (int i = 0; i < SealSlotCount; i++)
+            {
+                sealSlots[i] = AddImage(sealsGroup, $"Seal_{i + 1}", sealEmpty,
+                    TopLeft(i * (SealSlotSize + SealSlotGap), 0f), new Vector2(SealSlotSize, SealSlotSize));
+            }
+            sealsGroup.gameObject.SetActive(false);
 
             // Góc phải trên: tiền mon
             RectTransform coinIcon = AddImage(root, "Icon_Koban", AssetDatabase.LoadAssetAtPath<Sprite>(KobanSpritePath),
@@ -331,7 +346,20 @@ namespace SecretMission.Editor.Setup
             SetReference(view, "_kiChannel", channels.Ki);
             SetReference(view, "_sealsChannel", channels.Seals);
             SetReference(view, "_kiFill", kiFill);
-            SetReference(view, "_sealsText", seals);
+            SetReference(view, "_sealsGroup", sealsGroup.gameObject);
+            var slotsProperty = new SerializedObject(view);
+            SerializedProperty slots = slotsProperty.FindProperty("_sealSlots");
+            slots.arraySize = sealSlots.Length;
+            for (int i = 0; i < sealSlots.Length; i++)
+            {
+                slots.GetArrayElementAtIndex(i).objectReferenceValue = sealSlots[i];
+            }
+            slotsProperty.ApplyModifiedPropertiesWithoutUndo();
+            SetReference(view, "_sealUp", LoadUiSprite("UI_Seal_Up"));
+            SetReference(view, "_sealDown", LoadUiSprite("UI_Seal_Down"));
+            SetReference(view, "_sealLeft", LoadUiSprite("UI_Seal_Left"));
+            SetReference(view, "_sealRight", LoadUiSprite("UI_Seal_Right"));
+            SetReference(view, "_sealEmpty", sealEmpty);
             SetReference(view, "_coinsChannel", channels.Coins);
             SetReference(view, "_objectiveChannel", channels.Objective);
             SetReference(view, "_levelCompletedChannel", channels.LevelCompleted);

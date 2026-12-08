@@ -244,6 +244,13 @@ namespace SecretMission.Tests.EditMode
             Assert.AreEqual(string.Empty, SealResolver.Format(new SealDirection[0]));
         }
 
+        [Test]
+        public void Resolver_FormatStance_MarksEmptyStance()
+        {
+            Assert.AreEqual(SealResolver.StanceMarker, SealResolver.FormatStance(new SealDirection[0]));
+            Assert.AreEqual("^ >", SealResolver.FormatStance(new[] { SealDirection.Up, SealDirection.Right }));
+        }
+
         // ───────────── SpriteSequenceLayer ─────────────
 
         [Test]

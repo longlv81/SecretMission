@@ -13,6 +13,11 @@ namespace SecretMission.Gameplay.Player
         public const float AxisThreshold = 0.5f;
 
         /// <summary>
+        /// Chuỗi gửi lên HUD khi đang ở thế kết ấn mà chưa có ấn nào — HUD hiện các ô ấn trống. Rỗng = không ở thế (ẩn).
+        /// </summary>
+        public const string StanceMarker = "+";
+
+        /// <summary>
         /// Kết quả so khớp: thuật khớp trọn chuỗi (<see cref="SealMatch.Matched"/>), còn là phần đầu của ít nhất một
         /// thuật (<see cref="SealMatch.Pending"/>), hoặc không khớp thuật nào (<see cref="SealMatch.Failed"/>).
         /// </summary>
@@ -82,6 +87,10 @@ namespace SecretMission.Gameplay.Player
             }
             return new string(chars);
         }
+
+        /// <summary>Chuỗi cho HUD khi đang ở thế: chưa có ấn → <see cref="StanceMarker"/>, có thì như <see cref="Format"/>.</summary>
+        public static string FormatStance(IReadOnlyList<SealDirection> seals) =>
+            seals == null || seals.Count == 0 ? StanceMarker : Format(seals);
 
         private static bool Check(IReadOnlyList<SealDirection> entered, NinjutsuData jutsu, ref bool isPending)
         {

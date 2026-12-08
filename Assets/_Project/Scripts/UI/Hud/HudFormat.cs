@@ -27,6 +27,50 @@ namespace SecretMission.UI.Hud
         public static string Lives(int remaining, int max) =>
             max <= 0 ? string.Empty : "x" + Mathf.Max(0, remaining).ToString(CultureInfo.InvariantCulture);
 
+        /// <summary>Kênh ấn gửi chuỗi này khi đang ở thế kết ấn mà chưa có ấn nào (hiện ô trống).</summary>
+        public const char SealStanceMarker = '+';
+
+        /// <summary>
+        /// Tách chuỗi ấn ("v ^ <", hoặc "+" = thế kết ấn chưa có ấn) thành ký hiệu từng ấn vào <paramref name="glyphs"/>.
+        /// Nhiều hơn số ô thì giữ các ấn cuối. Trả số ấn đã ghi. Không cấp phát.
+        /// </summary>
+        public static int SealGlyphs(string seals, char[] glyphs)
+        {
+            if (string.IsNullOrEmpty(seals) || glyphs == null || glyphs.Length == 0)
+            {
+                return 0;
+            }
+            int total = 0;
+            for (int i = 0; i < seals.Length; i++)
+            {
+                if (IsSealGlyph(seals[i]))
+                {
+                    total++;
+                }
+            }
+            int skip = Mathf.Max(0, total - glyphs.Length);
+            int count = 0;
+            for (int i = 0; i < seals.Length; i++)
+            {
+                if (!IsSealGlyph(seals[i]))
+                {
+                    continue;
+                }
+                if (skip > 0)
+                {
+                    skip--;
+                    continue;
+                }
+                glyphs[count++] = seals[i];
+            }
+            return count;
+        }
+
+        /// <summary>Có hiện hàng ô ấn không: chuỗi rỗng = không ở thế kết ấn.</summary>
+        public static bool ShowsSeals(string seals) => !string.IsNullOrEmpty(seals);
+
+        private static bool IsSealGlyph(char c) => c == '^' || c == 'v' || c == '<' || c == '>';
+
         /// <summary>Tên trận rỗng = không có trận boss → ẩn thanh máu boss.</summary>
         public static bool ShowsBossBar(string encounterName) => !string.IsNullOrEmpty(encounterName);
 

@@ -19,7 +19,7 @@ namespace SecretMission.UI.Hud
         [SerializeField] private IntIntEventChannelSO _staminaChannel;
         [SerializeField] private IntIntEventChannelSO _kiChannel;
 
-        [Tooltip("Chuỗi ấn đang kết (vd. \"v ^\") — rỗng = ẩn.")]
+        [Tooltip("Chuỗi ấn đang kết (vd. \"v ^\"; \"+\" = đang ở thế, chưa có ấn) — rỗng = ẩn.")]
         [SerializeField] private StringEventChannelSO _sealsChannel;
         [SerializeField] private IntEventChannelSO _coinsChannel;
         [Tooltip("(còn lại, tổng) số địch — LevelManager raise (0, 0) ở màn không có mục tiêu đếm.")]
@@ -31,7 +31,21 @@ namespace SecretMission.UI.Hud
         [SerializeField] private Image _healthFill;
         [SerializeField] private Image _staminaFill;
         [SerializeField] private Image _kiFill;
+        [Tooltip("Dự phòng cho prefab HUD cũ (trước khi có ô ấn) — hiện chuỗi ^ v < > bằng chữ.")]
         [SerializeField] private Text _sealsText;
+
+        [Header("Hand Seals")]
+        [Tooltip("Hàng ô ấn (bật khi đang kết ấn). Để trống thì dùng Seals Text.")]
+        [SerializeField] private GameObject _sealsGroup;
+
+        [Tooltip("Các ô ấn từ trái sang phải; ô chưa có ấn hiện Seal Empty.")]
+        [SerializeField] private Image[] _sealSlots;
+
+        [SerializeField] private Sprite _sealUp;
+        [SerializeField] private Sprite _sealDown;
+        [SerializeField] private Sprite _sealLeft;
+        [SerializeField] private Sprite _sealRight;
+        [SerializeField] private Sprite _sealEmpty;
         [SerializeField] private Text _coinsText;
         [SerializeField] private GameObject _objectiveGroup;
         [SerializeField] private Text _objectiveText;
@@ -53,6 +67,7 @@ namespace SecretMission.UI.Hud
         private float _kiTarget;
         private float _kiShown;
         private bool _isBannerShowing;
+        private char[] _sealGlyphs;
 
         // 6. Unity lifecycle
         private void OnEnable()
@@ -189,11 +204,47 @@ namespace SecretMission.UI.Hud
 
         private void OnSealsChanged(string seals)
         {
-            if (_sealsText != null)
+            bool hasSlots = _sealSlots != null && _sealSlots.Length > 0;
+            if (!hasSlots)
             {
-                _sealsText.text = seals ?? string.Empty;
+                if (_sealsText != null)
+                {
+                    _sealsText.text = seals == null || seals == HudFormat.SealStanceMarker.ToString() ? string.Empty : seals;
+                }
+                return;
+            }
+
+            bool isVisible = HudFormat.ShowsSeals(seals);
+            if (_sealsGroup != null)
+            {
+                _sealsGroup.SetActive(isVisible);
+            }
+            if (!isVisible)
+            {
+                return;
+            }
+            if (_sealGlyphs == null || _sealGlyphs.Length != _sealSlots.Length)
+            {
+                _sealGlyphs = new char[_sealSlots.Length];
+            }
+            int count = HudFormat.SealGlyphs(seals, _sealGlyphs);
+            for (int i = 0; i < _sealSlots.Length; i++)
+            {
+                if (_sealSlots[i] != null)
+                {
+                    _sealSlots[i].sprite = i < count ? SealSprite(_sealGlyphs[i]) : _sealEmpty;
+                }
             }
         }
+
+        private Sprite SealSprite(char glyph) => glyph switch
+        {
+            '^' => _sealUp,
+            'v' => _sealDown,
+            '<' => _sealLeft,
+            '>' => _sealRight,
+            _ => _sealEmpty,
+        };
 
         private void OnCoinsChanged(int coins)
         {

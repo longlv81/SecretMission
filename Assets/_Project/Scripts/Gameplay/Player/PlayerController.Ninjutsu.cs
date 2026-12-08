@@ -126,24 +126,28 @@ namespace SecretMission.Gameplay.Player
             }
         }
 
-        /// <summary>Vào thế kết ấn khi đã bấm Ninjutsu và kiếm đã về vỏ (art: weaponRequirement = sheathed).</summary>
-        private void TryBeginPendingSeals()
+        /// <summary>
+        /// Vào thế kết ấn khi đã bấm Ninjutsu và kiếm đã về vỏ (art: weaponRequirement = sheathed). Kiếm đang trên tay thì
+        /// chỉ chờ Sheathe — bỏ qua ReturnIdle để vào thế ngay. Trả true khi vừa vào thế (đã phát HandSealEnter).
+        /// </summary>
+        private bool TryBeginPendingSeals()
         {
             if (!_pendingSealEntry)
             {
-                return;
+                return false;
             }
             if (!IsGrounded || IsDashing || IsAttacking || IsOnLedge)
             {
                 _pendingSealEntry = false;
-                return;
+                return false;
             }
-            if (_isSwordDrawn || _isReturningToIdle || ComboStep > 0)
+            if (_isSwordDrawn || ComboStep > 0)
             {
-                // PlayStandingAnimation đang tra kiếm (Sheathe → ReturnIdle).
-                return;
+                // PlayStandingAnimation đang tra kiếm (Sheathe).
+                return false;
             }
             _pendingSealEntry = false;
+            _isReturningToIdle = false;
             _sealTracker.Begin();
             _lastSealDirection = SealResolver.FromAxis(_input.Move);
             _hasPendingLand = false;
@@ -154,7 +158,8 @@ namespace SecretMission.Gameplay.Player
                 _animator.Face(_facingDirection);
                 _animator.Play(PlayerAnimation.HandSealEnter, restart: true);
             }
-            RaiseSealsChanged(string.Empty);
+            RaiseSealsChanged(SealResolver.StanceMarker);
+            return true;
         }
 
         /// <summary>Update khi đang kết ấn / thi triển.</summary>
@@ -199,7 +204,7 @@ namespace SecretMission.Gameplay.Player
         {
             IReadOnlyList<SealDirection> entered = _sealTracker.Entered;
             SealFormed?.Invoke(entered[entered.Count - 1]);
-            RaiseSealsChanged(SealResolver.Format(entered));
+            RaiseSealsChanged(SealResolver.FormatStance(entered));
 
             SealMatch match = SealResolver.Resolve(entered, _stats.Gama, _stats.Kuji, out NinjutsuKind kind);
             if (match == SealMatch.Failed)
@@ -244,7 +249,7 @@ namespace SecretMission.Gameplay.Player
         {
             _sealTracker.ResetSequence();
             SealsBroken?.Invoke();
-            RaiseSealsChanged(string.Empty);
+            RaiseSealsChanged(SealResolver.StanceMarker);
             Play(PlayerAnimation.HandSealHold, restart: true);
         }
 
