@@ -21,17 +21,39 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: -8779757350034909964, guid: 085fefc1d98e4927650a982b5434fc3f, type: 3}
-    - time: 0.06
-      value: {fileID: -3692236668505522184, guid: 085fefc1d98e4927650a982b5434fc3f, type: 3}
-    - time: 0.12
-      value: {fileID: -7510386879927023077, guid: 085fefc1d98e4927650a982b5434fc3f, type: 3}
-    - time: 0.21
-      value: {fileID: 3655960789055857696, guid: 085fefc1d98e4927650a982b5434fc3f, type: 3}
+      value: {fileID: 9110360435216192614, guid: fa9898f46bbd2f95ed3c32156a4b273f, type: 3}
+    - time: 0.07
+      value: {fileID: 5669652386240252308, guid: fa9898f46bbd2f95ed3c32156a4b273f, type: 3}
+    - time: 0.17
+      value: {fileID: -709964049798333123, guid: fa9898f46bbd2f95ed3c32156a4b273f, type: 3}
     - time: 0.29
-      value: {fileID: 3655960789055857696, guid: 085fefc1d98e4927650a982b5434fc3f, type: 3}
+      value: {fileID: -6235579634100982087, guid: fa9898f46bbd2f95ed3c32156a4b273f, type: 3}
+    - time: 0.39
+      value: {fileID: -5900522151527037481, guid: fa9898f46bbd2f95ed3c32156a4b273f, type: 3}
+    - time: 0.48999998
+      value: {fileID: -3374527899839395897, guid: fa9898f46bbd2f95ed3c32156a4b273f, type: 3}
+    - time: 0.60999995
+      value: {fileID: -3374527899839395897, guid: fa9898f46bbd2f95ed3c32156a4b273f, type: 3}
     attribute: m_Sprite
     path: 
+    classID: 212
+    script: {fileID: 0}
+    flags: 2
+  - serializedVersion: 2
+    curve:
+    - time: 0
+      value: {fileID: 0}
+    attribute: m_Sprite
+    path: FXBack
+    classID: 212
+    script: {fileID: 0}
+    flags: 2
+  - serializedVersion: 2
+    curve:
+    - time: 0
+      value: {fileID: 0}
+    attribute: m_Sprite
+    path: FXFront
     classID: 212
     script: {fileID: 0}
     flags: 2
@@ -52,18 +74,42 @@ AnimationClip:
       isIntCurve: 0
       isSerializeReferenceCurve: 0
       metaData: 0
+    - serializedVersion: 2
+      path: 2350415309
+      attribute: 0
+      script: {fileID: 0}
+      typeID: 212
+      customType: 23
+      isPPtrCurve: 1
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+      metaData: 0
+    - serializedVersion: 2
+      path: 2742202184
+      attribute: 0
+      script: {fileID: 0}
+      typeID: 212
+      customType: 23
+      isPPtrCurve: 1
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+      metaData: 0
     pptrCurveMapping:
-    - {fileID: -8779757350034909964, guid: 085fefc1d98e4927650a982b5434fc3f, type: 3}
-    - {fileID: -3692236668505522184, guid: 085fefc1d98e4927650a982b5434fc3f, type: 3}
-    - {fileID: -7510386879927023077, guid: 085fefc1d98e4927650a982b5434fc3f, type: 3}
-    - {fileID: 3655960789055857696, guid: 085fefc1d98e4927650a982b5434fc3f, type: 3}
-    - {fileID: 3655960789055857696, guid: 085fefc1d98e4927650a982b5434fc3f, type: 3}
+    - {fileID: 9110360435216192614, guid: fa9898f46bbd2f95ed3c32156a4b273f, type: 3}
+    - {fileID: 5669652386240252308, guid: fa9898f46bbd2f95ed3c32156a4b273f, type: 3}
+    - {fileID: -709964049798333123, guid: fa9898f46bbd2f95ed3c32156a4b273f, type: 3}
+    - {fileID: -6235579634100982087, guid: fa9898f46bbd2f95ed3c32156a4b273f, type: 3}
+    - {fileID: -5900522151527037481, guid: fa9898f46bbd2f95ed3c32156a4b273f, type: 3}
+    - {fileID: -3374527899839395897, guid: fa9898f46bbd2f95ed3c32156a4b273f, type: 3}
+    - {fileID: -3374527899839395897, guid: fa9898f46bbd2f95ed3c32156a4b273f, type: 3}
+    - {fileID: 0}
+    - {fileID: 0}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.30666667
+    m_StopTime: 0.6266666
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
@@ -82,11 +128,4 @@ AnimationClip:
   m_EulerEditorCurves: []
   m_HasGenericRootTransform: 0
   m_HasMotionFloatCurves: 0
-  m_Events:
-  - time: 0.21
-    functionName: AttackEnd
-    data: 
-    objectReferenceParameter: {fileID: 0}
-    floatParameter: 0
-    intParameter: 0
-    messageOptions: 0
+  m_Events: []
