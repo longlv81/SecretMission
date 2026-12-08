@@ -32,7 +32,7 @@ def write_json(path, value):
 def dimensions(manifest, clip):
     w = clip.get('frameWidth', manifest['frameWidth'])
     h = clip.get('frameHeight', manifest['frameHeight'])
-    pivot = clip.get('pivot', manifest['pivot'])
+    pivot = clip.get('unityPivot', clip.get('pivot', manifest['pivot']))
     if isinstance(pivot, dict):
         pivot = [pivot['x'], pivot['y']]
     return w, h, pivot
@@ -141,6 +141,62 @@ def package(source):
     print(f'Packaged {len(manifest["clips"])} current clips; excluded superseded {excluded}.')
 
 
+def update_ledges(source):
+    """Replace only reviewed ledge art; retain the current gameplay scale and other moves."""
+    manifest = json.loads((ART / 'Animations.json').read_text())
+    incoming = json.loads((source / 'Animations.json').read_text())
+    # The controller root stays at the collider feet while the art is grip-anchored.
+    # Match PlayerArtSetup.BodySize.x / 2 and LedgeGeometry.WallGap / HandHeight.
+    grip_from_feet = [(0.45 + 0.01) * PPU, 125]
+    for name in ('LedgeHang', 'LedgeClimb'):
+        clip = incoming['clips'][name]
+        w, h = clip['frameWidth'], clip['frameHeight']
+        gx, gy = clip['rootPixel']
+        root = [gx - grip_from_feet[0], gy + grip_from_feet[1]]
+        clip['unityPivot'] = [root[0] / w, 1 - root[1] / h]
+        clip['unityRootPixel'] = root
+        clip['unityPivotNote'] = 'Collider-feet pivot for 0.9-unit body width, 0.01-unit wall gap, 43 PPU; art pivot remains the shared grip.'
+        manifest['clips'][name] = clip
+        for rel, count in [(clip['sheet'], clip['frames'])] + [
+                (f'frames/{name}_{i:02d}.png', 1) for i in range(clip['frames'])]:
+            dest = ART / rel
+            meta = Path(str(dest) + '.meta')
+            old_guid = re.search(r'^guid: (\w+)', meta.read_text(), re.M).group(1) if meta.exists() else None
+            shutil.copy2(source / rel, dest)
+            texture_meta(dest, w, h, count, clip['unityPivot'])
+            if old_guid:
+                assert re.search(r'^guid: (\w+)', meta.read_text(), re.M).group(1) == old_guid
+    for key in ('ledgePreview', 'ledgeHangPreview'):
+        manifest[key] = incoming[key]
+    manifest['packageVersion'] = 'PlayerNinjaRedesign_LedgeSequence_v1'
+    manifest.setdefault('logicalMoves', {})['Ledge'] = {'sequence': 'LedgeSequence.json'}
+    write_json(ART / 'Animations.json', manifest)
+    sequence = json.loads((source / 'LedgeSequence.json').read_text())
+    sequence['scope'] = 'Reviewed art and timing; Unity uses clip unityPivot for the collider-feet root. Rebuild player animation clips after importing.'
+    write_json(ART / 'LedgeSequence.json', sequence)
+    auxiliary_meta(ART / 'LedgeSequence.json')
+    status = json.loads((ART / 'MoveSet_Status.json').read_text())
+    status['latestMove'] = 'LedgeSequence_v1: shared-grip side-facing hang, eleven-frame climb and exact idle exit'
+    status['integrationNotes'] = ['Ledge imports use unityPivot at 43 PPU. Rebuild Player Animations (5.1) after importing; Play Mode validation remains pending.']
+    write_json(ART / 'MoveSet_Status.json', status)
+    pages = {'Preview.html': 'LedgeSequence_Preview.html',
+             'LedgeHang_Preview.html': 'LedgeHang_Preview.html',
+             'DoubleJump_Preview.html': 'DoubleJump_Preview.html'}
+    for src, dest in pages.items():
+        text = (source / src).read_text().replace('See the full ledge sequence in Preview.html.',
+                                                'See the full ledge sequence in LedgeSequence_Preview.html.')
+        (DOC / dest).write_text(text)
+        for rel in re.findall(r'href=[\"\']([^\"\']+)[\"\']', text):
+            if (source / rel).is_file() and not rel.endswith('.html'):
+                shutil.copy2(source / rel, DOC / rel)
+    for rel in ('LedgeSequence_Preview.gif', 'LedgeClimb_ContactSheet.png',
+                'LedgeHang_Preview.gif', 'LedgeHang_ContactSheet.png', 'LedgeSequence_Validation.json'):
+        shutil.copy2(source / rel, DOC / rel)
+    write_json(ART / 'DeliveryHashes.json', {
+        p.relative_to(ART).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in sorted(ART.rglob('*.png'))})
+
+
 def check():
     m = json.loads((ART / 'Animations.json').read_text())
     count = 0
@@ -188,8 +244,11 @@ def check():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path)
+    parser.add_argument('--update-ledges', type=Path, help='update ledge art from an authored review export')
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     if args.source:
         package(args.source)
+    if args.update_ledges:
+        update_ledges(args.update_ledges)
     check()
