@@ -50,19 +50,20 @@ nào không có FX thì tắt). Vùng chém (`HitboxOffset/Size`) đo theo khung
 
 Art chỉ vẽ **hai** thuật — Gama và Kuji — nên chỉ hai thuật này được làm (không có Utsusemi).
 
-**Ki** (`PlayerStatsSO` ▸ *Ki & Ninjutsu*): trần 100, không tự hồi. +`KiPerHit` (6) mỗi nhát Katana trúng,
-+`KiPerDamageTaken` (0.5) × sát thương Ninja nhận. Ki chỉ bị trừ **lúc thuật phóng ra** — bị đánh trước đó thì không mất.
-HUD: thanh Ki màu chàm dưới thanh thể lực + chuỗi ấn đang kết (`^ v < >`).
+**Ki** (`PlayerStatsSO` ▸ *Ki & Ninjutsu*): trần 100, **đầy khi bắt đầu mỗi màn**. Hồi +1/10 trần (`KiPerHitRatio` 0.1) mỗi
+nhát Katana trúng một kẻ địch, và **hồi liên tục** khi đứng trong `ShrineKiRegenRadius` (3 u) quanh đền checkpoint
+(hokora) — `ShrineKiRegenRatio` (0.2 trần/giây). `KiPerDamageTaken` mặc định 0 (tắt). Ki chỉ bị trừ **lúc thuật phóng
+ra** — bị đánh trước đó thì không mất. HUD: thanh Ki màu chàm dưới thanh thể lực + chuỗi ấn đang kết (`^ v < >`).
 
-**Kết ấn** (HandSeal_State.json): bấm **Ninjutsu** (E / LB) khi đứng trên đất, kiếm trong vỏ → `HandSealEnter` →
-`HandSealHold`. Mỗi lần bấm hướng (WASD / mũi tên / D-pad / analog) = một ấn `HandSealInput` (360 ms), bấm dồn thì xếp
-hàng. Không di chuyển được khi kết ấn. Bấm lại Ninjutsu = hủy. Ấn sai chuỗi → `HandSealExit`, mất `SealFailKiPenalty` (5) Ki.
-Khớp chuỗi mà thiếu Ki → hủy, không phạt.
+**Kết ấn** (HandSeal_State.json): bấm **Ninjutsu** (**I** / LB) khi đứng trên đất, kiếm trong vỏ → `HandSealEnter` →
+`HandSealHold`, và **giữ thế** cho tới khi bấm lại Ninjutsu (`HandSealExit`) hoặc nhập đúng chuỗi một thuật. Mỗi lần
+bấm hướng (WASD / mũi tên / D-pad / analog) = một ấn `HandSealInput` (360 ms), bấm dồn thì xếp hàng. Không di chuyển
+được khi kết ấn. Ấn sai chuỗi, hoặc khớp chuỗi mà thiếu Ki → chuỗi xóa về đầu, vẫn ở thế kết ấn, không phạt Ki.
 
 | Thuật | Ấn | Ki | Hiệu ứng |
 |---|---|---|---|
-| **Gama no Jutsu** 蝦蟇の術 | ↓ ↑ ↓ | 100 | `GamaCast` áp tay xuống đất (event `NinjutsuRelease`) → `Jutsu_Gama` (khói → cóc khổng lồ rơi xuống cách 4.9 u phía trước → chấn động). Lúc cóc chạm đất: vùng 8.5 × 1.45 u, nặng (ngã khuỵu), poise 200 |
-| **Kuji-kiri** 九字切り | ↑ ↓ ← → | 66 | `KujiDraw` rút kiếm → `KujiSlash` nhảy lùi (recoil theo `KujiRecoilKeys`) và phóng `Jutsu_Kuji`: lưới **9 nhát** (5 dọc + 4 ngang) bay 9.2 u trong 0.9 s, xuyên địa hình, trúng mỗi địch một lần: 40 dmg, poise 120, **phá thế thủ** (`AttackData.BreaksGuard` — Samurai đang đỡ bị ngã khuỵu, nhận đủ sát thương) |
+| **Gama no Jutsu** 蝦蟇の術 | ↓ ↑ ↓ | 1/2 thanh | `GamaCast` áp tay xuống đất (event `NinjutsuRelease`) → `Jutsu_Gama` (khói → cóc khổng lồ rơi xuống cách 4.9 u phía trước → chấn động). Lúc cóc chạm đất: vùng 8.5 × 1.45 u, nặng (ngã khuỵu), poise 200 |
+| **Kuji-kiri** 九字切り | ↑ ↓ ← → | 2/3 thanh | `KujiDraw` rút kiếm → `KujiSlash` nhảy lùi (recoil theo `KujiRecoilKeys`) và phóng `Jutsu_Kuji`: lưới **9 nhát** (5 dọc + 4 ngang) bay 9.2 u trong 0.9 s, xuyên địa hình, trúng mỗi địch một lần: 40 dmg, poise 120, **phá thế thủ** (`AttackData.BreaksGuard` — Samurai đang đỡ bị ngã khuỵu, nhận đủ sát thương) |
 
 Số liệu (chuỗi ấn, giá Ki, sát thương / vùng) ở `PlayerStatsSO` ▸ *Gama* / *Kuji*.
 
@@ -70,7 +71,7 @@ Số liệu (chuỗi ấn, giá Ki, sát thương / vùng) ở `PlayerStatsSO` �
 
 | Action | Bàn phím | Gamepad |
 |---|---|---|
-| Ninjutsu (kết ấn / hủy) | E | LB |
+| Ninjutsu (kết ấn / hủy) | **I** (trước là E) | LB |
 | Interact (giữ) | **F** (trước là E) | North (Y) |
 
 Đổi được trong Main Menu ▸ Controls.

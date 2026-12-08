@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using SecretMission.Core;
 using UnityEngine;
 
@@ -7,10 +8,14 @@ namespace SecretMission.Gameplay.Level
     /// Checkpoint đền nhỏ (hokora): người chơi đi qua → trở thành điểm hồi sinh, đèn lồng sáng lên.
     /// Collider trigger đặt trên layer Interactable (chỉ va chạm Player — CLAUDE.md 3.6).
     /// <see cref="Id"/> là khóa ghi vào file save (<see cref="StageProgress"/>) — giữ ổn định giữa các lần build scene.
+    /// Đứng gần đền thì Ki của Ninja hồi liên tục — Player hỏi <see cref="AnyWithin"/> (không cần trigger riêng).
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public sealed class Checkpoint : MonoBehaviour
     {
+        // 1. Static
+        private static readonly List<Checkpoint> Enabled = new();
+
         // 2. Serialized fields
         [Header("Save")]
         [Tooltip("Id trong file save. Để trống = dùng tên GameObject (vd. Checkpoint_Hokora_01).")]
@@ -35,8 +40,12 @@ namespace SecretMission.Gameplay.Level
         public bool IsActive => _respawner != null && _respawner.CurrentPoint == transform;
 
         // 6. Unity lifecycle
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetRegistry() => Enabled.Clear();
+
         private void OnEnable()
         {
+            Enabled.Add(this);
             if (_respawner != null)
             {
                 _respawner.RespawnPointChanged += OnRespawnPointChanged;
@@ -46,6 +55,7 @@ namespace SecretMission.Gameplay.Level
 
         private void OnDisable()
         {
+            Enabled.Remove(this);
             if (_respawner != null)
             {
                 _respawner.RespawnPointChanged -= OnRespawnPointChanged;
@@ -60,6 +70,25 @@ namespace SecretMission.Gameplay.Level
                 return;
             }
             _respawner.SetRespawnPoint(transform);
+        }
+
+        // 7. Public methods
+        /// <summary>Có đền checkpoint nào (đang bật) cách <paramref name="point"/> không quá <paramref name="radius"/>.</summary>
+        public static bool AnyWithin(Vector2 point, float radius)
+        {
+            if (radius <= 0f)
+            {
+                return false;
+            }
+            float radiusSqr = radius * radius;
+            for (int i = 0; i < Enabled.Count; i++)
+            {
+                if (((Vector2)Enabled[i].transform.position - point).sqrMagnitude <= radiusSqr)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         // 8. Private methods

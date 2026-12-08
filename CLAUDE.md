@@ -57,7 +57,7 @@
 | Double Jump | Nhảy lần 2 trên không | Reset khi chạm đất/bám tường (nếu có) |
 | Dash / Roll | Lướt né | Có **i-frames** (bất tử ngắn), cooldown, tiêu Stamina |
 | Katana Combo | Rút kiếm (Draw) rồi chém **3 đòn**: Yoko-giri ↔ · Kiri-age ↗ · **Sandan-giri** (3 nhát, nhát cuối làm ngã khuỵu) → tra kiếm | Input buffer + combo window; số liệu từng đòn trong `PlayerStatsSO` ▸ Combo Steps + Combo Finisher; các đòn không lướt tới |
-| Nhẫn thuật (Ninjutsu) | Kết ấn bằng phím hướng: **Gama no Jutsu** (↓↑↓ — triệu hồi cóc khổng lồ đè xuống) · **Kuji-kiri** (↑↓←→ — lưới 9 nhát bay tới, phá thế thủ) | Tiêu **Ki** (đầy dần khi chém trúng / bị đánh); số liệu `PlayerStatsSO` ▸ Ki & Ninjutsu. Chi tiết: `Docs/Characters/Player_Ninja.md` |
+| Nhẫn thuật (Ninjutsu) | Kết ấn bằng phím hướng: **Gama no Jutsu** (↓↑↓ — triệu hồi cóc khổng lồ đè xuống) · **Kuji-kiri** (↑↓←→ — lưới 9 nhát bay tới, phá thế thủ) | Phím **I** bật/tắt thế kết ấn (giữ thế tới khi bấm lại hoặc thi triển). Gama tiêu 1/2, Kuji 2/3 thanh **Ki** (đầy đầu màn, +1/10 mỗi nhát trúng địch, hồi liên tục gần đền hokora); số liệu `PlayerStatsSO` ▸ Ki & Ninjutsu. Chi tiết: `Docs/Characters/Player_Ninja.md` |
 
 **Game feel bắt buộc:** Coyote Time (~0.1s), Jump Buffer (~0.1s), Hit-Stop (khựng hình 0.05–0.1s khi chém trúng), Camera Shake nhẹ.
 
@@ -704,7 +704,7 @@ Ký hiệu trạng thái: ⬜ Chưa làm · 🟨 Đang làm · ✅ Hoàn thành
 > | Attack | J / Chuột trái | West (X) |
 > | Dash | Left Shift / L | East (B) / RB |
 > | Interact (giữ) | F | North (Y) |
-> | Ninjutsu (kết ấn / hủy) | E | LB |
+> | Ninjutsu (kết ấn / hủy) | I | LB |
 > | Pause | Esc | Start |
 > | UI Cancel | Esc | East (B) |
 >

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using SecretMission.Core;
 using SecretMission.Data;
 using SecretMission.Gameplay.Combat;
+using SecretMission.Gameplay.Level;
 using SecretMission.Gameplay.Vfx;
 using UnityEngine;
 
@@ -11,17 +12,19 @@ namespace SecretMission.Gameplay.Player
     /// <summary>
     /// Kết ấn + nhẫn thuật + thanh Ki của Ninja (art redesign: <c>HandSeal_State.json</c>, <c>Ninjutsu.json</c>).
     /// <list type="bullet">
-    /// <item>Bấm <b>Ninjutsu</b> (E / LB) khi đứng trên đất → vào thế kết ấn (HandSealEnter → HandSealHold, khóa di chuyển).
-    /// Kiếm đang trên tay thì tra kiếm xong mới vào thế. Bấm lại = buông ấn (HandSealExit).</item>
+    /// <item>Bấm <b>Ninjutsu</b> (I / LB) khi đứng trên đất → vào thế kết ấn (HandSealEnter → HandSealHold, khóa di chuyển)
+    /// và <b>giữ thế</b> cho tới khi bấm lại phím Ninjutsu (HandSealExit) hoặc nhập đúng chuỗi ấn của một thuật.
+    /// Kiếm đang trên tay thì tra kiếm xong mới vào thế.</item>
     /// <item>Trong thế: mỗi lần bấm một hướng (WASD / mũi tên / cần / D-pad) là một ấn (HandSealInput); bấm dồn thì xếp hàng.
     /// Xong mỗi ấn thì so với chuỗi ấn của Gama / Kuji (<see cref="SealResolver"/>, số liệu ở <see cref="PlayerStatsSO"/>).
-    /// Khớp trọn + đủ Ki → thi triển; sai ấn hoặc thiếu Ki → tan ấn, mất <c>SealFailKiPenalty</c> Ki.</item>
-    /// <item><b>Gama no Jutsu</b>: GamaCast áp tay xuống đất (event NinjutsuRelease) → trừ Ki, triệu hồi <c>Jutsu_Gama</c>
-    /// trước mặt; cóc chạm đất (cue của <see cref="SpriteSequence"/>) → sóng chấn động <see cref="Hitbox.Strike"/>.</item>
-    /// <item><b>Kuji-kiri</b>: KujiDraw → KujiSlash nhảy lùi theo motion track của art; event NinjutsuRelease → trừ Ki, phóng
-    /// <c>Jutsu_Kuji</c> (<see cref="KujiCutWave"/>, phá thế thủ). Xong thì tra kiếm như sau combo.</item>
-    /// <item><b>Ki</b> (<see cref="KiGauge"/>): + mỗi nhát Katana trúng, + theo máu mất khi trúng đòn; HUD nghe
-    /// <c>OnPlayerKiChanged</c>. Bị đánh trước lúc phóng thì thuật hủy, không mất Ki.</item>
+    /// Khớp trọn + đủ Ki → thi triển; sai ấn hoặc thiếu Ki → chuỗi xóa về đầu (<see cref="SealsBroken"/>), vẫn giữ thế.</item>
+    /// <item><b>Gama no Jutsu</b> (1/2 thanh Ki): GamaCast áp tay xuống đất (event NinjutsuRelease) → trừ Ki, triệu hồi
+    /// <c>Jutsu_Gama</c> trước mặt; cóc chạm đất (cue của <see cref="SpriteSequence"/>) → sóng chấn động <see cref="Hitbox.Strike"/>.</item>
+    /// <item><b>Kuji-kiri</b> (2/3 thanh Ki): KujiDraw → KujiSlash nhảy lùi theo motion track của art; event NinjutsuRelease → trừ
+    /// Ki, phóng <c>Jutsu_Kuji</c> (<see cref="KujiCutWave"/>, phá thế thủ). Xong thì tra kiếm như sau combo.</item>
+    /// <item><b>Ki</b> (<see cref="KiGauge"/>): đầy khi bắt đầu màn; +1/10 trần mỗi nhát Katana trúng địch; hồi liên tục khi
+    /// đứng gần đền checkpoint (<see cref="Checkpoint.AnyWithin"/>). HUD nghe <c>OnPlayerKiChanged</c>.
+    /// Bị đánh trước lúc phóng thì thuật hủy, không mất Ki.</item>
     /// </list>
     /// </summary>
     public sealed partial class PlayerController
@@ -71,7 +74,7 @@ namespace SecretMission.Gameplay.Player
         /// <summary>Một ấn vừa kết xong (SFX tiếng vải / tay).</summary>
         public event Action<SealDirection> SealFormed;
 
-        /// <summary>Ấn sai hoặc thiếu Ki — tan ấn.</summary>
+        /// <summary>Ấn sai hoặc thiếu Ki — chuỗi ấn xóa về đầu (vẫn giữ thế).</summary>
         public event Action SealsBroken;
 
         /// <summary>Bắt đầu thi triển (đủ ấn, đủ Ki).</summary>
@@ -103,7 +106,7 @@ namespace SecretMission.Gameplay.Player
             }
             if (_sealTracker.IsActive)
             {
-                BreakSeals(penalty: 0f);
+                ExitSeals();
                 return;
             }
             if (_pendingSealEntry)
@@ -201,15 +204,16 @@ namespace SecretMission.Gameplay.Player
             SealMatch match = SealResolver.Resolve(entered, _stats.Gama, _stats.Kuji, out NinjutsuKind kind);
             if (match == SealMatch.Failed)
             {
-                BreakSeals(_stats.SealFailKiPenalty);
+                ResetSeals();
                 return;
             }
             if (match == SealMatch.Matched)
             {
                 NinjutsuData data = _stats.GetNinjutsu(kind);
-                if (data == null || !_ki.CanSpend(data.KiCost))
+                if (data == null || !_ki.CanSpendRatio(data.KiCostRatio))
                 {
-                    BreakSeals(_stats.SealFailKiPenalty);
+                    // Thiếu Ki: không thi triển, giữ thế để người chơi chờ hồi Ki hoặc bấm lại phím để buông ấn.
+                    ResetSeals();
                     return;
                 }
                 StartCast(kind);
@@ -227,18 +231,21 @@ namespace SecretMission.Gameplay.Player
             }
         }
 
-        /// <summary>Tan ấn: bỏ hàng đợi, phát HandSealExit, trừ <paramref name="penalty"/> Ki.</summary>
-        private void BreakSeals(float penalty)
+        /// <summary>Buông ấn (bấm lại phím Ninjutsu): bỏ hàng đợi, phát HandSealExit.</summary>
+        private void ExitSeals()
         {
-            if (penalty > 0f)
-            {
-                _ki.Drain(penalty);
-                RaiseKiChanged();
-                SealsBroken?.Invoke();
-            }
             _sealTracker.Cancel();
             RaiseSealsChanged(string.Empty);
             Play(PlayerAnimation.HandSealExit, restart: true);
+        }
+
+        /// <summary>Chuỗi ấn sai / thiếu Ki: xóa chuỗi đã nhập nhưng vẫn giữ thế kết ấn (HandSealHold).</summary>
+        private void ResetSeals()
+        {
+            _sealTracker.ResetSequence();
+            SealsBroken?.Invoke();
+            RaiseSealsChanged(string.Empty);
+            Play(PlayerAnimation.HandSealHold, restart: true);
         }
 
         private void StartCast(NinjutsuKind kind)
@@ -292,7 +299,7 @@ namespace SecretMission.Gameplay.Player
                 return;
             }
             NinjutsuData data = _stats.GetNinjutsu(_castingJutsu);
-            if (data == null || !_ki.TrySpend(data.KiCost))
+            if (data == null || !_ki.TrySpendRatio(data.KiCostRatio))
             {
                 return;
             }
@@ -428,6 +435,19 @@ namespace SecretMission.Gameplay.Player
             if (_castingJutsu != NinjutsuKind.None)
             {
                 EndCast();
+            }
+        }
+
+        /// <summary>Đứng gần đền checkpoint (hokora): Ki hồi liên tục theo <see cref="PlayerStatsSO.ShrineKiRegenRatio"/>.</summary>
+        private void UpdateShrineKi(float deltaTime)
+        {
+            if (IsDead || _ki.Current >= _ki.Max || _stats.ShrineKiRegenRatio <= 0f)
+            {
+                return;
+            }
+            if (Checkpoint.AnyWithin(_rigidbody.position, _stats.ShrineKiRegenRadius))
+            {
+                GainKi(_stats.ShrineKiRegenRatio * _ki.Max * deltaTime);
             }
         }
 

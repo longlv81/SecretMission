@@ -13,10 +13,10 @@ namespace SecretMission.Tests.EditMode
         private static readonly AttackData AnyHit = new(10, 10f, false, 1f, 0f, Vector2.zero, Vector2.one);
 
         private static readonly NinjutsuData Gama = new("Gama",
-            new[] { SealDirection.Down, SealDirection.Up, SealDirection.Down }, 100f, AnyHit);
+            new[] { SealDirection.Down, SealDirection.Up, SealDirection.Down }, 1f / 2f, AnyHit);
 
         private static readonly NinjutsuData Kuji = new("Kuji",
-            new[] { SealDirection.Up, SealDirection.Down, SealDirection.Left, SealDirection.Right }, 66f, AnyHit);
+            new[] { SealDirection.Up, SealDirection.Down, SealDirection.Left, SealDirection.Right }, 2f / 3f, AnyHit);
 
         // ───────────── KiGauge ─────────────
 
@@ -58,7 +58,86 @@ namespace SecretMission.Tests.EditMode
             Assert.AreEqual(0f, ki.Current, 0.001f);
         }
 
+        [Test]
+        public void Ki_Fill_StartsStageFull()
+        {
+            var ki = new KiGauge();
+            ki.Configure(120f);
+            ki.Fill();
+            Assert.AreEqual(120f, ki.Current, 0.001f);
+        }
+
+        [Test]
+        public void Ki_RatioCosts_GamaHalf_KujiTwoThirds()
+        {
+            var ki = new KiGauge();
+            ki.Configure(90f);
+            ki.Fill();
+
+            Assert.AreEqual(45f, Gama.GetKiCost(ki.Max), 0.001f);
+            Assert.AreEqual(60f, Kuji.GetKiCost(ki.Max), 0.001f);
+
+            // Đầy: Kuji (2/3) → còn 1/3, không đủ Gama (1/2).
+            Assert.IsTrue(ki.TrySpendRatio(Kuji.KiCostRatio));
+            Assert.AreEqual(30f, ki.Current, 0.001f);
+            Assert.IsFalse(ki.CanSpendRatio(Gama.KiCostRatio));
+
+            // Đầy: Gama hai lần liền → cạn.
+            ki.Fill();
+            Assert.IsTrue(ki.TrySpendRatio(Gama.KiCostRatio));
+            Assert.IsTrue(ki.TrySpendRatio(Gama.KiCostRatio));
+            Assert.AreEqual(0f, ki.Current, 0.001f);
+            Assert.IsFalse(ki.TrySpendRatio(Gama.KiCostRatio));
+        }
+
+        [Test]
+        public void Ki_AddRatio_TenthPerHit()
+        {
+            var ki = new KiGauge();
+            ki.Configure(100f);
+
+            for (int i = 0; i < 5; i++)
+            {
+                ki.AddRatio(0.1f);
+            }
+            Assert.AreEqual(50f, ki.Current, 0.001f);
+            Assert.IsTrue(ki.CanSpendRatio(Gama.KiCostRatio), "5 nhát trúng = đủ Gama");
+            Assert.IsFalse(ki.CanSpendRatio(Kuji.KiCostRatio));
+        }
+
         // ───────────── HandSealTracker ─────────────
+
+        [Test]
+        public void Seals_ResetSequence_KeepsStanceAndClearsEntered()
+        {
+            var tracker = new HandSealTracker();
+            tracker.Begin();
+            tracker.QueueSeal(SealDirection.Left);
+            tracker.QueueSeal(SealDirection.Up);
+            tracker.Tick(true);
+            Assert.AreEqual(HandSealStep.SealCompleted, tracker.Tick(true));
+
+            tracker.ResetSequence();
+
+            Assert.AreEqual(HandSealPhase.Holding, tracker.Phase);
+            Assert.IsTrue(tracker.IsActive, "Sai ấn vẫn giữ thế kết ấn");
+            Assert.AreEqual(0, tracker.Entered.Count);
+            Assert.AreEqual(0, tracker.QueuedCount);
+            Assert.IsTrue(tracker.QueueSeal(SealDirection.Down), "Nhập lại từ đầu được ngay");
+        }
+
+        [Test]
+        public void Seals_ResetSequence_IgnoredOutsideStance()
+        {
+            var tracker = new HandSealTracker();
+            tracker.ResetSequence();
+            Assert.AreEqual(HandSealPhase.None, tracker.Phase);
+
+            tracker.Begin();
+            tracker.Cancel();
+            tracker.ResetSequence();
+            Assert.AreEqual(HandSealPhase.Exiting, tracker.Phase, "Đang buông ấn thì không kéo lại về thế");
+        }
 
         [Test]
         public void Seals_EnterThenHold_WhenNothingQueued()

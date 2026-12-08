@@ -60,7 +60,7 @@ namespace SecretMission.Core
         public event Action DashPressed;
         public event Action AttackPressed;
 
-        /// <summary>Vào / buông thế kết ấn (nhẫn thuật). Mặc định E / LB.</summary>
+        /// <summary>Vào / buông thế kết ấn (nhẫn thuật). Mặc định I / LB.</summary>
         public event Action NinjutsuPressed;
 
         /// <summary>Bắn khi giữ đủ lâu (action Interact dùng Hold interaction) — tránh kích hoạt nhầm hokora.</summary>
