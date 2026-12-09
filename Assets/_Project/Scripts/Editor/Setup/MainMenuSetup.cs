@@ -91,6 +91,10 @@ namespace SecretMission.Editor.Setup
             Scene scene = OpenOrCreateScene();
             Transform uiRoot = HudSetup.FindOrCreateRoot(scene, HudSetup.UiSeparator);
             HudSetup.ReplaceInstance(scene, uiRoot, CanvasName, PrefabPath);
+            if (HudSetup.RemoveFromScene(scene))
+            {
+                Debug.Log("[SecretMission] Đã gỡ HUD / Pause / Game Over khỏi scene MainMenu (chỉ dùng trong stage).");
+            }
             HudSetup.EnsureEventSystem(scene);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
