@@ -136,6 +136,18 @@ namespace SecretMission.Editor.Setup
 
             Scene scene = SceneManager.GetActiveScene();
             LevelManager manager = Object.FindAnyObjectByType<LevelManager>();
+            if (manager == null)
+            {
+                // HUD / Pause / Game Over chỉ thuộc về stage. Chạy menu này khi đang mở MainMenu (hay Bootstrap)
+                // từng làm thanh máu + khung Game Over hiện ở màn hình chính → chỉ dựng lại prefab, không đặt vào scene.
+                RemoveFromScene(scene);
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                Debug.LogWarning($"[SecretMission] '{scene.name}' không có LevelManager (không phải stage) — đã dựng lại " +
+                                 "prefab HUD / Pause / Game Over nhưng không đặt vào scene. Mở một Stage rồi chạy lại, " +
+                                 "hoặc chạy SecretMission ▸ Level ▸ Build All Stages.");
+                return;
+            }
             AddToScene(scene, manager);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -197,6 +209,27 @@ namespace SecretMission.Editor.Setup
                 SetReference(boss, "_encounterChannel", channels.BossEncounter);
                 SetReference(boss, "_phaseChannel", channels.BossPhase);
             }
+        }
+
+        /// <summary>
+        /// Gỡ HUD + Pause Menu + Game Over khỏi scene không phải stage (MainMenu, Bootstrap) — không lưu scene.
+        /// Trả về true nếu đã gỡ ít nhất một canvas.
+        /// </summary>
+        internal static bool RemoveFromScene(Scene scene)
+        {
+            var stray = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<Transform>(true))
+                .Where(t => t.name == HudName || t.name == PauseName || t.name == GameOverName)
+                .Select(t => t.gameObject)
+                .ToList();
+            foreach (GameObject canvas in stray)
+            {
+                if (canvas != null)   // canvas lồng trong canvas khác có thể đã bị hủy theo cha
+                {
+                    Object.DestroyImmediate(canvas);
+                }
+            }
+            return stray.Count > 0;
         }
 
         // ───────────────────────────── Channels + Player ─────────────────────────────
