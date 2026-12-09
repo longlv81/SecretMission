@@ -1,0 +1,153 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 144e0652232a26494af815a2bc6e031f, type: 3}
+  m_Name: BossData_Kagemusha
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Data.KagemushaDataSO
+  _displayName: KAGEMUSHA
+  _combat:
+    _maxHealth: 800
+    _maxPoise: 99999
+    _poiseRegenDelay: 0
+    _poiseRegenRate: 0
+    _hurtInvulnerabilityTime: 0
+  _phase2Threshold: 0.5
+  _phase3Threshold: 0.2
+  _acceleration: 30
+  _deceleration: 40
+  _armoredWalkSpeed: 1.8
+  _unarmoredWalkSpeed: 2.34
+  _unarmoredRunSpeed: 4.8
+  _runDistance: 4
+  _wallProbeDistance: 0.2
+  _engageDelay: 1.2
+  _armoredDecisionDelay: 0.9
+  _unarmoredDecisionDelay: 0.45
+  _comboRange: 2.6
+  _attackMaxHeight: 2.5
+  _lungeMinRange: 2.4
+  _lungeMaxRange: 5
+  _lungeDistance: 3.2
+  _lungeWindow: 0.18
+  _lungeCooldown: 4
+  _stompMinRange: 3
+  _stompMaxRange: 8
+  _stompApexHeight: 2.8
+  _stompGravity: 33.3
+  _stompMaxHorizontal: 4
+  _stompCooldown: 6.5
+  _smokeCooldown: 10
+  _firstDecoyCount: 2
+  _decoyCount: 3
+  _decoyLifetime: 8
+  _decoyMinPlayerDistance: 2
+  _decoySeparation: 2.5
+  _revealWait: 0.3
+  _decoyTint: {r: 0.78, g: 0.78, b: 0.9, a: 0.92}
+  _shadowOffsetY: -0.1667
+  _iaiCooldown: 6.5
+  _iaiFirstDelay: 2.5
+  _teleportCooldown: 5.5
+  _teleportMinRange: 4
+  _teleportMaxDistance: 6
+  _teleportMinPlayerDistance: 2
+  _lanternStartDelay: 1.2
+  _lanternCycle: 5
+  _lanternWarningTime: 1.2
+  _lanternFallTime: 0.38
+  _fireDuration: 1.8
+  _fireDamage: 12
+  _fireTickInterval: 0.6
+  _maxFires: 2
+  _fireSize: {x: 1.6, y: 1}
+  _lanternRehangDelay: 3
+  _deathFadeTime: 1.4
+  _heavyCut1:
+    _damage: 20
+    _poiseDamage: 40
+    _isHeavy: 0
+    _knockbackForce: 5
+    _knockbackLift: 2
+    _hitboxOffset: {x: 1.4, y: 1.5}
+    _hitboxSize: {x: 2.6, y: 2.8}
+  _heavyCut2:
+    _damage: 24
+    _poiseDamage: 40
+    _isHeavy: 0
+    _knockbackForce: 5
+    _knockbackLift: 2
+    _hitboxOffset: {x: 1.4, y: 1.5}
+    _hitboxSize: {x: 2.6, y: 2.8}
+  _wideSweep:
+    _damage: 30
+    _poiseDamage: 60
+    _isHeavy: 1
+    _knockbackForce: 7
+    _knockbackLift: 3
+    _hitboxOffset: {x: 0, y: 1.25}
+    _hitboxSize: {x: 6.4, y: 2.4}
+  _lunge:
+    _damage: 34
+    _poiseDamage: 60
+    _isHeavy: 1
+    _knockbackForce: 8
+    _knockbackLift: 2.5
+    _hitboxOffset: {x: 2.1, y: 1.45}
+    _hitboxSize: {x: 3.8, y: 1.1}
+  _jumpStomp:
+    _damage: 28
+    _poiseDamage: 60
+    _isHeavy: 1
+    _knockbackForce: 6
+    _knockbackLift: 5
+    _hitboxOffset: {x: 0, y: 0.35}
+    _hitboxSize: {x: 4.8, y: 0.7}
+  _fastCut1:
+    _damage: 16
+    _poiseDamage: 30
+    _isHeavy: 0
+    _knockbackForce: 4
+    _knockbackLift: 2
+    _hitboxOffset: {x: 1.4, y: 1.5}
+    _hitboxSize: {x: 2.6, y: 2.8}
+  _fastCut2:
+    _damage: 18
+    _poiseDamage: 30
+    _isHeavy: 0
+    _knockbackForce: 4
+    _knockbackLift: 2
+    _hitboxOffset: {x: 1.4, y: 1.5}
+    _hitboxSize: {x: 2.6, y: 2.8}
+  _fastSweep:
+    _damage: 24
+    _poiseDamage: 50
+    _isHeavy: 1
+    _knockbackForce: 6
+    _knockbackLift: 3
+    _hitboxOffset: {x: 0, y: 1.25}
+    _hitboxSize: {x: 6.4, y: 2.4}
+  _iaiFirst:
+    _damage: 36
+    _poiseDamage: 60
+    _isHeavy: 1
+    _knockbackForce: 6
+    _knockbackLift: 4
+    _hitboxOffset: {x: 1.6, y: 2.1}
+    _hitboxSize: {x: 3, y: 4.2}
+  _iaiWave:
+    _damage: 36
+    _poiseDamage: 60
+    _isHeavy: 1
+    _knockbackForce: 6
+    _knockbackLift: 6
+    _hitboxOffset: {x: 0, y: 0}
+    _hitboxSize: {x: 0, y: 0}
+  _iaiWaveHeight: 7

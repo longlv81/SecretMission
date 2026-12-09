@@ -1,0 +1,839 @@
+{
+  "schemaVersion": 2,
+  "boss": "Kagemusha",
+  "stagePlacement": "boss encounter after Stage02_BambooForest",
+  "status": "art_and_design_contract_not_runtime_AI",
+  "animationManifest": "Boss_Kagemusha_Animations.json",
+  "timeUnits": "milliseconds",
+  "timingsArePlaytestCandidates": true,
+  "phasePolicy": {
+    "entryComparisons": "strictly below",
+    "phase2BelowHpFraction": 0.5,
+    "phase3BelowHpFraction": 0.2,
+    "priority": [
+      "Death",
+      "Phase3",
+      "Phase2",
+      "Phase1"
+    ],
+    "monotonic": true,
+    "queueUntil": "current committed attack and recovery finish; never cancel LungeWhiff punishment; jump-stomp must be grounded and finish landing recovery; teleport must finish reveal/recovery",
+    "largeDamageCrossesBoth": "enter ArmorBreak directly; skip smoke transition",
+    "lethalDuringTransition": "death wins; close every damage window and despawn effects"
+  },
+  "phases": [
+    {
+      "id": 1,
+      "name": "The Duel",
+      "hpRule": "HP >= 50%",
+      "appearance": "Armored",
+      "idle": "ArmoredIdle",
+      "combo": [
+        "HeavyCut1",
+        "HeavyCut2",
+        "WideSweep"
+      ],
+      "otherMoves": [
+        "Lunge",
+        "JumpStomp"
+      ],
+      "movementSpeedMultiplier": 1,
+      "turnRule": "face target before telegraph; lock facing through the whole 3-hit combo",
+      "comboEndRecoveryIncludedMs": 900,
+      "locomotion": [
+        "ArmoredWalk"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Smoke and Shadows",
+      "hpRule": "20% <= HP < 50%",
+      "appearance": "Armored",
+      "entry": "SmokeBomb",
+      "idle": "ArmoredIdle",
+      "combo": [
+        "HeavyCut1",
+        "HeavyCut2",
+        "WideSweep"
+      ],
+      "otherMoves": [
+        "Lunge",
+        "SmokeBomb",
+        "JumpStomp"
+      ],
+      "movementSpeedMultiplier": 1,
+      "inheritsDuelTimings": true,
+      "locomotion": [
+        "ArmoredWalk"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "The Unmasked Blade",
+      "hpRule": "0 < HP < 20%",
+      "appearance": "Unarmored",
+      "entry": "ArmorBreak",
+      "idle": "UnarmoredIdle",
+      "combo": [
+        "FastCut1",
+        "FastCut2",
+        "FastSweep"
+      ],
+      "otherMoves": [
+        "RisingIai",
+        "SmokeTeleport"
+      ],
+      "movementSpeedMultiplier": 1.3,
+      "animatorSpeed": 1,
+      "decoyPolicy": "clear on ArmorBreak; do not summon new decoys in phase 3",
+      "lanternFireEnabled": true,
+      "locomotion": [
+        "UnarmoredWalk",
+        "UnarmoredRun"
+      ]
+    }
+  ],
+  "attacks": [
+    {
+      "id": 101,
+      "clip": "HeavyCut1",
+      "candidateDamage": 20,
+      "telegraphMs": 850,
+      "activeWindowMs": [
+        850,
+        1010
+      ],
+      "counter": "dodge the descending cut",
+      "geometry": {
+        "kind": "weaponLocal",
+        "localCenter": {
+          "x": 1.4,
+          "y": 1.5
+        },
+        "localSize": {
+          "x": 2.6,
+          "y": 2.8
+        },
+        "status": "candidate bounds; verify against imported animation and arena before gameplay"
+      },
+      "respectPlayerIFrames": true,
+      "damagePerTargetPerWindow": 1
+    },
+    {
+      "id": 102,
+      "clip": "HeavyCut2",
+      "candidateDamage": 24,
+      "telegraphMs": 700,
+      "activeWindowMs": [
+        700,
+        860
+      ],
+      "counter": "read the second telegraph; do not punish early",
+      "geometry": {
+        "kind": "weaponLocal",
+        "localCenter": {
+          "x": 1.4,
+          "y": 1.5
+        },
+        "localSize": {
+          "x": 2.6,
+          "y": 2.8
+        },
+        "status": "candidate bounds; verify against imported animation and arena before gameplay"
+      },
+      "respectPlayerIFrames": true,
+      "damagePerTargetPerWindow": 1
+    },
+    {
+      "id": 103,
+      "clip": "WideSweep",
+      "candidateDamage": 30,
+      "telegraphMs": 900,
+      "activeWindowMs": [
+        900,
+        1020
+      ],
+      "counter": "dash THROUGH the third hit during i-frames",
+      "geometry": {
+        "kind": "weaponLocal",
+        "localCenter": {
+          "x": 0,
+          "y": 1.25
+        },
+        "localSize": {
+          "x": 6.4,
+          "y": 2.4
+        },
+        "status": "candidate bounds; verify against imported animation and arena before gameplay"
+      },
+      "respectPlayerIFrames": true,
+      "damagePerTargetPerWindow": 1
+    },
+    {
+      "id": 104,
+      "clip": "Lunge",
+      "candidateDamage": 34,
+      "telegraphMs": 800,
+      "activeWindowMs": [
+        800,
+        980
+      ],
+      "counter": "sidestep/dash then punish LungeWhiff",
+      "geometry": {
+        "kind": "weaponLocal",
+        "localCenter": {
+          "x": 2.1,
+          "y": 1.45
+        },
+        "localSize": {
+          "x": 3.8,
+          "y": 1.1
+        },
+        "status": "candidate bounds; verify against imported animation and arena before gameplay"
+      },
+      "respectPlayerIFrames": true,
+      "damagePerTargetPerWindow": 1
+    },
+    {
+      "id": 201,
+      "clip": "FastCut1",
+      "candidateDamage": 16,
+      "telegraphMs": 480,
+      "activeWindowMs": [
+        480,
+        600
+      ],
+      "counter": "shorter but distinct raised-sword telegraph",
+      "geometry": {
+        "kind": "weaponLocal",
+        "localCenter": {
+          "x": 1.4,
+          "y": 1.5
+        },
+        "localSize": {
+          "x": 2.6,
+          "y": 2.8
+        },
+        "status": "candidate bounds; verify against imported animation and arena before gameplay"
+      },
+      "respectPlayerIFrames": true,
+      "damagePerTargetPerWindow": 1
+    },
+    {
+      "id": 202,
+      "clip": "FastCut2",
+      "candidateDamage": 18,
+      "telegraphMs": 420,
+      "activeWindowMs": [
+        420,
+        540
+      ],
+      "counter": "read the reverse-cut stance",
+      "geometry": {
+        "kind": "weaponLocal",
+        "localCenter": {
+          "x": 1.4,
+          "y": 1.5
+        },
+        "localSize": {
+          "x": 2.6,
+          "y": 2.8
+        },
+        "status": "candidate bounds; verify against imported animation and arena before gameplay"
+      },
+      "respectPlayerIFrames": true,
+      "damagePerTargetPerWindow": 1
+    },
+    {
+      "id": 203,
+      "clip": "FastSweep",
+      "candidateDamage": 24,
+      "telegraphMs": 560,
+      "activeWindowMs": [
+        560,
+        680
+      ],
+      "counter": "dash through the sweep",
+      "geometry": {
+        "kind": "weaponLocal",
+        "localCenter": {
+          "x": 0,
+          "y": 1.25
+        },
+        "localSize": {
+          "x": 6.4,
+          "y": 2.4
+        },
+        "status": "candidate bounds; verify against imported animation and arena before gameplay"
+      },
+      "respectPlayerIFrames": true,
+      "damagePerTargetPerWindow": 1
+    },
+    {
+      "id": 105,
+      "clip": "JumpStompLand",
+      "candidateDamage": 28,
+      "telegraphMs": 600,
+      "telegraphClip": "JumpStompWindup",
+      "activeWindowMs": [
+        0,
+        120
+      ],
+      "requiresValidatedGroundContact": true,
+      "counter": "leave locked landing marker or dash through impact",
+      "geometry": {
+        "kind": "groundPulse",
+        "localCenter": {
+          "x": 0,
+          "y": 0.35
+        },
+        "localSize": {
+          "x": 4.8,
+          "y": 0.7
+        },
+        "status": "candidate ground bounds; validate in arena"
+      },
+      "respectPlayerIFrames": true,
+      "damagePerTargetPerWindow": 1
+    },
+    {
+      "id": 301,
+      "clip": "RisingIai",
+      "candidateDamage": 24,
+      "telegraphMs": 1700,
+      "activeWindowMs": [
+        1700,
+        1820
+      ],
+      "counter": "reach the reserved high ledge before barrage; avoid the three travelling wind crescents",
+      "geometry": {
+        "kind": "wideWeaponLocal",
+        "localCenter": {
+          "x": 0.8,
+          "y": 1.7
+        },
+        "localSize": {
+          "x": 7.2,
+          "y": 3.4
+        },
+        "status": "candidate bounds; validate with arena and exclude reserved refuges",
+        "excludeReservedRefugeVolumes": true
+      },
+      "respectPlayerIFrames": true,
+      "damagePerTargetPerWindow": 1,
+      "sharedHitGroup": "tempest-strike-1"
+    },
+    {
+      "id": 302,
+      "clip": "RisingIai",
+      "candidateDamage": 24,
+      "telegraphMs": 340,
+      "activeWindowMs": [
+        2160,
+        2280
+      ],
+      "counter": "reach the reserved high ledge before barrage; avoid the three travelling wind crescents",
+      "geometry": {
+        "kind": "wideWeaponLocal",
+        "localCenter": {
+          "x": 0.8,
+          "y": 1.7
+        },
+        "localSize": {
+          "x": 7.2,
+          "y": 3.4
+        },
+        "status": "candidate bounds; validate with arena and exclude reserved refuges",
+        "excludeReservedRefugeVolumes": true
+      },
+      "respectPlayerIFrames": true,
+      "damagePerTargetPerWindow": 1,
+      "sharedHitGroup": "tempest-strike-2"
+    },
+    {
+      "id": 303,
+      "clip": "RisingIai",
+      "candidateDamage": 24,
+      "telegraphMs": 340,
+      "activeWindowMs": [
+        2620,
+        2740
+      ],
+      "counter": "reach the reserved high ledge before barrage; avoid the three travelling wind crescents",
+      "geometry": {
+        "kind": "wideWeaponLocal",
+        "localCenter": {
+          "x": 0.8,
+          "y": 1.7
+        },
+        "localSize": {
+          "x": 7.2,
+          "y": 3.4
+        },
+        "status": "candidate bounds; validate with arena and exclude reserved refuges",
+        "excludeReservedRefugeVolumes": true
+      },
+      "respectPlayerIFrames": true,
+      "damagePerTargetPerWindow": 1,
+      "sharedHitGroup": "tempest-strike-3"
+    }
+  ],
+  "lunge": {
+    "clip": "Lunge",
+    "travelDistanceUnits": 3.2,
+    "travelWindowMs": [
+      800,
+      980
+    ],
+    "respectWorldCollision": true,
+    "stopAtLedges": true,
+    "noHomingAfterTelegraph": true,
+    "landedHitDefinition": "a player hit accepted by Health; an i-frame dodge or terrain collision is a miss",
+    "onLandedHit": "LungeRecover",
+    "onMiss": "LungeWhiff",
+    "missRecoveryMs": 1600,
+    "guaranteedExposedHoldMs": 1000,
+    "noGuardOrCounterDuringWhiff": true,
+    "noScriptedInvulnerabilityDuringWhiff": true,
+    "phaseChangeCannotCancelWhiff": true
+  },
+  "decoys": {
+    "minCount": 2,
+    "maxCount": 3,
+    "initialCount": 2,
+    "subsequentSmokeCount": 3,
+    "maxConcurrent": 3,
+    "recastCooldownMs": 10000,
+    "lifetimeMs": 8000,
+    "onlyRealHasFloorShadow": true,
+    "floorShadowClip": "FloorShadow",
+    "visuals": "reuse EXACT armored body sprites, tint, scale and clip clock; no extra mask or emblem cue",
+    "disableCastShadowsOnDecoys": true,
+    "decoyAttackDamage": 0,
+    "collision": "hurtbox only; no solid body or player pushing",
+    "hitToBurst": 1,
+    "burstClip": "DecoyBurst",
+    "disableHurtboxOnFirstHit": true,
+    "despawnAfterBurstMs": 450,
+    "affectsBossHealth": false,
+    "countsTowardPurge": false,
+    "dropsLoot": false,
+    "spawnOnValidatedFloor": true,
+    "spawnMinDistanceFromPlayerUnits": 2,
+    "spawnMinSeparationUnits": 2.5,
+    "shuffleRealPositionOnlyDuringSmoke": true,
+    "shadowVisibleByRevealMs": 1200,
+    "minReadTimeAfterRevealMs": 700,
+    "noAttackDuringOpaqueSmoke": true,
+    "shadowDoesNotDisappearWhenBossDashes": true
+  },
+  "phaseThree": {
+    "armorBreakClip": "ArmorBreak",
+    "removeParts": [
+      "helmet",
+      "gold crest",
+      "shoulder plates",
+      "breastplate",
+      "skirt plates",
+      "shin plates"
+    ],
+    "preserveParts": [
+      "ivory mask",
+      "indigo underclothes",
+      "burgundy sash",
+      "odachi"
+    ],
+    "armorRemovalCueMs": 600,
+    "transitionCompleteMs": 1400,
+    "lanternEarliestAfterTransitionMs": 1200,
+    "unarmoredPoseReadyCueMs": 950,
+    "attacksAllowedOnlyAfterTransitionCompletion": true,
+    "tempestBarrage": {
+      "clip": "RisingIai",
+      "displayName": "Tempest Barrage",
+      "legacyClipNameRetainedForUnityGuid": true,
+      "windupMs": 1700,
+      "activeWindowsMs": [
+        [
+          1700,
+          1820
+        ],
+        [
+          2160,
+          2280
+        ],
+        [
+          2620,
+          2740
+        ]
+      ],
+      "recoveryStartsMs": 2840,
+      "recoveryMs": 1000,
+      "totalMs": 3840,
+      "cooldownMs": 8000,
+      "chargeAuraClip": "PowerAura",
+      "chargeAuraWindowMs": [
+        0,
+        2840
+      ],
+      "invulnerabilityDuringPowerUp": false,
+      "projectileClip": "WindSlash",
+      "projectileLaunchMs": [
+        1700,
+        2160,
+        2620
+      ],
+      "facingLockedAtTelegraphStart": true,
+      "noHoming": true,
+      "requiredCounterplay": [
+        "reachable elevated ledge",
+        "wall-jump if supported"
+      ],
+      "reserveVerticalEscapeAtTelegraphStart": true,
+      "releaseEscapeAtClipCompletionMs": 3840,
+      "suppressLanternDropsUntilRecovery": true,
+      "doNotStartWithoutReachableRefuge": true,
+      "minimumRefugeHeightUnits": 4,
+      "existingDoubleJumpMustBeValidatedAgainstRefuges": true,
+      "doNotBypassPlayerIFrames": true,
+      "maximumSimultaneousProjectiles": 3
+    }
+  },
+  "lanterns": {
+    "warningClip": "LanternWarning",
+    "warningMs": 1200,
+    "dropClip": "LanternDrop",
+    "fallToImpactMs": 380,
+    "igniteClip": "FireIgnite",
+    "loopClip": "FireLoop",
+    "outClip": "FireOut",
+    "floorDamageLifetimeMs": 1800,
+    "fireDamagePerTick": 12,
+    "perTargetTickCooldownMs": 600,
+    "recastIntervalMs": 5000,
+    "maxConcurrentGroundPatches": 2,
+    "respectPlayerIFrames": true,
+    "lockTargetAtWarningStart": true,
+    "visibleLandingMarkerRequired": true,
+    "neverTrackPlayerAfterWarning": true,
+    "onlyOneLanternWarningAtATime": true,
+    "clearOnBossDeathOrReset": true,
+    "assetOwner": "arena_background",
+    "animationManifest": "Assets/_Project/Art/Environment/KagemushaArena/Arena_Kagemusha_Animations.json",
+    "excludeTempestRefugesAndTheirAccessRoutes": true,
+    "doNotDropDuringArmorBreakOrTempest": true
+  },
+  "integration": {
+    "bossControllerRequired": true,
+    "doNotAttachSharedEnemyAnimator": "its 10-state enum and single Attack state do not cover this boss",
+    "eventReceiver": "KagemushaAnimationEvents",
+    "hitboxCallbacks": [
+      "HitboxOpen(int)",
+      "HitboxClose()"
+    ],
+    "cueCallback": "BossCue(int)",
+    "closeOnInterruptDisableDeath": true,
+    "rootMovement": "physics/controller; no animation root motion",
+    "floorShadow": "separate child or renderer on REAL boss only; never baked into body frames",
+    "attackGeometryNeedsPlayModeReview": true,
+    "existingPlayerCapabilities": [
+      "dash i-frames (200ms)",
+      "ledge grab",
+      "ledge climb",
+      "jump from ledge",
+      "double jump"
+    ],
+    "missingPlayerCapabilities": [
+      "wall-jump from an ordinary wall face"
+    ],
+    "requiredArenaWork": [
+      "boss room after Stage 02",
+      "wall-jump support or reachable ledge route before enabling Tempest Barrage",
+      "safe ledge pockets and path reachability checks",
+      "wind projectile pooling, swept collision and melee/projectile strike damage deduplication",
+      "warning markers and lantern hazard controller",
+      "phase transitions and decoy damage consumer",
+      "ground/ceiling/sweep validation for jump-stomp and teleport",
+      "stomp landing marker and smoke destination warning"
+    ],
+    "bossAIImplemented": false,
+    "arenaImplemented": false,
+    "floorShadowLocalOffsetY": -0.16666666666666666,
+    "arenaEffectsSeparateFromBossSprites": true,
+    "movementControllerImplemented": false,
+    "powerAuraChildPath": "PowerAura",
+    "windProjectileConsumerImplemented": false
+  },
+  "cleanup": [
+    "cancel active hitboxes and lunge motion on interrupt",
+    "remove decoys on phase 3, death and reset",
+    "cancel pending lantern warnings and clear fire on death/reset",
+    "reset phase to 1 and armor on respawn",
+    "cancel all VFX spawns when controller disabled",
+    "cancel PowerAura and SlashTrace on any interruption",
+    "cancel queued wind launches and despawn active wind projectiles on interrupt/death/disable/reset",
+    "release reserved refuges only after barrage complete or cancelled and projectiles cleared"
+  ],
+  "presentation": {
+    "attackStyle": "long readable windup, fast directional release, held follow-through",
+    "traceChildPath": "SlashTrace",
+    "traceIsCosmetic": true,
+    "traceHasNoDamageCollider": true,
+    "traceMirrorsWithBody": true,
+    "clearTraceOnInterrupt": true,
+    "motionWindowsMs": {
+      "HeavyCut1": [
+        830,
+        890
+      ],
+      "HeavyCut2": [
+        680,
+        740
+      ],
+      "WideSweep": [
+        880,
+        940
+      ],
+      "Lunge": [
+        780,
+        860
+      ],
+      "FastCut1": [
+        460,
+        510
+      ],
+      "FastCut2": [
+        400,
+        450
+      ],
+      "FastSweep": [
+        540,
+        590
+      ],
+      "RisingIai": [
+        [
+          1680,
+          1740
+        ],
+        [
+          2140,
+          2200
+        ],
+        [
+          2600,
+          2660
+        ]
+      ]
+    },
+    "bodyAttackFrames": {
+      "HeavyCut1": 5,
+      "HeavyCut2": 5,
+      "WideSweep": 6,
+      "Lunge": 5,
+      "FastCut1": 5,
+      "FastCut2": 5,
+      "FastSweep": 6,
+      "RisingIai": 13
+    },
+    "damageWindowsUnchanged": true,
+    "damageWindowsUnchangedScope": "normal sword combos and lunge; special RisingIai slot redesigned as three-slash Tempest Barrage",
+    "powerAuraIsCosmetic": true
+  },
+  "movement": {
+    "rootMotion": false,
+    "animatorSpeed": 1,
+    "speedsIncludePhaseMultiplier": true,
+    "locomotion": [
+      {
+        "clip": "ArmoredWalk",
+        "allowedPhases": [
+          1,
+          2
+        ],
+        "speedUnitsPerSecond": 1.8,
+        "cycleMs": 1120,
+        "strideUnits": 2.016
+      },
+      {
+        "clip": "UnarmoredWalk",
+        "allowedPhases": [
+          3
+        ],
+        "speedUnitsPerSecond": 2.34,
+        "cycleMs": 800,
+        "strideUnits": 1.872
+      },
+      {
+        "clip": "UnarmoredRun",
+        "allowedPhases": [
+          3
+        ],
+        "speedUnitsPerSecond": 4.8,
+        "cycleMs": 560,
+        "strideUnits": 2.688
+      }
+    ],
+    "physics": "Rigidbody2D / controller supplies travel; sprites are in place; do not multiply these absolute speeds by phase multiplier again",
+    "respectWorldCollision": true,
+    "stopAtLedges": true,
+    "contactDamage": 0,
+    "turnRule": "turn between actions; never flip during committed jump-stomp or teleport",
+    "stopRule": "stop gait when blocked or stationary; return to correct phase idle",
+    "phase2Decoys": "mirror same body clip, frame clock and movement; only real boss has floor shadow or damage",
+    "shadowProjection": "project real floor shadow to validated floor below current horizontal root; do not lift it with airborne body",
+    "jumpStomp": {
+      "allowedPhases": [
+        1,
+        2
+      ],
+      "sequence": [
+        "JumpStompWindup",
+        "JumpStompRise",
+        "JumpStompFall",
+        "JumpStompLand"
+      ],
+      "windupMs": 600,
+      "lockTargetMs": 300,
+      "showLandingMarkerAtLock": true,
+      "candidateApexHeightUnits": 2.8,
+      "candidateGravityUnitsPerSecondSquared": 33.3,
+      "candidateLaunchVelocityUnitsPerSecond": 13.66,
+      "previewAirTimeMs": 820,
+      "maxHorizontalTravelUnits": 4,
+      "noHomingAfterTargetLock": true,
+      "validateBeforeTakeoff": [
+        "floor at destination",
+        "ceiling and body clearance",
+        "swept path",
+        "arena bounds"
+      ],
+      "landRequiresGroundContact": true,
+      "airborneDamage": 0,
+      "impactAttackId": 105,
+      "impactClip": "JumpStompLand",
+      "impactEffect": "StompDust",
+      "impactWindowMs": [
+        0,
+        120
+      ],
+      "landingRecoveryMs": 700,
+      "punishAfterImpactMs": 580,
+      "cooldownMs": 6500,
+      "cancelBeforeTakeoff": "if destination/path invalid, clear marker and return to idle with no damage",
+      "airborneInterrupted": "close all damage, preserve gravity, fall safely; no damage landing on cancelled move",
+      "phaseTransition": "queue until grounded AND landing recovery complete; death overrides",
+      "counter": "read locked landing marker; jump out or dash through impact with i-frames"
+    },
+    "smokeTeleport": {
+      "allowedPhases": [
+        3
+      ],
+      "sequence": [
+        "SmokeTeleportOut",
+        "SmokeTeleportHidden",
+        "SmokeTeleportIn"
+      ],
+      "outMs": 420,
+      "hiddenMs": 320,
+      "inMs": 420,
+      "totalMs": 1160,
+      "destinationWarningMs": 0,
+      "vanishAtOutMs": 320,
+      "relocateAtHiddenMs": 160,
+      "revealAtInMs": 200,
+      "minReadTimeAfterRevealMs": 220,
+      "maxHiddenTimeoutMs": 500,
+      "cooldownMs": 5500,
+      "maxDistanceUnits": 6,
+      "minPlayerGapUnits": 2,
+      "validateDestination": [
+        "ground",
+        "body and ceiling clearance",
+        "camera/arena bounds",
+        "outside player",
+        "outside fire",
+        "outside reserved Tempest refuges and access routes"
+      ],
+      "reserveDestinationBeforeOut": true,
+      "destinationMarkerRequired": true,
+      "revalidateBeforeRelocate": true,
+      "invalidDestinationFallback": "origin if still safe, otherwise last validated safe ground; abort before vanish if no safe fallback exists",
+      "hiddenTimeoutFallback": "restore at reserved safe fallback, render/hurtbox on and complete recovery; never remain invisible",
+      "invulnerability": "only from TeleportVanish to TeleportReveal; opening 320 ms vulnerable",
+      "hideFloorShadowWhileAbsent": true,
+      "teleportDamage": 0,
+      "exitAttack": false,
+      "attacksAllowedAfterInComplete": true,
+      "cannotCancelCommittedAttackOrWhiffRecovery": true,
+      "effect": "TeleportSmoke",
+      "effectPlacement": "origin on Out; destination on TeleportRelocate (580 ms), so smoke is fading by body reveal; no body attachment",
+      "phase2DecoysUnaffected": "teleport belongs only to phase 3; do not summon decoys",
+      "destinationSmokeStartMs": 580,
+      "destinationSmokeEndMs": 1100
+    },
+    "cleanup": [
+      "cancel velocity commands, markers and pending relocation",
+      "restore body renderer, hurtbox and physics on interrupt/reset; death keeps hurtbox disabled",
+      "clear invulnerability flag and smoke/dust effects",
+      "never leave active stomp hitbox or hidden boss after disable"
+    ]
+  },
+  "assetVersion": "6",
+  "projectiles": {
+    "windSlash": {
+      "clip": "WindSlash",
+      "impactClip": "WindImpact",
+      "allowedPhases": [
+        3
+      ],
+      "launchCues": [
+        "ReleaseWindSlashOne",
+        "ReleaseWindSlashTwo",
+        "ReleaseWindSlashThree"
+      ],
+      "launchTimesMs": [
+        1700,
+        2160,
+        2620
+      ],
+      "spawnRootOffsetUnits": {
+        "x": 1.4,
+        "y": 0
+      },
+      "localCenterUnits": {
+        "x": 0,
+        "y": 1.725
+      },
+      "candidateColliderSizeUnits": {
+        "x": 2.4,
+        "y": 3.0
+      },
+      "speedUnitsPerSecond": 14,
+      "lifetimeMs": 1100,
+      "maxTravelUnits": 15.4,
+      "candidateDamage": 22,
+      "damagePerTargetPerProjectile": 1,
+      "respectPlayerIFrames": true,
+      "sharedHitGroups": [
+        "tempest-strike-1",
+        "tempest-strike-2",
+        "tempest-strike-3"
+      ],
+      "deduplicateWithMeleePerCastAndStrike": true,
+      "damageRule": "one accepted damage per target per cast/strike across melee and its projectile; reset only for next strike, never when same projectile re-enters",
+      "flightDirection": "horizontal along facing locked at telegraph start; no homing or upward targeting",
+      "mirrorSpawnOffsetAndVelocity": true,
+      "reflectable": false,
+      "stopOnWorldCollision": true,
+      "worldCollision": "swept collider/cast in FixedUpdate; do not tunnel through walls",
+      "excludeReservedRefugeVolumes": true,
+      "retireOnAcceptedPlayerHit": true,
+      "despawnOnBossDeathResetDisableInterrupt": true,
+      "impactDamage": 0,
+      "impactDurationMs": 360,
+      "impactColliderEnabled": false,
+      "poolingRequired": true,
+      "runtimeConsumerImplemented": false
+    }
+  }
+}

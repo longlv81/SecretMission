@@ -1,0 +1,346 @@
+{
+  "language": "vi",
+  "name": "Tiếng Việt",
+  "entries": [
+    {
+      "en": "Continue",
+      "text": "Tiếp tục"
+    },
+    {
+      "en": "New Game",
+      "text": "Chơi mới"
+    },
+    {
+      "en": "Press again to erase",
+      "text": "Bấm lần nữa để xóa"
+    },
+    {
+      "en": "Stage Select",
+      "text": "Chọn màn"
+    },
+    {
+      "en": "Codex",
+      "text": "Cuộn thư"
+    },
+    {
+      "en": "Settings",
+      "text": "Cài đặt"
+    },
+    {
+      "en": "Controls",
+      "text": "Điều khiển"
+    },
+    {
+      "en": "Quit",
+      "text": "Thoát"
+    },
+    {
+      "en": "Back",
+      "text": "Quay lại"
+    },
+    {
+      "en": "Castle Gate",
+      "text": "Cổng thành"
+    },
+    {
+      "en": "Bamboo Forest",
+      "text": "Rừng tre"
+    },
+    {
+      "en": "Kagemusha Courtyard",
+      "text": "Sân Kagemusha"
+    },
+    {
+      "en": "locked",
+      "text": "chưa mở"
+    },
+    {
+      "en": "cleared",
+      "text": "đã qua"
+    },
+    {
+      "en": "Master",
+      "text": "Tổng"
+    },
+    {
+      "en": "Music",
+      "text": "Nhạc"
+    },
+    {
+      "en": "Effects",
+      "text": "Hiệu ứng"
+    },
+    {
+      "en": "Ambience",
+      "text": "Âm nền"
+    },
+    {
+      "en": "Language",
+      "text": "Ngôn ngữ"
+    },
+    {
+      "en": "Keyboard",
+      "text": "Bàn phím"
+    },
+    {
+      "en": "Gamepad",
+      "text": "Tay cầm"
+    },
+    {
+      "en": "Jump",
+      "text": "Nhảy"
+    },
+    {
+      "en": "Attack",
+      "text": "Chém"
+    },
+    {
+      "en": "Dash",
+      "text": "Lướt"
+    },
+    {
+      "en": "Interact",
+      "text": "Tương tác"
+    },
+    {
+      "en": "Ninjutsu",
+      "text": "Nhẫn thuật"
+    },
+    {
+      "en": "Ki",
+      "text": "Khí"
+    },
+    {
+      "en": "Select a key to change it",
+      "text": "Chọn một phím để đổi"
+    },
+    {
+      "en": "Press a key or button (Esc to cancel)",
+      "text": "Bấm phím hoặc nút (Esc để hủy)"
+    },
+    {
+      "en": "Reset",
+      "text": "Mặc định"
+    },
+    {
+      "en": "Codex - Edo Scrolls",
+      "text": "Cuộn thư thời Edo"
+    },
+    {
+      "en": "{0} / {1} scrolls",
+      "text": "{0} / {1} cuộn"
+    },
+    {
+      "en": "This scroll has not been found yet.",
+      "text": "Chưa tìm thấy cuộn thư này."
+    },
+    {
+      "en": "This scroll has not been found yet.\n\nSearch {0} - scrolls often rest just off the main path.",
+      "text": "Chưa tìm thấy cuộn thư này.\n\nHãy tìm ở {0} - cuộn thư thường nằm hơi lệch khỏi đường chính."
+    },
+    {
+      "en": "Stage 01 - Castle Gate",
+      "text": "Màn 01 - Cổng thành"
+    },
+    {
+      "en": "Stage 02 - Bamboo Forest",
+      "text": "Màn 02 - Rừng tre"
+    },
+    {
+      "en": "Stage 03 - Kagemusha Courtyard",
+      "text": "Màn 03 - Sân Kagemusha"
+    },
+    {
+      "en": "STAGE CLEAR",
+      "text": "QUA MÀN"
+    },
+    {
+      "en": "SCROLL FOUND",
+      "text": "NHẶT ĐƯỢC CUỘN THƯ"
+    },
+    {
+      "en": "Read it in the Codex",
+      "text": "Đọc ở mục Cuộn thư"
+    },
+    {
+      "en": "PAUSED",
+      "text": "TẠM DỪNG"
+    },
+    {
+      "en": "Resume",
+      "text": "Chơi tiếp"
+    },
+    {
+      "en": "Restart Stage",
+      "text": "Chơi lại màn"
+    },
+    {
+      "en": "Main Menu",
+      "text": "Menu chính"
+    },
+    {
+      "en": "GAME OVER",
+      "text": "THUA CUỘC"
+    },
+    {
+      "en": "Retry Stage",
+      "text": "Thử lại màn"
+    },
+    {
+      "en": "The Edo Period",
+      "text": "Thời kỳ Edo"
+    },
+    {
+      "en": "Edo jidai, 1603 - 1868",
+      "text": "Edo jidai, 1603 - 1868"
+    },
+    {
+      "en": "In 1603 Tokugawa Ieyasu became shogun and ruled Japan from the city of Edo, today's Tokyo. His family kept power for over 250 years, a long age of peace after a century of civil war. Japan limited contact with the outside world, trading mainly with Dutch and Chinese merchants at Nagasaki. Lords (daimyo) had to live in Edo every other year. The era ended in 1868 with the Meiji Restoration.",
+      "text": "Năm 1603, Tokugawa Ieyasu trở thành shogun và cai trị Nhật Bản từ thành Edo, nay là Tokyo. Dòng họ ông nắm quyền hơn 250 năm, một thời kỳ hòa bình dài sau một thế kỷ nội chiến. Nhật Bản hạn chế giao thương với bên ngoài, chủ yếu buôn bán với thương nhân Hà Lan và Trung Quốc ở Nagasaki. Các lãnh chúa (daimyo) phải sống ở Edo cách năm một lần. Thời kỳ này kết thúc năm 1868 với cuộc Minh Trị Duy Tân."
+    },
+    {
+      "en": "Ishigaki Stone Walls",
+      "text": "Tường đá Ishigaki"
+    },
+    {
+      "en": "ishigaki - 'stone wall'",
+      "text": "ishigaki - 'tường đá'"
+    },
+    {
+      "en": "Japanese castles stood on huge sloping walls of fitted stone, built without mortar. Big stones locked the corners while small stones packed the gaps, so the walls could flex and survive earthquakes. Many walls curve outward near the top like an open fan, which made them very hard to climb. Ishigaki at Osaka, Kumamoto and Edo Castle still stand today.",
+      "text": "Thành Nhật Bản đứng trên những bức tường dốc khổng lồ xếp bằng đá, không dùng vữa. Đá lớn khóa các góc, đá nhỏ chèn kín khe, nhờ vậy tường có thể co giãn và đứng vững qua động đất. Nhiều bức tường cong vươn ra ở phần trên như chiếc quạt mở, khiến chúng rất khó trèo. Ishigaki ở thành Osaka, Kumamoto và Edo vẫn còn đến ngày nay."
+    },
+    {
+      "en": "Ashigaru",
+      "text": "Ashigaru"
+    },
+    {
+      "en": "ashigaru - 'light feet'",
+      "text": "ashigaru - 'chân nhẹ'"
+    },
+    {
+      "en": "Ashigaru were foot soldiers, often recruited from farming villages. In the wars before the Edo period they fought in large units with long spears, bows and matchlock guns (teppo). Their flat conical hat, the jingasa, was made of iron or leather and often showed their lord's crest. In the peaceful Edo period ashigaru became the lowest rank of the warrior class, working as guards, porters and clerks.",
+      "text": "Ashigaru là lính bộ, thường được tuyển từ các làng nông. Trong các cuộc chiến trước thời Edo, họ đánh theo đội lớn với giáo dài, cung và súng hỏa mai (teppo). Chiếc nón chóp dẹt của họ, gọi là jingasa, làm bằng sắt hoặc da và thường mang gia huy của lãnh chúa. Trong thời Edo thanh bình, ashigaru trở thành bậc thấp nhất của tầng lớp võ sĩ, làm lính gác, phu khuân vác và thư lại."
+    },
+    {
+      "en": "Hokora Shrines",
+      "text": "Đền nhỏ Hokora"
+    },
+    {
+      "en": "hokora - small shrine",
+      "text": "hokora - đền thờ nhỏ"
+    },
+    {
+      "en": "A hokora is a tiny Shinto shrine, sometimes no bigger than a birdhouse, found beside roads, fields and mountain paths. Each one houses a kami, a spirit or god of that place. Travelers in the Edo period would stop, bow, clap and leave small offerings such as rice, sake or coins to ask for a safe journey. That is why the ninja rests at hokora in this game.",
+      "text": "Hokora là một ngôi đền Thần đạo tí hon, có khi không lớn hơn chiếc chuồng chim, đặt bên đường, cạnh ruộng hay trên lối núi. Mỗi hokora thờ một kami, vị thần hay linh hồn của nơi đó. Lữ khách thời Edo thường dừng lại, cúi chào, vỗ tay và để lại lễ vật nhỏ như gạo, rượu sake hay tiền xu để cầu một chuyến đi bình an. Vì thế ninja nghỉ chân ở hokora trong game này."
+    },
+    {
+      "en": "Kumigashira",
+      "text": "Kumigashira"
+    },
+    {
+      "en": "kumigashira - 'group head'",
+      "text": "kumigashira - 'đầu nhóm'"
+    },
+    {
+      "en": "Armies and offices in Edo Japan were organized into groups called kumi. The head of a group was the kumigashira. In the field, a kumigashira led a squad of ashigaru and passed down orders from the samurai officers above. Leaders often wore a small banner (sashimono) on their back so their men could find them in battle. In Edo-period villages, kumigashira was also the title of an official who helped the village headman.",
+      "text": "Quân đội và các cơ quan ở Nhật thời Edo được chia thành từng nhóm gọi là kumi. Người đứng đầu nhóm là kumigashira. Ngoài chiến trường, kumigashira chỉ huy một tiểu đội ashigaru và truyền lệnh từ các võ quan samurai cấp trên. Người chỉ huy thường cắm một lá cờ nhỏ (sashimono) sau lưng để lính dễ tìm thấy giữa trận. Ở các làng thời Edo, kumigashira còn là chức danh của một viên chức giúp việc cho trưởng làng."
+    },
+    {
+      "en": "Makibishi",
+      "text": "Makibishi"
+    },
+    {
+      "en": "makibishi - caltrops",
+      "text": "makibishi - chông sắt"
+    },
+    {
+      "en": "Makibishi were small spiked objects scattered on the ground to slow down anyone chasing you. The oldest kind were the dried seed pods of the water chestnut (hishi), which grow sharp horns naturally. Later ones were forged from iron and shaped so that, however they land, one spike points up. Shinobi carried them to cover an escape, and defenders spread them in front of gates.",
+      "text": "Makibishi là những vật nhỏ có gai, rải trên mặt đất để làm chậm kẻ đuổi theo. Loại cổ nhất là quả củ ấu khô (hishi), vốn tự mọc những chiếc sừng nhọn. Về sau chúng được rèn bằng sắt, tạo hình sao cho dù rơi thế nào cũng có một mũi gai chĩa lên. Shinobi mang theo chúng để yểm trợ khi rút chạy, còn quân phòng thủ rải chúng trước cổng."
+    },
+    {
+      "en": "Shakuhachi",
+      "text": "Shakuhachi"
+    },
+    {
+      "en": "shakuhachi - bamboo flute",
+      "text": "shakuhachi - sáo trúc"
+    },
+    {
+      "en": "The shakuhachi is a flute made from the root end of a bamboo stalk, played by blowing across a notch at the top. Its name comes from its standard length: one shaku and eight sun, about 54.5 cm. In the Edo period, wandering monks of the Fuke sect, called komuso, played it as a form of meditation, hiding their faces under deep basket hats. Stories say some spies traveled disguised as komuso.",
+      "text": "Shakuhachi là cây sáo làm từ phần gốc của thân trúc, thổi qua một khấc ở đầu ống. Tên của nó lấy từ chiều dài chuẩn: một shaku tám sun, khoảng 54,5 cm. Thời Edo, các nhà sư du hành phái Fuke, gọi là komuso, thổi sáo như một cách thiền định, giấu mặt dưới những chiếc nón giỏ sâu. Tương truyền có những gián điệp đã cải trang thành komuso để đi lại."
+    },
+    {
+      "en": "Samurai",
+      "text": "Samurai"
+    },
+    {
+      "en": "samurai - 'one who serves'",
+      "text": "samurai - 'người phụng sự'"
+    },
+    {
+      "en": "Samurai were the warrior class who served a lord (daimyo). In the Edo period only samurai could wear two swords together, a long katana and a shorter wakizashi, a pair called daisho. With no wars to fight, most samurai became officials, teachers and administrators, but they kept training in swordsmanship. Samurai families made up only about 6 to 7 percent of the population.",
+      "text": "Samurai là tầng lớp võ sĩ phục vụ một lãnh chúa (daimyo). Thời Edo, chỉ samurai mới được đeo cùng lúc hai thanh kiếm, một katana dài và một wakizashi ngắn hơn, cặp kiếm gọi là daisho. Không còn chiến tranh, phần lớn samurai trở thành quan chức, thầy dạy và người quản lý, nhưng vẫn tiếp tục luyện kiếm. Các gia đình samurai chỉ chiếm khoảng 6 đến 7 phần trăm dân số."
+    },
+    {
+      "en": "Shinobi",
+      "text": "Shinobi"
+    },
+    {
+      "en": "shinobi - 'one who hides'",
+      "text": "shinobi - 'người ẩn mình'"
+    },
+    {
+      "en": "Real ninja, called shinobi, were mainly spies and scouts, not masked assassins. They gathered information, slipped into enemy castles, set fires and spread false rumors. The most famous came from the Iga and Koka (Koga) regions near Kyoto. In the Edo period, groups of Iga men served the shogun as guards. The all-black ninja outfit mostly comes from later kabuki theater, where stagehands dressed in black.",
+      "text": "Ninja thật, gọi là shinobi, chủ yếu là gián điệp và trinh sát, không phải sát thủ bịt mặt. Họ thu thập tin tức, lẻn vào thành địch, phóng hỏa và tung tin đồn giả. Nổi tiếng nhất là những người đến từ vùng Iga và Koka (Koga) gần Kyoto. Thời Edo, các nhóm người Iga làm cận vệ cho shogun. Bộ đồ ninja đen tuyền phần lớn bắt nguồn từ kịch kabuki về sau, nơi người phụ việc sân khấu mặc đồ đen."
+    },
+    {
+      "en": "Torii Gates",
+      "text": "Cổng Torii"
+    },
+    {
+      "en": "torii - shrine gate",
+      "text": "torii - cổng đền"
+    },
+    {
+      "en": "A torii gate marks the entrance to a Shinto shrine. Walking through it means leaving the everyday world and entering a sacred space. Most torii have two upright pillars and two crossbeams, and many are painted vermilion, a color believed to keep evil away. At Fushimi Inari in Kyoto, thousands of torii, each donated by a person or business, form tunnels up the mountain.",
+      "text": "Cổng torii đánh dấu lối vào một ngôi đền Thần đạo. Bước qua cổng nghĩa là rời thế giới thường ngày để vào chốn linh thiêng. Phần lớn torii có hai cột đứng và hai xà ngang, nhiều cổng sơn màu đỏ son, màu được tin là xua đuổi tà ma. Ở đền Fushimi Inari tại Kyoto, hàng nghìn cổng torii, mỗi cổng do một người hay một cửa hàng cúng tặng, nối thành những đường hầm lên núi."
+    },
+    {
+      "en": "Taiko and Koto",
+      "text": "Taiko và Koto"
+    },
+    {
+      "en": "wadaiko drums and the koto",
+      "text": "trống wadaiko và đàn koto"
+    },
+    {
+      "en": "Taiko are Japanese drums. In the age of war their deep beat signaled orders to troops, and in towns they rang out at festivals and in the theater. The koto is a long zither with 13 strings, each resting on a movable bridge that sets its pitch. In the Edo period the blind musician Yatsuhashi Kengyo (1614-1685) wrote famous koto pieces such as Rokudan, and the koto became a favorite instrument in city homes.",
+      "text": "Taiko là trống Nhật Bản. Thời chiến, tiếng trống trầm truyền hiệu lệnh cho quân lính, còn ở phố thị trống vang lên trong lễ hội và nhà hát. Koto là cây đàn tranh dài 13 dây, mỗi dây đặt trên một con nhạn di động quyết định cao độ. Thời Edo, nhạc sĩ mù Yatsuhashi Kengyo (1614-1685) sáng tác những bản koto nổi tiếng như Rokudan, và koto trở thành nhạc cụ được yêu thích trong các gia đình thành thị."
+    },
+    {
+      "en": "Kagemusha",
+      "text": "Kagemusha"
+    },
+    {
+      "en": "kagemusha - 'shadow warrior'",
+      "text": "kagemusha - 'võ sĩ bóng'"
+    },
+    {
+      "en": "A kagemusha was a body double: someone who dressed and acted like a lord so that enemies would attack the wrong man, or so that a lord's death could be kept secret. The best-known story is about the warlord Takeda Shingen, who died in 1573. According to legend he ordered that his death be hidden for three years, and a look-alike took his place. Akira Kurosawa told this story in his 1980 film Kagemusha.",
+      "text": "Kagemusha là người đóng thế: ăn mặc và cư xử giống một lãnh chúa để kẻ thù tấn công nhầm người, hoặc để giữ kín cái chết của lãnh chúa. Câu chuyện nổi tiếng nhất kể về lãnh chúa Takeda Shingen, mất năm 1573. Theo truyền thuyết, ông dặn giữ kín cái chết của mình trong ba năm, và một người giống hệt đã thế chỗ ông. Akira Kurosawa kể lại câu chuyện này trong bộ phim Kagemusha năm 1980."
+    },
+    {
+      "en": "Hyoshigi",
+      "text": "Hyoshigi"
+    },
+    {
+      "en": "hyoshigi - wooden clappers",
+      "text": "hyoshigi - phách gỗ"
+    },
+    {
+      "en": "Hyoshigi are two blocks of hard wood joined by a cord and struck together for a sharp 'kan! kan!' sound. Edo was a city of wooden houses, and fires were so common they were called the 'flowers of Edo'; the Meireki Fire of 1657 burned much of the city. At night, watchmen walked the streets striking hyoshigi and calling 'hi no yojin!' - beware of fire! Kabuki theaters still use them to start a show.",
+      "text": "Hyoshigi là hai thanh gỗ cứng nối với nhau bằng dây, gõ vào nhau tạo tiếng 'cách! cách!' sắc gọn. Edo là thành phố nhà gỗ, hỏa hoạn xảy ra thường đến mức được gọi là 'hoa của Edo'; trận Đại hỏa Meireki năm 1657 thiêu rụi phần lớn thành phố. Ban đêm, người tuần canh đi khắp phố gõ hyoshigi và hô 'hi no yojin!' - coi chừng lửa! Nhà hát kabuki ngày nay vẫn dùng chúng để mở màn."
+    }
+  ]
+}

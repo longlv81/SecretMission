@@ -1,0 +1,2163 @@
+{
+  "schemaVersion": 1,
+  "status": "art_animation_and_integration_contract; boss AI and arena are not implemented",
+  "frameWidth": 416,
+  "frameHeight": 272,
+  "pixelsPerUnit": 48,
+  "rootMotion": false,
+  "cues": {
+    "ReleaseSmokeBomb": 1,
+    "RevealDecoys": 2,
+    "ClearDecoys": 3,
+    "ArmorRemoved": 4,
+    "LanternWarning": 8,
+    "LanternRelease": 9,
+    "FireImpact": 10,
+    "FireExtinguished": 11,
+    "DecoyBurstStarted": 12,
+    "LungeStart": 13,
+    "LungeStop": 14,
+    "UnarmoredPoseReady": 5,
+    "LockStompTarget": 15,
+    "StompTakeoff": 16,
+    "StompImpact": 17,
+    "TeleportWarning": 18,
+    "TeleportVanish": 19,
+    "TeleportRelocate": 20,
+    "TeleportReveal": 21,
+    "ReserveTempestEscape": 6,
+    "PowerUpStarted": 22,
+    "ReleaseWindSlashOne": 23,
+    "ReleaseWindSlashTwo": 24,
+    "ReleaseWindSlashThree": 25,
+    "PowerUpEnded": 26
+  },
+  "clips": [
+    {
+      "name": "ArmoredIdle",
+      "frames": [
+        {
+          "source": "Armored.png",
+          "pose": 0
+        }
+      ],
+      "durationsMs": [
+        2800
+      ],
+      "loop": true,
+      "kind": "body",
+      "events": []
+    },
+    {
+      "name": "HeavyCut1",
+      "frames": [
+        {
+          "source": "Armored.png",
+          "pose": 0
+        },
+        {
+          "source": "ArcArmoredCuts.png",
+          "pose": 0
+        },
+        {
+          "source": "ArcArmoredCuts.png",
+          "pose": 3
+        },
+        {
+          "source": "ArcArmoredCuts.png",
+          "pose": 5
+        },
+        {
+          "source": "Armored.png",
+          "pose": 6
+        }
+      ],
+      "durationsMs": [
+        100,
+        750,
+        40,
+        120,
+        240
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": [
+        {
+          "frame": 2,
+          "fn": "HitboxOpen",
+          "intArg": 101,
+          "timeMs": 850
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose",
+          "timeMs": 1010
+        }
+      ],
+      "swingFrameIndices": [
+        1,
+        2,
+        3
+      ],
+      "motionWindowMs": [
+        830,
+        890
+      ],
+      "trace": {
+        "clip": "TraceDown",
+        "keys": [
+          {
+            "timeMs": 830,
+            "frame": 0
+          },
+          {
+            "timeMs": 850,
+            "frame": 1
+          },
+          {
+            "timeMs": 890,
+            "frame": 2
+          },
+          {
+            "timeMs": 940,
+            "frame": 3
+          }
+        ],
+        "clearAtMs": 1010,
+        "direction": "down"
+      }
+    },
+    {
+      "name": "HeavyCut2",
+      "frames": [
+        {
+          "source": "Armored.png",
+          "pose": 6
+        },
+        {
+          "source": "ArcArmoredCuts.png",
+          "pose": 6
+        },
+        {
+          "source": "ArcArmoredCuts.png",
+          "pose": 9
+        },
+        {
+          "source": "ArcArmoredCuts.png",
+          "pose": 11
+        },
+        {
+          "source": "Armored.png",
+          "pose": 6
+        }
+      ],
+      "durationsMs": [
+        100,
+        600,
+        40,
+        120,
+        240
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": [
+        {
+          "frame": 2,
+          "fn": "HitboxOpen",
+          "intArg": 102,
+          "timeMs": 700
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose",
+          "timeMs": 860
+        }
+      ],
+      "swingFrameIndices": [
+        1,
+        2,
+        3
+      ],
+      "motionWindowMs": [
+        680,
+        740
+      ],
+      "trace": {
+        "clip": "TraceUp",
+        "keys": [
+          {
+            "timeMs": 680,
+            "frame": 0
+          },
+          {
+            "timeMs": 700,
+            "frame": 1
+          },
+          {
+            "timeMs": 740,
+            "frame": 2
+          },
+          {
+            "timeMs": 790,
+            "frame": 3
+          }
+        ],
+        "clearAtMs": 860,
+        "direction": "up"
+      }
+    },
+    {
+      "name": "WideSweep",
+      "frames": [
+        {
+          "source": "Armored.png",
+          "pose": 6
+        },
+        {
+          "source": "ArcArmoredSweepLunge.png",
+          "pose": 0
+        },
+        {
+          "source": "ArcArmoredSweepLunge.png",
+          "pose": 4
+        },
+        {
+          "source": "ArcArmoredSweepLunge.png",
+          "pose": 5
+        },
+        {
+          "source": "Armored.png",
+          "pose": 9
+        },
+        {
+          "source": "Armored.png",
+          "pose": 0
+        }
+      ],
+      "durationsMs": [
+        100,
+        800,
+        40,
+        80,
+        300,
+        600
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": [
+        {
+          "frame": 2,
+          "fn": "HitboxOpen",
+          "intArg": 103,
+          "timeMs": 900
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose",
+          "timeMs": 1020
+        }
+      ],
+      "swingFrameIndices": [
+        1,
+        2,
+        3
+      ],
+      "motionWindowMs": [
+        880,
+        940
+      ],
+      "trace": {
+        "clip": "TraceSweep",
+        "keys": [
+          {
+            "timeMs": 880,
+            "frame": 0
+          },
+          {
+            "timeMs": 900,
+            "frame": 1
+          },
+          {
+            "timeMs": 930,
+            "frame": 2
+          },
+          {
+            "timeMs": 960,
+            "frame": 3
+          }
+        ],
+        "clearAtMs": 1020,
+        "direction": "right_sweep"
+      }
+    },
+    {
+      "name": "Lunge",
+      "frames": [
+        {
+          "source": "Armored.png",
+          "pose": 0
+        },
+        {
+          "source": "ArcArmoredSweepLunge.png",
+          "pose": 6
+        },
+        {
+          "source": "ArcArmoredSweepLunge.png",
+          "pose": 9
+        },
+        {
+          "source": "ArcArmoredSweepLunge.png",
+          "pose": 10
+        },
+        {
+          "source": "Armored.png",
+          "pose": 13
+        }
+      ],
+      "durationsMs": [
+        100,
+        700,
+        60,
+        120,
+        160
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": [
+        {
+          "frame": 2,
+          "fn": "BossCue",
+          "intArg": 13,
+          "cue": "LungeStart",
+          "timeMs": 800
+        },
+        {
+          "frame": 2,
+          "fn": "HitboxOpen",
+          "intArg": 104,
+          "timeMs": 800
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose",
+          "timeMs": 980
+        },
+        {
+          "frame": 4,
+          "fn": "BossCue",
+          "intArg": 14,
+          "cue": "LungeStop",
+          "timeMs": 980
+        }
+      ],
+      "swingFrameIndices": [
+        1,
+        2,
+        3
+      ],
+      "motionWindowMs": [
+        780,
+        860
+      ],
+      "trace": {
+        "clip": "TraceThrust",
+        "keys": [
+          {
+            "timeMs": 780,
+            "frame": 0
+          },
+          {
+            "timeMs": 800,
+            "frame": 1
+          },
+          {
+            "timeMs": 860,
+            "frame": 2
+          },
+          {
+            "timeMs": 920,
+            "frame": 3
+          }
+        ],
+        "clearAtMs": 980,
+        "direction": "right_thrust"
+      }
+    },
+    {
+      "name": "LungeRecover",
+      "frames": [
+        {
+          "source": "Armored.png",
+          "pose": 13
+        },
+        {
+          "source": "Armored.png",
+          "pose": 10
+        },
+        {
+          "source": "Armored.png",
+          "pose": 0
+        }
+      ],
+      "durationsMs": [
+        180,
+        280,
+        340
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": []
+    },
+    {
+      "name": "LungeWhiff",
+      "frames": [
+        {
+          "source": "Armored.png",
+          "pose": 14
+        },
+        {
+          "source": "Armored.png",
+          "pose": 13
+        },
+        {
+          "source": "Armored.png",
+          "pose": 10
+        },
+        {
+          "source": "Armored.png",
+          "pose": 0
+        }
+      ],
+      "durationsMs": [
+        1000,
+        200,
+        200,
+        200
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": []
+    },
+    {
+      "name": "SmokeBomb",
+      "frames": [
+        {
+          "source": "Transitions.png",
+          "pose": 0
+        },
+        {
+          "source": "Transitions.png",
+          "pose": 1
+        },
+        {
+          "source": "Transitions.png",
+          "pose": 2
+        },
+        {
+          "source": "Transitions.png",
+          "pose": 3
+        },
+        {
+          "source": "Armored.png",
+          "pose": 0
+        }
+      ],
+      "durationsMs": [
+        200,
+        300,
+        200,
+        500,
+        400
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": [
+        {
+          "frame": 2,
+          "fn": "BossCue",
+          "intArg": 1,
+          "cue": "ReleaseSmokeBomb",
+          "timeMs": 500
+        },
+        {
+          "frame": 4,
+          "fn": "BossCue",
+          "intArg": 2,
+          "cue": "RevealDecoys",
+          "timeMs": 1200
+        }
+      ]
+    },
+    {
+      "name": "DecoyBurst",
+      "frames": [
+        {
+          "source": "Transitions.png",
+          "pose": 4
+        },
+        {
+          "source": "Transitions.png",
+          "pose": 5
+        },
+        {
+          "source": "Transitions.png",
+          "pose": 6
+        },
+        {
+          "source": "Transitions.png",
+          "pose": 7
+        }
+      ],
+      "durationsMs": [
+        60,
+        90,
+        120,
+        180
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": [
+        {
+          "frame": 0,
+          "fn": "BossCue",
+          "intArg": 12,
+          "cue": "DecoyBurstStarted",
+          "timeMs": 0
+        }
+      ]
+    },
+    {
+      "name": "ArmorBreak",
+      "frames": [
+        {
+          "source": "Transitions.png",
+          "pose": 8
+        },
+        {
+          "source": "Transitions.png",
+          "pose": 9
+        },
+        {
+          "source": "Transitions.png",
+          "pose": 10
+        },
+        {
+          "source": "Unarmored.png",
+          "pose": 0
+        }
+      ],
+      "durationsMs": [
+        350,
+        250,
+        350,
+        450
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": [
+        {
+          "frame": 0,
+          "fn": "BossCue",
+          "intArg": 3,
+          "cue": "ClearDecoys",
+          "timeMs": 0
+        },
+        {
+          "frame": 2,
+          "fn": "BossCue",
+          "intArg": 4,
+          "cue": "ArmorRemoved",
+          "timeMs": 600
+        },
+        {
+          "frame": 3,
+          "fn": "BossCue",
+          "intArg": 5,
+          "cue": "UnarmoredPoseReady",
+          "timeMs": 950
+        }
+      ]
+    },
+    {
+      "name": "UnarmoredIdle",
+      "frames": [
+        {
+          "source": "Unarmored.png",
+          "pose": 0
+        }
+      ],
+      "durationsMs": [
+        2600
+      ],
+      "loop": true,
+      "kind": "body",
+      "events": []
+    },
+    {
+      "name": "FastCut1",
+      "frames": [
+        {
+          "source": "Unarmored.png",
+          "pose": 0
+        },
+        {
+          "source": "ArcUnarmoredCuts.png",
+          "pose": 0
+        },
+        {
+          "source": "ArcUnarmoredCuts.png",
+          "pose": 3
+        },
+        {
+          "source": "ArcUnarmoredCuts.png",
+          "pose": 5
+        },
+        {
+          "source": "Unarmored.png",
+          "pose": 6
+        }
+      ],
+      "durationsMs": [
+        60,
+        420,
+        30,
+        90,
+        180
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": [
+        {
+          "frame": 2,
+          "fn": "HitboxOpen",
+          "intArg": 201,
+          "timeMs": 480
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose",
+          "timeMs": 600
+        }
+      ],
+      "swingFrameIndices": [
+        1,
+        2,
+        3
+      ],
+      "motionWindowMs": [
+        460,
+        510
+      ],
+      "trace": {
+        "clip": "TraceDown",
+        "keys": [
+          {
+            "timeMs": 460,
+            "frame": 0
+          },
+          {
+            "timeMs": 480,
+            "frame": 1
+          },
+          {
+            "timeMs": 510,
+            "frame": 2
+          },
+          {
+            "timeMs": 540,
+            "frame": 3
+          }
+        ],
+        "clearAtMs": 600,
+        "direction": "down"
+      }
+    },
+    {
+      "name": "FastCut2",
+      "frames": [
+        {
+          "source": "Unarmored.png",
+          "pose": 6
+        },
+        {
+          "source": "ArcUnarmoredCuts.png",
+          "pose": 6
+        },
+        {
+          "source": "ArcUnarmoredCuts.png",
+          "pose": 9
+        },
+        {
+          "source": "ArcUnarmoredCuts.png",
+          "pose": 11
+        },
+        {
+          "source": "Unarmored.png",
+          "pose": 6
+        }
+      ],
+      "durationsMs": [
+        60,
+        360,
+        30,
+        90,
+        180
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": [
+        {
+          "frame": 2,
+          "fn": "HitboxOpen",
+          "intArg": 202,
+          "timeMs": 420
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose",
+          "timeMs": 540
+        }
+      ],
+      "swingFrameIndices": [
+        1,
+        2,
+        3
+      ],
+      "motionWindowMs": [
+        400,
+        450
+      ],
+      "trace": {
+        "clip": "TraceUp",
+        "keys": [
+          {
+            "timeMs": 400,
+            "frame": 0
+          },
+          {
+            "timeMs": 420,
+            "frame": 1
+          },
+          {
+            "timeMs": 450,
+            "frame": 2
+          },
+          {
+            "timeMs": 480,
+            "frame": 3
+          }
+        ],
+        "clearAtMs": 540,
+        "direction": "up"
+      }
+    },
+    {
+      "name": "FastSweep",
+      "frames": [
+        {
+          "source": "Unarmored.png",
+          "pose": 6
+        },
+        {
+          "source": "ArcUnarmoredSweepIai.png",
+          "pose": 0
+        },
+        {
+          "source": "ArcUnarmoredSweepIai.png",
+          "pose": 4
+        },
+        {
+          "source": "ArcUnarmoredSweepIai.png",
+          "pose": 5
+        },
+        {
+          "source": "Unarmored.png",
+          "pose": 9
+        },
+        {
+          "source": "Unarmored.png",
+          "pose": 0
+        }
+      ],
+      "durationsMs": [
+        60,
+        500,
+        30,
+        90,
+        200,
+        380
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": [
+        {
+          "frame": 2,
+          "fn": "HitboxOpen",
+          "intArg": 203,
+          "timeMs": 560
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose",
+          "timeMs": 680
+        }
+      ],
+      "swingFrameIndices": [
+        1,
+        2,
+        3
+      ],
+      "motionWindowMs": [
+        540,
+        590
+      ],
+      "trace": {
+        "clip": "TraceSweep",
+        "keys": [
+          {
+            "timeMs": 540,
+            "frame": 0
+          },
+          {
+            "timeMs": 560,
+            "frame": 1
+          },
+          {
+            "timeMs": 590,
+            "frame": 2
+          },
+          {
+            "timeMs": 620,
+            "frame": 3
+          }
+        ],
+        "clearAtMs": 680,
+        "direction": "right_sweep"
+      }
+    },
+    {
+      "name": "RisingIai",
+      "frames": [
+        {
+          "source": "Unarmored.png",
+          "pose": 10
+        },
+        {
+          "source": "Unarmored.png",
+          "pose": 11
+        },
+        {
+          "source": "ArcUnarmoredCuts.png",
+          "pose": 0
+        },
+        {
+          "source": "ArcUnarmoredCuts.png",
+          "pose": 3
+        },
+        {
+          "source": "ArcUnarmoredCuts.png",
+          "pose": 5
+        },
+        {
+          "source": "ArcUnarmoredCuts.png",
+          "pose": 6
+        },
+        {
+          "source": "ArcUnarmoredCuts.png",
+          "pose": 9
+        },
+        {
+          "source": "ArcUnarmoredCuts.png",
+          "pose": 11
+        },
+        {
+          "source": "ArcUnarmoredSweepIai.png",
+          "pose": 0
+        },
+        {
+          "source": "ArcUnarmoredSweepIai.png",
+          "pose": 4
+        },
+        {
+          "source": "ArcUnarmoredSweepIai.png",
+          "pose": 5
+        },
+        {
+          "source": "Unarmored.png",
+          "pose": 9
+        },
+        {
+          "source": "Unarmored.png",
+          "pose": 0
+        }
+      ],
+      "durationsMs": [
+        200,
+        1200,
+        300,
+        40,
+        180,
+        240,
+        40,
+        180,
+        240,
+        40,
+        180,
+        300,
+        700
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": [
+        {
+          "frame": 0,
+          "fn": "BossCue",
+          "timeMs": 0,
+          "cue": "ReserveTempestEscape",
+          "intArg": 6
+        },
+        {
+          "frame": 0,
+          "fn": "BossCue",
+          "timeMs": 0,
+          "cue": "PowerUpStarted",
+          "intArg": 22
+        },
+        {
+          "frame": 3,
+          "fn": "HitboxOpen",
+          "timeMs": 1700,
+          "intArg": 301
+        },
+        {
+          "frame": 3,
+          "fn": "BossCue",
+          "timeMs": 1700,
+          "cue": "ReleaseWindSlashOne",
+          "intArg": 23
+        },
+        {
+          "frame": 4,
+          "fn": "HitboxClose",
+          "timeMs": 1820
+        },
+        {
+          "frame": 6,
+          "fn": "HitboxOpen",
+          "timeMs": 2160,
+          "intArg": 302
+        },
+        {
+          "frame": 6,
+          "fn": "BossCue",
+          "timeMs": 2160,
+          "cue": "ReleaseWindSlashTwo",
+          "intArg": 24
+        },
+        {
+          "frame": 7,
+          "fn": "HitboxClose",
+          "timeMs": 2280
+        },
+        {
+          "frame": 9,
+          "fn": "HitboxOpen",
+          "timeMs": 2620,
+          "intArg": 303
+        },
+        {
+          "frame": 9,
+          "fn": "BossCue",
+          "timeMs": 2620,
+          "cue": "ReleaseWindSlashThree",
+          "intArg": 25
+        },
+        {
+          "frame": 10,
+          "fn": "HitboxClose",
+          "timeMs": 2740
+        },
+        {
+          "frame": 11,
+          "fn": "BossCue",
+          "timeMs": 2840,
+          "cue": "PowerUpEnded",
+          "intArg": 26
+        }
+      ],
+      "swingFrameIndices": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "trace": {
+        "clip": "WindTraceDown",
+        "keys": [
+          {
+            "timeMs": 1680,
+            "frame": 0,
+            "clip": "WindTraceDown"
+          },
+          {
+            "timeMs": 1700,
+            "frame": 1,
+            "clip": "WindTraceDown"
+          },
+          {
+            "timeMs": 1730,
+            "frame": 2,
+            "clip": "WindTraceDown"
+          },
+          {
+            "timeMs": 1770,
+            "frame": 3,
+            "clip": "WindTraceDown"
+          },
+          {
+            "timeMs": 1840,
+            "frame": null,
+            "clip": "WindTraceDown"
+          },
+          {
+            "timeMs": 2140,
+            "frame": 0,
+            "clip": "WindTraceUp"
+          },
+          {
+            "timeMs": 2160,
+            "frame": 1,
+            "clip": "WindTraceUp"
+          },
+          {
+            "timeMs": 2190,
+            "frame": 2,
+            "clip": "WindTraceUp"
+          },
+          {
+            "timeMs": 2230,
+            "frame": 3,
+            "clip": "WindTraceUp"
+          },
+          {
+            "timeMs": 2300,
+            "frame": null,
+            "clip": "WindTraceUp"
+          },
+          {
+            "timeMs": 2600,
+            "frame": 0,
+            "clip": "WindTraceSweep"
+          },
+          {
+            "timeMs": 2620,
+            "frame": 1,
+            "clip": "WindTraceSweep"
+          },
+          {
+            "timeMs": 2650,
+            "frame": 2,
+            "clip": "WindTraceSweep"
+          },
+          {
+            "timeMs": 2690,
+            "frame": 3,
+            "clip": "WindTraceSweep"
+          },
+          {
+            "timeMs": 2760,
+            "frame": null,
+            "clip": "WindTraceSweep"
+          }
+        ],
+        "clearAtMs": 2760,
+        "direction": "down_up_sweep"
+      },
+      "displayName": "Tempest Barrage",
+      "allowedPhases": [
+        3
+      ],
+      "motionWindowsMs": [
+        [
+          1680,
+          1740
+        ],
+        [
+          2140,
+          2200
+        ],
+        [
+          2600,
+          2660
+        ]
+      ],
+      "aura": {
+        "clip": "PowerAura",
+        "path": "PowerAura",
+        "keys": [
+          {
+            "timeMs": 0,
+            "frame": 0
+          },
+          {
+            "timeMs": 300,
+            "frame": 1
+          },
+          {
+            "timeMs": 650,
+            "frame": 2
+          },
+          {
+            "timeMs": 900,
+            "frame": 1
+          },
+          {
+            "timeMs": 1150,
+            "frame": 2
+          },
+          {
+            "timeMs": 1400,
+            "frame": 1
+          },
+          {
+            "timeMs": 1600,
+            "frame": 2
+          },
+          {
+            "timeMs": 1850,
+            "frame": 1
+          },
+          {
+            "timeMs": 2050,
+            "frame": 2
+          },
+          {
+            "timeMs": 2300,
+            "frame": 1
+          },
+          {
+            "timeMs": 2500,
+            "frame": 2
+          },
+          {
+            "timeMs": 2740,
+            "frame": 3
+          }
+        ],
+        "clearAtMs": 2840
+      }
+    },
+    {
+      "name": "SmokePuff",
+      "frames": [
+        {
+          "source": "Effects.png",
+          "pose": 0
+        },
+        {
+          "source": "Effects.png",
+          "pose": 1
+        },
+        {
+          "source": "Effects.png",
+          "pose": 2
+        },
+        {
+          "source": "Effects.png",
+          "pose": 3
+        }
+      ],
+      "durationsMs": [
+        100,
+        120,
+        340,
+        140
+      ],
+      "loop": false,
+      "kind": "effect",
+      "events": []
+    },
+    {
+      "name": "LanternWarning",
+      "frames": [
+        {
+          "source": "Effects.png",
+          "pose": 4
+        },
+        {
+          "source": "Effects.png",
+          "pose": 5
+        }
+      ],
+      "durationsMs": [
+        600,
+        600
+      ],
+      "loop": false,
+      "kind": "arenaEffect",
+      "events": [
+        {
+          "frame": 0,
+          "fn": "BossCue",
+          "intArg": 8,
+          "cue": "LanternWarning",
+          "timeMs": 0
+        }
+      ]
+    },
+    {
+      "name": "LanternDrop",
+      "frames": [
+        {
+          "source": "Effects.png",
+          "pose": 6
+        },
+        {
+          "source": "Effects.png",
+          "pose": 7
+        }
+      ],
+      "durationsMs": [
+        380,
+        160
+      ],
+      "loop": false,
+      "kind": "arenaEffect",
+      "events": [
+        {
+          "frame": 0,
+          "fn": "BossCue",
+          "intArg": 9,
+          "cue": "LanternRelease",
+          "timeMs": 0
+        },
+        {
+          "frame": 1,
+          "fn": "BossCue",
+          "intArg": 10,
+          "cue": "FireImpact",
+          "timeMs": 380
+        }
+      ]
+    },
+    {
+      "name": "FireIgnite",
+      "frames": [
+        {
+          "source": "Effects.png",
+          "pose": 8
+        },
+        {
+          "source": "Effects.png",
+          "pose": 9
+        }
+      ],
+      "durationsMs": [
+        180,
+        180
+      ],
+      "loop": false,
+      "kind": "arenaEffect",
+      "events": []
+    },
+    {
+      "name": "FireLoop",
+      "frames": [
+        {
+          "source": "Effects.png",
+          "pose": 9
+        },
+        {
+          "source": "Effects.png",
+          "pose": 10
+        }
+      ],
+      "durationsMs": [
+        200,
+        200
+      ],
+      "loop": true,
+      "kind": "arenaEffect",
+      "events": []
+    },
+    {
+      "name": "FireOut",
+      "frames": [
+        {
+          "source": "Effects.png",
+          "pose": 10
+        },
+        {
+          "source": "Effects.png",
+          "pose": 11
+        }
+      ],
+      "durationsMs": [
+        150,
+        450
+      ],
+      "loop": false,
+      "kind": "arenaEffect",
+      "events": [
+        {
+          "frame": 0,
+          "fn": "BossCue",
+          "intArg": 11,
+          "cue": "FireExtinguished",
+          "timeMs": 0
+        }
+      ]
+    },
+    {
+      "name": "FloorShadow",
+      "frames": [
+        {
+          "source": "Effects.png",
+          "pose": 12
+        }
+      ],
+      "durationsMs": [
+        1000
+      ],
+      "loop": true,
+      "kind": "effect",
+      "events": []
+    },
+    {
+      "name": "TraceDown",
+      "kind": "effect",
+      "frames": [
+        {
+          "source": "NodachiTraces.png",
+          "pose": 0
+        },
+        {
+          "source": "NodachiTraces.png",
+          "pose": 1
+        },
+        {
+          "source": "NodachiTraces.png",
+          "pose": 2
+        },
+        {
+          "source": "NodachiTraces.png",
+          "pose": 3
+        }
+      ],
+      "durationsMs": [
+        20,
+        40,
+        50,
+        70
+      ],
+      "loop": false,
+      "events": [],
+      "clearAtEnd": true
+    },
+    {
+      "name": "TraceUp",
+      "kind": "effect",
+      "frames": [
+        {
+          "source": "NodachiTraces.png",
+          "pose": 4
+        },
+        {
+          "source": "NodachiTraces.png",
+          "pose": 5
+        },
+        {
+          "source": "NodachiTraces.png",
+          "pose": 6
+        },
+        {
+          "source": "NodachiTraces.png",
+          "pose": 7
+        }
+      ],
+      "durationsMs": [
+        20,
+        40,
+        50,
+        70
+      ],
+      "loop": false,
+      "events": [],
+      "clearAtEnd": true
+    },
+    {
+      "name": "TraceSweep",
+      "kind": "effect",
+      "frames": [
+        {
+          "source": "NodachiTraces.png",
+          "pose": 8
+        },
+        {
+          "source": "NodachiTraces.png",
+          "pose": 9
+        },
+        {
+          "source": "NodachiTraces.png",
+          "pose": 10
+        },
+        {
+          "source": "NodachiTraces.png",
+          "pose": 11
+        }
+      ],
+      "durationsMs": [
+        20,
+        30,
+        30,
+        60
+      ],
+      "loop": false,
+      "events": [],
+      "clearAtEnd": true
+    },
+    {
+      "name": "TraceThrust",
+      "kind": "effect",
+      "frames": [
+        {
+          "source": "NodachiTraces.png",
+          "pose": 12
+        },
+        {
+          "source": "NodachiTraces.png",
+          "pose": 13
+        },
+        {
+          "source": "NodachiTraces.png",
+          "pose": 14
+        },
+        {
+          "source": "NodachiTraces.png",
+          "pose": 15
+        }
+      ],
+      "durationsMs": [
+        20,
+        60,
+        60,
+        60
+      ],
+      "loop": false,
+      "events": [],
+      "clearAtEnd": true
+    },
+    {
+      "name": "ArmoredWalk",
+      "frames": [
+        {
+          "source": "MovementArmored.png",
+          "pose": 0
+        },
+        {
+          "source": "MovementArmored.png",
+          "pose": 1
+        },
+        {
+          "source": "MovementArmored.png",
+          "pose": 2
+        },
+        {
+          "source": "MovementArmored.png",
+          "pose": 3
+        },
+        {
+          "source": "MovementArmored.png",
+          "pose": 4
+        },
+        {
+          "source": "MovementArmored.png",
+          "pose": 5
+        },
+        {
+          "source": "MovementArmored.png",
+          "pose": 6
+        },
+        {
+          "source": "MovementArmored.png",
+          "pose": 7
+        }
+      ],
+      "durationsMs": [
+        140,
+        140,
+        140,
+        140,
+        140,
+        140,
+        140,
+        140
+      ],
+      "loop": true,
+      "kind": "body",
+      "events": [],
+      "allowedPhases": [
+        1,
+        2
+      ],
+      "movementRole": "walk"
+    },
+    {
+      "name": "JumpStompWindup",
+      "frames": [
+        {
+          "source": "Armored.png",
+          "pose": 0
+        },
+        {
+          "source": "MovementArmored.png",
+          "pose": 8
+        },
+        {
+          "source": "MovementArmored.png",
+          "pose": 9
+        }
+      ],
+      "durationsMs": [
+        150,
+        150,
+        300
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": [
+        {
+          "fn": "BossCue",
+          "intArg": 15,
+          "cue": "LockStompTarget",
+          "timeMs": 300,
+          "frame": 2
+        }
+      ],
+      "allowedPhases": [
+        1,
+        2
+      ],
+      "movementRole": "stompWindup"
+    },
+    {
+      "name": "JumpStompRise",
+      "frames": [
+        {
+          "source": "MovementArmored.png",
+          "pose": 10
+        },
+        {
+          "source": "MovementArmored.png",
+          "pose": 11
+        },
+        {
+          "source": "MovementArmored.png",
+          "pose": 12
+        }
+      ],
+      "durationsMs": [
+        90,
+        140,
+        180
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": [
+        {
+          "fn": "BossCue",
+          "intArg": 16,
+          "cue": "StompTakeoff",
+          "timeMs": 0,
+          "frame": 0
+        }
+      ],
+      "allowedPhases": [
+        1,
+        2
+      ],
+      "movementRole": "stompRise",
+      "exitCondition": "physics vertical velocity <= 0; hold final pose if needed"
+    },
+    {
+      "name": "JumpStompFall",
+      "frames": [
+        {
+          "source": "MovementArmored.png",
+          "pose": 13
+        }
+      ],
+      "durationsMs": [
+        410
+      ],
+      "loop": true,
+      "kind": "body",
+      "events": [],
+      "allowedPhases": [
+        1,
+        2
+      ],
+      "movementRole": "stompFall",
+      "exitCondition": "validated ground contact only, never elapsed animation time"
+    },
+    {
+      "name": "JumpStompLand",
+      "frames": [
+        {
+          "source": "MovementArmored.png",
+          "pose": 14
+        },
+        {
+          "source": "MovementArmored.png",
+          "pose": 15
+        },
+        {
+          "source": "Armored.png",
+          "pose": 0
+        }
+      ],
+      "durationsMs": [
+        120,
+        280,
+        300
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": [
+        {
+          "fn": "BossCue",
+          "intArg": 17,
+          "cue": "StompImpact",
+          "timeMs": 0,
+          "frame": 0
+        },
+        {
+          "fn": "HitboxOpen",
+          "intArg": 105,
+          "timeMs": 0,
+          "frame": 0
+        },
+        {
+          "fn": "HitboxClose",
+          "timeMs": 120,
+          "frame": 1
+        }
+      ],
+      "allowedPhases": [
+        1,
+        2
+      ],
+      "movementRole": "stompLand",
+      "exitCondition": "700 ms recovery complete"
+    },
+    {
+      "name": "UnarmoredWalk",
+      "frames": [
+        {
+          "source": "MovementUnarmored.png",
+          "pose": 0
+        },
+        {
+          "source": "MovementUnarmored.png",
+          "pose": 1
+        },
+        {
+          "source": "MovementUnarmored.png",
+          "pose": 2
+        },
+        {
+          "source": "MovementUnarmored.png",
+          "pose": 3
+        },
+        {
+          "source": "MovementUnarmored.png",
+          "pose": 4
+        },
+        {
+          "source": "MovementUnarmored.png",
+          "pose": 5
+        },
+        {
+          "source": "MovementUnarmored.png",
+          "pose": 6
+        },
+        {
+          "source": "MovementUnarmored.png",
+          "pose": 7
+        }
+      ],
+      "durationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "loop": true,
+      "kind": "body",
+      "events": [],
+      "allowedPhases": [
+        3
+      ],
+      "movementRole": "walk"
+    },
+    {
+      "name": "UnarmoredRun",
+      "frames": [
+        {
+          "source": "MovementUnarmored.png",
+          "pose": 8
+        },
+        {
+          "source": "MovementUnarmored.png",
+          "pose": 9
+        },
+        {
+          "source": "MovementUnarmored.png",
+          "pose": 10
+        },
+        {
+          "source": "MovementUnarmored.png",
+          "pose": 11
+        },
+        {
+          "source": "MovementUnarmored.png",
+          "pose": 12
+        },
+        {
+          "source": "MovementUnarmored.png",
+          "pose": 13
+        },
+        {
+          "source": "MovementUnarmored.png",
+          "pose": 14
+        },
+        {
+          "source": "MovementUnarmored.png",
+          "pose": 15
+        }
+      ],
+      "durationsMs": [
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70,
+        70
+      ],
+      "loop": true,
+      "kind": "body",
+      "events": [],
+      "allowedPhases": [
+        3
+      ],
+      "movementRole": "run"
+    },
+    {
+      "name": "SmokeTeleportOut",
+      "frames": [
+        {
+          "source": "TeleportImpact.png",
+          "pose": 0
+        },
+        {
+          "source": "TeleportImpact.png",
+          "pose": 1
+        },
+        {
+          "source": "TeleportImpact.png",
+          "pose": 2
+        },
+        {
+          "source": "TeleportImpact.png",
+          "pose": 3
+        }
+      ],
+      "durationsMs": [
+        120,
+        100,
+        100,
+        100
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": [
+        {
+          "fn": "BossCue",
+          "intArg": 18,
+          "cue": "TeleportWarning",
+          "timeMs": 0,
+          "frame": 0
+        },
+        {
+          "fn": "BossCue",
+          "intArg": 19,
+          "cue": "TeleportVanish",
+          "timeMs": 320,
+          "frame": 3
+        }
+      ],
+      "allowedPhases": [
+        3
+      ],
+      "movementRole": "teleportOut"
+    },
+    {
+      "name": "SmokeTeleportHidden",
+      "frames": [
+        {
+          "empty": true
+        }
+      ],
+      "durationsMs": [
+        320
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": [
+        {
+          "fn": "BossCue",
+          "intArg": 20,
+          "cue": "TeleportRelocate",
+          "timeMs": 160,
+          "frame": 0
+        }
+      ],
+      "allowedPhases": [
+        3
+      ],
+      "movementRole": "teleportHidden"
+    },
+    {
+      "name": "SmokeTeleportIn",
+      "frames": [
+        {
+          "source": "TeleportImpact.png",
+          "pose": 4
+        },
+        {
+          "source": "TeleportImpact.png",
+          "pose": 5
+        },
+        {
+          "source": "TeleportImpact.png",
+          "pose": 6
+        },
+        {
+          "source": "TeleportImpact.png",
+          "pose": 7
+        }
+      ],
+      "durationsMs": [
+        100,
+        100,
+        120,
+        100
+      ],
+      "loop": false,
+      "kind": "body",
+      "events": [
+        {
+          "fn": "BossCue",
+          "intArg": 21,
+          "cue": "TeleportReveal",
+          "timeMs": 200,
+          "frame": 2
+        }
+      ],
+      "allowedPhases": [
+        3
+      ],
+      "movementRole": "teleportIn"
+    },
+    {
+      "name": "StompDust",
+      "frames": [
+        {
+          "source": "TeleportImpact.png",
+          "pose": 8
+        },
+        {
+          "source": "TeleportImpact.png",
+          "pose": 9
+        },
+        {
+          "source": "TeleportImpact.png",
+          "pose": 10
+        },
+        {
+          "source": "TeleportImpact.png",
+          "pose": 11
+        }
+      ],
+      "durationsMs": [
+        40,
+        80,
+        140,
+        180
+      ],
+      "loop": false,
+      "kind": "effect",
+      "events": [],
+      "allowedPhases": [
+        1,
+        2
+      ],
+      "movementRole": "stompDust",
+      "clearAtEnd": true
+    },
+    {
+      "name": "TeleportSmoke",
+      "frames": [
+        {
+          "source": "TeleportImpact.png",
+          "pose": 12
+        },
+        {
+          "source": "TeleportImpact.png",
+          "pose": 13
+        },
+        {
+          "source": "TeleportImpact.png",
+          "pose": 14
+        },
+        {
+          "source": "TeleportImpact.png",
+          "pose": 15
+        }
+      ],
+      "durationsMs": [
+        80,
+        140,
+        140,
+        160
+      ],
+      "loop": false,
+      "kind": "effect",
+      "events": [],
+      "allowedPhases": [
+        3
+      ],
+      "movementRole": "teleportSmoke",
+      "clearAtEnd": true
+    },
+    {
+      "name": "PowerAura",
+      "frames": [
+        {
+          "source": "TempestEffects.png",
+          "pose": 0
+        },
+        {
+          "source": "TempestEffects.png",
+          "pose": 1
+        },
+        {
+          "source": "TempestEffects.png",
+          "pose": 2
+        },
+        {
+          "source": "TempestEffects.png",
+          "pose": 3
+        }
+      ],
+      "durationsMs": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "loop": false,
+      "kind": "effect",
+      "events": [],
+      "allowedPhases": [
+        3
+      ],
+      "clearAtEnd": true
+    },
+    {
+      "name": "WindTraceDown",
+      "frames": [
+        {
+          "source": "TempestEffects.png",
+          "pose": 4
+        },
+        {
+          "source": "TempestEffects.png",
+          "pose": 5
+        },
+        {
+          "source": "TempestEffects.png",
+          "pose": 6
+        },
+        {
+          "source": "TempestEffects.png",
+          "pose": 7
+        }
+      ],
+      "durationsMs": [
+        20,
+        30,
+        40,
+        70
+      ],
+      "loop": false,
+      "kind": "effect",
+      "events": [],
+      "allowedPhases": [
+        3
+      ],
+      "clearAtEnd": true
+    },
+    {
+      "name": "WindTraceUp",
+      "frames": [
+        {
+          "source": "TempestEffects.png",
+          "pose": 8
+        },
+        {
+          "source": "TempestEffects.png",
+          "pose": 9
+        },
+        {
+          "source": "TempestEffects.png",
+          "pose": 10
+        },
+        {
+          "source": "TempestEffects.png",
+          "pose": 11
+        }
+      ],
+      "durationsMs": [
+        20,
+        30,
+        40,
+        70
+      ],
+      "loop": false,
+      "kind": "effect",
+      "events": [],
+      "allowedPhases": [
+        3
+      ],
+      "clearAtEnd": true
+    },
+    {
+      "name": "WindTraceSweep",
+      "frames": [
+        {
+          "source": "TempestEffects.png",
+          "pose": 12
+        },
+        {
+          "source": "TempestEffects.png",
+          "pose": 13
+        },
+        {
+          "source": "TempestEffects.png",
+          "pose": 14
+        },
+        {
+          "source": "TempestEffects.png",
+          "pose": 15
+        }
+      ],
+      "durationsMs": [
+        20,
+        30,
+        40,
+        70
+      ],
+      "loop": false,
+      "kind": "effect",
+      "events": [],
+      "allowedPhases": [
+        3
+      ],
+      "clearAtEnd": true
+    },
+    {
+      "name": "WindSlash",
+      "frames": [
+        {
+          "source": "WindProjectiles.png",
+          "pose": 0
+        },
+        {
+          "source": "WindProjectiles.png",
+          "pose": 1
+        },
+        {
+          "source": "WindProjectiles.png",
+          "pose": 2
+        },
+        {
+          "source": "WindProjectiles.png",
+          "pose": 3
+        }
+      ],
+      "durationsMs": [
+        70,
+        70,
+        70,
+        70
+      ],
+      "loop": true,
+      "kind": "effect",
+      "events": [],
+      "allowedPhases": [
+        3
+      ]
+    },
+    {
+      "name": "WindImpact",
+      "frames": [
+        {
+          "source": "WindProjectiles.png",
+          "pose": 4
+        },
+        {
+          "source": "WindProjectiles.png",
+          "pose": 5
+        },
+        {
+          "source": "WindProjectiles.png",
+          "pose": 6
+        },
+        {
+          "source": "WindProjectiles.png",
+          "pose": 7
+        }
+      ],
+      "durationsMs": [
+        50,
+        70,
+        100,
+        140
+      ],
+      "loop": false,
+      "kind": "effect",
+      "events": [],
+      "allowedPhases": [
+        3
+      ],
+      "clearAtEnd": true
+    }
+  ],
+  "revision": "v4_fast_keyposes_directional_slash_traces",
+  "pivot": {
+    "x": 0.5,
+    "y": 0.058823529411764705
+  }
+}

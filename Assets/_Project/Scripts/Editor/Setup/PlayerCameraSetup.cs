@@ -53,18 +53,37 @@ namespace SecretMission.Editor.Setup
         private static void Run()
         {
             Scene scene = SceneManager.GetActiveScene();
+            Transform player = AddPlayerAndCamera(scene);
+            if (player == null)
+            {
+                return;
+            }
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Selection.activeGameObject = player.gameObject;
+            Debug.Log($"[SecretMission] ✔ Phase 1.6: Player + camera Cinemachine đã có trong {scene.name}. Bấm Play để xem.");
+        }
+
+        /// <summary>
+        /// Đặt Player tại PlayerSpawn và dựng camera follow + confiner trong <paramref name="scene"/> (không lưu scene).
+        /// Dùng chung cho menu 1.6 và công cụ dựng stage (<see cref="StageLayoutBuilder"/>).
+        /// </summary>
+        /// <returns>Transform của Player, hoặc null nếu thiếu prefab / Main Camera.</returns>
+        internal static Transform AddPlayerAndCamera(Scene scene)
+        {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerArtSetup.PrefabPath);
             if (prefab == null)
             {
                 Debug.LogError("[SecretMission] Chưa có Player.prefab — chạy SecretMission ▸ Setup ▸ Build Player Animations (5.1) trước.");
-                return;
+                return null;
             }
 
             Camera mainCamera = FindMainCamera(scene);
             if (mainCamera == null)
             {
                 Debug.LogError("[SecretMission] Scene không có Main Camera (tag MainCamera) — tạo scene bằng menu Setup trước.");
-                return;
+                return null;
             }
 
             Transform environment = FindOrCreateRoot(scene, EnvironmentSeparator);
@@ -75,11 +94,7 @@ namespace SecretMission.Editor.Setup
             EnsureGlobalLightCoversAllSortingLayers(scene);
             PolygonCollider2D confiner = EnsureCameraBounds(environment);
             SetupCinemachine(scene, mainCamera, player, confiner);
-
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-            Selection.activeGameObject = player.gameObject;
-            Debug.Log($"[SecretMission] ✔ Phase 1.6: Player + camera Cinemachine đã có trong {scene.name}. Bấm Play để xem.");
+            return player;
         }
 
         [MenuItem(MenuPath, validate = true)]
@@ -238,6 +253,8 @@ namespace SecretMission.Editor.Setup
 
             // Giữ chuyển động camera bám lưới pixel, tránh rung sprite (cần PixelPerfectCamera trên Main Camera).
             GetOrAdd<CinemachinePixelPerfect>(follow);
+            // Phase 2.3: nhận rung camera (Cinemachine Impulse) từ PlayerCombatFeedback khi chém trúng / bị đánh.
+            GetOrAdd<CinemachineImpulseListener>(follow);
 
             EditorUtility.SetDirty(follow);
         }

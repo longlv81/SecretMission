@@ -47,7 +47,7 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.5, y: 0.02083333}
+  spritePivot: {x: 0.5, y: 0.00000000}
   spritePixelsToUnits: 16
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
@@ -102,10 +102,10 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -122,12 +122,12 @@ TextureImporter:
       name: Player_Ninja_Jump_1
       rect:
         serializedVersion: 2
-        x: 48
+        x: 96
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -136,6 +136,28 @@ TextureImporter:
       bones: []
       spriteID: afcfea746e85a90db7d800bdb1e207e5
       internalID: 984464703011606447
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Ninja_Jump_2
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 96
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.00000000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cd492859d118397b652b693ecd5634f
+      internalID: -7529154783784807268
       vertices: []
       indices:
       edges: []
@@ -156,6 +178,7 @@ TextureImporter:
     nameFileIdTable:
       Player_Ninja_Jump_0: 4736017622186936600
       Player_Ninja_Jump_1: 984464703011606447
+      Player_Ninja_Jump_2: -7529154783784807268
   mipmapLimitGroupName:
   pSDRemoveMatte: 0
   userData:

@@ -1,0 +1,53 @@
+{
+  "version": "Combo_v2",
+  "steps": [
+    {
+      "clip": "Draw",
+      "startMs": 0
+    },
+    {
+      "clip": "Attack1",
+      "startMs": 380
+    },
+    {
+      "clip": "Attack2",
+      "startMs": 930
+    },
+    {
+      "clip": "Attack3",
+      "startMs": 1430
+    },
+    {
+      "clip": "Sheathe",
+      "startMs": 2160
+    },
+    {
+      "clip": "ReturnIdle",
+      "startMs": 2770
+    }
+  ],
+  "durationBeforeIdleMs": 3170,
+  "endClip": "Breath",
+  "loop": false,
+  "reviewIdleClip": "ComboIdle",
+  "frameWidth": 256,
+  "frameHeight": 192,
+  "rootPixel": [
+    128,
+    176
+  ],
+  "suggestedPPU": 52,
+  "rootMotion": false,
+  "palette": "reference/IdlePalette.png:64 colors derived from accepted Breath_00; new poses indexed without dithering. Accepted idle pixels are unchanged.",
+  "motion": "Whole-body coil/rotation; rear-leg drive into rising cut; down-up-horizontal forward flurry. Weight shifts are drawn into poses, not rigid sprite translations.",
+  "exactSharedBoundaries": [
+    "ComboIdle_00 = Draw_00",
+    "Draw_03 = Attack1_00",
+    "Attack1_07 = Attack2_00",
+    "Attack2_07 = Attack3_00",
+    "Attack3_11 = Sheathe_00",
+    "Sheathe_05 = ReturnIdle_00",
+    "ReturnIdle_03 = ComboIdle_00"
+  ],
+  "integration": "Animation proposal only. No controller, hitboxes, input or Unity animation assets modified."
+}

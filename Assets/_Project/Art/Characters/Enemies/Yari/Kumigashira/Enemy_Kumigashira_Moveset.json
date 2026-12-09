@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "animationManifest": "Enemy_Kumigashira_Animations.json",
+  "corps": "Yari",
+  "squadOf": "Ashigaru",
+  "implementation": "Yari corps squad leader on the shared EnemyController; HitboxOpen(id) picks EnemyDataSO.GetAttack(id).",
+  "primaryAttack": {
+    "name": "Sandanzuki",
+    "sequence": [
+      "Telegraph",
+      "Sandanzuki",
+      "Recover"
+    ],
+    "lockFacingUntil": "Recover completes",
+    "telegraphMs": 560,
+    "attackMs": 840,
+    "recoveryMs": 590,
+    "windows": [
+      {
+        "attackId": 1,
+        "openMs": 80,
+        "closeMs": 150
+      },
+      {
+        "attackId": 1,
+        "openMs": 210,
+        "closeMs": 280
+      },
+      {
+        "attackId": 1,
+        "openMs": 340,
+        "closeMs": 420
+      },
+      {
+        "attackId": 2,
+        "openMs": 490,
+        "closeMs": 690
+      }
+    ],
+    "hitboxLocalUnits": {
+      "1": {
+        "center": {
+          "x": 2.5208333333333335,
+          "y": 1.1875
+        },
+        "size": {
+          "x": 0.75,
+          "y": 0.20833333333333334
+        }
+      },
+      "2": {
+        "center": {
+          "x": 1.6863,
+          "y": 2.1241
+        },
+        "size": {
+          "x": 1.3764,
+          "y": 1.1338
+        }
+      }
+    },
+    "damageApplicationsPerTargetPerWindow": 1,
+    "mirrorHitboxWithFacing": true,
+    "disableHitboxOnInterrupt": true,
+    "finisher": "Rising sweep (kiri-age) after three thrusts; heavy hit, knocks the target down."
+  },
+  "movement": {
+    "patrol": "Walk",
+    "pursuit": "Chase",
+    "reorient": "Turn",
+    "rootMotion": false
+  },
+  "reactions": {
+    "light": "HurtLight",
+    "heavy": "HurtHeavy",
+    "lethal": "Death"
+  },
+  "balancing": "HP, poise, damage, both attacks and speeds: Assets/_Project/Data/Enemies/Yari/EnemyData_Kumigashira.asset."
+}

@@ -1,0 +1,46 @@
+{
+  "completedCurrentStyle": [
+    "Breath",
+    "KatanaCheck",
+    "Run",
+    "JumpStart",
+    "JumpRise",
+    "JumpApex",
+    "Fall",
+    "Land",
+    "LedgeHang",
+    "LedgeClimb",
+    "HurtSheathed",
+    "HurtDrawn",
+    "Death",
+    "Draw",
+    "Attack1",
+    "Attack2",
+    "Attack3",
+    "Sheathe",
+    "ReturnIdle",
+    "HandSealEnter",
+    "HandSealHold",
+    "HandSealExit",
+    "HandSealInput",
+    "GamaCast",
+    "KujiDraw",
+    "KujiSlash",
+    "Dash",
+    "DoubleJump"
+  ],
+  "remainingCore": [
+    "LedgeGrab"
+  ],
+  "olderSkillConceptsWithoutCurrentStyleArt": [
+    "WindSlash",
+    "SmokeDash",
+    "SpiritBurst"
+  ],
+  "skillScopeNote": "Gama and Kuji are the two latest specified ninjutsu. The older three skill concepts are not assumed to be cancelled or additional required skills.",
+  "scope": "Artwork review only; Unity wiring remains separate.",
+  "latestMove": "LedgeSequence_v1: shared-grip side-facing hang, eleven-frame climb and exact idle exit",
+  "integrationNotes": [
+    "Ledge imports use unityPivot at 43 PPU. Rebuild Player Animations (5.1) after importing; Play Mode validation remains pending."
+  ]
+}

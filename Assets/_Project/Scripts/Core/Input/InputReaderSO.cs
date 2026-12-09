@@ -1,4 +1,5 @@
 using System;
+using SecretMission.Core.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -20,11 +21,19 @@ namespace SecretMission.Core
         internal const string DashActionName = "Dash";
         internal const string AttackActionName = "Attack";
         internal const string InteractActionName = "Interact";
+        internal const string NinjutsuActionName = "Ninjutsu";
         internal const string PauseActionName = "Pause";
         internal const string CancelActionName = "Cancel";
 
         [SerializeField] private InputActionAsset _actions;
 
+        /// <summary>
+        /// Bản sao runtime của <see cref="_actions"/>. Asset gốc cũng là project-wide actions
+        /// (<c>InputSystem.actions</c>) mà Input System tự bật/hủy state khi vào/thoát Play Mode; dùng chung
+        /// một InputActionState với nó khiến map của reader dính state đã bị hủy
+        /// ("Control index out of range", NullReferenceException trong BindingState). Bản sao có state riêng.
+        /// </summary>
+        private InputActionAsset _runtimeActions;
         private InputActionMap _playerMap;
         private InputActionMap _uiMap;
         private InputAction _move;
@@ -32,6 +41,7 @@ namespace SecretMission.Core
         private InputAction _dash;
         private InputAction _attack;
         private InputAction _interact;
+        private InputAction _ninjutsu;
         private InputAction _pause;
         private InputAction _cancel;
         private bool _isInitialized;
@@ -50,6 +60,9 @@ namespace SecretMission.Core
         public event Action DashPressed;
         public event Action AttackPressed;
 
+        /// <summary>Vào / buông thế kết ấn (nhẫn thuật). Mặc định I / LB.</summary>
+        public event Action NinjutsuPressed;
+
         /// <summary>Bắn khi giữ đủ lâu (action Interact dùng Hold interaction) — tránh kích hoạt nhầm hokora.</summary>
         public event Action InteractPerformed;
 
@@ -58,7 +71,17 @@ namespace SecretMission.Core
         /// <summary>Esc / B trong map UI — đóng menu, thoát Pause.</summary>
         public event Action CancelPressed;
 
-        private void OnDisable() => Teardown();
+#if UNITY_EDITOR
+        private void OnEnable() => UnityEditor.EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
+#endif
+
+        private void OnDisable()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
+#endif
+            Teardown();
+        }
 
         /// <summary>Bật điều khiển nhân vật, tắt điều khiển menu.</summary>
         public void EnableGameplayInput()
@@ -90,6 +113,31 @@ namespace SecretMission.Core
             ResetGameplayState();
         }
 
+        /// <summary>Action của map Player theo tên (màn đổi phím 6.5). Null nếu không có.</summary>
+        public InputAction FindPlayerAction(string actionName)
+        {
+            Initialize();
+            return _playerMap.FindAction(actionName);
+        }
+
+        /// <summary>Lưu mọi phím đã đổi vào PlayerPrefs (<see cref="GameSettings.BindingOverridesJson"/>).</summary>
+        public void SaveBindingOverrides()
+        {
+            Initialize();
+            var store = new SettingsStore();
+            GameSettings settings = store.Load();
+            settings.BindingOverridesJson = _runtimeActions.SaveBindingOverridesAsJson();
+            store.Save(settings);
+        }
+
+        /// <summary>Trả mọi phím về mặc định của file .inputactions và lưu lại.</summary>
+        public void ResetBindingOverrides()
+        {
+            Initialize();
+            _runtimeActions.RemoveAllBindingOverrides();
+            SaveBindingOverrides();
+        }
+
         // Khởi tạo lười thay vì trong OnEnable: OnEnable của ScriptableObject chạy cả lúc
         // Editor load asset (chưa Play), khi đó không nên đụng tới InputAction.
         private void Initialize()
@@ -104,14 +152,18 @@ namespace SecretMission.Core
                 throw new InvalidOperationException($"{name}: chưa gán InputActionAsset.");
             }
 
-            _playerMap = _actions.FindActionMap(PlayerMapName, throwIfNotFound: true);
-            _uiMap = _actions.FindActionMap(UIMapName, throwIfNotFound: true);
+            _runtimeActions = Instantiate(_actions);
+            _runtimeActions.name = $"{_actions.name} ({name})";
+            ApplySavedBindingOverrides();
+            _playerMap = _runtimeActions.FindActionMap(PlayerMapName, throwIfNotFound: true);
+            _uiMap = _runtimeActions.FindActionMap(UIMapName, throwIfNotFound: true);
 
             _move = _playerMap.FindAction(MoveActionName, throwIfNotFound: true);
             _jump = _playerMap.FindAction(JumpActionName, throwIfNotFound: true);
             _dash = _playerMap.FindAction(DashActionName, throwIfNotFound: true);
             _attack = _playerMap.FindAction(AttackActionName, throwIfNotFound: true);
             _interact = _playerMap.FindAction(InteractActionName, throwIfNotFound: true);
+            _ninjutsu = _playerMap.FindAction(NinjutsuActionName, throwIfNotFound: true);
             _pause = _playerMap.FindAction(PauseActionName, throwIfNotFound: true);
             _cancel = _uiMap.FindAction(CancelActionName, throwIfNotFound: true);
 
@@ -122,10 +174,32 @@ namespace SecretMission.Core
             _dash.performed += OnDashPerformed;
             _attack.performed += OnAttackPerformed;
             _interact.performed += OnInteractPerformed;
+            _ninjutsu.performed += OnNinjutsuPerformed;
             _pause.performed += OnPausePerformed;
             _cancel.performed += OnCancelPerformed;
 
             _isInitialized = true;
+        }
+
+        /// <summary>
+        /// Áp phím người chơi đã đổi (6.5) lên bản sao runtime. Bản sao bị hủy khi thoát Play Mode nên mỗi lần
+        /// <see cref="Initialize"/> đều nạp lại từ PlayerPrefs.
+        /// </summary>
+        private void ApplySavedBindingOverrides()
+        {
+            string json = new SettingsStore().Load().BindingOverridesJson;
+            if (string.IsNullOrEmpty(json))
+            {
+                return;
+            }
+            try
+            {
+                _runtimeActions.LoadBindingOverridesFromJson(json);
+            }
+            catch (Exception exception)
+            {
+                GameLog.Warning($"{name}: không đọc được phím đã đổi ({exception.Message}) → dùng phím mặc định.");
+            }
         }
 
         private void Teardown()
@@ -142,12 +216,42 @@ namespace SecretMission.Core
             _dash.performed -= OnDashPerformed;
             _attack.performed -= OnAttackPerformed;
             _interact.performed -= OnInteractPerformed;
+            _ninjutsu.performed -= OnNinjutsuPerformed;
             _pause.performed -= OnPausePerformed;
             _cancel.performed -= OnCancelPerformed;
+
+            _playerMap.Disable();
+            _uiMap.Disable();
+            if (Application.isPlaying)
+            {
+                Destroy(_runtimeActions);
+            }
+            else
+            {
+                DestroyImmediate(_runtimeActions);
+            }
+            _runtimeActions = null;
 
             ResetGameplayState();
             _isInitialized = false;
         }
+
+#if UNITY_EDITOR
+        // Dự án tắt Domain Reload khi vào Play Mode (Project Settings ▸ Editor ▸ Enter Play Mode Options),
+        // nên field của ScriptableObject sống qua nhiều lần Play, còn Input System thì hủy InputActionState
+        // của asset khi thoát Play Mode. Nếu giữ nguyên map/action đã cache, lần Play sau bấm phím sẽ ném
+        // NullReferenceException trong InputActionState.BindingState. Gỡ sạch ở hai đầu Play Mode để
+        // Initialize() lần sau lấy lại map/action mới.
+        private void OnPlayModeStateChanged(UnityEditor.PlayModeStateChange change)
+        {
+            if (change == UnityEditor.PlayModeStateChange.ExitingPlayMode
+                || change == UnityEditor.PlayModeStateChange.ExitingEditMode)
+            {
+                DisableAllInput();
+                Teardown();
+            }
+        }
+#endif
 
         private void ResetGameplayState()
         {
@@ -178,6 +282,8 @@ namespace SecretMission.Core
         private void OnAttackPerformed(InputAction.CallbackContext context) => AttackPressed?.Invoke();
 
         private void OnInteractPerformed(InputAction.CallbackContext context) => InteractPerformed?.Invoke();
+
+        private void OnNinjutsuPerformed(InputAction.CallbackContext context) => NinjutsuPressed?.Invoke();
 
         private void OnPausePerformed(InputAction.CallbackContext context) => PausePressed?.Invoke();
 

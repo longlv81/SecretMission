@@ -47,7 +47,7 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.5, y: 0.02083333}
+  spritePivot: {x: 0.5, y: 0.00000000}
   spritePixelsToUnits: 16
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
@@ -102,10 +102,10 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -122,12 +122,12 @@ TextureImporter:
       name: Player_Ninja_DoubleJump_1
       rect:
         serializedVersion: 2
-        x: 48
+        x: 96
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -144,12 +144,12 @@ TextureImporter:
       name: Player_Ninja_DoubleJump_2
       rect:
         serializedVersion: 2
-        x: 96
+        x: 192
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -166,12 +166,12 @@ TextureImporter:
       name: Player_Ninja_DoubleJump_3
       rect:
         serializedVersion: 2
-        x: 144
+        x: 288
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -180,6 +180,28 @@ TextureImporter:
       bones: []
       spriteID: 15bc9397e5337c594b0e9ed6d66b4df0
       internalID: 6448085827671276565
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Ninja_DoubleJump_4
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 96
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.00000000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f484744ab38d310d053594c6f26b58f3
+      internalID: 950696797539697908
       vertices: []
       indices:
       edges: []
@@ -202,6 +224,7 @@ TextureImporter:
       Player_Ninja_DoubleJump_1: -37972727663215122
       Player_Ninja_DoubleJump_2: 5020205359566098508
       Player_Ninja_DoubleJump_3: 6448085827671276565
+      Player_Ninja_DoubleJump_4: 950696797539697908
   mipmapLimitGroupName:
   pSDRemoveMatte: 0
   userData:

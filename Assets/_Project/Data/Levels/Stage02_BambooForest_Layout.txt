@@ -1,0 +1,51 @@
+# Stage_02_BambooForest — sinh bởi Tools/LevelGen/stage02_bamboo.py (sửa script rồi chạy lại, đừng sửa tay).
+# 1 ký tự = 1 ô = 1 unit. Dòng đầu tiên của lưới là hàng trên cùng.
+# E đất · I ishigaki · K ngói · = ván một chiều · P spawn · A ashigaru · C kumigashira · S samurai · H hokora · T cổng ra
+# ^ makibishi · D cửa sập tre (hàng sàn, 2 ô) · L khúc gỗ lắc (treo) · o onigiri · s sake · $ koban · c chōchin (treo) · t tōrō
+# B boss Kagemusha · ! đèn lồng nguy hiểm (treo dây, rơi lửa phase 3)
+# @backwall x0 y0 x1 y1 = vách nền (Tilemap_Background, không va chạm), toạ độ ô world, gồm hai đầu.
+# @arena x0 x1 = cột đấu trường boss · @refuge x0 y0 x1 y1 = chỗ trú Bão kiếm gió (chỉ màn boss).
+# @scroll x y id = cuộn makimono (mục Codex id), chân tại ô world (x, y).
+@name Stage_02_BambooForest
+@origin 0 -8
+@act 1 Act1_BambooGrove 0
+@act 2 Act2_TempleCamp 110
+@backwall 146 0 176 8
+@scroll 37 0 makibishi
+@scroll 49 3 shakuhachi
+@scroll 91 5 samurai
+@scroll 148 11 shinobi
+@scroll 213 0 torii
+@exit torii
+@grid
+..............................................................................................................................................................................................................................
+..............................................................................................................................................................................................................................
+..............................................................................................................................................................................................................................
+..............................................................................................................................................................................................................................
+..............................................................................................................................................................................................................................
+..............................................................................................................................................................................................................................
+..............................................................................................................................................................................................................................
+..............................................................................................................................................................................................................................
+II..........................................................................................................................................................................................................................II
+II..........................................................................................................................................................................................................................II
+II..........................................................................................................................................................................................................................II
+II...............................................................................................................................................................A..............s...........................................II
+II..............................................................................................................................................KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.........................................II
+II..............................................................................................................................................KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.........................................II
+II....................................................................................................................................................c..........c..........c...............................................II
+II...........................................................................................................................................===............................................................................II
+II..........................................................................................................................................................................................................................II
+II............................................................................$.....S.......................................................................................................................................II
+II..........................................................................=================...............................................................................................................................II
+II....................................................A....$.................c..L.......L..c............................................====................................................................................II
+II..............................................EEEEEEEEEEEEE...................................................=======DDDD=======..........................................................................................II
+II..............................................EEEEEEEEEEEEE...............................................................................................................................................................II
+II...P...t....H...........A......^^^..........o.EEEEEEEEEEEEE........t..H..........................A......H..o.......................A........A............C...........S...............H.s..t..^^......S.......C...t...T...tII
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEDDDDEEEEEEEEEEEEEEEEE......EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..............EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE....EEEEEEEEEEEEEEEEE......EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..............EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE....EEEEEEEEEEEEEEEEE......EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..............EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE....EEEEEEEEEEEEEEEEE......EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..............EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE....EEEEEEEEEEEEEEEEE......EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..............EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE....EEEEEEEEEEEEEEEEE......EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..............EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE....EEEEEEEEEEEEEEEEE......EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..............EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE
+EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE....EEEEEEEEEEEEEEEEE......EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE..............EEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE

@@ -47,7 +47,7 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 9
-  spritePivot: {x: 0.5, y: 0.02083333}
+  spritePivot: {x: 0.5, y: 0.00000000}
   spritePixelsToUnits: 16
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
@@ -102,10 +102,10 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -122,12 +122,12 @@ TextureImporter:
       name: Player_Ninja_Dash_1
       rect:
         serializedVersion: 2
-        x: 48
+        x: 96
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -144,12 +144,12 @@ TextureImporter:
       name: Player_Ninja_Dash_2
       rect:
         serializedVersion: 2
-        x: 96
+        x: 192
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -166,12 +166,12 @@ TextureImporter:
       name: Player_Ninja_Dash_3
       rect:
         serializedVersion: 2
-        x: 144
+        x: 288
         y: 0
-        width: 48
-        height: 48
+        width: 96
+        height: 64
       alignment: 9
-      pivot: {x: 0.5, y: 0.02083333}
+      pivot: {x: 0.5, y: 0.00000000}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -180,6 +180,28 @@ TextureImporter:
       bones: []
       spriteID: 2cf66e96fda68d7e17b64e5c84cfa384
       internalID: 9119128428575913516
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Player_Ninja_Dash_4
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 96
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.00000000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 914fbafdf4cfe4f5d95f90bf02b824aa
+      internalID: -728228588591362159
       vertices: []
       indices:
       edges: []
@@ -202,6 +224,7 @@ TextureImporter:
       Player_Ninja_Dash_1: 7938880750932817425
       Player_Ninja_Dash_2: 2510138321673174045
       Player_Ninja_Dash_3: 9119128428575913516
+      Player_Ninja_Dash_4: -728228588591362159
   mipmapLimitGroupName:
   pSDRemoveMatte: 0
   userData:

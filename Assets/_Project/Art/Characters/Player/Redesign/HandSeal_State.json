@@ -1,0 +1,46 @@
+{
+  "version": "HandSeal_v3",
+  "toggleKey": "E",
+  "enterClip": "HandSealEnter",
+  "waitClip": "HandSealHold",
+  "cancelClip": "HandSealExit",
+  "afterCancel": "Breath",
+  "movementLocked": true,
+  "directionInputs": {
+    "W": "Up",
+    "ArrowUp": "Up",
+    "A": "Left",
+    "ArrowLeft": "Left",
+    "S": "Down",
+    "ArrowDown": "Down",
+    "D": "Right",
+    "ArrowRight": "Right"
+  },
+  "holdTimeoutMs": null,
+  "weaponRequirement": "sheathed; finish existing Sheathe and ReturnIdle first if sword is drawn",
+  "skillBindings": "Not assigned by this animation asset. Directional sequences are for the gameplay skill resolver.",
+  "runtimeStatus": "Sprite and timing proposal; no Unity input, controller, skill casting or hitboxes modified.",
+  "preview": "E enters/cancels; WASD/arrows or direction buttons trigger one 360ms horizontal open-hand sealing beat per tap. No skill casting.",
+  "inputClip": "HandSealInput",
+  "inputGesture": {
+    "allowedStates": [
+      "HandSealHold",
+      "HandSealInput"
+    ],
+    "sameGestureForAllDirections": true,
+    "trigger": "keydown edge; ignore OS key-repeat",
+    "busyBehavior": "Queue every fresh direction in FIFO order; finish the current gesture before starting the next.",
+    "returnState": "HandSealHold when queue is empty",
+    "cancelBehavior": "E clears queued input, plays the gesture return tail from frame4 if needed, then HandSealExit.",
+    "movementLocked": true
+  },
+  "earlierSkillConcepts": [
+    "Wind slash",
+    "Smoke dash",
+    "Radial burst"
+  ],
+  "authoredNinjutsu": [
+    "Gama no Jutsu",
+    "Kuji-kiri"
+  ]
+}

@@ -30,6 +30,8 @@ namespace SecretMission.Core
         // ── Masks dùng cho Raycast / OverlapBox (ground check, hitbox query...) ──
         public const int GroundMask = (1 << Ground) | (1 << OneWayPlatform);
         public const int SolidGroundMask = 1 << Ground;
+        public const int PlayerMask = 1 << Player;
+        public const int EnemyMask = 1 << Enemy;
 
         /// <summary>Sorting Layer, xếp từ sau ra trước (CLAUDE.md mục 5.3).</summary>
         public static class Sorting

@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6a0a41336d3c3d43b6c9b285092195f, type: 3}
+  m_Name: PlayerStats_Ninja
+  m_EditorClassIdentifier: SecretMission.Gameplay::SecretMission.Data.PlayerStatsSO
+  _maxRunSpeed: 8
+  _groundAcceleration: 90
+  _groundDeceleration: 110
+  _groundTurnAcceleration: 160
+  _airAcceleration: 60
+  _airDeceleration: 35
+  _airTurnAcceleration: 100
+  _jumpHeight: 3.5
+  _jumpTimeToApex: 0.4
+  _doubleJumpHeight: 2.5
+  _airJumpCount: 1
+  _fallGravityMultiplier: 1.6
+  _jumpCutGravityMultiplier: 2.5
+  _maxFallSpeed: 18
+  _coyoteTime: 0.1
+  _jumpBufferTime: 0.1
+  _dashSpeed: 11.5
+  _dashDuration: 0.32
+  _dashInvulnerabilityTime: 0.36
+  _dashCooldown: 0.35
+  _dashBufferTime: 0.1
+  _airDashCount: 1
+  _dashExitSpeedRatio: 1
+  _comboSteps:
+  - _displayName: Yoko-giri
+    _comboWindow: 0.3
+    _lungeSpeed: 0
+    _isInvulnerableDuringLunge: 0
+    _hit:
+      _damage: 12
+      _poiseDamage: 12
+      _isHeavy: 0
+      _knockbackForce: 3
+      _knockbackLift: 1
+      _breaksGuard: 0
+      _hitboxOffset: {x: 0.91, y: 1.15}
+      _hitboxSize: {x: 1.69, y: 1.33}
+  - _displayName: Kiri-age
+    _comboWindow: 0.3
+    _lungeSpeed: 0
+    _isInvulnerableDuringLunge: 0
+    _hit:
+      _damage: 12
+      _poiseDamage: 12
+      _isHeavy: 0
+      _knockbackForce: 2
+      _knockbackLift: 6
+      _breaksGuard: 0
+      _hitboxOffset: {x: 0.73, y: 1.69}
+      _hitboxSize: {x: 2.18, y: 2.9}
+  - _displayName: Sandan-giri
+    _comboWindow: 0
+    _lungeSpeed: 0
+    _isInvulnerableDuringLunge: 0
+    _hit:
+      _damage: 9
+      _poiseDamage: 10
+      _isHeavy: 0
+      _knockbackForce: 2
+      _knockbackLift: 2
+      _breaksGuard: 0
+      _hitboxOffset: {x: 0.73, y: 1.69}
+      _hitboxSize: {x: 2.18, y: 2.78}
+  _comboFinisher:
+    _damage: 20
+    _poiseDamage: 30
+    _isHeavy: 1
+    _knockbackForce: 7
+    _knockbackLift: 3
+    _breaksGuard: 0
+    _hitboxOffset: {x: 0.97, y: 1.15}
+    _hitboxSize: {x: 1.93, y: 1.45}
+  _attackStepSpeed: 3
+  _attackDeceleration: 25
+  _combat:
+    _maxHealth: 100
+    _maxPoise: 0
+    _poiseRegenDelay: 0
+    _poiseRegenRate: 0
+    _hurtInvulnerabilityTime: 0.8
+  _hurtStunTime: 0.28
+  _knockdownStunTime: 0.6
+  _knockbackDeceleration: 20
+  _ledgeGrabReach: 0.2
+  _ledgeGrabWindow: 0.25
+  _ledgeRegrabCooldown: 0.3
+  _dropThroughTime: 0.15
+  _dropThroughSpeed: 3
+  _groundCheckDistance: 0.05
+  _groundCheckWidthRatio: 0.9
+  _minGroundNormalY: 0.7
