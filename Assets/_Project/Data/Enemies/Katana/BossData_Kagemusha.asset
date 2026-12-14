@@ -53,8 +53,8 @@ MonoBehaviour:
   _revealWait: 0.3
   _decoyTint: {r: 0.78, g: 0.78, b: 0.9, a: 0.92}
   _shadowOffsetY: -0.1667
-  _iaiCooldown: 6.5
-  _iaiFirstDelay: 2.5
+  _tempestCooldown: 8
+  _tempestFirstDelay: 2.5
   _teleportCooldown: 5.5
   _teleportMinRange: 4
   _teleportMaxDistance: 6
@@ -76,6 +76,7 @@ MonoBehaviour:
     _isHeavy: 0
     _knockbackForce: 5
     _knockbackLift: 2
+    _breaksGuard: 0
     _hitboxOffset: {x: 1.4, y: 1.5}
     _hitboxSize: {x: 2.6, y: 2.8}
   _heavyCut2:
@@ -84,6 +85,7 @@ MonoBehaviour:
     _isHeavy: 0
     _knockbackForce: 5
     _knockbackLift: 2
+    _breaksGuard: 0
     _hitboxOffset: {x: 1.4, y: 1.5}
     _hitboxSize: {x: 2.6, y: 2.8}
   _wideSweep:
@@ -92,6 +94,7 @@ MonoBehaviour:
     _isHeavy: 1
     _knockbackForce: 7
     _knockbackLift: 3
+    _breaksGuard: 0
     _hitboxOffset: {x: 0, y: 1.25}
     _hitboxSize: {x: 6.4, y: 2.4}
   _lunge:
@@ -100,6 +103,7 @@ MonoBehaviour:
     _isHeavy: 1
     _knockbackForce: 8
     _knockbackLift: 2.5
+    _breaksGuard: 0
     _hitboxOffset: {x: 2.1, y: 1.45}
     _hitboxSize: {x: 3.8, y: 1.1}
   _jumpStomp:
@@ -108,6 +112,7 @@ MonoBehaviour:
     _isHeavy: 1
     _knockbackForce: 6
     _knockbackLift: 5
+    _breaksGuard: 0
     _hitboxOffset: {x: 0, y: 0.35}
     _hitboxSize: {x: 4.8, y: 0.7}
   _fastCut1:
@@ -116,6 +121,7 @@ MonoBehaviour:
     _isHeavy: 0
     _knockbackForce: 4
     _knockbackLift: 2
+    _breaksGuard: 0
     _hitboxOffset: {x: 1.4, y: 1.5}
     _hitboxSize: {x: 2.6, y: 2.8}
   _fastCut2:
@@ -124,6 +130,7 @@ MonoBehaviour:
     _isHeavy: 0
     _knockbackForce: 4
     _knockbackLift: 2
+    _breaksGuard: 0
     _hitboxOffset: {x: 1.4, y: 1.5}
     _hitboxSize: {x: 2.6, y: 2.8}
   _fastSweep:
@@ -132,22 +139,47 @@ MonoBehaviour:
     _isHeavy: 1
     _knockbackForce: 6
     _knockbackLift: 3
+    _breaksGuard: 0
     _hitboxOffset: {x: 0, y: 1.25}
     _hitboxSize: {x: 6.4, y: 2.4}
-  _iaiFirst:
-    _damage: 36
-    _poiseDamage: 60
+  _tempestCut1:
+    _damage: 24
+    _poiseDamage: 50
     _isHeavy: 1
     _knockbackForce: 6
-    _knockbackLift: 4
-    _hitboxOffset: {x: 1.6, y: 2.1}
-    _hitboxSize: {x: 3, y: 4.2}
-  _iaiWave:
-    _damage: 36
-    _poiseDamage: 60
+    _knockbackLift: 3
+    _breaksGuard: 0
+    _hitboxOffset: {x: 0.8, y: 1.7}
+    _hitboxSize: {x: 7.2, y: 3.4}
+  _tempestCut2:
+    _damage: 24
+    _poiseDamage: 50
     _isHeavy: 1
     _knockbackForce: 6
-    _knockbackLift: 6
-    _hitboxOffset: {x: 0, y: 0}
-    _hitboxSize: {x: 0, y: 0}
-  _iaiWaveHeight: 7
+    _knockbackLift: 3
+    _breaksGuard: 0
+    _hitboxOffset: {x: 0.8, y: 1.7}
+    _hitboxSize: {x: 7.2, y: 3.4}
+  _tempestCut3:
+    _damage: 24
+    _poiseDamage: 50
+    _isHeavy: 1
+    _knockbackForce: 6
+    _knockbackLift: 3
+    _breaksGuard: 0
+    _hitboxOffset: {x: 0.8, y: 1.7}
+    _hitboxSize: {x: 7.2, y: 3.4}
+  _windSlash:
+    _damage: 22
+    _poiseDamage: 40
+    _isHeavy: 0
+    _knockbackForce: 6
+    _knockbackLift: 2
+    _breaksGuard: 0
+    _hitboxOffset: {x: 0, y: 1.725}
+    _hitboxSize: {x: 2.4, y: 3}
+  _windSpawnOffset: {x: 1.4, y: 0}
+  _windSpeed: 14
+  _windLifetime: 1.1
+  _windMaxDistance: 15.4
+  _windMaxActive: 3
