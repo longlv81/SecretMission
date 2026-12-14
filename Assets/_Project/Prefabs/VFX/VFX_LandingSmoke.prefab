@@ -1,6 +1,10 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+<<<<<<< HEAD
 --- !u!1 &2073086475183104454
+=======
+--- !u!1 &5522405696571171733
+>>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +12,15 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
+<<<<<<< HEAD
   - component: {fileID: 2980072581313993182}
   - component: {fileID: 775243050552151421}
   - component: {fileID: 83678937738343582}
+=======
+  - component: {fileID: 1446035622059351852}
+  - component: {fileID: 8155557126390134020}
+  - component: {fileID: 658039008606403850}
+>>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Layer: 0
   m_Name: VFX_LandingSmoke
   m_TagString: Untagged
@@ -18,13 +28,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+<<<<<<< HEAD
 --- !u!4 &2980072581313993182
+=======
+--- !u!4 &1446035622059351852
+>>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+<<<<<<< HEAD
   m_GameObject: {fileID: 2073086475183104454}
+=======
+  m_GameObject: {fileID: 5522405696571171733}
+>>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -33,14 +51,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+<<<<<<< HEAD
 --- !u!212 &775243050552151421
+=======
+--- !u!212 &8155557126390134020
+>>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
 SpriteRenderer:
   serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+<<<<<<< HEAD
   m_GameObject: {fileID: 2073086475183104454}
+=======
+  m_GameObject: {fileID: 5522405696571171733}
+>>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -87,19 +113,31 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
+<<<<<<< HEAD
   m_Size: {x: 1.8461539, y: 0.9230769}
+=======
+  m_Size: {x: 2.2325583, y: 1.1162791}
+>>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+<<<<<<< HEAD
 --- !u!114 &83678937738343582
+=======
+--- !u!114 &658039008606403850
+>>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
+<<<<<<< HEAD
   m_GameObject: {fileID: 2073086475183104454}
+=======
+  m_GameObject: {fileID: 5522405696571171733}
+>>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 272d6c7c82da4eaaa88e90d3ece02bba, type: 3}

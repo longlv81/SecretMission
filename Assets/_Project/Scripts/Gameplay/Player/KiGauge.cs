@@ -3,8 +3,8 @@ using UnityEngine;
 namespace SecretMission.Gameplay.Player
 {
     /// <summary>
-    /// Thanh Ki (khí) — nguồn năng lượng của nhẫn thuật. Đầy dần khi nhát Katana trúng địch và khi Ninja trúng đòn,
-    /// tiêu khi Gama / Kuji được phóng ra. Không tự hồi theo thời gian. Thuần C# để test trong EditMode.
+    /// Thanh Ki (khí) — nguồn năng lượng của nhẫn thuật. Đầy khi bắt đầu màn, hồi khi nhát Katana trúng địch và liên tục
+    /// khi đứng gần đền checkpoint (hokora); tiêu khi Gama / Kuji được phóng ra. Thuần C# để test trong EditMode.
     /// </summary>
     public sealed class KiGauge
     {
@@ -54,5 +54,17 @@ namespace SecretMission.Gameplay.Player
         }
 
         public void Clear() => Current = 0f;
+
+        /// <summary>Đổ đầy thanh (đầu màn).</summary>
+        public void Fill() => Current = Max;
+
+        /// <summary>Cộng <paramref name="ratio"/> × trần (0.1 = 1/10 thanh). Trả lượng thật sự cộng được.</summary>
+        public float AddRatio(float ratio) => Add(ratio * Max);
+
+        /// <summary>Đủ Ki cho thuật giá <paramref name="costRatio"/> × trần.</summary>
+        public bool CanSpendRatio(float costRatio) => CanSpend(Mathf.Clamp01(costRatio) * Max);
+
+        /// <summary>Tiêu <paramref name="costRatio"/> × trần nếu đủ.</summary>
+        public bool TrySpendRatio(float costRatio) => TrySpend(Mathf.Clamp01(costRatio) * Max);
     }
 }

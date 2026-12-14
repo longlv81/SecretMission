@@ -116,26 +116,29 @@ namespace SecretMission.Data
         [SerializeField, Min(0f)] private float _attackDeceleration = 25f;
 
         [Header("Ki & Ninjutsu")]
-        [Tooltip("Ki tối đa. Gama no Jutsu tiêu đầy thanh, Kuji-kiri tiêu 2/3.")]
+        [Tooltip("Ki tối đa. Đầu mỗi màn (Player sinh ra) thanh Ki đầy. Giá thuật & lượng hồi tính theo tỉ lệ của trần này.")]
         [SerializeField, Min(1f)] private float _maxKi = 100f;
 
-        [Tooltip("Ki nhận mỗi lần nhát Katana trúng một mục tiêu (nhẫn thuật trúng thì không cộng).")]
-        [SerializeField, Min(0f)] private float _kiPerHit = 6f;
+        [Tooltip("Tỉ lệ trần Ki nhận mỗi lần nhát Katana trúng một kẻ địch (0.1 = 1/10 thanh). Nhẫn thuật trúng thì không cộng.")]
+        [SerializeField, Range(0f, 1f)] private float _kiPerHitRatio = 0.1f;
 
-        [Tooltip("Ki nhận trên mỗi điểm máu bị mất khi Ninja trúng đòn.")]
-        [SerializeField, Min(0f)] private float _kiPerDamageTaken = 0.5f;
+        [Tooltip("Ki nhận trên mỗi điểm máu bị mất khi Ninja trúng đòn. 0 = tắt (mặc định: Ki chỉ hồi khi chém trúng / gần hokora).")]
+        [SerializeField, Min(0f)] private float _kiPerDamageTaken;
 
-        [Tooltip("Ấn sai / thiếu Ki: tan ấn và mất chừng này Ki.")]
-        [SerializeField, Min(0f)] private float _sealFailKiPenalty = 5f;
+        [Tooltip("Tỉ lệ trần Ki hồi mỗi giây khi đứng gần đền checkpoint (hokora).")]
+        [SerializeField, Range(0f, 1f)] private float _shrineKiRegenRatio = 0.2f;
+
+        [Tooltip("Bán kính (unit) quanh đền checkpoint (hokora) mà Ki tự hồi liên tục.")]
+        [SerializeField, Min(0f)] private float _shrineKiRegenRadius = 3f;
 
         [Tooltip("Gama no Jutsu — cóc khổng lồ rơi xuống trước mặt, sóng chấn động quanh điểm đáp hất ngã địch đứng trên đất.")]
         [SerializeField] private NinjutsuData _gama = new NinjutsuData("Gama no Jutsu",
-            new[] { SealDirection.Down, SealDirection.Up, SealDirection.Down }, 100f,
+            new[] { SealDirection.Down, SealDirection.Up, SealDirection.Down }, 1f / 2f,
             new AttackData(30, 200f, true, 3f, 8f, new Vector2(4.88f, 0.73f), new Vector2(8.47f, 1.45f)));
 
         [Tooltip("Kuji-kiri — lưới chín nhát chém bay thẳng về trước, mỗi mục tiêu trúng một lần, phá thế thủ.")]
         [SerializeField] private NinjutsuData _kuji = new NinjutsuData("Kuji-kiri",
-            new[] { SealDirection.Up, SealDirection.Down, SealDirection.Left, SealDirection.Right }, 66f,
+            new[] { SealDirection.Up, SealDirection.Down, SealDirection.Left, SealDirection.Right }, 2f / 3f,
             new AttackData(40, 120f, true, 6f, 3f, Vector2.zero, new Vector2(3.02f, 2.9f), breaksGuard: true));
 
         [Tooltip("Kuji-kiri: đoạn nhảy lùi trong clip KujiSlash — (thời điểm s, x unit về trước, y unit lên). " +
@@ -276,9 +279,10 @@ namespace SecretMission.Data
         public AttackData ComboFinisher => _comboFinisher;
         public float IdleCheckDelay => _idleCheckDelay;
         public float MaxKi => _maxKi;
-        public float KiPerHit => _kiPerHit;
+        public float KiPerHitRatio => _kiPerHitRatio;
         public float KiPerDamageTaken => _kiPerDamageTaken;
-        public float SealFailKiPenalty => _sealFailKiPenalty;
+        public float ShrineKiRegenRatio => _shrineKiRegenRatio;
+        public float ShrineKiRegenRadius => _shrineKiRegenRadius;
         public NinjutsuData Gama => _gama;
         public NinjutsuData Kuji => _kuji;
         public Vector3[] KujiRecoilKeys => _kujiRecoilKeys;

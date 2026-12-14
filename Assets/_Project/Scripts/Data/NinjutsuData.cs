@@ -13,11 +13,11 @@ namespace SecretMission.Data
         [Tooltip("Tên hiển thị (khóa dịch — tiếng Anh, chỉ ASCII).")]
         [SerializeField] private string _displayName;
 
-        [Tooltip("Chuỗi ấn tay trong thế kết ấn. Nhập đúng thứ tự là thi triển; sai một ấn là tan ấn.")]
+        [Tooltip("Chuỗi ấn tay trong thế kết ấn. Nhập đúng thứ tự là thi triển; sai một ấn thì chuỗi xóa về đầu (vẫn giữ thế).")]
         [SerializeField] private SealDirection[] _seals = Array.Empty<SealDirection>();
 
-        [Tooltip("Ki tiêu khi thuật được phóng ra (bị đánh ngắt trước đó thì không mất Ki).")]
-        [SerializeField, Min(0f)] private float _kiCost = 100f;
+        [Tooltip("Ki tiêu khi thuật được phóng ra, tính theo tỉ lệ trần Ki (0.5 = nửa thanh). Bị đánh ngắt trước đó thì không mất Ki.")]
+        [SerializeField, Range(0f, 1f)] private float _kiCostRatio = 0.5f;
 
         [Tooltip("Sát thương, poise, đẩy lùi và vùng trúng. Gama: hộp quanh điểm cóc đáp (gốc = chân Ninja, quay mặt phải). " +
                  "Kuji: hộp quanh tâm lưới chém bay (Offset không dùng).")]
@@ -27,17 +27,21 @@ namespace SecretMission.Data
         {
         }
 
-        public NinjutsuData(string displayName, SealDirection[] seals, float kiCost, AttackData hit)
+        public NinjutsuData(string displayName, SealDirection[] seals, float kiCostRatio, AttackData hit)
         {
             _displayName = displayName;
             _seals = seals ?? Array.Empty<SealDirection>();
-            _kiCost = kiCost;
+            _kiCostRatio = kiCostRatio;
             _hit = hit ?? new AttackData();
         }
 
         public string DisplayName => _displayName;
         public SealDirection[] Seals => _seals;
-        public float KiCost => _kiCost;
+        /// <summary>Giá Ki theo tỉ lệ trần (0–1).</summary>
+        public float KiCostRatio => _kiCostRatio;
         public AttackData Hit => _hit;
+
+        /// <summary>Giá Ki thật cho trần <paramref name="maxKi"/>.</summary>
+        public float GetKiCost(float maxKi) => Mathf.Clamp01(_kiCostRatio) * Mathf.Max(0f, maxKi);
     }
 }

@@ -39,5 +39,8 @@
   ],
   "skillScopeNote": "Gama and Kuji are the two latest specified ninjutsu. The older three skill concepts are not assumed to be cancelled or additional required skills.",
   "scope": "Artwork review only; Unity wiring remains separate.",
-  "latestMove": "DoubleJump_v2: ten-frame forward somersault sequence; previous corrected fall and landing reused"
+  "latestMove": "LedgeSequence_v1: shared-grip side-facing hang, eleven-frame climb and exact idle exit",
+  "integrationNotes": [
+    "Ledge imports use unityPivot at 43 PPU. Rebuild Player Animations (5.1) after importing; Play Mode validation remains pending."
+  ]
 }

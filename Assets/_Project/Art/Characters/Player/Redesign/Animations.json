@@ -275,148 +275,282 @@
     "LedgeHang": {
       "sheet": "LedgeHang_Sheet.png",
       "frames": 6,
+      "frameWidth": 128,
+      "frameHeight": 144,
       "poseNames": [
-        "LedgeHang_00",
-        "LedgeHang_01",
-        "LedgeHang_02",
-        "LedgeHang_03",
-        "LedgeHang_02",
-        "LedgeHang_01"
+        "weighted hang",
+        "inhale",
+        "settle",
+        "exhale",
+        "settle",
+        "inhale"
       ],
       "durationsMs": [
-        340,
-        220,
-        280,
-        340,
-        280,
-        220
+        460,
+        360,
+        420,
+        420,
+        420,
+        320
       ],
-      "durationMs": 1680,
+      "durationMs": 2400,
       "loop": true,
+      "rootMotion": false,
       "originPixels": [
         [
-          6,
-          -7
+          0,
+          0
         ],
         [
-          5,
-          -11
+          0,
+          0
         ],
         [
-          4,
-          -14
+          0,
+          0
         ],
         [
-          4,
-          -8
+          0,
+          0
         ],
         [
-          4,
-          -14
+          0,
+          0
         ],
         [
-          5,
-          -11
+          0,
+          0
         ]
       ],
-      "motionSpace": "pixels, x right/y down, relative to ledge top at (94,20)",
-      "rootMotion": false
+      "motionSpace": "fixed canvas origin; grip midpoint at (68,10), x right/y down",
+      "rootPixel": [
+        68,
+        10
+      ],
+      "pivot": [
+        0.53125,
+        0.9305555555555556
+      ],
+      "gripAnchorsPixels": {
+        "sharedGrip": [
+          68,
+          10
+        ]
+      },
+      "note": "Four unique authored poses, six timed slots. Attach grip pivot to ledge; do not ground-align or apply old per-frame offsets.",
+      "unityPivot": [
+        0.37671875,
+        0.0625
+      ],
+      "unityRootPixel": [
+        48.22,
+        135
+      ],
+      "unityPivotNote": "Collider-feet pivot for 0.9-unit body width, 0.01-unit wall gap, 43 PPU; art pivot remains the shared grip."
     },
     "LedgeClimb": {
       "sheet": "LedgeClimb_Sheet.png",
-      "frames": 9,
-      "poseNames": [
-        "LedgeHang_00",
-        "LedgeClimb_01",
-        "LedgeClimb_02",
-        "LedgeClimb_03",
-        "LedgeClimb_04",
-        "LedgeClimb_05",
-        "LedgeClimb_06",
-        "LedgeClimb_07",
-        "LedgeStand"
+      "frames": 11,
+      "frameWidth": 256,
+      "frameHeight": 288,
+      "rootPixel": [
+        96,
+        144
+      ],
+      "pivot": [
+        0.375,
+        0.5
       ],
       "durationsMs": [
+        120,
+        130,
+        140,
         160,
         130,
+        110,
         150,
         150,
         140,
-        130,
-        120,
         150,
-        250
+        180
       ],
-      "durationMs": 1380,
+      "durationMs": 1560,
+      "poseNames": [
+        "matching hang",
+        "begin pull",
+        "bend elbows",
+        "chin clears ledge",
+        "rotate onto palms",
+        "lift knee",
+        "press and plant foot",
+        "transfer weight onto ledge",
+        "both feet / crouch",
+        "rise from crouch",
+        "matching idle"
+      ],
       "loop": false,
+      "rootMotion": false,
+      "holdLastFrame": false,
+      "nextClip": "Breath",
       "originPixels": [
         [
-          6,
-          -7
+          0,
+          0
         ],
         [
-          3,
-          -16
+          0,
+          0
         ],
         [
-          3,
-          -41
+          0,
+          0
         ],
         [
-          7,
-          -50
+          0,
+          0
         ],
         [
-          16,
-          -69
+          0,
+          0
         ],
         [
-          35,
-          -100
+          0,
+          0
         ],
         [
-          51,
-          -114
+          0,
+          0
         ],
         [
-          59,
-          -114
+          0,
+          0
         ],
         [
-          59,
-          -115
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
         ]
       ],
-      "motionSpace": "pixels, x right/y down, relative to ledge top at (94,20)",
-      "rootMotion": false,
-      "holdLastFrame": true,
-      "nextClip": "Breath",
-      "events": [
+      "motionSpace": "baked sprite poses in fixed ledge space; root is shared ledge grip (96,144)",
+      "entryReference": "LedgeHang_00 pasted at (28,134), no pixel changes",
+      "exitReference": "Breath_00 pasted at (86,9), no pixel changes",
+      "nextRootOffsetPixels": [
+        54,
+        0
+      ],
+      "contactTrack": [
         {
-          "timeMs": 0,
-          "name": "hang"
+          "frame": 0,
+          "point": [
+            96,
+            144
+          ],
+          "kind": "shared grip"
         },
         {
-          "timeMs": 160,
+          "frame": 1,
+          "point": [
+            96,
+            144
+          ],
+          "kind": "shared grip"
+        },
+        {
+          "frame": 2,
+          "point": [
+            96,
+            144
+          ],
+          "kind": "shared grip"
+        },
+        {
+          "frame": 3,
+          "point": [
+            96,
+            144
+          ],
+          "kind": "shared grip"
+        },
+        {
+          "frame": 4,
+          "point": [
+            96,
+            144
+          ],
+          "kind": "support palms"
+        },
+        {
+          "frame": 5,
+          "point": [
+            96,
+            144
+          ],
+          "kind": "support palms"
+        },
+        {
+          "frame": 6,
+          "point": [
+            96,
+            144
+          ],
+          "kind": "support palms"
+        },
+        {
+          "frame": 7,
+          "point": [
+            112,
+            144
+          ],
+          "kind": "palms replant after front foot supports weight"
+        }
+      ],
+      "events": [
+        {
+          "timeMs": 120,
           "name": "pull"
         },
         {
-          "timeMs": 440,
-          "name": "press"
+          "timeMs": 550,
+          "name": "palm_support"
         },
         {
-          "timeMs": 590,
-          "name": "replant_and_knee_up"
+          "timeMs": 790,
+          "name": "front_foot_plant"
         },
         {
-          "timeMs": 860,
+          "timeMs": 940,
+          "name": "weight_transfer"
+        },
+        {
+          "timeMs": 1090,
           "name": "both_feet_up"
         },
         {
-          "timeMs": 1130,
-          "name": "stand_on_upper_platform"
+          "timeMs": 1380,
+          "name": "return_idle"
         }
-      ]
+      ],
+      "note": "Move actor root to grip + (54,0) when switching to ground-pivot idle. Do not also apply per-frame root movement; displacement is already in sprite cells.",
+      "unityPivot": [
+        0.297734375,
+        0.06597222222222221
+      ],
+      "unityRootPixel": [
+        76.22,
+        269
+      ],
+      "unityPivotNote": "Collider-feet pivot for 0.9-unit body width, 0.01-unit wall gap, 43 PPU; art pivot remains the shared grip."
     },
     "Hurt": {
       "sheet": "Hurt_Sheet.png",
@@ -1739,19 +1873,44 @@
     "note": "Preview-only ballistic arc; controller supplies jump velocity, gravity and collision. Smoke spawns on actual grounded contact."
   },
   "ledgePreview": {
-    "wallFaceX": 94,
-    "lipX": 60,
-    "topY": 20,
-    "thickness": 5,
+    "canvasPixels": [
+      256,
+      288
+    ],
+    "wallFaceX": 118,
+    "lipX": 92,
+    "topY": 144,
+    "thickness": 6,
+    "hangOriginPixels": [
+      28,
+      134
+    ],
     "idleOriginPixels": [
-      59,
-      -115
+      86,
+      9
+    ],
+    "climbOriginPixels": [
+      0,
+      0
     ]
   },
-  "packageVersion": "PlayerNinjaRedesign_DoubleJump_v2",
+  "packageVersion": "PlayerNinjaRedesign_LedgeSequence_v1",
   "logicalMoves": {
     "Dash": {
       "sequence": "DashSequence.json"
+    },
+    "Ledge": {
+      "sequence": "LedgeSequence.json"
     }
+  },
+  "ledgeHangPreview": {
+    "wallFaceX": 90,
+    "lipX": 64,
+    "topY": 10,
+    "thickness": 6,
+    "canvasSize": [
+      224,
+      168
+    ]
   }
 }

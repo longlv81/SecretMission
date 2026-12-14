@@ -13,6 +13,9 @@ Output (chạy từ thư mục gốc repo):
     → Assets/_Project/Art/UI/UI_Icon_Ofuda.png (+ .meta)    10×14 bùa ofuda — số địch còn lại (màn Purge)
     → Assets/_Project/Art/UI/UI_Banner_Sumi.png (+ .meta)   160×36 vệt mực + dấu triện đỏ — Stage Clear
     → Assets/_Project/Art/UI/UI_Banner_Title.png (+ .meta)  192×36 vệt mực dài, đuôi gọn — tên game ở Main Menu
+    → Assets/_Project/Art/UI/UI_Seal_<Up|Down|Left|Right>.png (+ .meta)  14×14 ô giấy washi, mũi tên mực
+                                                            — một ấn tay đã kết (HUD nhẫn thuật)
+    → Assets/_Project/Art/UI/UI_Seal_Empty.png (+ .meta)    14×14 ô sơn mài trống — chỗ chờ ấn kế khi đang kết ấn
     → Docs/UI/img/UI_Preview.png                            preview phóng to
 
 Tiền mon dùng lại Art/Items/Item_Koban.png. Bảng màu chung edo_environment.py (viền OUTLINE trùng ninja).
@@ -283,6 +286,73 @@ def build_title_banner(w=192, h=36):
     return img
 
 
+# Mũi tên LÊN mực đậm (thân 2 px, đầu tam giác đặc 10 px) trên lưới 14×14 — xoay cho 3 hướng còn lại.
+SEAL_ARROW = [
+    "..............",
+    "..............",
+    "......##......",
+    ".....####.....",
+    "....######....",
+    "...########...",
+    "..##########..",
+    "......##......",
+    "......##......",
+    "......##......",
+    "......##......",
+    "......##......",
+    "..............",
+    "..............",
+]
+
+SEAL_TILE = 14
+SEAL_ROTATIONS = {
+    "Up": None,
+    "Right": Image.Transpose.ROTATE_270,
+    "Down": Image.Transpose.ROTATE_180,
+    "Left": Image.Transpose.ROTATE_90,
+}
+
+
+def build_seal_tile(direction):
+    """Ô ấn tay: giấy washi viền mực bo góc, mép phải/dưới đổ bóng, mũi tên mực đậm đối xứng (đọc rõ ở ×2–×5)."""
+    n = SEAL_TILE
+    img = canvas(n, n)
+    for y in range(n):
+        for x in range(n):
+            if x in (0, n - 1) or y in (0, n - 1):
+                if (x, y) not in ((0, 0), (n - 1, 0), (0, n - 1), (n - 1, n - 1)):
+                    put(img, x, y, INK)  # bo góc 1 px
+            elif x == n - 2 or y == n - 2:
+                put(img, x, y, PAPER_SHADE)
+            elif x == 1 or y == 1:
+                put(img, x, y, WASHI[3])
+            else:
+                put(img, x, y, PAPER)
+    arrow = from_grid(SEAL_ARROW, {"#": INK})
+    rotation = SEAL_ROTATIONS[direction]
+    if rotation is not None:
+        arrow = arrow.transpose(rotation)
+    img.alpha_composite(arrow)
+    return img
+
+
+def build_seal_empty():
+    """Ô trống: khung sơn mài tối, viền vàng mờ — chỗ của ấn kế tiếp khi đang ở thế kết ấn."""
+    n = SEAL_TILE
+    img = canvas(n, n)
+    for y in range(n):
+        for x in range(n):
+            if (x, y) in ((0, 0), (n - 1, 0), (0, n - 1), (n - 1, n - 1)):
+                continue
+            if x in (0, n - 1) or y in (0, n - 1):
+                put(img, x, y, INK)
+            elif x in (1, n - 2) or y in (1, n - 2):
+                put(img, x, y, GOLD if (x + y) % 2 == 0 else LACQUER_HI)
+            else:
+                put(img, x, y, LACQUER, 200)
+    return img
+
+
 # ──────────────────────────────────────────────────────────────────────────────
 def sliced_meta(name, border):
     text = env.texture_meta(name, 1, (0.5, 0.5))
@@ -314,6 +384,8 @@ def main():
         ("UI_Icon_Ofuda", build_ofuda(), 0),
         ("UI_Banner_Sumi", build_banner(), 0),
         ("UI_Banner_Title", build_title_banner(), 0),
+        *[(f"UI_Seal_{d}", build_seal_tile(d), 0) for d in SEAL_ROTATIONS],
+        ("UI_Seal_Empty", build_seal_empty(), 0),
     ]
     for name, img, border in assets:
         img.save(os.path.join(UI_DIR, name + ".png"), optimize=True)

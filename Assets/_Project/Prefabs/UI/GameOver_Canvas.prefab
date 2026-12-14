@@ -133,7 +133,11 @@ GameObject:
   - component: {fileID: 7795641957514642568}
   - component: {fileID: 4864033295403949470}
   - component: {fileID: 9078985031051652411}
+<<<<<<< HEAD
   - component: {fileID: 9111636322202363688}
+=======
+  - component: {fileID: 430655208904422350}
+>>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -217,7 +221,11 @@ MonoBehaviour:
   m_EffectColor: {r: 0.08, g: 0.07, b: 0.11, a: 1}
   m_EffectDistance: {x: 1, y: -1}
   m_UseGraphicAlpha: 1
+<<<<<<< HEAD
 --- !u!114 &9111636322202363688
+=======
+--- !u!114 &430655208904422350
+>>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -242,7 +250,11 @@ GameObject:
   - component: {fileID: 3445121884351035076}
   - component: {fileID: 6314542901184299831}
   - component: {fileID: 4851166726258498583}
+<<<<<<< HEAD
   - component: {fileID: 2322552960274686631}
+=======
+  - component: {fileID: 8909807440861199265}
+>>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -326,7 +338,11 @@ MonoBehaviour:
   m_EffectColor: {r: 0.91, g: 0.86, b: 0.73, a: 0.5}
   m_EffectDistance: {x: 1, y: -1}
   m_UseGraphicAlpha: 1
+<<<<<<< HEAD
 --- !u!114 &2322552960274686631
+=======
+--- !u!114 &8909807440861199265
+>>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -428,7 +444,11 @@ GameObject:
   - component: {fileID: 5356242416958187608}
   - component: {fileID: 7883786447681057521}
   - component: {fileID: 7509554947721615302}
+<<<<<<< HEAD
   - component: {fileID: 1344525816157848934}
+=======
+  - component: {fileID: 97311889291606305}
+>>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   - component: {fileID: 2542933029975505020}
   - component: {fileID: 8163518323322997281}
   m_Layer: 5
@@ -505,7 +525,11 @@ MonoBehaviour:
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
   m_PresetInfoIsWorld: 0
+<<<<<<< HEAD
 --- !u!114 &1344525816157848934
+=======
+--- !u!114 &97311889291606305
+>>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -771,7 +795,11 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+<<<<<<< HEAD
   - {fileID: 6915590905345340916}
+=======
+  - {fileID: 4122767936631760941}
+>>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Father: {fileID: 4413821006761862313}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
@@ -861,3 +889,112 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1 &6854700396349444146
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4122767936631760941}
+  - component: {fileID: 863088679496989977}
+  - component: {fileID: 5061709122166118986}
+  - component: {fileID: 4523767775220316390}
+  - component: {fileID: 7511508850774468679}
+  m_Layer: 5
+  m_Name: Label
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &4122767936631760941
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6854700396349444146}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1221652562395056836}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 16}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &863088679496989977
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6854700396349444146}
+  m_CullTransparentMesh: 1
+--- !u!114 &5061709122166118986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6854700396349444146}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.91, g: 0.86, b: 0.73, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: 11e5dcca32addb1ae86737e357096aff, type: 3}
+    m_FontSize: 8
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 8
+    m_MaxSize: 40
+    m_Alignment: 4
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 1
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1
+  m_Text: Main Menu
+--- !u!114 &4523767775220316390
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6854700396349444146}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
+  m_EffectColor: {r: 0.08, g: 0.07, b: 0.11, a: 1}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
+--- !u!114 &7511508850774468679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6854700396349444146}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc80429762a14c33ba85a776741e299d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecretMission.UI::SecretMission.UI.LocalizedText
+  _source: Main Menu

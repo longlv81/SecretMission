@@ -1,0 +1,46 @@
+{
+  "version": "LedgeSequence_v1",
+  "canvasPixels": [
+    256,
+    288
+  ],
+  "gripPixel": [
+    96,
+    144
+  ],
+  "idleRootPixel": [
+    150,
+    144
+  ],
+  "phases": [
+    {
+      "clip": "LedgeHang",
+      "startMs": 0,
+      "durationMs": 2400,
+      "originPixels": [
+        28,
+        134
+      ]
+    },
+    {
+      "clip": "LedgeClimb",
+      "startMs": 2400,
+      "durationMs": 1560,
+      "originPixels": [
+        0,
+        0
+      ]
+    },
+    {
+      "clip": "Breath",
+      "startMs": 3960,
+      "durationMs": 1000,
+      "originPixels": [
+        86,
+        9
+      ]
+    }
+  ],
+  "durationMs": 4960,
+  "scope": "Reviewed art and timing; Unity uses clip unityPivot for the collider-feet root. Rebuild player animation clips after importing."
+}
