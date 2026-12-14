@@ -19,11 +19,7 @@ EditorBuildSettings:
     guid: 84c24a37e2df6c74abd266ce1d7552d9
   - enabled: 1
     path: Assets/_Project/Scenes/Stages/Stage_03_KagemushaCourtyard.unity
-<<<<<<< HEAD
-    guid: 360138a3d75cfb445bd44a77f7cc7b06
-=======
     guid: 455dc2116f9826647af49e98454bba02
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

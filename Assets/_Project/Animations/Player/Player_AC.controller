@@ -1,21 +1,13 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
-<<<<<<< HEAD
---- !u!1102 &-8944475929786601050
-=======
 --- !u!1102 &-8665469681001906202
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
 AnimatorState:
   serializedVersion: 6
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-<<<<<<< HEAD
-  m_Name: DashBrake
-=======
   m_Name: HandSealExit
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -28,9 +20,6 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-<<<<<<< HEAD
-  m_Motion: {fileID: 7400000, guid: 7d761a44d507c0a41a389e6631cb3fb9, type: 2}
-=======
   m_Motion: {fileID: 7400000, guid: 10c936255d8f6114a91929bba7b0397b, type: 2}
   m_Tag: 
   m_SpeedParameter: 
@@ -58,7 +47,6 @@ AnimatorState:
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: 7400000, guid: 0ee4444d32872094a920778bcbe39238, type: 2}
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -90,22 +78,14 @@ AnimatorState:
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
-<<<<<<< HEAD
---- !u!1102 &-7966233191693678094
-=======
 --- !u!1102 &-7035692805889696871
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
 AnimatorState:
   serializedVersion: 6
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-<<<<<<< HEAD
-  m_Name: HandSealHold
-=======
   m_Name: HurtDrawn
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -118,37 +98,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-<<<<<<< HEAD
-  m_Motion: {fileID: 7400000, guid: 6a77b19f3b2e03442bd82f0e45dae75b, type: 2}
-  m_Tag: 
-  m_SpeedParameter: 
-  m_MirrorParameter: 
-  m_CycleOffsetParameter: 
-  m_TimeParameter: 
---- !u!1102 &-7335498701822193798
-AnimatorState:
-  serializedVersion: 6
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: IdleCheck
-  m_Speed: 1
-  m_CycleOffset: 0
-  m_Transitions: []
-  m_StateMachineBehaviours: []
-  m_Position: {x: 50, y: 50, z: 0}
-  m_IKOnFeet: 0
-  m_WriteDefaultValues: 0
-  m_Mirror: 0
-  m_SpeedParameterActive: 0
-  m_MirrorParameterActive: 0
-  m_CycleOffsetParameterActive: 0
-  m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: 61cea52a18eb3f543bd3bd425495b566, type: 2}
-=======
   m_Motion: {fileID: 7400000, guid: 7e0149fff688cfe4d90388926b51cac2, type: 2}
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -284,22 +234,14 @@ AnimatorState:
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
-<<<<<<< HEAD
---- !u!1102 &-4816290663826055637
-=======
 --- !u!1102 &-5026123985820089683
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
 AnimatorState:
   serializedVersion: 6
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-<<<<<<< HEAD
-  m_Name: Draw
-=======
   m_Name: KujiDraw
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -312,9 +254,6 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-<<<<<<< HEAD
-  m_Motion: {fileID: 7400000, guid: cbf18e46407bde744b46ce1869d5ae92, type: 2}
-=======
   m_Motion: {fileID: 7400000, guid: 357d8b15843c3274ab43cc8c7da04c04, type: 2}
   m_Tag: 
   m_SpeedParameter: 
@@ -342,7 +281,6 @@ AnimatorState:
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: 7400000, guid: 49654ec0396904644af5fa33bf8166e2, type: 2}
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -426,32 +364,6 @@ AnimatorState:
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
---- !u!1102 &-2679453124343258399
-AnimatorState:
-  serializedVersion: 6
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: KujiDraw
-  m_Speed: 1
-  m_CycleOffset: 0
-  m_Transitions: []
-  m_StateMachineBehaviours: []
-  m_Position: {x: 50, y: 50, z: 0}
-  m_IKOnFeet: 0
-  m_WriteDefaultValues: 0
-  m_Mirror: 0
-  m_SpeedParameterActive: 0
-  m_MirrorParameterActive: 0
-  m_CycleOffsetParameterActive: 0
-  m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: a4aa4ac69d4439b44bc195834c8a915f, type: 2}
-  m_Tag: 
-  m_SpeedParameter: 
-  m_MirrorParameter: 
-  m_CycleOffsetParameter: 
-  m_TimeParameter: 
 --- !u!1102 &-2529068577908205181
 AnimatorState:
   serializedVersion: 6
@@ -478,22 +390,14 @@ AnimatorState:
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
-<<<<<<< HEAD
---- !u!1102 &-2130365821510908505
-=======
 --- !u!1102 &-1931192151151733026
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
 AnimatorState:
   serializedVersion: 6
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-<<<<<<< HEAD
-  m_Name: KujiSlash
-=======
   m_Name: HandSealHold
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -506,32 +410,20 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-<<<<<<< HEAD
-  m_Motion: {fileID: 7400000, guid: 6c35532b26e230e45841fee5aa70afae, type: 2}
-=======
   m_Motion: {fileID: 7400000, guid: 5307e5710f50e754d83fdc2295bb7a61, type: 2}
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
-<<<<<<< HEAD
---- !u!1102 &-961800253182182783
-=======
 --- !u!1102 &-1292904424897469241
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
 AnimatorState:
   serializedVersion: 6
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-<<<<<<< HEAD
-  m_Name: ReturnIdle
-=======
   m_Name: GamaCast
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -544,11 +436,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-<<<<<<< HEAD
-  m_Motion: {fileID: 7400000, guid: 9077256739ed4cf45a4c24721bdf20a2, type: 2}
-=======
   m_Motion: {fileID: 7400000, guid: c08e3bb76d51b254795c994b8b215dce, type: 2}
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -603,37 +491,7 @@ AnimatorController:
     m_SyncedLayerAffectsTiming: 0
     m_Controller: {fileID: 9100000}
   m_EvaluateTransitionsOnStart: 1
-<<<<<<< HEAD
---- !u!1102 &66405575292111400
-AnimatorState:
-  serializedVersion: 6
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Land
-  m_Speed: 1
-  m_CycleOffset: 0
-  m_Transitions: []
-  m_StateMachineBehaviours: []
-  m_Position: {x: 50, y: 50, z: 0}
-  m_IKOnFeet: 0
-  m_WriteDefaultValues: 0
-  m_Mirror: 0
-  m_SpeedParameterActive: 0
-  m_MirrorParameterActive: 0
-  m_CycleOffsetParameterActive: 0
-  m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: 106f405342e3e6d4283978ec3f20bab8, type: 2}
-  m_Tag: 
-  m_SpeedParameter: 
-  m_MirrorParameter: 
-  m_CycleOffsetParameter: 
-  m_TimeParameter: 
---- !u!1102 &192471503166489059
-=======
 --- !u!1102 &631514778706713524
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
 AnimatorState:
   serializedVersion: 6
   m_ObjectHideFlags: 1
@@ -653,11 +511,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-<<<<<<< HEAD
-  m_Motion: {fileID: 7400000, guid: 61059465453ab3541bd93d3ce915a732, type: 2}
-=======
   m_Motion: {fileID: 7400000, guid: 84c9442752c3a6a46bcc40496da86d7e, type: 2}
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -767,61 +621,6 @@ AnimatorState:
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
-<<<<<<< HEAD
---- !u!1102 &2613125390670392043
-AnimatorState:
-  serializedVersion: 6
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: HandSealInput
-  m_Speed: 1
-  m_CycleOffset: 0
-  m_Transitions: []
-  m_StateMachineBehaviours: []
-  m_Position: {x: 50, y: 50, z: 0}
-  m_IKOnFeet: 0
-  m_WriteDefaultValues: 0
-  m_Mirror: 0
-  m_SpeedParameterActive: 0
-  m_MirrorParameterActive: 0
-  m_CycleOffsetParameterActive: 0
-  m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: 791aea684f4db7643acf6beec995a7a7, type: 2}
-  m_Tag: 
-  m_SpeedParameter: 
-  m_MirrorParameter: 
-  m_CycleOffsetParameter: 
-  m_TimeParameter: 
---- !u!1102 &4283655163919649401
-AnimatorState:
-  serializedVersion: 6
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: HurtDrawn
-  m_Speed: 1
-  m_CycleOffset: 0
-  m_Transitions: []
-  m_StateMachineBehaviours: []
-  m_Position: {x: 50, y: 50, z: 0}
-  m_IKOnFeet: 0
-  m_WriteDefaultValues: 0
-  m_Mirror: 0
-  m_SpeedParameterActive: 0
-  m_MirrorParameterActive: 0
-  m_CycleOffsetParameterActive: 0
-  m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: d572d087f7e2f934ab17fda30478973a, type: 2}
-  m_Tag: 
-  m_SpeedParameter: 
-  m_MirrorParameter: 
-  m_CycleOffsetParameter: 
-  m_TimeParameter: 
-=======
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
 --- !u!1102 &4355181016780369424
 AnimatorState:
   serializedVersion: 6
@@ -848,22 +647,14 @@ AnimatorState:
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
-<<<<<<< HEAD
---- !u!1102 &4445350864597347480
-=======
 --- !u!1102 &4547551105706271536
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
 AnimatorState:
   serializedVersion: 6
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-<<<<<<< HEAD
-  m_Name: HandSealExit
-=======
   m_Name: Draw
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -876,37 +667,7 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-<<<<<<< HEAD
-  m_Motion: {fileID: 7400000, guid: 267e19892cff9df43a337e0b54ff3c2c, type: 2}
-  m_Tag: 
-  m_SpeedParameter: 
-  m_MirrorParameter: 
-  m_CycleOffsetParameter: 
-  m_TimeParameter: 
---- !u!1102 &4761547808585201266
-AnimatorState:
-  serializedVersion: 6
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: JumpApex
-  m_Speed: 1
-  m_CycleOffset: 0
-  m_Transitions: []
-  m_StateMachineBehaviours: []
-  m_Position: {x: 50, y: 50, z: 0}
-  m_IKOnFeet: 0
-  m_WriteDefaultValues: 0
-  m_Mirror: 0
-  m_SpeedParameterActive: 0
-  m_MirrorParameterActive: 0
-  m_CycleOffsetParameterActive: 0
-  m_TimeParameterActive: 0
-  m_Motion: {fileID: 7400000, guid: af90dd1723c3c734db3eb1cc02f90593, type: 2}
-=======
   m_Motion: {fileID: 7400000, guid: d0320619f5935174cbb6975d736bb917, type: 2}
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -967,48 +728,6 @@ AnimatorStateMachine:
     m_State: {fileID: 2466912413703634280}
     m_Position: {x: 300, y: 320, z: 0}
   - serializedVersion: 1
-<<<<<<< HEAD
-    m_State: {fileID: -7335498701822193798}
-    m_Position: {x: 520, y: 0, z: 0}
-  - serializedVersion: 1
-    m_State: {fileID: 4761547808585201266}
-    m_Position: {x: 300, y: 80, z: 0}
-  - serializedVersion: 1
-    m_State: {fileID: 66405575292111400}
-    m_Position: {x: 960, y: 80, z: 0}
-  - serializedVersion: 1
-    m_State: {fileID: -8944475929786601050}
-    m_Position: {x: 520, y: 160, z: 0}
-  - serializedVersion: 1
-    m_State: {fileID: -4816290663826055637}
-    m_Position: {x: 740, y: 160, z: 0}
-  - serializedVersion: 1
-    m_State: {fileID: -961800253182182783}
-    m_Position: {x: 960, y: 240, z: 0}
-  - serializedVersion: 1
-    m_State: {fileID: 4283655163919649401}
-    m_Position: {x: 520, y: 320, z: 0}
-  - serializedVersion: 1
-    m_State: {fileID: 192471503166489059}
-    m_Position: {x: 740, y: 400, z: 0}
-  - serializedVersion: 1
-    m_State: {fileID: -7966233191693678094}
-    m_Position: {x: 960, y: 400, z: 0}
-  - serializedVersion: 1
-    m_State: {fileID: 2613125390670392043}
-    m_Position: {x: 300, y: 480, z: 0}
-  - serializedVersion: 1
-    m_State: {fileID: 4445350864597347480}
-    m_Position: {x: 520, y: 480, z: 0}
-  - serializedVersion: 1
-    m_State: {fileID: 7314041102155641411}
-    m_Position: {x: 740, y: 480, z: 0}
-  - serializedVersion: 1
-    m_State: {fileID: -2679453124343258399}
-    m_Position: {x: 960, y: 480, z: 0}
-  - serializedVersion: 1
-    m_State: {fileID: -2130365821510908505}
-=======
     m_State: {fileID: -3837315654626731106}
     m_Position: {x: 520, y: 0, z: 0}
   - serializedVersion: 1
@@ -1049,7 +768,6 @@ AnimatorStateMachine:
     m_Position: {x: 960, y: 480, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -6688037206218934875}
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
     m_Position: {x: 300, y: 560, z: 0}
   m_ChildStateMachines: []
   m_AnyStateTransitions: []
@@ -1061,22 +779,14 @@ AnimatorStateMachine:
   m_ExitPosition: {x: 800, y: 120, z: 0}
   m_ParentStateMachinePosition: {x: 800, y: 20, z: 0}
   m_DefaultState: {fileID: -2700454658570958767}
-<<<<<<< HEAD
---- !u!1102 &7314041102155641411
-=======
 --- !u!1102 &6584932334257081826
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
 AnimatorState:
   serializedVersion: 6
   m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-<<<<<<< HEAD
-  m_Name: GamaCast
-=======
   m_Name: ReturnIdle
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -1089,9 +799,6 @@ AnimatorState:
   m_MirrorParameterActive: 0
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
-<<<<<<< HEAD
-  m_Motion: {fileID: 7400000, guid: 46d716535fff3a845b7d6473e6e45ced, type: 2}
-=======
   m_Motion: {fileID: 7400000, guid: 057b54d1d6d13f148a5a2a81a877f4db, type: 2}
   m_Tag: 
   m_SpeedParameter: 
@@ -1145,7 +852,6 @@ AnimatorState:
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: 7400000, guid: b011b557034055941b73cc5c0a8f297b, type: 2}
->>>>>>> e1f9830cd411582776c73651f5f7594e47fb1392
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
